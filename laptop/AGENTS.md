@@ -24,7 +24,7 @@ Michelles Antworten vom 13.12. sind eingetragen (Abschnitt "Michelles Entscheidu
 - Wichtigste Stelle: Blick vom Start über den Teich mit Holzbrücke und Steg, dahinter Windmühle und
   rote Scheune. Daran wird zuerst und am liebevollsten gearbeitet.
 - Weitere Welten: Michelle möchte, dass parallel schon damit angefangen wird (sie sagt, Lucas schaltet
-  alles frei). Das weicht vom Auftrag in docs/prompt-laptop.md ab ("nur Mühlenhof"). Steht als Frage an
+  alles frei) und hat das auf Nachfrage bestätigt ("passt, parallel"). Das weicht vom Auftrag in docs/prompt-laptop.md ab ("nur Mühlenhof"). Steht als Frage an
   Lucas in ../docs/hinweise-fuer-lucas.md. Bis er es bestätigt: Mühlenhof hat Vorrang, weitere Welten
   nur in eigenen Dateien unter laptop/, die den Mühlenhof nicht berühren.
 
@@ -33,7 +33,8 @@ Michelles Antworten vom 13.12. sind eingetragen (Abschnitt "Michelles Entscheidu
 - Gemütlich, rund und freundlich wie die Konzeptbilder (../docs/konzeptmappe/bilder/hub-muehlenhof.jpg,
   figuren.jpg). Kein Realismus, nichts Gruseliges.
 - Emmi bleibt eine gelbe Ente (blaues Halstuch mit Kompass, Rucksack), Hugo ein cremefarbener Hase
-  (orange Weste, orange Turnschuhe). Große, glänzende Augen.
+  (orange Weste, orange Turnschuhe). Dunkle Knopfaugen mit Glanzpunkten, rosa Wangen, knuffige Proportionen
+  (großer Kopf, kurzer Körper). Große Augen mit viel Weiß und offene Münder fand Michelle am 13.12. "creepy".
 - Geschichte, Namen und Sätze kommen aus ../docs/konzeptmappe/ und ../content/story.md und bleiben gleich.
 - Figuren und Bauten werden selbst gebaut (Michelle, 13.12.): im Code aus runden, weichen Formen mit Knochen
   und Animationen, nach den Konzeptbildern. Fertige Modellpakete (Quaternius, Kenney) hat Michelle am

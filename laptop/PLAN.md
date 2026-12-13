@@ -21,10 +21,10 @@ Stand 13.12.2026. Zum Abhaken, wird nach jedem Schritt aktualisiert.
 - [ ] Gras und Bäume im Wind, Himmel mit Wolken, Licht und Stimmung nach Michelles Wahl
 
 ## Schritt 3: Emmi und Hugo
-- [x] Emmi nach figuren.jpg: Halstuch mit Kompass, Rucksack, große Augen (Probebild, wartet auf Michelles OK)
-- [x] Hugo nach figuren.jpg: orange Weste, orange Turnschuhe, lange Ohren (Probebild, wartet auf Michelles OK)
+- [x] Emmi nach figuren.jpg: Halstuch mit Kompass, Rucksack, große Augen (2. Fassung mit Knopfaugen nach Michelles Rückmeldung "creepy", wartet auf ihr OK)
+- [x] Hugo nach figuren.jpg: orange Weste, orange Turnschuhe, lange Ohren (2. Fassung mit Knopfaugen nach Michelles Rückmeldung "creepy", wartet auf ihr OK)
 - [ ] Gelenke und Animationen: Stehen, Laufen, Springen, Flattern, Schwimmen sind da (animation.js), Feinschliff offen
-- [ ] 60 FPS auf Michelles und Lucas' Laptop mit ?debug=1 nachmessen (auf dem Bau-PC nicht verlässlich messbar)
+- [x] Probebühne auf Michelles Laptop: 100 FPS (13.12.). Lucas' Laptop und der fertige Hof stehen noch aus.
 
 ## Schritt 4: Spielen
 - [ ] Laufen, Springen, Flattern, Hochsprung, Schwimmen und Tauchen

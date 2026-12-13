@@ -101,21 +101,20 @@ export const glanz = (farbe) => art('glanz', farbe);
 export const metall = (farbe) => art('metall', farbe);
 export const leuchtend = (farbe) => art('licht', farbe);
 
-// Großes glänzendes Auge wie in den Konzeptbildern. Sitzt an der Stelle (x, y, z) auf dem Kopf und
-// schaut vom Kopfmittelpunkt weg. Gibt das Gelenk zurück (zum Blinzeln: scale.y).
-export function baueAuge(kopf, mitte, stelle, { groesse = 0.095, iris = '#7a4a2b', nachInnen = 1 } = {}) {
+// Freundliches Knopfauge: dunkel, hochoval, mit zwei Glanzpunkten. Kein Weiß außen herum, das wirkte starr.
+// Sitzt an der Stelle (x, y, z) im Kopf-Gelenk und schaut vom Kopfmittelpunkt weg, aber vor allem nach vorn.
+// Gibt das Gelenk zurück (zum Blinzeln: scale.y).
+export function baueAuge(kopf, mitte, stelle, { groesse = 0.075, farbe = '#3b2416' } = {}) {
   const auge = gelenk(kopf, stelle[0], stelle[1], stelle[2]);
-  // Blickrichtung: vom Kopfmittelpunkt weg, aber deutlich mehr nach vorne als die Kopfrundung vorgibt
   const richtung = new THREE.Vector3(stelle[0] - mitte[0], stelle[1] - mitte[1], stelle[2] - mitte[2]).normalize();
-  richtung.x *= 0.55; richtung.y *= 0.35; richtung.z += 0.35;
+  richtung.x *= 0.6; richtung.y *= 0.4; richtung.z += 0.3;
   auge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), richtung.normalize());
   const g = groesse;
   const b = new Bau(auge);
-  b.teil(kugel(g, 24), glanz('#ffffff'), { scale: [1, 1.14, 0.5] });
-  b.teil(kugel(g * 0.74, 24), glanz(iris), { pos: [-nachInnen * g * 0.1, -g * 0.02, g * 0.25], scale: [1, 1.1, 0.42] });
-  b.teil(kugel(g * 0.47, 20), glanz('#1a120e'), { pos: [-nachInnen * g * 0.1, -g * 0.02, g * 0.38], scale: [1, 1.1, 0.4] });
-  b.teil(kugel(g * 0.2, 12), leuchtend('#ffffff'), { pos: [-nachInnen * g * 0.1 + g * 0.24, g * 0.3, g * 0.52], scale: [1, 1, 0.4] });
-  b.teil(kugel(g * 0.09, 10), leuchtend('#ffffff'), { pos: [-nachInnen * g * 0.1 - g * 0.22, -g * 0.25, g * 0.55], scale: [1, 1, 0.4] });
+  b.teil(kugel(g, 24), glanz(farbe), { scale: [0.8, 1.12, 0.38] });
+  b.teil(kugel(g * 0.62, 20), glanz('#120b08'), { pos: [0, -g * 0.05, g * 0.13], scale: [0.8, 1.12, 0.38] });
+  b.teil(kugel(g * 0.27, 12), leuchtend('#ffffff'), { pos: [g * 0.2, g * 0.42, g * 0.3], scale: [1, 1.1, 0.4] });
+  b.teil(kugel(g * 0.13, 10), leuchtend('#ffffff'), { pos: [-g * 0.2, -g * 0.32, g * 0.34], scale: [1, 1, 0.4] });
   b.fertig({ schatten: false });
   return auge;
 }

@@ -49,11 +49,11 @@ export function createFreunde({ scene, welt, figuren, onBefreit }) {
     liste,
     gesamt: liste.length,
     befreit: 0,
-    hinweis: null, // Käfig, vor dem gerade eine Figur steht (für "Aktion drücken")
+    hinweise: [null, null], // je Figur der Käfig, vor dem sie gerade steht (für "Aktion drücken")
 
     zuruecksetzen() {
       freunde.befreit = 0;
-      freunde.hinweis = null;
+      freunde.hinweise[0] = freunde.hinweise[1] = null;
       for (const k of liste) {
         k.offen = false; k.auf = 0; k.frei = 0;
         k.solid.off = false;
@@ -64,8 +64,9 @@ export function createFreunde({ scene, welt, figuren, onBefreit }) {
 
     // Ein Logikschritt. aktive: [{ spieler }]
     step(dt, aktive) {
-      freunde.hinweis = null;
-      for (const a of aktive) {
+      freunde.hinweise[0] = freunde.hinweise[1] = null;
+      for (let i = 0; i < aktive.length; i++) {
+        const a = aktive[i];
         const b = a.spieler.body;
         let nah = null, abstand = REICHWEITE;
         for (const k of liste) {
@@ -74,12 +75,12 @@ export function createFreunde({ scene, welt, figuren, onBefreit }) {
           if (d < abstand && dy > -1.2 && dy < KAEFIG_HOEHE + 0.6) { nah = k; abstand = d; }
         }
         if (!nah) continue;
-        freunde.hinweis = nah;
+        freunde.hinweise[i] = nah;
         if (a.spieler.aktionGedrueckt) {
           nah.offen = true;
           nah.solid.off = true;
           freunde.befreit++;
-          freunde.hinweis = null;
+          freunde.hinweise[i] = null;
           if (onBefreit) onBefreit(nah, a.spieler);
         }
       }

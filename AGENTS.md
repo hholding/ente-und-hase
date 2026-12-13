@@ -87,6 +87,8 @@ Der Code dazu steht in src/engine/camera.js.
   640x720 mit passendem Seitenverhältnis. Kein zweites Canvas, keine Render-Targets.
 - Anzeige: Der Zähler der befreiten Freunde bleibt oben in der Mitte über beiden Hälften.
   In jeder Hälfte steht oben klein der Name der Figur.
+- Sprechblasen und der Hinweis "Aktion drücken!" erscheinen in der Hälfte der Figur, zu der sie
+  gehören. Jede Figur hat ihren eigenen Hinweis. Stehen beide am selben Käfig, reicht einer.
 - Budget: Die 150 Draw Calls gelten für beide Durchläufe zusammen. ?debug=1 zählt sie zusammen
   und färbt die Anzeige rot, wenn es mehr sind.
 - ?split=0 schaltet die Teilung zum Vergleichen ab.

@@ -58,7 +58,7 @@ export function createAnzeige(camera, Vector3) {
   const zaehler = document.getElementById('zaehler');
   const zaehlerText = document.getElementById('zaehlertext');
   const zaehlerPunkte = document.getElementById('zaehlerpunkte');
-  const hinweis = document.getElementById('hinweis');
+  const hinweise = Array.from(document.querySelectorAll('.hinweis')); // einer je Figur
   const blasen = Array.from(document.querySelectorAll('.blase')).map((el) => ({
     el, name: el.querySelector('.wer'), text: el.querySelector('.was'), rest: 0, punkt: null, hoehe: 0,
   }));
@@ -66,11 +66,12 @@ export function createAnzeige(camera, Vector3) {
 
   // Setzt ein Element über einen Punkt der Welt. Liefert false, wenn der Punkt hinter der Kamera liegt.
   // teilung: das geteilte Bild aus engine/camera.js, solange es zu sehen ist, sonst null.
-  // Geteilt erscheint das Element in der Hälfte der Figur, die dem Punkt am nächsten ist.
-  function haenge(el, punkt, hoehe, teilung) {
+  // Geteilt erscheint das Element in der Hälfte der Figur, die dem Punkt am nächsten ist,
+  // oder fest in "haelfte" (0 links, 1 rechts), wenn die angegeben ist.
+  function haenge(el, punkt, hoehe, teilung, haelfte) {
     let cam = camera, anfang = 0, breite = 100, min = 12, max = 88;
     if (teilung) {
-      const h = teilung.haelfteFuer(punkt), k = teilung.anteil;
+      const h = haelfte === undefined ? teilung.haelfteFuer(punkt) : haelfte, k = teilung.anteil;
       cam = teilung.kameras[h];
       anfang = h * 50; breite = 50;
       // der Rand wandert mit dem Übergang von "ganzes Bild" zu "nur diese Hälfte"
@@ -106,17 +107,24 @@ export function createAnzeige(camera, Vector3) {
 
     leere() {
       for (const b of blasen) { b.rest = 0; b.el.hidden = true; }
-      hinweis.hidden = true;
+      for (const el of hinweise) el.hidden = true;
     },
 
-    // Einmal pro Bild. hinweisPunkt: Käfig, vor dem jemand steht (oder null).
-    update(dt, hinweisPunkt, hinweisHoehe, teilung) {
+    // Einmal pro Bild. kaefige: je Figur der Käfig, vor dem sie steht (oder null), oder gar nichts.
+    // Im geteilten Bild hängt jeder Hinweis in der Hälfte seiner Figur. Stehen beide am selben
+    // Käfig, reicht ein Hinweis.
+    update(dt, kaefige, hinweisHoehe, teilung) {
       for (const b of blasen) {
         if (b.rest <= 0) continue;
         b.rest -= dt;
         b.el.hidden = b.rest <= 0 || !haenge(b.el, b.punkt, b.hoehe, teilung);
       }
-      hinweis.hidden = !hinweisPunkt || !haenge(hinweis, hinweisPunkt, hinweisHoehe, teilung);
+      for (let i = 0; i < hinweise.length; i++) {
+        const k = kaefige ? kaefige[i] : null;
+        const doppelt = !!k && i > 0 && k === kaefige[0];
+        const haelfte = teilung ? (i === teilung.links ? 0 : 1) : undefined;
+        hinweise[i].hidden = !k || doppelt || !haenge(hinweise[i], k, hinweisHoehe, teilung, haelfte);
+      }
     },
   };
 }

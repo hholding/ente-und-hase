@@ -285,7 +285,7 @@ async function start() {
       const geteilt = zuZweit() && teilung.anteil > 0;
       zeichne(scene, camera, geteilt ? teilung.kameras : null);
       // Nach dem Zeichnen, damit Sprechblasen und Hinweis zu den Kameras dieses Bildes passen
-      anzeige.update(dt, zustand === 'spiel' ? freunde.hinweis : null, KAEFIG_HOEHE + 1.1, geteilt ? teilung : null);
+      anzeige.update(dt, zustand === 'spiel' ? freunde.hinweise : null, KAEFIG_HOEHE + 1.1, geteilt ? teilung : null);
       teilAnzeige.zeige(
         geteilt ? teilung.anteil : 0,
         geteilt ? aktive[teilung.links].spieler.name : '',

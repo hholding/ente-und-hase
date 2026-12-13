@@ -80,31 +80,32 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #messtafel {
   position: absolute; inset: 0; box-sizing: border-box; z-index: 40;
   padding: var(--rand) calc(var(--u) * 9);
-  display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 1.6);
+  display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 1.2);
   background: #1b2130; color: #fff;
 }
 .messkopf { display: flex; align-items: center; gap: calc(var(--u) * 2.5); }
-.messkopf h1 { margin: 0 auto 0 0; font-size: calc(var(--u) * 5); line-height: 1; }
-.messkopf .grossknopf { padding: calc(var(--u) * 1.4) calc(var(--u) * 3); font-size: calc(var(--u) * 3); }
+.messkopf h1 { margin: 0 auto 0 0; font-size: calc(var(--u) * 4.4); line-height: 1; }
+.messkopf .grossknopf { padding: calc(var(--u) * 1) calc(var(--u) * 3); font-size: calc(var(--u) * 2.8); }
 .messkopf .grossknopf.leise { background: #56607a; box-shadow: 0 calc(var(--u) * 0.8) 0 #363d50; }
 #messtafel table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 #messtafel th {
-  padding: 0 calc(var(--u) * 1) calc(var(--u) * 0.8); text-align: right; vertical-align: bottom;
-  font-size: calc(var(--u) * 2.5); line-height: 1.1; font-weight: 600; color: #b9c3dc;
+  padding: 0 calc(var(--u) * 1) calc(var(--u) * 0.6); text-align: right; vertical-align: bottom;
+  font-size: calc(var(--u) * 2.3); line-height: 1.1; font-weight: 600; color: #b9c3dc;
 }
 #messtafel th small { font-size: 1em; font-weight: 400; }
 #messtafel td {
-  padding: calc(var(--u) * 0.9) calc(var(--u) * 1); text-align: right; white-space: nowrap;
-  font-size: calc(var(--u) * 4); line-height: 1.1; font-weight: 700; border-top: calc(var(--u) * 0.2) solid #ffffff2e;
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1); text-align: right; white-space: nowrap;
+  font-size: calc(var(--u) * 3.6); line-height: 1.1; font-weight: 700; border-top: calc(var(--u) * 0.2) solid #ffffff2e;
 }
 #messtafel th:first-child, #messtafel td.name { text-align: left; }
-#messtafel td.name { font-size: calc(var(--u) * 3.4); font-weight: 600; }
+#messtafel td.name { font-size: calc(var(--u) * 3.2); font-weight: 600; }
+#messtafel td small { font-size: 0.62em; font-weight: 600; color: #ffb08a; }
 #messtafel tr.basis td { background: #ffffff1c; }
 #messtafel tr.kontrolle td { color: #aab4cc; }
 #messtafel td.gewinn { color: #c3cbdd; }
 #messtafel td.gewinn.deutlich { color: #8ff08a; }
-#messtafel td.gewinn small { font-size: 0.62em; font-weight: 600; }
-.messfuss { font-size: calc(var(--u) * 2.2); line-height: 1.35; color: #c9d1e4; }
+#messtafel td.gewinn small { color: inherit; }
+.messfuss { font-size: calc(var(--u) * 2); line-height: 1.3; color: #c9d1e4; }
 
 /* ---------- Bildschirme über dem Spiel (Start, Schluss) ---------- */
 .schirm {
@@ -330,3 +331,50 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 #countdown.tick { animation: tick 0.9s ease-out; }
 @keyframes tick { from { transform: translate(-50%, -50%) scale(1.35); } to { transform: translate(-50%, -50%) scale(1); } }
+
+/* ---------- Sparsame Anzeigen (body.sparsam) ----------
+   Am Fire TV Stick kostet HTML über dem Spielbild Bildzeit (Messlauf vom 13.12.2026: 5,6 ms von 33,4).
+   Deshalb gilt mit body.sparsam: keine box-shadow, kein text-shadow, kein filter, kein backdrop-filter,
+   keine halbtransparenten Flächen, und jede Anzeige im Spiel liegt auf einer eigenen kleinen Ebene.
+   Noch nicht Standard: an mit ?anzeigen=sparsam, der Messlauf schaltet zum Vergleich um (anzeige.js).
+   Die Figurenwahl (#lobby) ist hier ausgenommen, ihre Regeln stehen weiter oben. */
+.sparsam #buehne > :not(#lobby),
+.sparsam #buehne > :not(#lobby)::before,
+.sparsam #buehne > :not(#lobby)::after,
+.sparsam #buehne > :not(#lobby) *,
+.sparsam #buehne > :not(#lobby) *::before,
+.sparsam #buehne > :not(#lobby) *::after {
+  box-shadow: none; text-shadow: none; filter: none; backdrop-filter: none;
+}
+
+/* Deckende Hintergründe statt halbtransparenter */
+.sparsam #debug { background: #000; }
+.sparsam .haelftenname, .sparsam #raumecke, .sparsam #hilfe,
+.sparsam #zaehler, .sparsam .herzzeile, .sparsam #bossbalken { background: #fffbee; }
+/* Start und Schluss verdecken das Spielbild ganz (bisher schien die Welt durch) */
+.sparsam .schirm { background: #fff8e1; }
+/* Der Farbpunkt vor dem Namen hatte einen Ring aus Schatten, jetzt einen Rand */
+.sparsam .haelftenname::before, .sparsam .blase .wer.farbig::before { box-sizing: border-box; border: 0.08em solid #8a8676; }
+.sparsam #testlink {
+  opacity: 1; padding: calc(var(--u) * 0.3) calc(var(--u) * 1); border-radius: calc(var(--u) * 1);
+  background: #3b3a30; color: #d8d4c4;
+}
+
+/* Knöpfe: die dunkle Kante unten war ein Schatten, jetzt ein Rand. Der Mauszeiger zeigt sich als Rahmen. */
+.sparsam .grossknopf { border-bottom: calc(var(--u) * 0.8) solid #3f5e2d; }
+.sparsam .grossknopf.blass { border-bottom-color: #cfc8b4; }
+.sparsam .grossknopf.leise { border-bottom-color: #363d50; }
+.sparsam .grossknopf:active { border-bottom-width: calc(var(--u) * 0.3); }
+.sparsam .grossknopf:hover { outline: calc(var(--u) * 0.5) solid #ffe08a; }
+
+/* Eigene Ebene für alles, was im Spiel über dem Bild liegt: Der Fernseher muss dann nur kleine
+   Flächen über das Bild legen, und Verschieben oder Einblenden kostet kein Neuzeichnen. */
+.sparsam #zaehler, .sparsam #herzanzeige, .sparsam #neu, .sparsam #raumecke, .sparsam #hilfe,
+.sparsam #bossbalken, .sparsam #debug, .sparsam #testlink,
+.sparsam #trennlinie, .sparsam .haelftenname, .sparsam .blase, .sparsam .hinweis { will-change: transform, opacity; }
+
+/* Sprechblasen und Hinweise: Ursprung oben links, den Ort setzt anzeige.js per transform */
+.sparsam .blase, .sparsam .hinweis { left: 0; top: 0; }
+/* Das Wippen des Hinweises verschiebt nur die Ebene (bisher margin-top, das ist jedes Bild ein Layout) */
+.sparsam .hinweis { animation-name: wippen-sparsam; }
+@keyframes wippen-sparsam { from { translate: 0 0; } to { translate: 0 calc(var(--u) * -1.2); } }

@@ -1,11 +1,11 @@
 // Renderer: intern fest 1280x720, per CSS auf Vollbild skaliert (siehe AGENTS.md).
-// Mit ?q=high rendert der Laptop in voller Fenstergröße.
+// Mit ?q=high rendert der Laptop in voller Fenstergröße, mit ?q=540 intern 960x540 (Versuch für den Fernseher).
 import * as THREE from 'three';
 
 export const BREITE = 1280;
 export const HOEHE = 720;
 
-export function createRenderer(canvas, { high = false } = {}) {
+export function createRenderer(canvas, { high = false, breite = BREITE, hoehe = HOEHE } = {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: high,
@@ -14,12 +14,12 @@ export function createRenderer(canvas, { high = false } = {}) {
   });
   // Wir setzen den Zähler selbst zurück, damit ?debug=1 beim geteilten Bild beide Durchläufe zusammenzählt.
   renderer.info.autoReset = false;
-  const size = { width: BREITE, height: HOEHE, aspect: BREITE / HOEHE };
+  const size = { width: breite, height: hoehe, aspect: breite / hoehe };
   const listeners = [];
 
-  function setze(breite, hoehe) {
-    size.width = breite;
-    size.height = hoehe;
+  function setze(b, h) {
+    size.width = b;
+    size.height = h;
     renderer.setSize(size.width, size.height, false);
     size.aspect = size.width / size.height;
     for (const fn of listeners) fn(size);
@@ -31,7 +31,7 @@ export function createRenderer(canvas, { high = false } = {}) {
       setze(Math.max(1, canvas.clientWidth), Math.max(1, canvas.clientHeight));
     } else {
       renderer.setPixelRatio(1);
-      setze(BREITE, HOEHE);
+      setze(breite, hoehe);
     }
   }
 
@@ -63,7 +63,7 @@ export function createRenderer(canvas, { high = false } = {}) {
     size,
     zeichne,
     // Interne Auflösung von Hand setzen. Nur für den Messlauf (?mess=1), das CSS skaliert weiter auf Vollbild.
-    setzeAufloesung(breite, hoehe) { setze(Math.max(1, Math.round(breite)), Math.max(1, Math.round(hoehe))); },
+    setzeAufloesung(b, h) { setze(Math.max(1, Math.round(b)), Math.max(1, Math.round(h))); },
     onResize(fn) { listeners.push(fn); fn(size); },
   };
 }

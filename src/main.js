@@ -21,16 +21,20 @@ import { leseStory } from './game/story.js';
 import { createStart } from './game/start.js';
 import { createAussehen } from './game/aussehen.js';
 import { createLobby } from './game/lobby.js';
-import { createAnzeige, createDebug, createSplitAnzeige, zeigeMeldung } from './game/anzeige.js';
+import { createAnzeige, createDebug, createSplitAnzeige, setzeSparsam, zeigeMeldung } from './game/anzeige.js';
 import { createMesslauf } from './game/messlauf.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
-const HIGH = params.get('q') === 'high';
-// Zu zweit teilt sich das Bild, wenn die Figuren weit auseinander sind. ?split=0 schaltet das ab.
 // ?mess=1: Messlauf für das geteilte Bild (game/messlauf.js). Startet zu zweit, ohne Eingabe,
-// ohne die 30er-Grenze, und zeigt nach etwa einer Minute eine Tabelle.
+// ohne die 30er-Grenze, und zeigt nach knapp anderthalb Minuten eine Tabelle.
 const MESS = params.get('mess') === '1';
+const HIGH = params.get('q') === 'high';
+// Zwei Versuche für den Fernseher, beide noch kein Standard (der Messlauf schaltet sie selbst um):
+// ?q=540 rendert intern 960x540 statt 1280x720, ?anzeigen=sparsam nimmt die sparsamen HTML-Anzeigen.
+const KLEIN = params.get('q') === '540' && !MESS;
+const SPARSAM = params.get('anzeigen') === 'sparsam' && !MESS;
+// Zu zweit teilt sich das Bild, wenn die Figuren weit auseinander sind. ?split=0 schaltet das ab.
 const SPLIT = params.get('split') !== '0' || MESS;
 // ?start=ente, ?start=hase oder ?start=2 überspringt Startbildschirm und Figurenwahl.
 const START = params.get('start');
@@ -44,6 +48,7 @@ const LEVEL = /^[a-z0-9-]+$/.test(params.get('level') || '') ? params.get('level
 
 if (HIGH) document.body.classList.add('q-high');
 if (DEBUG) document.body.classList.add('debug-an');
+if (SPARSAM) setzeSparsam(true);
 
 async function ladeText(pfad) {
   const antwort = await fetch(pfad, { cache: 'no-cache' });
@@ -72,7 +77,7 @@ async function start() {
   const story = leseStory(storyText);
 
   const canvas = document.getElementById('spiel');
-  const { renderer, size, onResize, zeichne, setzeAufloesung } = createRenderer(canvas, { high: HIGH });
+  const { renderer, size, onResize, zeichne, setzeAufloesung } = createRenderer(canvas, { high: HIGH, breite: KLEIN ? 960 : undefined, hoehe: KLEIN ? 540 : undefined });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(55, size.aspect, 0.1, 220);
   onResize((s) => { camera.aspect = s.aspect; camera.updateProjectionMatrix(); });

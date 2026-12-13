@@ -52,8 +52,10 @@ Die Ente flattert, wenn man die Sprungtaste in der Luft gedrückt hält.
 - `?tv=1` verhält sich wie auf dem Fernseher (30 Bilder pro Sekunde), `?fps=60` hebt die Grenze dort auf
 - `?start=ente` oder `?start=hase` überspringt Startbildschirm und Figurenwahl und startet allein mit dieser Figur, `?start=2` zu zweit (Spieler 1 die Ente), `?start=lobby` springt direkt in die Figurenwahl
 - `?alles=1` schaltet in der Figurenwahl alle Farben und Accessoires frei (zum Anschauen, wird nicht gespeichert)
-- `?mess=1` startet den Messlauf für das geteilte Bild: rund eine Minute ohne Eingabe, danach steht eine Tabelle
-  auf dem Bildschirm, welche Variante (ohne Gras, halbe Auflösung, ein Bild statt geteilt ...) wie viel Bildzeit spart
+- `?mess=1` startet den Messlauf für das geteilte Bild: knapp anderthalb Minuten ohne Eingabe, danach steht eine Tabelle
+  auf dem Bildschirm, welche Variante (sparsame Anzeigen, 960x540, ein Bild statt geteilt ...) wie viel Bildzeit spart
+- `?anzeigen=sparsam` und `?q=540` sind zwei Versuche für den Fernseher, beide noch kein Standard: sparsame
+  HTML-Anzeigen (ohne Schatten und halbtransparente Flächen, bewegt nur per transform) und 960x540 statt 1280x720
 
 Mehrere lassen sich mit `&` verbinden: `index.html?debug=1&start=hase`.
 

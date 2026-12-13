@@ -57,6 +57,8 @@ rastet auf 33 oder 50 ms ein, deshalb kippt schon eine kleine Mehrlast von 30 au
 - Texturen höchstens 512 px, lieber Vertex-Farben. Alle Assets zusammen unter 20 MB.
 - URL-Parameter: ?debug=1 zeigt FPS und Draw Calls, ?q=high erlaubt volle Auflösung auf dem Laptop.
   ?mess=1 startet den Messlauf für das geteilte Bild (src/game/messlauf.js) und zeigt am Ende eine Tabelle.
+  Zwei Versuche, beide noch kein Standard: ?anzeigen=sparsam (HTML-Anzeigen ohne Schatten und halbtransparente
+  Flächen, bewegt nur per transform, siehe anzeige.js und body.sparsam in anzeige.css) und ?q=540 (intern 960x540).
 
 ## Bedienung am Fernseher (gemessen)
 

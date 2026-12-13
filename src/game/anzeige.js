@@ -2,6 +2,23 @@
 
 const MAX_DRAW_CALLS = 150; // Budget aus AGENTS.md
 
+// ---------- Sparsame Anzeigen ----------
+// Am Fire TV Stick kostet HTML über dem Spielbild Bildzeit (Messlauf vom 13.12.2026: 5,6 ms von 33,4).
+// Sparsam heißt:
+// - Sprechblasen und Hinweise wandern nur per transform (eigene Ebene, kein Layout, kein Neuzeichnen).
+// - Geschrieben wird nur, wenn sich ein Wert wirklich ändert. Steht alles still, fasst kein Bild das DOM an.
+// - Das CSS (body.sparsam am Ende von anzeige.css) verzichtet auf Schatten, Filter und
+//   halbtransparente Flächen und gibt jeder Anzeige eine eigene kleine Ebene.
+// Noch nicht Standard: an mit ?anzeigen=sparsam, der Messlauf (?mess=1) schaltet zum Vergleich um.
+let sparsam = false;
+const beimUmschalten = [];
+export function setzeSparsam(an) {
+  if (!!an === sparsam) return;
+  sparsam = !!an;
+  document.body.classList.toggle('sparsam', sparsam);
+  for (const fn of beimUmschalten) fn();
+}
+
 // ?debug=1: FPS und Draw Calls oben links, zweimal pro Sekunde aktualisiert.
 // Im geteilten Bild sind es die Draw Calls beider Hälften zusammen. Über dem Budget wird die Anzeige rot.
 export function createDebug(el, renderer) {
@@ -28,7 +45,19 @@ export function createDebug(el, renderer) {
 // Geteiltes Bild: helle Trennlinie in der Mitte, oben in jeder Hälfte klein der Name der Figur.
 export function createSplitAnzeige(el) {
   const namen = el.querySelectorAll('.haelftenname');
+  const teile = Array.from(el.children); // Trennlinie und die zwei Namen
   let gezeigt = 0;
+  // Sparsam blendet jedes Teil für sich (jedes hat seine eigene Ebene), sonst alle zusammen über
+  // das Elternelement. Das bräuchte am Fernseher während des Übergangs eine Zwischenfläche.
+  function blende(s) {
+    if (sparsam) for (const t of teile) t.style.opacity = s;
+    else el.style.opacity = s;
+  }
+  beimUmschalten.push(() => {
+    el.style.opacity = '';
+    for (const t of teile) t.style.opacity = '';
+    blende(gezeigt);
+  });
   return {
     // staerke: 0 (ein Bild) bis 1 (ganz geteilt). Linie und Namen blenden damit ein und aus.
     // links, rechts: die Figuren der beiden Hälften (Spieler aus spieler.js) mit Name und Farbe des Skins
@@ -42,7 +71,7 @@ export function createSplitAnzeige(el) {
         namen[1].style.setProperty('--farbe', rechts.farbe);
       }
       gezeigt = s;
-      el.style.opacity = s;
+      blende(s);
       el.hidden = s === 0;
     },
   };
@@ -61,17 +90,52 @@ export function createAnzeige(camera, Vector3) {
   const zaehler = document.getElementById('zaehler');
   const zaehlerText = document.getElementById('zaehlertext');
   const zaehlerPunkte = document.getElementById('zaehlerpunkte');
-  const hinweise = Array.from(document.querySelectorAll('.hinweis')); // einer je Figur
+  // x, y, sichtbar: was zuletzt ins DOM geschrieben wurde (für "nur schreiben, wenn es sich ändert")
+  const merker = () => ({ x: NaN, y: NaN, sichtbar: null });
+  const hinweise = Array.from(document.querySelectorAll('.hinweis')).map((el) => ({ el, ...merker() })); // einer je Figur
   const blasen = Array.from(document.querySelectorAll('.blase')).map((el) => ({
     el, name: el.querySelector('.wer'), text: el.querySelector('.was'), rest: 0, punkt: null, hoehe: 0,
+    wer: null, was: null, farbe: null, ...merker(),
   }));
   const v = new Vector3();
 
-  // Setzt ein Element über einen Punkt der Welt. Liefert false, wenn der Punkt hinter der Kamera liegt.
+  // Größe der Bühne in Pixeln, für die Verschiebung per transform. Nur bei einer neuen Fenstergröße gemessen.
+  const buehne = document.getElementById('buehne');
+  let bw = 0, bh = 0;
+  const messe = () => { bw = buehne.clientWidth; bh = buehne.clientHeight; };
+  window.addEventListener('resize', messe);
+  messe();
+
+  // Beim Umschalten zwischen sparsam und bisher: alte Positionen vergessen. Was gerade zu sehen
+  // ist, verschwindet für ein Bild und kommt beim nächsten update() an der richtigen Stelle wieder.
+  beimUmschalten.push(() => {
+    messe();
+    for (const e of [...hinweise, ...blasen]) {
+      e.x = e.y = NaN;
+      e.sichtbar = false;
+      e.el.hidden = true;
+      e.el.style.left = e.el.style.top = e.el.style.transform = '';
+    }
+  });
+
+  function zeige(e, sichtbar) {
+    if (sparsam && e.sichtbar === sichtbar) return;
+    e.sichtbar = sichtbar;
+    e.el.hidden = !sichtbar;
+  }
+
+  // Die Tafel-Blase ruft sage() in jedem Logikschritt mit demselben Text auf
+  function schreibe(b, feld, el, text) {
+    if (sparsam && b[feld] === text) return;
+    b[feld] = text;
+    el.textContent = text;
+  }
+
+  // Setzt ein Element (e.el) über einen Punkt der Welt. Liefert false, wenn der Punkt hinter der Kamera liegt.
   // teilung: das geteilte Bild aus engine/camera.js, solange es zu sehen ist, sonst null.
   // Geteilt erscheint das Element in der Hälfte der Figur, die dem Punkt am nächsten ist,
   // oder fest in "haelfte" (0 links, 1 rechts), wenn die angegeben ist.
-  function haenge(el, punkt, hoehe, teilung, haelfte) {
+  function haenge(e, punkt, hoehe, teilung, haelfte) {
     let cam = camera, anfang = 0, breite = 100, min = 12, max = 88;
     if (teilung) {
       const h = haelfte === undefined ? teilung.haelfteFuer(punkt) : haelfte, k = teilung.anteil;
@@ -85,8 +149,17 @@ export function createAnzeige(camera, Vector3) {
     if (v.z > 1 || v.z < -1) return false;
     const links = Math.max(min, Math.min(max, anfang + (v.x * 0.5 + 0.5) * breite));
     const oben = Math.max(14, Math.min(92, (-v.y * 0.5 + 0.5) * 100));
-    el.style.left = links.toFixed(2) + '%';
-    el.style.top = oben.toFixed(2) + '%';
+    if (sparsam) {
+      // Ganze Pixel: Steht die Figur still, ändert sich nichts und es wird nichts geschrieben.
+      const x = Math.round((links * bw) / 100), y = Math.round((oben * bh) / 100);
+      if (x !== e.x || y !== e.y) {
+        e.x = x; e.y = y;
+        e.el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-100%)';
+      }
+    } else {
+      e.el.style.left = links.toFixed(2) + '%';
+      e.el.style.top = oben.toFixed(2) + '%';
+    }
     return true;
   }
 
@@ -105,15 +178,18 @@ export function createAnzeige(camera, Vector3) {
       let b = blasen.find((x) => x.rest > 0 && x.punkt === punkt);
       if (!b) b = blasen.reduce((a, x) => (x.rest < a.rest ? x : a), blasen[0]);
       b.punkt = punkt; b.hoehe = hoehe; b.rest = sekunden;
-      b.name.textContent = name;
-      b.name.classList.toggle('farbig', !!farbe);
-      if (farbe) b.name.style.setProperty('--farbe', farbe);
-      b.text.textContent = text;
+      schreibe(b, 'wer', b.name, name);
+      if (!sparsam || b.farbe !== (farbe || '')) {
+        b.farbe = farbe || '';
+        b.name.classList.toggle('farbig', !!farbe);
+        if (farbe) b.name.style.setProperty('--farbe', farbe);
+      }
+      schreibe(b, 'was', b.text, text);
     },
 
     leere() {
-      for (const b of blasen) { b.rest = 0; b.el.hidden = true; }
-      for (const el of hinweise) el.hidden = true;
+      for (const b of blasen) { b.rest = 0; zeige(b, false); }
+      for (const h of hinweise) zeige(h, false);
     },
 
     // Einmal pro Bild. kaefige: je Figur der Käfig, vor dem sie steht (oder null), oder gar nichts.
@@ -123,13 +199,13 @@ export function createAnzeige(camera, Vector3) {
       for (const b of blasen) {
         if (b.rest <= 0) continue;
         b.rest -= dt;
-        b.el.hidden = b.rest <= 0 || !haenge(b.el, b.punkt, b.hoehe, teilung);
+        zeige(b, b.rest > 0 && haenge(b, b.punkt, b.hoehe, teilung));
       }
       for (let i = 0; i < hinweise.length; i++) {
         const k = kaefige ? kaefige[i] : null;
         const doppelt = !!k && i > 0 && k === kaefige[0];
         const haelfte = teilung ? (i === teilung.links ? 0 : 1) : undefined;
-        hinweise[i].hidden = !k || doppelt || !haenge(hinweise[i], k, hinweisHoehe, teilung, haelfte);
+        zeige(hinweise[i], !!k && !doppelt && haenge(hinweise[i], k, hinweisHoehe, teilung, haelfte));
       }
     },
   };

@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { groundHeightAt } from '../engine/collision.js';
 import { figurenMaterial } from './figuren.js';
+import { setzeSparsam } from './anzeige.js';
 
 const ANLAUF = 5000;       // ms am Anfang: Bild teilt sich, Shader werden gebaut, der Browser läuft warm
 const EINSCHWINGEN = 1000; // ms nach jedem Umschalten, zählen nicht mit
@@ -40,6 +41,9 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
   const volleGroesse = { breite: size.width, hoehe: size.height };
   let einzelbild = false;
   let getauscht = [];
+
+  // Drei Viertel der vollen Auflösung, am Fernseher 960x540
+  const kleinName = Math.round(volleGroesse.breite * 0.75) + 'x' + Math.round(volleGroesse.hoehe * 0.75);
 
   const zeige = (namen, an) => {
     for (const name of namen) {
@@ -86,6 +90,18 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
       an() { einzelKamera.aspect = size.aspect; einzelKamera.updateProjectionMatrix(); einzelbild = true; },
       aus() { einzelbild = false; },
     },
+    // Die Versuche nach dem ersten Lauf am Stick (13.12.2026): Pixel und HTML-Anzeigen bremsen
+    { nr: 9, name: 'Anzeigen sparsam', an() { setzeSparsam(true); }, aus() { setzeSparsam(false); } },
+    {
+      nr: 10, name: kleinName,
+      an() { setzeAufloesung(volleGroesse.breite * 0.75, volleGroesse.hoehe * 0.75); },
+      aus() { setzeAufloesung(volleGroesse.breite, volleGroesse.hoehe); },
+    },
+    {
+      nr: 11, name: 'sparsam und ' + kleinName,
+      an() { setzeSparsam(true); setzeAufloesung(volleGroesse.breite * 0.75, volleGroesse.hoehe * 0.75); },
+      aus() { setzeSparsam(false); setzeAufloesung(volleGroesse.breite, volleGroesse.hoehe); },
+    },
     // Zum Schluss noch einmal wie (1): zeigt, wie stark die Messung von selbst schwankt
     { nr: 0, name: 'alles an (Kontrolle)', an() {}, aus() {} },
   ];
@@ -99,9 +115,11 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
   let blicke = null;    // Kamerarichtung je Figur, wird gesetzt, sobald das Bild geteilt ist
   let warGeteilt = true;
   const ergebnisse = [];
+  const ANZAHL = varianten.length - 1; // ohne die Kontrolle
+  const LANGSAM = 40; // ms: länger braucht ein Bild nur, wenn es mehr als zwei Takte eines 60-Hz-Bildschirms kostet
 
   function leereSumme() {
-    summe = { bilder: 0, abstand: 0, laengstes: 0, logik: 0, render: 0, skript: 0, drawCalls: 0, dreiecke: 0 };
+    summe = { bilder: 0, abstand: 0, laengstes: 0, langsam: 0, logik: 0, render: 0, skript: 0, drawCalls: 0, dreiecke: 0 };
   }
 
   function starte(n, jetzt) {
@@ -111,7 +129,7 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
     const v = varianten[n];
     v.an();
     if (fortschritt) {
-      fortschritt.textContent = v.nr ? 'Messlauf ' + v.nr + ' von 8 · ' + v.name : 'Messlauf Kontrolle · alles an';
+      fortschritt.textContent = v.nr ? 'Messlauf ' + v.nr + ' von ' + ANZAHL + ' · ' + v.name : 'Messlauf Kontrolle · alles an';
       fortschritt.hidden = false;
     }
     phase = 'einschwingen';
@@ -170,7 +188,9 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
       tr.append(neu('td', 'name', e === kontrolle ? 'Kontrolle: (1) nochmal' : '(' + e.nr + ') ' + e.name));
       tr.append(neu('td', '', zahl(e.bildzeit)));
       tr.append(neu('td', '', zahl(e.fps)));
-      tr.append(neu('td', '', zahl(e.laengstes)));
+      const laengstes = neu('td', '', zahl(e.laengstes));
+      if (e.langsam > 0) laengstes.append(neu('small', '', ' ' + e.langsam + '×'));
+      tr.append(laengstes);
       tr.append(neu('td', '', zahl(e.logik)));
       tr.append(neu('td', '', zahl(e.render)));
       tr.append(neu('td', '', zahl(e.skript)));
@@ -191,6 +211,7 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
     const zeilen = [
       'Kontrolle = (1) am Ende nochmal gemessen. Sie weicht um ' + zahl(rauschen) + ' ms ab, Gewinne in dieser Größe sind Messrauschen.',
       'Bildzeit minus Skript gesamt = Warten auf Grafikchip und Bildschirm. Skript gesamt = Logik, Animation, Anzeigen und Render.',
+      'Kleine Zahl hinter dem längsten Bild: so viele Bilder der 5 Sekunden brauchten länger als ' + LANGSAM + ' ms.',
     ];
     if (basis.fps > 55) zeilen.push('Dieses Gerät schafft (1) schon mit ' + Math.round(basis.fps) + ' FPS. Schneller als der Bildschirm geht es nicht, hier zählt nur die Skriptzeit.');
     if (!warGeteilt) zeilen.push('Achtung: Das Bild war nicht geteilt (Level zu klein?), die Messung gilt für ein Bild.');
@@ -221,7 +242,7 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
         a.spieler.blick = Math.atan2(-x, -z);
         blicke[i] = Math.atan2(x, z); // Kamera steht hinter der Figur und schaut zur Mitte der Welt
       });
-      if (fortschritt) fortschritt.textContent = 'Messlauf startet, dauert etwa eine Minute';
+      if (fortschritt) fortschritt.textContent = 'Messlauf startet, dauert knapp anderthalb Minuten';
     },
 
     // Als Erstes in before(): bildzeit ist der Zeitstempel aus requestAnimationFrame
@@ -268,6 +289,7 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
         summe.bilder++;
         summe.abstand += abstand;
         if (abstand > summe.laengstes) summe.laengstes = abstand;
+        if (abstand > LANGSAM) summe.langsam++;
         summe.logik += logik;
         summe.render += render;
         summe.skript += skript;
@@ -277,7 +299,7 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
           const n = summe.bilder, v = varianten[nummer];
           ergebnisse.push({
             nr: v.nr, name: v.name, bilder: n,
-            bildzeit: summe.abstand / n, fps: (1000 * n) / summe.abstand, laengstes: summe.laengstes,
+            bildzeit: summe.abstand / n, fps: (1000 * n) / summe.abstand, laengstes: summe.laengstes, langsam: summe.langsam,
             logik: summe.logik / n, render: summe.render / n, skript: summe.skript / n,
             drawCalls: summe.drawCalls, dreiecke: summe.dreiecke,
           });

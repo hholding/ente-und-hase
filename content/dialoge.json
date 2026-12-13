@@ -1,0 +1,19 @@
+{
+  "freunde": {
+    "freund1": "Danke! Endlich wieder frei!",
+    "freund2": "Piep! Ihr seid die Besten!",
+    "freund3": "Puh, das wurde aber auch Zeit.",
+    "freund4": "Hurra! Ich wusste, dass ihr kommt!",
+    "freund5": "Juhu! Lasst uns die anderen holen!"
+  },
+  "ente": [
+    "Quak! Geschafft!",
+    "Weiter, da warten noch mehr!",
+    "Flatter, flatter, hurra!"
+  ],
+  "hase": [
+    "Hopp, hopp, gut gemacht!",
+    "Auf zum nächsten Käfig!",
+    "Das war ein Sprung!"
+  ]
+}

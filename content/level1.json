@@ -1,0 +1,40 @@
+{
+  "name": "Testwelt",
+  "himmel": "#b9c4cf",
+  "boden": { "breite": 60, "tiefe": 60, "farbe": "#8f959c", "karo": true },
+  "start": {
+    "ente": { "x": -1.5, "z": 22 },
+    "hase": { "x": 1.5, "z": 22 }
+  },
+  "plattformen": [
+    { "x": 6, "z": 14, "breite": 4, "tiefe": 4, "hoehe": 0.9, "farbe": "#a9aeb5" },
+    { "x": 11, "z": 9.5, "breite": 5, "tiefe": 5, "hoehe": 1.9, "farbe": "#b3b8bf" },
+    { "x": 16, "z": 4, "breite": 4, "tiefe": 4, "hoehe": 2.9, "dicke": 0.5, "farbe": "#bdc2c8" },
+    { "x": 16, "z": -1.5, "breite": 5, "tiefe": 4, "hoehe": 4, "dicke": 0.5, "farbe": "#c7ccd1" },
+    { "x": 16, "z": -14, "breite": 5, "tiefe": 5, "hoehe": 3, "farbe": "#d9c98a" },
+    { "x": -12, "z": 12, "breite": 5, "tiefe": 5, "hoehe": 2.3, "farbe": "#d7b7bd" },
+    { "form": "rund", "x": -8, "z": -4, "radius": 2.5, "hoehe": 1, "farbe": "#a9aeb5" },
+    { "form": "rund", "x": -13, "z": -8, "radius": 2, "hoehe": 2, "farbe": "#b3b8bf" },
+    { "x": -13, "z": -14.5, "breite": 6, "tiefe": 5, "hoehe": 3, "dicke": 0.5, "farbe": "#bdc2c8" },
+    { "x": 0, "z": 2, "breite": 6, "tiefe": 6, "hoehe": 0.5, "farbe": "#9fa5ac" }
+  ],
+  "kaefige": [
+    { "x": 0, "z": 14, "freund": "freund1" },
+    { "x": 11, "z": 9.5, "freund": "freund2" },
+    { "x": -12, "z": 12, "freund": "freund3" },
+    { "x": 16, "z": -14.5, "freund": "freund4" },
+    { "x": -13.5, "z": -15, "freund": "freund5" }
+  ],
+  "flaechen": [
+    { "x": 0, "z": 18.5, "breite": 2, "tiefe": 5, "farbe": "#a3a9b0" }
+  ],
+  "deko": [
+    { "art": "baum", "x": -22, "z": 20, "groesse": 1.2 },
+    { "art": "baum", "x": 23, "z": 19 },
+    { "art": "busch", "x": -7, "z": 21 },
+    { "art": "stein", "x": 8, "z": 23 },
+    { "art": "blume", "x": -3, "z": 19 },
+    { "art": "blume", "x": 3.5, "z": 17 },
+    { "art": "blume", "x": -4, "z": 16 }
+  ]
+}

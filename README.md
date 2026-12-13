@@ -16,6 +16,28 @@ Im Projektordner `npx serve .` ausführen (oder in VS Code die Erweiterung "Live
 und die angezeigte Adresse im Browser öffnen. Ein Doppelklick auf index.html reicht nicht,
 weil der Browser Module nur über einen Webserver lädt.
 
+## Steuerung
+
+| | Ente (Spieler 1) | Hase (Spieler 2) |
+|---|---|---|
+| Laufen | W A S D | Pfeiltasten |
+| Springen | Leertaste | Enter |
+| Aktion | E | Umschalt |
+| Kamera drehen | Q und R | Komma und Punkt |
+
+Controller (Gamepad): linker Stick läuft, A springt, X oder B ist Aktion, rechter Stick dreht die Kamera.
+Die Ente flattert, wenn man die Sprungtaste in der Luft gedrückt hält.
+
+## Adress-Zusätze zum Testen
+
+- `?debug=1` zeigt FPS und Draw Calls
+- `?q=high` rendert in voller Auflösung (nur Laptop)
+- `?start=ente` oder `?start=hase` startet sofort allein mit dieser Figur, `?start=2` zu zweit
+
+Mehrere lassen sich mit `&` verbinden: `index.html?debug=1&start=hase`.
+
+Wie man Welt, Figuren und Texte ändert, steht in `docs/datenformat.md`.
+
 ## Live
 
 Jeder Push auf `main` geht automatisch auf Vercel live.

@@ -1,0 +1,275 @@
+# Datenformat: So änderst du Welt, Figuren und Texte
+
+Alles, was man im Spiel sieht und liest, steht in vier Dateien im Ordner `content/`.
+Du kannst sie mit jedem Texteditor ändern. Danach die Seite im Browser neu laden, fertig.
+
+| Datei | Inhalt |
+|---|---|
+| `content/level1.json` | Die Welt: Boden, Plattformen, Käfige, Startpunkte, Deko |
+| `content/figuren.json` | Ente, Hase und die fünf Freunde: Namen, Farben, Werte |
+| `content/dialoge.json` | Was die Freunde, die Ente und der Hase sagen |
+| `content/story.md` | Anfangstext und Schlusstext |
+
+## Drei Regeln für JSON-Dateien
+
+1. Text steht in doppelten Anführungszeichen: `"name": "Ente"`. Zahlen stehen ohne: `"tempo": 6`.
+   Kommazahlen schreibt man mit Punkt: `1.5`, nicht `1,5`.
+2. Zwischen zwei Einträgen steht ein Komma, nach dem letzten Eintrag keins.
+3. Jede öffnende Klammer `{` oder `[` braucht ihre schließende `}` oder `]`.
+
+Hat sich ein Tippfehler eingeschlichen, zeigt das Spiel beim Laden eine Meldung mit dem Namen
+der Datei. Dann den letzten Schritt zurücknehmen und noch einmal schauen.
+
+Felder, bei denen "freiwillig" steht, darfst du weglassen.
+
+## Maße, Richtungen, Farben
+
+- Alle Längen sind Meter. Die Ente ist knapp 1 m groß, der Hase mit Ohren etwa 1,60 m.
+- `x` ist links und rechts: kleinere Zahl = weiter links, größere = weiter rechts.
+- `z` ist vorne und hinten: Am Start schaut man in die Welt hinein. Kleinere Zahl = weiter hinten
+  in der Welt, größere Zahl = näher am Start.
+- `hoehe` ist die Höhe über dem Boden. Der Boden liegt auf Höhe 0.
+- Die Mitte der Welt ist `x: 0, z: 0`. Bei einem Boden von 60 x 60 reicht die Welt also
+  von -30 bis 30.
+- Farben sind Hex-Farben wie `"#f2c14e"`. Zum Aussuchen: im Browser nach "Farbwähler" suchen.
+
+Was springen die Figuren? Mit den Werten aus der Beispieldatei:
+
+| | springt so hoch | springt so weit (auf gleiche Höhe) |
+|---|---|---|
+| Ente | 1,6 m | etwa 3,5 m, mit Flattern etwa 8 m |
+| Hase | 2,5 m | etwa 5 m |
+
+Eine Stufe bis 0,3 m laufen beide einfach hoch, ohne zu springen.
+
+---
+
+## content/level1.json
+
+```json
+{
+  "name": "Testwelt",
+  "himmel": "#b9c4cf",
+  "boden": { "breite": 60, "tiefe": 60, "farbe": "#8f959c", "karo": true },
+  "start": {
+    "ente": { "x": -1.5, "z": 22 },
+    "hase": { "x": 1.5, "z": 22 }
+  },
+  "plattformen": [
+    { "x": 6, "z": 14, "breite": 4, "tiefe": 4, "hoehe": 0.9, "farbe": "#a9aeb5" },
+    { "x": 16, "z": 4, "breite": 4, "tiefe": 4, "hoehe": 2.9, "dicke": 0.5 },
+    { "form": "rund", "x": -8, "z": -4, "radius": 2.5, "hoehe": 1 }
+  ],
+  "kaefige": [
+    { "x": 0, "z": 14, "freund": "freund1" }
+  ],
+  "flaechen": [
+    { "x": 0, "z": 18.5, "breite": 2, "tiefe": 5, "farbe": "#a3a9b0" }
+  ],
+  "deko": [
+    { "art": "baum", "x": -22, "z": 20, "groesse": 1.2 }
+  ]
+}
+```
+
+### Allgemein
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Name der Welt, nur für uns zum Lesen | `"Tal"` |
+| `himmel` | Farbe des Himmels und des Dunstes in der Ferne | `"#9ad0e8"` |
+
+### boden
+
+Die große Grundfläche. Wer über den Rand läuft, fällt hinunter und taucht am letzten
+sicheren Standpunkt wieder auf.
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `breite` | Ausdehnung von links nach rechts (x) | `60` |
+| `tiefe` | Ausdehnung von vorne nach hinten (z) | `60` |
+| `farbe` | Farbe der Wiese | `"#8fbf6a"` |
+| `karo` | freiwillig: `true` zeichnet ein leichtes Karomuster (hilft beim Abschätzen von Entfernungen), `false` oder weglassen = einfarbig | `true` |
+
+### start
+
+Wo Ente und Hase am Anfang stehen. Sie schauen in die Welt hinein (Richtung kleineres z).
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `ente` | Startpunkt der Ente mit `x` und `z` | `{ "x": -1.5, "z": 22 }` |
+| `hase` | Startpunkt des Hasen mit `x` und `z` | `{ "x": 1.5, "z": 22 }` |
+
+### plattformen
+
+Eine Liste. Jeder Eintrag in geschweiften Klammern ist ein Block, auf dem man stehen kann.
+Es gibt zwei Formen: Kasten (Standard) und rund.
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `x`, `z` | Mitte der Plattform | `"x": 6, "z": 14` |
+| `hoehe` | Höhe der Oberseite über dem Boden. Dort stehen die Figuren. | `0.9` |
+| `breite` | nur Kasten: Ausdehnung links-rechts (x) | `4` |
+| `tiefe` | nur Kasten: Ausdehnung vorne-hinten (z) | `4` |
+| `form` | freiwillig: `"rund"` macht eine runde Plattform. Weglassen = Kasten | `"rund"` |
+| `radius` | nur rund: halber Durchmesser | `2.5` |
+| `dicke` | freiwillig: Wie dick die Platte ist. Mit `0.5` schwebt sie als dünne Platte in der Luft. Weglassen = der Block reicht bis zum Boden. | `0.5` |
+| `farbe` | freiwillig: Farbe, sonst hellgrau | `"#c9b48a"` |
+
+Faustregeln für faire Sprünge:
+
+- Höhenunterschied bis 1,2 m und Lücke bis 2 m schaffen beide bequem.
+- Nur der Hase: eine Stufe zwischen 1,8 m und 2,4 m, ohne Zwischenstufe in der Nähe.
+- Nur die Ente: eine Lücke von 7 bis 9 m, am besten von einer Plattform, die 1 m höher liegt als
+  das Ziel. Das Ziel muss mindestens 2,8 m hoch liegen, sonst springt der Hase einfach vom Boden hoch.
+- Auf geschlossenen Käfigen kann man stehen (1,8 m hoch). Das kann eine Abkürzung sein.
+
+### kaefige
+
+Eine Liste mit den Käfigen. In jedem sitzt ein Freund.
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `x`, `z` | Wo der Käfig steht. Er stellt sich von selbst auf den Boden oder auf die Plattform, die an dieser Stelle liegt. | `"x": 11, "z": 9.5` |
+| `freund` | Wer drin sitzt. Das Wort muss genau so in `figuren.json` und `dialoge.json` unter `freunde` stehen. | `"freund1"` |
+
+Die Anzeige "Freunde 0 / 5" zählt die Käfige in dieser Liste. Mehr oder weniger als fünf
+gehen auch.
+
+### flaechen (freiwillig)
+
+Flache Farbflächen auf dem Boden oder auf einer Plattform: Wege, Wasser, Beete. Man läuft
+einfach darüber, sie halten nichts auf.
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `x`, `z` | Mitte der Fläche | `"x": 0, "z": 18.5` |
+| `breite`, `tiefe` | Größe der Fläche | `"breite": 2, "tiefe": 5` |
+| `form`, `radius` | freiwillig: `"form": "rund"` mit `radius` macht einen Kreis (Teich) | `"radius": 3` |
+| `farbe` | Farbe | `"#6fb7d6"` |
+
+### deko (freiwillig)
+
+Eine Liste mit Dingen, die die Welt gemütlich machen.
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `art` | `"baum"`, `"busch"`, `"stein"` oder `"blume"` | `"baum"` |
+| `x`, `z` | Wo es steht. Stellt sich von selbst auf Boden oder Plattform. | `"x": -22, "z": 20` |
+| `groesse` | freiwillig: 1 = normal, 2 = doppelt so groß, 0.5 = halb so groß | `1.2` |
+
+Bäume und Steine sind Hindernisse (um Bäume läuft man herum, auf Steine kann man springen).
+Durch Büsche und Blumen läuft man hindurch. Bitte nicht mehr als etwa 200 Deko-Teile,
+damit es auf dem Fire TV Stick flüssig bleibt.
+
+---
+
+## content/figuren.json
+
+```json
+{
+  "ente": {
+    "name": "Ente",
+    "farbe": "#f2c14e",
+    "akzentfarbe": "#e8833a",
+    "tempo": 6,
+    "sprunghoehe": 1.6,
+    "besonderheit": "flattern",
+    "flatterSekunden": 1.5
+  },
+  "hase": {
+    "name": "Hase",
+    "farbe": "#f3ead8",
+    "akzentfarbe": "#f4a7b9",
+    "tempo": 6.5,
+    "sprunghoehe": 1.6,
+    "besonderheit": "hochsprung",
+    "hochsprungProzent": 60
+  },
+  "freunde": {
+    "freund1": { "name": "Freund 1", "farbe": "#b08968", "akzentfarbe": "#f4a7b9", "ohren": "rund", "nase": "schnauze", "groesse": 0.8 }
+  }
+}
+```
+
+### ente und hase
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | So heißt die Figur im Spiel (Startbildschirm, Handy, Sprechblase) | `"Frieda"` |
+| `farbe` | Farbe von Körper und Kopf | `"#f2c14e"` |
+| `akzentfarbe` | Ente: Schnabel und Füße. Hase: Nase und Ohr-Innenseite. | `"#e8833a"` |
+| `tempo` | Laufgeschwindigkeit in Metern pro Sekunde. 6 ist flott, 4 gemütlich. | `6` |
+| `sprunghoehe` | Wie hoch ein normaler Sprung geht, in Metern | `1.6` |
+| `besonderheit` | `"flattern"`, `"hochsprung"` oder `"keine"` | `"flattern"` |
+| `flatterSekunden` | nur bei `flattern`: so lange bremst Sprungtaste-Halten den Fall | `1.5` |
+| `hochsprungProzent` | nur bei `hochsprung`: so viel Prozent höher als `sprunghoehe`. 60 heißt: 1,6 m werden zu 2,56 m. | `60` |
+
+Achtung: Wer `tempo`, `sprunghoehe` oder die Besonderheit ändert, verändert auch, welche
+Plattformen erreichbar sind. Danach die Welt einmal durchlaufen.
+
+### freunde
+
+Die Tiere in den Käfigen. Vorne steht das Kennwort (`"freund1"`), das auch in `level1.json`
+beim Käfig und in `dialoge.json` beim Satz steht. Die Freunde werden aus einfachen Formen
+gebaut, über Ohren, Nase und Farben wird daraus eine Maus, ein Küken, eine Katze und so weiter.
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Name des Freundes, steht über der Sprechblase | `"Mimi"` |
+| `farbe` | Farbe von Körper und Kopf | `"#b08968"` |
+| `akzentfarbe` | Farbe von Nase, Schnabel und Ohr-Innenseite | `"#f4a7b9"` |
+| `ohren` | `"rund"` (Maus, Bär), `"spitz"` (Katze, Fuchs), `"lang"` (Hase, Esel) oder `"keine"` (Küken, Frosch) | `"rund"` |
+| `nase` | `"schnauze"`, `"schnabel"` oder `"keine"` | `"schnauze"` |
+| `groesse` | freiwillig: 1 = so groß wie die Ente, 0.7 = kleiner | `0.8` |
+
+---
+
+## content/dialoge.json
+
+```json
+{
+  "freunde": {
+    "freund1": "Danke! Endlich wieder frei!"
+  },
+  "ente": ["Quak! Geschafft!", "Weiter, da warten noch mehr!", "Flatter, flatter, hurra!"],
+  "hase": ["Hopp, hopp, gut gemacht!", "Auf zum nächsten Käfig!", "Das war ein Sprung!"]
+}
+```
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `freunde` | Ein Satz pro Freund. Er erscheint 3 Sekunden als Sprechblase, wenn der Käfig aufgeht. Vorne steht das Kennwort des Freundes. | `"freund1": "Danke!"` |
+| `ente` | Sätze der Ente in eckigen Klammern. Nach jeder Befreiung sagt die Figur, die den Käfig geöffnet hat, zufällig einen davon. | `["Quak!", "Weiter!"]` |
+| `hase` | Dasselbe für den Hasen | `["Hopp!", "Juhu!"]` |
+
+Sätze kurz halten: bis etwa 60 Zeichen passen gut in die Sprechblase.
+
+---
+
+## content/story.md
+
+Ein normaler Text mit zwei Überschriften. Die Überschriften müssen so heißen, der Text darunter
+ist frei.
+
+```markdown
+## Anfang
+
+Über Nacht sind fünf Freunde verschwunden. ...
+
+## Schluss
+
+Alle fünf Freunde sind wieder frei. ...
+```
+
+| Abschnitt | Wo er erscheint |
+|---|---|
+| `## Anfang` | Auf dem Startbildschirm, bevor es losgeht. Am besten 3 Sätze. |
+| `## Schluss` | In der Schluss-Szene, wenn alle Freunde frei sind. Am besten 3 Sätze. |
+
+---
+
+## Neues Feld gewünscht?
+
+Wenn dir etwas fehlt (zum Beispiel eine neue Deko-Art oder bewegliche Plattformen), sag Lucas
+Bescheid. Neue Felder werden zuerst hier beschrieben und dann eingebaut.

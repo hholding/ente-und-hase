@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Ente und Hase</title>
-<style>
-  html, body { margin: 0; height: 100%; background: #f6ecd2; color: #3b3a30; font-family: system-ui, sans-serif; }
-  main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 3vh; }
-  h1 { font-size: 9vh; margin: 0; }
-  p { font-size: 3.5vh; margin: 0; }
-  a { font-size: 4vh; padding: 2vh 4vw; border-radius: 2vh; background: #6a994e; color: #fff; text-decoration: none; }
-  a:focus { outline: .8vh solid #e76f51; }
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🦆%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/game/anzeige.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
 </head>
 <body>
-<main>
-  <h1>Ente und Hase</h1>
-  <p>Das Spiel entsteht gerade. Hier kommt gleich die erste Welt hin.</p>
-  <a href="test.html" autofocus>Gerätetest starten</a>
-</main>
+<div id="buehne">
+  <canvas id="spiel"></canvas>
+  <div id="debug" hidden></div>
+  <div id="hilfe" hidden></div>
+  <div id="meldung" hidden>Das Spiel lädt…</div>
+  <a id="testlink" href="test.html" tabindex="-1">Gerätetest</a>
+</div>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

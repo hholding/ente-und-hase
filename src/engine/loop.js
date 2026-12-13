@@ -1,0 +1,41 @@
+// Spielschleife: Logik läuft in festen Schritten (60 pro Sekunde), das Rendern ist davon
+// entkoppelt. Auf dem Fire TV Stick (30 Bilder) laufen also zwei Logikschritte pro Bild.
+// before(): einmal pro Bild vor der Logik (Eingabe lesen). step(dt): ein Logikschritt.
+// render(alpha, sekundenSeitLetztemBild): ein Bild zeichnen.
+export function createLoop({ before, step, render, hz = 60, maxSteps = 5 }) {
+  const dt = 1 / hz;
+  let acc = 0;
+  let last = 0;
+  let running = false;
+
+  function frame(now) {
+    if (!running) return;
+    requestAnimationFrame(frame);
+    let elapsed = (now - last) / 1000;
+    last = now;
+    if (elapsed < 0) elapsed = 0;
+    if (elapsed > 0.25) elapsed = 0.25; // Tab war im Hintergrund
+    acc += elapsed;
+    if (before) before();
+    let n = 0;
+    while (acc >= dt && n < maxSteps) {
+      step(dt);
+      acc -= dt;
+      n++;
+    }
+    if (acc >= dt) acc = 0; // Gerät kommt nicht hinterher: Rest verwerfen statt aufstauen
+    // alpha: wie weit wir zwischen dem letzten und dem nächsten Logikschritt sind (0 bis 1)
+    render(acc / dt, elapsed);
+  }
+
+  return {
+    dt,
+    start() {
+      if (running) return;
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(frame);
+    },
+    stop() { running = false; },
+  };
+}

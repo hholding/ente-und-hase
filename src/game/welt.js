@@ -1,0 +1,156 @@
+// Baut die ganze Welt aus content/level1.json: Boden, Plattformen, Flächen, Deko, Licht.
+// Alles Statische landet in EINER Geometrie (ein Draw Call), Deko als InstancedMesh pro Art.
+// Das Datenformat steht in docs/datenformat.md.
+import * as THREE from 'three';
+import { part, merge, toene } from '../engine/geo.js';
+import { addBox, addCylinder, groundHeightAt } from '../engine/collision.js';
+
+export const zahl = (v, standard) => (typeof v === 'number' && isFinite(v) ? v : standard);
+
+const KACHEL = 4; // Kantenlänge des Karomusters auf dem Boden (Meter)
+
+// Formen der Deko. kollision: Radius und Höhe eines runden Hindernisses (bei groesse 1).
+const DEKO = {
+  baum: {
+    bau: () => merge([
+      part(new THREE.CylinderGeometry(0.22, 0.32, 1.7, 6), '#8a5a3b', { pos: [0, 0.85, 0] }),
+      part(new THREE.IcosahedronGeometry(1.3, 0), '#5f9e4c', { pos: [0, 2.6, 0] }),
+      part(new THREE.IcosahedronGeometry(0.9, 0), '#78b35a', { pos: [0.35, 3.5, 0.2] }),
+    ]),
+    kollision: { radius: 0.35, hoehe: 4.2 },
+  },
+  busch: {
+    bau: () => merge([
+      part(new THREE.IcosahedronGeometry(0.6, 0), '#5f9e4c', { pos: [0, 0.42, 0] }),
+      part(new THREE.IcosahedronGeometry(0.45, 0), '#78b35a', { pos: [0.5, 0.32, 0.1] }),
+      part(new THREE.IcosahedronGeometry(0.4, 0), '#6aa852', { pos: [-0.4, 0.28, 0.25] }),
+    ]),
+  },
+  stein: {
+    bau: () => merge([
+      part(new THREE.DodecahedronGeometry(0.6, 0), '#9a9a94', { pos: [0, 0.3, 0], scale: [1.2, 0.7, 1] }),
+    ]),
+    kollision: { radius: 0.55, hoehe: 0.62 },
+  },
+  blume: {
+    bau: () => merge([
+      part(new THREE.CylinderGeometry(0.03, 0.03, 0.4, 4), '#5f9e4c', { pos: [0, 0.2, 0] }),
+      part(new THREE.IcosahedronGeometry(0.13, 0), '#f4a7b9', { pos: [0, 0.45, 0], scale: [1, 0.6, 1] }),
+      part(new THREE.IcosahedronGeometry(0.06, 0), '#f2c14e', { pos: [0, 0.52, 0] }),
+    ]),
+  },
+};
+
+export function baueWelt(level, scene) {
+  const solids = [];
+  const teile = [];
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+
+  // --- Himmel und Licht ---
+  const himmel = new THREE.Color(level.himmel || '#9ad0e8');
+  scene.background = himmel;
+  scene.fog = new THREE.Fog(himmel, 45, 130);
+  scene.add(new THREE.HemisphereLight(0xfff4d6, 0x6f7f63, 1.15));
+  const sonne = new THREE.DirectionalLight(0xffffff, 1.3);
+  sonne.position.set(6, 12, 4);
+  scene.add(sonne);
+
+  // --- Boden ---
+  const boden = level.boden || {};
+  const bw = zahl(boden.breite, 60), bt = zahl(boden.tiefe, 60);
+  const bodenfarbe = boden.farbe || '#8fbf6a';
+  teile.push(part(new THREE.BoxGeometry(bw, 2, bt), toene(bodenfarbe, 0.7), { pos: [0, -1.02, 0] }));
+  const nx = Math.max(1, Math.round(bw / KACHEL)), nz = Math.max(1, Math.round(bt / KACHEL));
+  const oben = part(new THREE.PlaneGeometry(bw, bt, nx, nz), bodenfarbe, { rot: [-Math.PI / 2, 0, 0] });
+  if (boden.karo) {
+    const p = oben.attributes.position.array, c = oben.attributes.color.array;
+    for (let i = 0; i < p.length; i += 9) { // je Dreieck
+      const cx = (p[i] + p[i + 3] + p[i + 6]) / 3, cz = (p[i + 2] + p[i + 5] + p[i + 8]) / 3;
+      const feld = Math.floor((cx + bw / 2) / (bw / nx)) + Math.floor((cz + bt / 2) / (bt / nz));
+      if (feld & 1) for (let k = 0; k < 9; k++) c[i + k] *= 0.9;
+    }
+  }
+  teile.push(oben);
+  addBox(solids, 0, 0, bw, bt, 0, -2);
+
+  // --- Plattformen ---
+  for (const p of level.plattformen || []) {
+    const x = zahl(p.x, 0), z = zahl(p.z, 0);
+    const top = zahl(p.hoehe, 1);
+    const dicke = Math.max(0.1, zahl(p.dicke, top > 0 ? top : 0.5)); // ohne "dicke" bis zum Boden
+    const farbe = p.farbe || '#a8adb5';
+    if (p.form === 'rund') {
+      const r = zahl(p.radius, 2);
+      teile.push(part(new THREE.CylinderGeometry(r, r, dicke, 14), farbe, { pos: [x, top - dicke / 2, z] }));
+      addCylinder(solids, x, z, r, top, top - dicke);
+    } else {
+      const b = zahl(p.breite, 4), t = zahl(p.tiefe, 4);
+      teile.push(part(new THREE.BoxGeometry(b, dicke, t), farbe, { pos: [x, top - dicke / 2, z] }));
+      addBox(solids, x, z, b, t, top, top - dicke);
+    }
+  }
+
+  // Höhe der Oberfläche an einer Stelle. Dinge ohne eigenes "y" stehen automatisch darauf.
+  const begehbar = solids.slice();
+  function hoeheBei(x, z, y) {
+    if (typeof y === 'number') return y;
+    const h = groundHeightAt(begehbar, x, z);
+    return h === -Infinity ? 0 : h;
+  }
+
+  // --- Flächen (nur Farbe, keine Kollision): Wege, Wasser, Beete ---
+  let lage = 0;
+  for (const f of level.flaechen || []) {
+    const x = zahl(f.x, 0), z = zahl(f.z, 0);
+    const y = hoeheBei(x, z, f.y) + 0.02 + (lage++ % 5) * 0.004;
+    const geo = f.form === 'rund'
+      ? new THREE.CircleGeometry(zahl(f.radius, 2), 16)
+      : new THREE.PlaneGeometry(zahl(f.breite, 2), zahl(f.tiefe, 2));
+    teile.push(part(geo, f.farbe || '#c9b48a', { pos: [x, y, z], rot: [-Math.PI / 2, 0, 0] }));
+  }
+
+  const welt = new THREE.Mesh(merge(teile), material);
+  welt.name = 'welt';
+  scene.add(welt);
+
+  // --- Deko ---
+  const jeArt = {};
+  for (const d of level.deko || []) {
+    if (!DEKO[d.art]) { console.warn('Unbekannte Deko-Art in level1.json:', d.art); continue; }
+    (jeArt[d.art] = jeArt[d.art] || []).push(d);
+  }
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sk = new THREE.Vector3();
+  const hoch = new THREE.Vector3(0, 1, 0);
+  for (const art in jeArt) {
+    const liste = jeArt[art];
+    const mesh = new THREE.InstancedMesh(DEKO[art].bau(), material, liste.length);
+    mesh.name = 'deko-' + art;
+    liste.forEach((d, i) => {
+      const x = zahl(d.x, 0), z = zahl(d.z, 0), g = zahl(d.groesse, 1);
+      const y = hoeheBei(x, z, d.y);
+      // Drehung aus der Position abgeleitet: sieht zufällig aus, ist aber bei jedem Start gleich
+      const winkel = zahl(d.drehung, (x * 12.9898 + z * 78.233) % 6.283) ;
+      m.compose(pos.set(x, y, z), q.setFromAxisAngle(hoch, winkel), sk.set(g, g, g));
+      mesh.setMatrixAt(i, m);
+      const k = DEKO[art].kollision;
+      if (k) addCylinder(solids, x, z, k.radius * g, y + k.hoehe * g, y);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    scene.add(mesh);
+  }
+
+  // --- Startpunkte und Käfige ---
+  const start = {};
+  const standard = { ente: { x: -1.5, z: 0 }, hase: { x: 1.5, z: 0 } };
+  for (const art of ['ente', 'hase']) {
+    const s = (level.start && level.start[art]) || standard[art];
+    const x = zahl(s.x, standard[art].x), z = zahl(s.z, 0);
+    start[art] = { x, y: hoeheBei(x, z, s.y), z };
+  }
+  const kaefige = (level.kaefige || []).map((k, i) => {
+    const x = zahl(k.x, 0), z = zahl(k.z, 0);
+    return { nr: i, x, y: hoeheBei(x, z, k.y), z, freund: k.freund };
+  });
+
+  return { solids, start, kaefige, material, fallHoehe: -14 };
+}

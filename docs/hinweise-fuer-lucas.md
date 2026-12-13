@@ -50,6 +50,14 @@ angefasst haben, damit dich nichts überrascht:
 - Liste mit Skins, Accessoires und Freischaltungen steht in docs/figurenwahl.md unter "Michelles Liste".
   Sobald content/aussehen.json existiert, übertrage ich sie dorthin.
 - Offene Frage: Stockente braucht eine dritte Farbe (`kopffarbe`) für den grünen Kopf.
+## Emmi und Hugo etwas liebevoller (13.12., Michelles Wunsch)
+- src/game/figuren.js, nur in baueEnte und baueHase: Augenglanz, rosa Wangen, Augen etwas größer,
+  Emmi mit Federtolle, Hugo mit zwei Zähnchen und Fellbüschel. Alles im selben zusammengefassten
+  Körper, also kein zusätzlicher Draw Call.
+- Dreiecke: Emmi 1.066 auf 1.240, Hugo 1.120 auf 1.318 (unter den 1.500 aus docs/modelle.md).
+  Sorry, dass ich in figuren.js war, obwohl deine Agenten dort arbeiten: Es sind nur neue Zeilen in
+  den beiden merge-Listen plus drei Konstanten oben (GLANZ, WANGE, punkt). Am Stick nicht gemessen.
+- Die 3D-Modelle aus Paketen hat Michelle verworfen (gefielen ihr nicht), assets/ bleibt leer.
 ## Bitte prüfen
 - Dreiecke: etwa 15.000 vorher, etwa 30.000 jetzt (Draw Calls 24 bis 36). Auf dem Laptop
   ohne Fehler, am Fire TV Stick noch nicht gemessen.

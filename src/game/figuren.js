@@ -6,6 +6,9 @@ import { teil as part, kugel } from './bauten.js'; // runde Formen weich schatti
 
 const material = new THREE.MeshToonMaterial({ vertexColors: true });
 const AUGE = '#2b2b2b';
+const GLANZ = '#ffffff', WANGE = '#f7a8a0';
+// kleine Kugel mit wenigen Flächen für Glanzpunkte und Wangen
+const punkt = (r) => new THREE.SphereGeometry(r, 6, 4);
 const ico = kugel;
 
 function rahmen() {
@@ -22,8 +25,16 @@ export function baueEnte(cfg = {}) {
     part(ico(0.34), farbe, { pos: [0, 0.4, -0.04], scale: [1, 0.85, 1.25] }),
     part(ico(0.24), farbe, { pos: [0, 0.8, 0.2] }),
     part(new THREE.ConeGeometry(0.11, 0.24, 5), akzent, { pos: [0, 0.76, 0.48], rot: [Math.PI / 2, 0, 0], scale: [1.2, 1, 0.6] }),
-    part(ico(0.045, 0), AUGE, { pos: [0.12, 0.87, 0.38] }),
-    part(ico(0.045, 0), AUGE, { pos: [-0.12, 0.87, 0.38] }),
+    part(ico(0.052, 0), AUGE, { pos: [0.12, 0.87, 0.38] }),
+    part(ico(0.052, 0), AUGE, { pos: [-0.12, 0.87, 0.38] }),
+    // Augenglanz, Wangen und Federtolle (Michelle, 13.12.): wenige Dreiecke, bleibt ein Draw Call
+    part(punkt(0.017), GLANZ, { pos: [0.135, 0.895, 0.425] }),
+    part(punkt(0.017), GLANZ, { pos: [-0.105, 0.895, 0.425] }),
+    part(punkt(0.06), WANGE, { pos: [0.17, 0.79, 0.34], scale: [0.45, 0.6, 0.9] }),
+    part(punkt(0.06), WANGE, { pos: [-0.17, 0.79, 0.34], scale: [0.45, 0.6, 0.9] }),
+    part(new THREE.ConeGeometry(0.05, 0.2, 5), toene(farbe, 0.9), { pos: [0, 1.09, 0.17], rot: [-0.45, 0, 0] }),
+    part(new THREE.ConeGeometry(0.04, 0.15, 5), toene(farbe, 0.9), { pos: [0.045, 1.06, 0.14], rot: [-0.45, 0, -0.5] }),
+    part(new THREE.ConeGeometry(0.04, 0.15, 5), toene(farbe, 0.9), { pos: [-0.045, 1.06, 0.14], rot: [-0.45, 0, 0.5] }),
     part(new THREE.BoxGeometry(0.16, 0.06, 0.26), akzent, { pos: [0.14, 0.03, 0.08] }),
     part(new THREE.BoxGeometry(0.16, 0.06, 0.26), akzent, { pos: [-0.14, 0.03, 0.08] }),
     part(new THREE.ConeGeometry(0.12, 0.26, 4), farbe, { pos: [0, 0.52, -0.46], rot: [-0.9, 0, 0] }),
@@ -48,8 +59,18 @@ export function baueHase(cfg = {}) {
     part(ico(0.3), farbe, { pos: [0, 0.4, 0], scale: [1, 1.15, 0.95] }),
     part(ico(0.25), farbe, { pos: [0, 0.88, 0.08] }),
     part(ico(0.05, 0), akzent, { pos: [0, 0.86, 0.33] }),
-    part(ico(0.045, 0), AUGE, { pos: [0.11, 0.95, 0.27] }),
-    part(ico(0.045, 0), AUGE, { pos: [-0.11, 0.95, 0.27] }),
+    part(ico(0.05, 0), AUGE, { pos: [0.11, 0.95, 0.27] }),
+    part(ico(0.05, 0), AUGE, { pos: [-0.11, 0.95, 0.27] }),
+    // Augenglanz, Wangen, Zähnchen und Fellbüschel (Michelle, 13.12.)
+    part(punkt(0.016), GLANZ, { pos: [0.125, 0.975, 0.313] }),
+    part(punkt(0.016), GLANZ, { pos: [-0.095, 0.975, 0.313] }),
+    part(punkt(0.05), WANGE, { pos: [0.17, 0.85, 0.24], scale: [0.5, 0.65, 0.9] }),
+    part(punkt(0.05), WANGE, { pos: [-0.17, 0.85, 0.24], scale: [0.5, 0.65, 0.9] }),
+    part(new THREE.BoxGeometry(0.035, 0.045, 0.02), '#ffffff', { pos: [0.019, 0.79, 0.315] }),
+    part(new THREE.BoxGeometry(0.035, 0.045, 0.02), '#ffffff', { pos: [-0.019, 0.79, 0.315] }),
+    part(new THREE.ConeGeometry(0.045, 0.12, 5), toene(farbe, 0.95), { pos: [0, 1.15, 0.15], rot: [0.3, 0, 0] }),
+    part(new THREE.ConeGeometry(0.035, 0.1, 5), toene(farbe, 0.95), { pos: [0.04, 1.13, 0.17], rot: [0.3, 0, -0.5] }),
+    part(new THREE.ConeGeometry(0.035, 0.1, 5), toene(farbe, 0.95), { pos: [-0.04, 1.13, 0.17], rot: [0.3, 0, 0.5] }),
     part(new THREE.BoxGeometry(0.15, 0.08, 0.3), farbe, { pos: [0.14, 0.04, 0.1] }),
     part(new THREE.BoxGeometry(0.15, 0.08, 0.3), farbe, { pos: [-0.14, 0.04, 0.1] }),
     part(ico(0.11, 0), '#ffffff', { pos: [0, 0.34, -0.31] }),

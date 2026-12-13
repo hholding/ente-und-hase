@@ -10,6 +10,13 @@ Couple-Projekt von Michelle und Lucas, Start 13.12.2026.
 Regeln für uns und unsere Coding-Agenten stehen in `AGENTS.md`.
 Die Spielidee steht in `docs/spielidee.md`.
 
+## Zwei Versionen
+
+- **TV-Version** (dieser Ordner): für den Fire TV Stick, Handy als Controller. Adresse: ente-und-hase.vercel.app
+- **Laptop-Version** (Ordner `laptop/`): detaillierter, für den Browser am Laptop. Adresse: ente-und-hase.vercel.app/laptop/. Vorerst nur der Mühlenhof. Auftrag: `docs/prompt-laptop.md`.
+
+Beide teilen sich die Geschichte, aber keinen Code. Mehr dazu in `AGENTS.md` unter "Zwei Versionen".
+
 ## Lokal starten
 
 Im Projektordner `npx serve .` ausführen (oder in VS Code die Erweiterung "Live Server" nutzen)

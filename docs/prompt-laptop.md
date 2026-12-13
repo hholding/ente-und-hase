@@ -14,10 +14,13 @@ Bau eine zweite Version von "Ente und Hase" für den Laptop. Sie läuft im Brows
 dem Fire TV Stick laufen und darf deutlich detaillierter und grafisch anspruchsvoller sein als die
 TV-Version. Geschichte, Figuren, Namen und Sätze bleiben dieselben.
 
-**Umfang: nur der Mühlenhof (das erste Level, in der Konzeptmappe der Prolog), dafür vollständig.**
-Das Sonnenblumenfeld mit dem Kikeriki-Kaiser, alle weiteren Welten und Bosse kommen an einem
-anderen Abend. Fang sie nicht an, auch nicht "schon mal vorbereitend". Ideen dafür sammelst du in
-laptop/SPAETER.md.
+**Umfang (von Lucas bestätigt am 13.12.): erst das erste Level, der Mühlenhof (in der Konzeptmappe der
+Prolog), dazu der Boss, der Kikeriki-Kaiser. Beides vollständig, in dieser Reihenfolge.**
+Vorbild für den Boss ist die TV-Version (src/game/boss.js, content/boss1.json): Arena, drei Treffer,
+Schlussbild. Wie in der TV-Version führt nach dem Mühlenhof ein Knopf "Zum Kikeriki-Kaiser" in die
+Arena, und von dort "Zurück: Mühlenhof" wieder zurück. Das Sonnenblumenfeld und alle weiteren Welten
+und Bosse kommen an einem anderen Abend. Fang sie nicht an, auch nicht "schon mal vorbereitend".
+Ideen dafür sammelst du in laptop/SPAETER.md.
 
 ## Wo du arbeitest
 
@@ -56,7 +59,8 @@ Ente, Hugo ein cremefarbener Hase. Kein Realismus, nichts Gruseliges.
 
 ## Budget
 
-- 60 Bilder pro Sekunde bei 1920x1080 auf Michelles und auf Lucas' Laptop. `?debug=1` zeigt FPS,
+- 60 Bilder pro Sekunde bei 1920x1080 auf Michelles und auf Lucas' Laptop. Stand 13.12.: der Rundblick
+  über den Hof (rund 600.000 Dreiecke, 82 Draw Calls) läuft auf Lucas' Laptop mit 110 FPS. `?debug=1` zeigt FPS,
   Draw Calls und Dreiecke. Fällt es auf einem der beiden unter 50, wird abgespeckt.
 - `?q=low` ist der Notschalter: ohne Schatten und ohne Post-Processing.
 - Laden: Der Mühlenhof steht im WLAN nach höchstens 10 Sekunden, mit Ladebalken.
@@ -83,7 +87,9 @@ Ente, Hugo ein cremefarbener Hase. Kein Realismus, nichts Gruseliges.
 6. Schluss-Szene mit Rotpelz, die Sonnenblume leuchtet, dann "Nochmal spielen".
 7. Musik und Sounds: Sprung, Landen, Flattern, Käfig auf, Jubel, Herz, Treffer.
 8. Von Anfang bis Ende durchspielbar, solo und zu zweit, ohne Fehler in der Konsole, mit 60 FPS.
-9. laptop/README.md: wie man startet, Steuerung, was noch fehlt.
+9. Boss Kikeriki-Kaiser: Knopf "Zum Kikeriki-Kaiser" nach dem Mühlenhof, Arena, drei Treffer,
+   Schlussbild, "Zurück: Mühlenhof". Dieselben Figuren wie im Mühlenhof.
+10. laptop/README.md: wie man startet, Steuerung, was noch fehlt.
 
 ## Arbeitsweise
 

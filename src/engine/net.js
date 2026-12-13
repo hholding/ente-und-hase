@@ -1,6 +1,6 @@
 // Netz: Das Spiel (Fernseher) öffnet mit PeerJS einen Raum mit vier Buchstaben.
-// Handys verbinden sich über pad.html?room=XXXX und schicken 30-mal pro Sekunde ihren
-// Eingabezustand über einen WebRTC-Datenkanal. Erstes Handy = Platz 0 (Spieler 1), zweites = Platz 1
+// Handys verbinden sich über pad.html?room=XXXX und schicken 30-mal pro Sekunde und sofort bei
+// jedem Knopfdruck ihren Eingabezustand über einen WebRTC-Datenkanal. Erstes Handy = Platz 0 (Spieler 1), zweites = Platz 1
 // (Spieler 2). Welche Figur ein Platz spielt, entscheidet die Figurenwahl (src/game/lobby.js).
 //
 // Der Datenkanal ist ungeordnet und ohne Wiederholung (schnell, aber ein Paket kann fehlen). Darum
@@ -10,7 +10,10 @@
 //   { t: 'hallo', id, wahl }              nach dem Verbinden, wiederholt bis der erste "stand" kommt.
 //                                         id bleibt beim Neuverbinden gleich. wahl = letzte Figurenwahl
 //                                         dieses Handys als Vorschlag: { figur, look }
-//   [nr, moveX, moveY, knoepfe, camX]     Eingabe, knoepfe: Bit 1 = Springen, Bit 2 = Aktion
+//   [nr, moveX, moveY, knoepfe, camX, spruenge, aktionen]
+//                                         Eingabe, knoepfe: Bit 1 = Springen, Bit 2 = Aktion. spruenge und
+//                                         aktionen zählen jeden neuen Druck (0 bis 999, dann von vorn): Ändert
+//                                         sich die Zahl, gab es einen Druck, auch wenn sein Paket verloren ging.
 //   { t: 'wahl', n, ansicht, figur, look, bereit }
 //                                         Wunsch in der Figurenwahl: welche Figur das Handy ansieht,
 //                                         welche es nimmt (null = freigeben), look = { ente: { skin, acc },
@@ -42,6 +45,7 @@ function begrenze(v) {
 export function createHost(input) {
   const neuerPlatz = () => ({
     conn: null, id: null, nr: -1, zuletzt: 0, aktiv: false, s: 0, neu: false,
+    spruenge: -1, aktionen: -1, // letzte Druckzähler dieses Handys, -1 = noch keiner gesehen
     zustand: { moveX: 0, moveY: 0, jump: false, action: false, camX: 0 },
   });
   const host = {
@@ -121,6 +125,7 @@ export function createHost(input) {
     merkeGeraete();
     p.s = 0;
     p.nr = -1;
+    p.spruenge = -1; p.aktionen = -1;
     p.zuletzt = jetzt;
     p.aktiv = true;
     const z = p.zustand;
@@ -142,8 +147,21 @@ export function createHost(input) {
         const z = p.zustand;
         z.moveX = begrenze(d[1]);
         z.moveY = begrenze(d[2]);
-        z.jump = !!(d[3] & 1);
-        z.action = !!(d[3] & 2);
+        const jump = !!(d[3] & 1), action = !!(d[3] & 2);
+        const platz = host.plaetze.indexOf(p);
+        if (d.length >= 7) {
+          // Jeder neue Druck zählt beim Handy hoch: So kommt er an, auch wenn das Paket mit dem
+          // gedrückten Knopf fehlt oder Drücken und Loslassen zwischen zwei Bildern liegen.
+          const spruenge = +d[5] || 0, aktionen = +d[6] || 0;
+          if (p.spruenge >= 0 && spruenge !== p.spruenge) input.druck(platz, 'jump');
+          if (p.aktionen >= 0 && aktionen !== p.aktionen) input.druck(platz, 'action');
+          p.spruenge = spruenge; p.aktionen = aktionen;
+        } else { // älteres pad.html ohne Zähler (noch im Zwischenspeicher des Handys)
+          if (jump && !z.jump) input.druck(platz, 'jump');
+          if (action && !z.action) input.druck(platz, 'action');
+        }
+        z.jump = jump;
+        z.action = action;
         z.camX = begrenze(d[4]);
         p.zuletzt = performance.now();
       } else if (d && d.t === 'hallo') {

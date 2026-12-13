@@ -269,7 +269,12 @@
     zeigeStick(0, 0);
   }
 
+  // Zählt jeden neuen Druck auf Springen und Aktion. Die Zahlen stehen in jedem Paket: So bemerkt das
+  // Spiel einen Druck auch dann, wenn ein Paket verloren geht (der Datenkanal wiederholt nichts).
+  var druecke = { jump: 0, action: 0 };
+
   function werteKnoepfeAus() {
+    var geaendert = false;
     for (var name in knoepfe) {
       var rect = knoepfe[name].getBoundingClientRect();
       var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2, r = rect.width / 2 * 1.2;
@@ -278,10 +283,15 @@
         var f = finger[id];
         if ((f.x - cx) * (f.x - cx) + (f.y - cy) * (f.y - cy) <= r * r) { an = true; break; }
       }
-      if (an && !zustand[name]) vibriere();
+      if (an !== zustand[name]) geaendert = true;
+      if (an && !zustand[name]) {
+        vibriere();
+        if (name in druecke) druecke[name] = (druecke[name] + 1) % 1000;
+      }
       zustand[name] = an;
       knoepfe[name].classList.toggle('an', an);
     }
+    if (geaendert) sendeZustand(); // sofort, nicht erst beim nächsten Takt
   }
 
   function runter(id, x, y) {
@@ -706,15 +716,17 @@
     else if (stand.g < wunschNr) sendeWahl();
   }, 300);
 
-  // 30-mal pro Sekunde den Zustand schicken
-  setInterval(function () {
+  // Den Zustand schicken: 30-mal pro Sekunde und sofort, wenn sich ein Knopf ändert
+  function sendeZustand() {
     if (!conn || !conn.open) return;
     var bits = (zustand.jump ? 1 : 0) | (zustand.action ? 2 : 0);
     var camX = (zustand.camR ? 1 : 0) - (zustand.camL ? 1 : 0);
     try {
-      conn.send([nr++, Math.round(zustand.moveX * 100) / 100, Math.round(zustand.moveY * 100) / 100, bits, camX]);
+      conn.send([nr++, Math.round(zustand.moveX * 100) / 100, Math.round(zustand.moveY * 100) / 100, bits, camX,
+        druecke.jump, druecke.action]);
     } catch (e) {}
-  }, 33);
+  }
+  setInterval(sendeZustand, 33);
 
   // Wachhund: Das Spiel schickt jede Sekunde ein Ping. Bleibt es aus, neu verbinden.
   setInterval(function () {

@@ -109,6 +109,10 @@ Quellen dafür, alle gleichzeitig möglich:
 2. Tastatur (Spieler 1: WASD + Leertaste + E, Spieler 2: Pfeiltasten + Enter + Umschalt)
 3. Gamepad API (falls ein Controller erkannt wird)
 
+Dazu merkt sich die Eingabe jeden neuen Druck auf Springen und Aktion schon beim Ereignis (jumpDruck,
+actionDruck) und gibt ihn an genau einen Logikschritt weiter. So geht kein kurzer Druck zwischen zwei
+Bildern verloren. Das Handy zählt seine Drücke in jedem Paket mit, weil der Datenkanal Pakete verlieren darf.
+
 ## Kamera
 
 Der Code dazu steht in src/engine/camera.js.

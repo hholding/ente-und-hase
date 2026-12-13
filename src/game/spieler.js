@@ -191,7 +191,8 @@ export class Spieler {
     this.blickVersatz = this.blickVersatz > nach ? this.blickVersatz - nach : this.blickVersatz < -nach ? this.blickVersatz + nach : 0;
 
     // --- Springen mit Coyote-Time und Sprungpuffer ---
-    const gedrueckt = inp.jump && !this.warSprungtaste;
+    // jumpDruck: der Druck wurde schon beim Tastenereignis gemerkt (input.js), auch wenn er zwischen zwei Bildern lag
+    const gedrueckt = !!inp.jumpDruck || (inp.jump && !this.warSprungtaste);
     this.warSprungtaste = inp.jump;
     this.puffer = gedrueckt ? SPRUNGPUFFER : this.puffer - dt;
     this.coyote = b.grounded ? COYOTE : this.coyote - dt;
@@ -269,7 +270,7 @@ export class Spieler {
       this.ereignisse.push('zurueck');
     }
 
-    this.aktionGedrueckt = inp.action && !this.warAktion;
+    this.aktionGedrueckt = !!inp.actionDruck || (inp.action && !this.warAktion);
     this.warAktion = inp.action;
   }
 

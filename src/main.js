@@ -443,6 +443,7 @@ async function start() {
     before(bildzeit) {
       if (mess) mess.bildAnfang(bildzeit);
       const jetzt = performance.now();
+      const imMenue = zustand !== 'spiel';
       input.update();
       host.update(jetzt);
       if (zustand === 'start') {
@@ -460,8 +461,8 @@ async function start() {
           endFokus = (endFokus + stick + endKnoepfe.length) % endKnoepfe.length;
           zeigeFokus();
         }
-        if (offen && a.jump && !warSprung) endKnoepfe[endFokus].click();
-        else if (offen && a.action && !warAktion) wechsleFiguren();
+        if (offen && (a.jumpDruck || (a.jump && !warSprung))) endKnoepfe[endFokus].click();
+        else if (offen && (a.actionDruck || (a.action && !warAktion))) wechsleFiguren();
         warStick = stick !== 0;
         warSprung = a.jump;
         warAktion = a.action;
@@ -470,6 +471,9 @@ async function start() {
         wartetBis = 0;
         document.getElementById('meldung').hidden = true;
       }
+      // Menüs lesen die Eingabe einmal pro Bild: Die gemerkten Drücke sind damit verbraucht,
+      // auch der, der das Spiel gerade gestartet hat.
+      if (imMenue) input.verbraucht();
     },
     step(dt) {
       if (zustand === 'spiel' && !wartetBis) {
@@ -505,6 +509,7 @@ async function start() {
         freunde.step(dt, []);
         gegner.step(dt, []);
       }
+      input.verbraucht(); // gemerkte Drücke gelten für genau einen Logikschritt
     },
     render(alpha, dt) {
       if (mess) mess.nachLogik();

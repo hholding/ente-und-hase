@@ -75,7 +75,7 @@ export function createStart({ anfangstext, host, input, istTv, onStart }) {
       const seite = e.moveX > 0.5 ? 1 : e.moveX < -0.5 ? -1 : Math.abs(e.moveX) < 0.3 ? 0 : warSeite;
       if (seite !== 0 && seite !== warSeite) waehle(wahl + seite);
       warSeite = seite;
-      if (e.jump && !warSprung) los();
+      if (e.jumpDruck || (e.jump && !warSprung)) los();
       warSprung = e.jump;
     },
     // Handys und Gamepads kommen und gehen: ab und zu neu anzeigen

@@ -431,7 +431,7 @@ export function createLobby({ el, figuren, aussehen, host, input, scene, camera,
       const sx = e.moveX > 0.5 ? 1 : e.moveX < -0.5 ? -1 : Math.abs(e.moveX) < 0.3 ? 0 : warX;
       const sy = e.moveY > 0.5 ? 1 : e.moveY < -0.5 ? -1 : Math.abs(e.moveY) < 0.3 ? 0 : warY;
       const dx = sx !== warX ? sx : 0, dy = sy !== warY ? sy : 0;
-      const ja = e.jump && !warJa, zur = e.action && !warZur;
+      const ja = e.jumpDruck || (e.jump && !warJa), zur = e.actionDruck || (e.action && !warZur);
       warX = sx; warY = sy; warJa = e.jump; warZur = e.action;
       const t = amPult();
       if (zur) zurueck();

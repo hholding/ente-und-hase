@@ -29,9 +29,10 @@ Stand 13.12.2026. Antwort auf die vier Fragen von Michelles Calzifer. Wer davon 
 ## Budget pro Figuren-Modell
 
 - Datei unter 500 KB, ohne Draco, Texturen höchstens 512 Pixel
-- höchstens 5.000 Dreiecke, höchstens 4 Materialien (jedes kostet einen Draw Call), höchstens 30 Knochen
-- Grund: Zu zweit im geteilten Bild sind es schon rund 72.000 Dreiecke (gemessen 13.12.), der
-  Stick ist damit noch nicht gemessen.
+- höchstens 1.500 Dreiecke (die einfachen Figuren haben rund 1.100), höchstens 4 Materialien (jedes kostet einen Draw Call), höchstens 30 Knochen
+- Grund: Am Fire TV Stick gemessen (13.12., zu zweit, geteiltes Bild): 22 Bilder pro Sekunde bei
+  33 Draw Calls und 54.890 Dreiecken. Das Ziel sind 30. Solange das nicht erreicht ist, kommt
+  nichts dazu, was mehr kostet als die jetzigen Figuren. Die Ursache wird gerade gemessen.
 
 ## Teil Michelle
 

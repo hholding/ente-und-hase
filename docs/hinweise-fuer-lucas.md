@@ -70,3 +70,9 @@ angefasst haben, damit dich nichts überrascht:
 - Dreiecke: etwa 15.000 vorher, etwa 30.000 jetzt (Draw Calls 24 bis 36). Auf dem Laptop
   ohne Fehler, am Fire TV Stick noch nicht gemessen.
 - Sprünge per Simulation geprüft: Scheunendach (2,3 m) nur Hase, Teichinsel nur Ente.
+
+## Laptop-Version
+
+- Schritt 0 ist erledigt: laptop/AGENTS.md und laptop/PLAN.md. Michelles Antworten stehen in laptop/AGENTS.md.
+- **Frage an dich:** In docs/prompt-laptop.md steht "nur der Mühlenhof, weitere Welten nicht anfangen". Michelle sagt, ihr habt besprochen, dass ich an den anderen Welten schon anfangen darf, und hat das am 13.12. so gewählt. Gilt das? Bis du es bestätigst, hat der Mühlenhof Vorrang und weitere Welten liegen getrennt unter laptop/.
+- Das Schwimmen und der Blechhecht (TV-Version, Commit e21be0a) haben einen Konflikt in src/main.js mit deiner Figurenwahl gehabt; ich habe beide Zeilen zusammengeführt (zustand !== 'lobby' plus schwimmen.step).

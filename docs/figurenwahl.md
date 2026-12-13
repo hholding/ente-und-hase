@@ -45,7 +45,48 @@ Bis dahin die Liste schon in dieser Datei unter "Michelles Liste" sammeln.
 
 ### Michelles Liste
 
-[OFFEN]
+Stand 13.12.2026, Entwurf von Calzifer auf Basis von Lucas' Vorschlag. Michelle kann alles ändern.
+Die Accessoires sind schon gebaut: src/game/accessoires.js (je ein Mesh, Ursprung = Ankerpunkt).
+
+**Skins** (nur Farben, `farbe` und `akzentfarbe` wie in figuren.json)
+
+| Kennung | Name | Figur | farbe | akzentfarbe | Freischalten |
+|---|---|---|---|---|---|
+| sonnengelb | Sonnengelb | Emmi | #f2c14e | #e8833a | von Anfang an |
+| schneeweiss | Schneeweiß | Emmi | #f4f1ea | #f2a541 | von Anfang an |
+| stockente | Stockente | Emmi | #8a7a66 | #e8a33a | alle 5 Freunde befreit |
+| creme | Creme | Hugo | #f3ead8 | #f4a7b9 | von Anfang an |
+| grau | Grau | Hugo | #b9b4ad | #f4a7b9 | von Anfang an |
+| schokobraun | Schokobraun | Hugo | #7a5236 | #e9b8a0 | alle 5 Freunde befreit |
+
+Offen für Lucas: Die Stockente braucht für den grünen Kopf eine dritte Farbe (`kopffarbe`: #2e6b3a).
+Geht das nicht, bleibt sie graubraun ohne grünen Kopf.
+
+**Accessoires** (für beide Figuren)
+
+| Kennung | Name | Sitz | Farben | Freischalten |
+|---|---|---|---|---|
+| strohhut | Strohhut | kopf | Stroh #e6c36a, Band #d64541 | von Anfang an |
+| schleife | Schleife | kopf | Rosa #e85d8a | von Anfang an |
+| halstuch | Rotes Halstuch | hals | Rot #d64541, weiße Punkte | von Anfang an |
+| zylinder | Zylinder | kopf | Schwarz #2b2b2b, Band #8e3b46 | Bruno (Hund) |
+| sonnenbrille | Sonnenbrille | kopf (sitzt vor den Augen) | #1f2a36 | Mila (Katze, die Coole) |
+| krone | Krone | kopf | Gold #f2c94c, bunte Steine | Quentin (Frosch, Froschkönig) |
+| blumenkranz | Blumenkranz | kopf | Grün #5f9e4a, Blüten rosa, weiß, gelb, lila | Tilda (Schildkröte) |
+| rucksack | Rucksack | ruecken | Grün #4f8a5b, Nuss obendrauf | Flitz (Eichhörnchen) |
+
+Freund-Kennungen wie in content/figuren.json: freund1 Bruno, freund2 Mila, freund3 Quentin,
+freund4 Tilda, freund5 Flitz.
+
+**Ankerpunkte der einfachen Figuren** (Meter ab den Füßen, vorne +z), gemessen in der Vorschau:
+
+| | kopf | hals | ruecken |
+|---|---|---|---|
+| Emmi | [0, 0.99, 0.2] | [0, 0.6, 0.12] | [0, 0.5, -0.38] |
+| Hugo | [0, 1.06, 0.08] | [0, 0.66, 0.06] | [0, 0.45, -0.27] |
+
+Der Kopfpunkt liegt etwas im Kopf, damit Hutkrempen auf dem runden Kopf aufliegen. Steht auch als
+`ANKER_EINFACH` in accessoires.js. Hugos Ohren gehen durch die Hüte durch, das ist gewollt.
 
 ## Teil Lucas: Technik
 

@@ -40,6 +40,16 @@ angefasst haben, damit dich nichts überrascht:
 - src/game/gegner.js: baueBlechhuhn wird exportiert (der Kaiser ist ein dreifach großes Blechhuhn).
 - anzeige.css: #bossbalken unten in der Mitte, #hilfe rückt darüber.
 - Getestet: ganzer Kampf mit 3 Treffern bis zum Schlussbild, keine Fehler in der Konsole.
+## Accessoires (Teil Michelle aus docs/figurenwahl.md)
+- Neu: src/game/accessoires.js mit allen 8 Accessoires aus Michelles Liste. `baueAccessoire(kennung)`
+  liefert ein Mesh (figurenMaterial, ein Draw Call, Geometrie wird geteilt), Ursprung = Ankerpunkt.
+  `ACCESSOIRES[kennung].sitz` sagt kopf, hals oder ruecken. `ANKER_EINFACH` hat gemessene Ankerpunkte
+  für die einfachen Figuren.
+- figuren.js und modelle.js habe ich wie gewünscht nicht angefasst. Das Einhängen an die Anker ist
+  dein Paket B.
+- Liste mit Skins, Accessoires und Freischaltungen steht in docs/figurenwahl.md unter "Michelles Liste".
+  Sobald content/aussehen.json existiert, übertrage ich sie dorthin.
+- Offene Frage: Stockente braucht eine dritte Farbe (`kopffarbe`) für den grünen Kopf.
 ## Bitte prüfen
 - Dreiecke: etwa 15.000 vorher, etwa 30.000 jetzt (Draw Calls 24 bis 36). Auf dem Laptop
   ohne Fehler, am Fire TV Stick noch nicht gemessen.

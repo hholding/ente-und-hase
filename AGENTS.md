@@ -76,6 +76,11 @@ Fernseher Standard. Für 30 stabile Bilder zählt die Zahl der Bilder über 40 m
   Knöpfe UND vom Handy-Controller aus bedienbar sein. Nichts darf eine Tastatur voraussetzen.
 - Gespielt wird am Fernseher mit dem Handy als Controller. WebRTC-Datenkanal und die
   PeerJS-Vermittlung funktionieren auf dem Stick (getestet).
+- Die öffentliche PeerJS-Vermittlung (0.peerjs.com) sperrt ein ganzes Netz für eine Weile aus (Fehler 429),
+  wenn von dort zu viele Verbindungen in kurzer Zeit kommen (erlebt am 13.12.2026 beim Testen mit mehreren
+  simulierten Handys). Deshalb: Handy-Seite und Spiel bauen keine neue Leitung zur Vermittlung auf, solange
+  die alte steht, und warten nach Fehlern jedes Mal doppelt so lange (pad.html, src/engine/net.js).
+  Automatische Tests mit Handys nicht in Serie gegen den öffentlichen Dienst laufen lassen.
 - Das Fenster ist in Silk nur 1920x980 groß (Adressleiste). Wichtige Anzeigen nicht an den
   äußersten Rand setzen, 5 % Abstand halten.
 - Tasten der Fernbedienung gibt es erst in der eigenen TV-App (docs/prompt-tv-app.md).

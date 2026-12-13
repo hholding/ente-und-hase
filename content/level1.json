@@ -1,5 +1,6 @@
 {
   "name": "Mühlenhof",
+  "weiter": { "level": "boss1", "knopf": "Zum Kikeriki-Kaiser" },
   "himmel": "#9ad0e8",
   "boden": { "breite": 60, "tiefe": 60, "farbe": "#8fbf6a", "karo": false },
   "wasser": { "x": 0, "z": -48, "breite": 70, "tiefe": 36, "y": -0.5, "luft": 3 },

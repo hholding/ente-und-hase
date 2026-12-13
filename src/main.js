@@ -46,6 +46,19 @@ const SPARSAM = params.get('anzeigen') === 'sparsam' || (TV && params.get('anzei
 // ?level=boss1 lädt content/boss1.json statt content/level1.json (zum Beispiel die Boss-Arena)
 const LEVEL = /^[a-z0-9-]+$/.test(params.get('level') || '') ? params.get('level') : 'level1';
 
+// Wechsel in ein anderes Level (Knopf in der Schluss-Szene, zum Beispiel "Zum Kikeriki-Kaiser"):
+// Ein Level wird beim Laden der Seite gebaut. Darum lädt die Seite mit ?level=... neu und nimmt in
+// dieser Übergabe mit, wer welche Figur mit welchem Aussehen spielt (sessionStorage, nur dieser Tab).
+const UEBERGABE = 'entehase-weiter';
+function leseUebergabe() {
+  let u = null;
+  try {
+    u = JSON.parse(sessionStorage.getItem(UEBERGABE) || 'null');
+    sessionStorage.removeItem(UEBERGABE);
+  } catch (e) { /* privates Fenster: dann eben mit Startbildschirm */ }
+  return u && u.level === LEVEL && Date.now() - u.zeit < 60000 && Array.isArray(u.zuordnung) ? u : null;
+}
+
 if (HIGH) document.body.classList.add('q-high');
 if (DEBUG) document.body.classList.add('debug-an');
 if (SPARSAM) setzeSparsam(true);
@@ -75,6 +88,7 @@ async function start() {
     ladeJson('content/aussehen.json').catch((fehler) => { if (/Tippfehler/.test(fehler.message)) throw fehler; return {}; }),
   ]);
   const story = leseStory(storyText);
+  const uebergabe = leseUebergabe();
 
   const canvas = document.getElementById('spiel');
   const { renderer, size, onResize, zeichne, setzeAufloesung } = createRenderer(canvas, { high: HIGH, breite: KLEIN ? TV_BREITE : BREITE, hoehe: KLEIN ? TV_HOEHE : HOEHE });
@@ -145,6 +159,28 @@ async function start() {
   }
   document.getElementById('nochmal').addEventListener('click', (e) => { e.currentTarget.blur(); nochmal(); });
   document.getElementById('wechseln').addEventListener('click', (e) => { e.currentTarget.blur(); wechsleFiguren(); });
+  // Nächstes Level: "weiter": { "level": "boss1", "knopf": "Zum Kikeriki-Kaiser" } in der Level-Datei.
+  // Wer so in ein Level gekommen ist, bekommt dort einen Knopf zurück.
+  const gueltig = (name) => typeof name === 'string' && /^[a-z0-9-]+$/.test(name) && name !== LEVEL;
+  const weiterEl = document.getElementById('weiter');
+  const zurueckEl = document.getElementById('zurueckLevel');
+  const weiter = level.weiter && gueltig(level.weiter.level) ? level.weiter : null;
+  const zurueckNach = uebergabe && gueltig(uebergabe.von) && !(weiter && weiter.level === uebergabe.von) ? uebergabe.von : null;
+  if (weiter) {
+    weiterEl.textContent = weiter.knopf || 'Weiter';
+    weiterEl.hidden = false;
+    weiterEl.addEventListener('click', () => wechsleLevel(weiter.level, weiterEl.textContent));
+  }
+  if (zurueckNach) {
+    zurueckEl.textContent = 'Zurück: ' + (uebergabe.vonName || zurueckNach);
+    zurueckEl.hidden = false;
+    zurueckEl.addEventListener('click', () => wechsleLevel(zurueckNach, zurueckEl.textContent));
+  }
+  ende.classList.toggle('mehr', !!(weiter || zurueckNach));
+  // Mit Stick und Springen bedienbar: Der Stick wandert durch die Knöpfe, Springen drückt den gewählten.
+  const endKnoepfe = Array.from(ende.querySelectorAll('button')).filter((b) => !b.hidden);
+  let endFokus = 0, warStick = true, endeSeit = 0, wechselt = false;
+  function zeigeFokus() { endKnoepfe.forEach((b, i) => b.classList.toggle('fokus', i === endFokus)); }
   const neuEl = document.getElementById('neu');
   let neuRest = 0; // so lange steht die Meldung "Neu in der Figurenwahl" noch (Sekunden)
 
@@ -246,6 +282,7 @@ async function start() {
       setTimeout(() => hilfe.classList.add('weg'), 10000);
     }
     zustand = 'spiel';
+    host.reservierung = 20000; // im Spiel behält jedes Handy seinen Platz, auch wenn es kurz weg ist
     host.standGeaendert();
     audio.musikAn();
     if (window.__spiel) window.__spiel.aktive = aktive;
@@ -254,6 +291,7 @@ async function start() {
   // Alles wegräumen, was nur im Spiel zu sehen ist (für Startbildschirm und Figurenwahl)
   function raeumeAuf() {
     aktive = [];
+    host.reservierung = 0; // in der Figurenwahl rückt ein wartendes Handy sofort nach
     if (window.__spiel) window.__spiel.aktive = aktive;
     for (const s of alle) { s.zuruecksetzen(); s.modell.wurzel.visible = true; s.dabei = true; }
     kameraPunkte = alle.map((s) => s.modell.wurzel.position);
@@ -327,7 +365,9 @@ async function start() {
   function zeigeEnde() {
     if (boss) boss.zeigeBalken(false);
     zustand = 'ende';
-    warSprung = true; warAktion = true;
+    warSprung = true; warAktion = true; warStick = true;
+    endFokus = 0; endeSeit = performance.now();
+    zeigeFokus();
     host.standGeaendert();
     hilfe.hidden = true;
     ende.hidden = false;
@@ -343,8 +383,46 @@ async function start() {
     if (zustand === 'ende') zeigeLobby(zuordnung.length === 2 ? 2 : 1);
   }
 
+  // In ein anderes Level wechseln: Die Seite lädt neu (siehe UEBERGABE oben), der Raumcode bleibt,
+  // die Handys verbinden sich von selbst wieder und bekommen ihren Platz zurück (net.js).
+  function wechsleLevel(ziel, text) {
+    if (zustand !== 'ende' || wechselt) return;
+    wechselt = true;
+    try {
+      sessionStorage.setItem(UEBERGABE, JSON.stringify({
+        level: ziel, von: LEVEL, vonName: level.name || '', zuordnung,
+        handys: [0, 1].map((i) => host.verbunden(i)), zeit: Date.now(),
+      }));
+    } catch (e) { /* ohne Speicher beginnt das Level mit dem Startbildschirm */ }
+    zeigeMeldung((text || 'Weiter') + ' …');
+    const p = new URLSearchParams(location.search);
+    if (ziel === 'level1') p.delete('level'); else p.set('level', ziel);
+    p.delete('start');
+    const zusatz = p.toString();
+    location.href = location.pathname + (zusatz ? '?' + zusatz : '');
+  }
+
+  // Nach einem Levelwechsel: dieselben Figuren mit demselben Aussehen, ohne Startbildschirm und Figurenwahl.
+  // Waren Handys dabei, wartet das Spiel kurz, bis sie wieder verbunden sind (wartetBis).
+  let wartetBis = 0, erwartet = [];
+  function starteNachUebergabe() {
+    const z = uebergabe.zuordnung
+      .filter((e) => e && (e.platz === 0 || e.platz === 1) && figur[e.figur])
+      .slice(0, 2)
+      .map((e) => ({ platz: e.platz, figur: e.figur, look: aussehen.pruefe(e.figur, e.look) }));
+    if (!z.length || (z.length === 2 && (z[0].figur === z[1].figur || z[0].platz === z[1].platz))) return false;
+    lobby.uebernimm(z, uebergabe.handys);
+    starteSpiel(z);
+    erwartet = [0, 1].filter((i) => uebergabe.handys && uebergabe.handys[i]);
+    if (erwartet.length) {
+      wartetBis = performance.now() + 10000;
+      zeigeMeldung('Gleich geht es weiter.\nDie Handys verbinden sich wieder …');
+    }
+    return true;
+  }
+
   const debug = DEBUG ? createDebug(document.getElementById('debug'), renderer) : null;
-  if (DEBUG) window.__spiel = { groundHeightAt, audio, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, leben, tafeln, boss, renderer, scene, debug, starteSpiel, zeigeStart, zeigeLobby, lobby, aussehen, zustand: () => zustand };
+  if (DEBUG) window.__spiel = { groundHeightAt, audio, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, leben, tafeln, boss, renderer, scene, debug, starteSpiel, zeigeStart, zeigeLobby, zeigeEnde, wartet: () => wartetBis > 0, lobby, aussehen, zustand: () => zustand };
 
   const mess = MESS ? createMesslauf({
     scene, camera, renderer, zeichne, size, setzeAufloesung, teilung, level, welt, sparsam: SPARSAM,
@@ -367,14 +445,28 @@ async function start() {
       } else if (zustand === 'lobby') {
         lobby.update(jetzt);
       } else if (zustand === 'ende') {
-        if (input.all.jump && !warSprung) nochmal();
-        else if (input.all.action && !warAktion) wechsleFiguren();
-        warSprung = input.all.jump;
-        warAktion = input.all.action;
+        // Stick (oder Pfeiltasten) wandert durch die Knöpfe, Springen drückt den gewählten.
+        // Die erste Sekunde zählt noch nichts, damit niemand den Schluss versehentlich wegdrückt.
+        const a = input.all;
+        const stick = Math.abs(a.moveX) > 0.5 ? Math.sign(a.moveX) : Math.abs(a.moveY) > 0.5 ? -Math.sign(a.moveY) : 0;
+        const offen = jetzt - endeSeit > 1000;
+        if (stick && !warStick) {
+          endFokus = (endFokus + stick + endKnoepfe.length) % endKnoepfe.length;
+          zeigeFokus();
+        }
+        if (offen && a.jump && !warSprung) endKnoepfe[endFokus].click();
+        else if (offen && a.action && !warAktion) wechsleFiguren();
+        warStick = stick !== 0;
+        warSprung = a.jump;
+        warAktion = a.action;
+      }
+      if (wartetBis && (jetzt > wartetBis || erwartet.every((i) => host.verbunden(i)))) {
+        wartetBis = 0;
+        document.getElementById('meldung').hidden = true;
       }
     },
     step(dt) {
-      if (zustand === 'spiel') {
+      if (zustand === 'spiel' && !wartetBis) {
         // Jede Figur läuft nach der Kamera, die sie gerade zeigt (geteilt: nach ihrer eigenen).
         const eigene = zuZweit();
         for (let i = 0; i < aktive.length; i++) {
@@ -455,6 +547,8 @@ async function start() {
     starteSpiel(standardZuordnung('2'));
     hilfe.hidden = true; // die Tastaturhilfe gibt es am Fernseher nicht, sie würde die Messung verändern
     mess.stelleAuf(aktive);
+  } else if (uebergabe && starteNachUebergabe()) {
+    // läuft schon: dieselben Figuren wie im Level davor
   } else if (START === 'ente' || START === 'hase' || START === '2') starteSpiel(standardZuordnung(START));
   else if (START === 'lobby') zeigeLobby(1);
   else zeigeStart();

@@ -52,13 +52,26 @@ export function createHost(input) {
     onHallo: null,   // (platz, wahl, neuesGeraet): ein Handy hat sich gemeldet
     onWahl: null,    // (platz, nachricht): Wunsch aus der Figurenwahl
     standFuer: null, // (platz) => Objekt, das als "stand" an dieses Handy geht
+    // So lange (ms) bleibt ein Platz für sein Handy frei, wenn es verstummt oder die Verbindung abbricht.
+    // Im Spiel setzt main.js das hoch, damit ein drittes, wartendes Handy niemandem die Figur wegnimmt.
+    reservierung: 0,
   };
   let peer = null;
   let versuche = 0;
+  let pause = 0, erholeTimer = null, geplantUm = 0; // Wartezeit nach Fehlern der Vermittlung, wächst
   let letzterStand = 0;
 
   try { host.code = sessionStorage.getItem('entehase-raum') || ''; } catch (e) { /* privat */ }
   if (!/^[A-Z]{4}$/.test(host.code)) host.code = neuerCode();
+  // Welches Handy auf welchem Platz war, übersteht ein Neuladen der Seite (zum Beispiel den Wechsel
+  // in ein anderes Level): Jedes Handy bekommt beim Wiederverbinden seinen alten Platz.
+  try {
+    const ids = JSON.parse(sessionStorage.getItem('entehase-geraete') || '[]');
+    host.plaetze.forEach((p, i) => { if (typeof ids[i] === 'string') p.id = ids[i]; });
+  } catch (e) { /* egal */ }
+  function merkeGeraete() {
+    try { sessionStorage.setItem('entehase-geraete', JSON.stringify(host.plaetze.map((p) => p.id))); } catch (e) { /* egal */ }
+  }
 
   function melde() { if (host.onChange) host.onChange(host); }
   function merkeCode() { try { sessionStorage.setItem('entehase-raum', host.code); } catch (e) { /* egal */ } }
@@ -88,9 +101,13 @@ export function createHost(input) {
   function weiseZu(conn, id, wahl) {
     const schon = host.plaetze.findIndex((p) => p.conn === conn);
     if (schon >= 0) { sendeStand(schon); return; } // wiederholtes "hallo": nur noch einmal antworten
+    const jetzt = performance.now();
+    // gehört der Platz noch einem anderen Handy, das gerade erst weg ist? (nur wenn reservierung > 0)
+    const reserviert = (p) => !!p.id && jetzt - p.zuletzt < host.reservierung;
     let i = host.plaetze.findIndex((p) => p.id === id); // bekanntes Handy bekommt seinen Platz zurück
-    if (i < 0) i = host.plaetze.findIndex((p) => !p.conn);
-    if (i < 0) i = host.plaetze.findIndex((p) => !p.aktiv); // Handy ist verstummt: Platz neu vergeben
+    if (i < 0) i = host.plaetze.findIndex((p) => !p.conn && !p.id);
+    if (i < 0) i = host.plaetze.findIndex((p) => !p.conn && !reserviert(p));
+    if (i < 0) i = host.plaetze.findIndex((p) => !p.aktiv && !reserviert(p)); // Handy ist verstummt: Platz neu vergeben
     if (i < 0) {
       try { conn.send({ t: 'voll' }); } catch (e) { /* egal */ }
       setTimeout(() => { try { conn.close(); } catch (e) { /* egal */ } }, 500);
@@ -101,9 +118,10 @@ export function createHost(input) {
     const neuesGeraet = p.id !== id;
     p.conn = conn;
     p.id = id;
+    merkeGeraete();
     p.s = 0;
     p.nr = -1;
-    p.zuletzt = performance.now();
+    p.zuletzt = jetzt;
     p.aktiv = true;
     const z = p.zustand;
     z.moveX = 0; z.moveY = 0; z.camX = 0; z.jump = false; z.action = false;
@@ -145,25 +163,42 @@ export function createHost(input) {
     if (!window.Peer) { host.status = 'fehler'; melde(); return; }
     const meiner = new window.Peer(PEER_PRAEFIX + host.code, { debug: 0 });
     peer = meiner;
-    meiner.on('open', () => { versuche = 0; merkeCode(); host.status = 'bereit'; melde(); });
+    meiner.on('open', () => { versuche = 0; pause = 0; merkeCode(); host.status = 'bereit'; melde(); });
     meiner.on('connection', nimmAn);
     meiner.on('disconnected', () => {
       if (meiner !== peer || meiner.destroyed) return;
       host.status = 'getrennt'; melde();
-      setTimeout(() => { if (meiner === peer && !meiner.destroyed && meiner.disconnected) meiner.reconnect(); }, 2000);
+      erhole(meiner);
     });
     meiner.on('error', (fehler) => {
       if (meiner !== peer) return;
       if (fehler && fehler.type === 'peer-unavailable') return; // betrifft nur Handys
       if (fehler && fehler.type === 'unavailable-id') {
-        // Raum belegt: nach dem Neuladen kurz derselbe (unser alter), sonst ein neuer Code
+        // Raum belegt: nach dem Neuladen kurz derselbe (unser alter), sonst ein neuer Code.
+        // Die Vermittlung antwortet ja, darum hier ohne wachsende Wartezeit.
         if (++versuche > 2) { host.code = neuerCode(); versuche = 0; }
+        erhole(meiner, 1500);
+        return;
       }
-      // PeerJS gibt nach Fehlern beim ersten Verbinden auf: dann von vorne beginnen
-      setTimeout(() => {
-        if (meiner === peer && meiner.destroyed) { host.status = 'startet'; melde(); oeffne(); }
-      }, 1500);
+      erhole(meiner);
     });
+  }
+
+  // Nach einem Fehler der Vermittlung wieder verbinden. Mit jedem Fehlschlag wartet das Spiel doppelt so
+  // lange (2 s, 4 s ... höchstens 60 s): Wer im Sekundentakt weiter anklopft, wird von PeerJS nur
+  // länger ausgesperrt (Fehler 429), und dann kommen auch die Handys nicht mehr rein.
+  function erhole(meiner, fest) {
+    const jetzt = performance.now();
+    if (fest) pause = fest;
+    else if (jetzt - geplantUm > 500) pause = pause ? Math.min(pause * 2, 60000) : 2000; // "error" und "disconnected" kommen oft zusammen
+    geplantUm = jetzt;
+    clearTimeout(erholeTimer);
+    erholeTimer = setTimeout(() => {
+      if (meiner !== peer) return;
+      // PeerJS gibt nach Fehlern beim ersten Verbinden auf (destroyed): dann von vorne beginnen
+      if (meiner.destroyed) { host.status = 'startet'; melde(); oeffne(); }
+      else if (meiner.disconnected) meiner.reconnect();
+    }, pause);
   }
 
   // Einmal pro Bild aufrufen: stumme Handys anhalten, den Stand schicken.

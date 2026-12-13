@@ -360,8 +360,25 @@ export function createLobby({ el, figuren, aussehen, host, input, scene, camera,
 
     // Ein Handy ist gekommen oder gegangen
     geraeteGeaendert() {
+      // Im laufenden Spiel bleibt alles, wie es gewählt wurde: Ein Handy, das kurz weg war, hat danach
+      // in der Figurenwahl noch seine Figur. Neu geordnet wird erst, wenn die Figurenwahl wieder aufgeht.
+      if (!offen) return;
       ordne();
       geaendert();
+    },
+
+    // Nach einem Levelwechsel (main.js lädt die Seite neu): Die Wahl aus dem Level davor gilt weiter,
+    // damit in der Figurenwahl jeder noch seine Figur hat. handys[platz]: dort saß ein Handy,
+    // es verbindet sich gleich wieder.
+    uebernimm(zuordnung, handys) {
+      for (const z of zuordnung) {
+        const t = tn[z.platz];
+        Object.assign(t, neu(z.platz));
+        t.art = handys && handys[z.platz] ? 'handy' : 'lokal';
+        t.figur = z.figur;
+        t.ansicht = z.figur;
+        t.look[z.figur] = Object.assign({}, z.look);
+      }
     },
 
     // Ein Handy meldet sich an. wahl: seine letzte Figurenwahl als Vorschlag.

@@ -356,7 +356,7 @@
   }
 
   // ---------- Verbindung ----------
-  var peer = null, conn = null, nr = 0, zuletztGehoert = 0, wiederTimer = null, rolle = null, voll = false;
+  var peer = null, conn = null, nr = 0, zuletztGehoert = 0, wiederTimer = null, rolle = null, voll = false, versuche = 0, leitungen = 0, pause = 0;
   var statusText = 'Verbinde…';
 
   function zeige(klasse, text) {
@@ -387,6 +387,7 @@
   var MERKER = 'entehase-wahl';
   var inhalt = null;     // { figuren, skins: { ente: [], hase: [] }, accs: [] }
   var stand = null;      // letzter Stand vom Fernseher
+  var gemeldet = false;  // hat der Fernseher auf dieser Verbindung schon geantwortet?
   var standNr = 0;
   var wunsch = { ansicht: 'ente', figur: null, look: { ente: {}, hase: {} }, bereit: false };
   var wunschNr = 0;      // zählt bei jeder Änderung hoch, der Fernseher bestätigt mit stand.g
@@ -496,7 +497,7 @@
       if (imSpiel) merke();
     }
     if (imSpiel) return;
-    var da = !!(conn && conn.open && stand);
+    var da = !!(conn && conn.open && stand && gemeldet);
     el('lstatus').textContent = da ? 'Spieler ' + stand.nr + ' · Raum ' + raum : statusText;
     if (!da || !inhalt) {
       el('lwartetext').textContent = !da ? statusText : 'Lade die Figuren…';
@@ -546,7 +547,7 @@
   }
   // Jede Änderung in der Figurenwahl läuft hier durch
   function aendere(fn) {
-    if (!stand || !inhalt) return;
+    if (!stand || !gemeldet || !inhalt) return;
     hinweis = '';
     fn();
     wunschNr++;
@@ -598,6 +599,7 @@
     if (stand && d.s < standNr && standNr - d.s < 1000) return; // älter als der letzte (der Kanal ist ungeordnet)
     standNr = d.s;
     stand = d;
+    gemeldet = true;
     if (d.g >= wunschNr) {
       // Der Fernseher hat alle Wünsche gesehen: Was er sagt, gilt (auch wenn eine Figur schon weg war)
       if (wunsch.figur && !d.figur && !d.bereit && d.vergeben && d.vergeben[wunsch.figur] >= 0) hinweis = '';
@@ -619,48 +621,79 @@
     if (!raum) return;
     if (!window.Peer) { zeige('getrennt', 'Kein Internet? Seite neu laden.'); return; }
     if (conn) { try { conn.close(); } catch (e) {} conn = null; }
-    if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+    // Wartet das Handy auf einen freien Platz, bleibt der Hinweis stehen, während es wieder anklopft
+    if (!voll) zeige('', 'Verbinde mit Raum ' + raum + '…');
     voll = false;
-    zeige('', 'Verbinde mit Raum ' + raum + '…');
 
+    // Die Leitung zur Vermittlung (PeerJS) bleibt, solange sie steht, und wird für jeden neuen Versuch
+    // wieder benutzt. Jede neue Leitung ist eine Anfrage bei PeerJS, und zu viele in kurzer Zeit
+    // sperrt der Dienst für das ganze WLAN (Fehler 429), dann kommt auch der Fernseher nicht mehr rein.
+    if (peer && peer.open && !peer.destroyed && !peer.disconnected) { klopfeAn(peer); return; }
+    if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
     var meiner = new Peer({ debug: 0 });
+    leitungen++;
     peer = meiner;
-    meiner.on('open', function () {
-      if (meiner !== peer) return;
-      var c = meiner.connect(PRAEFIX + raum, { reliable: false, serialization: 'json' });
-      conn = c;
-      c.on('open', function () {
-        if (c !== conn) return;
-        zuletztGehoert = Date.now();
-        // neue Verbindung: Der Fernseher sagt, was gilt. "hallo" wird wiederholt, bis sein Stand da ist.
-        stand = null; standNr = 0; wunschNr = 0;
-        sendeHallo();
-        zeigeRolle();
-      });
-      c.on('data', function (d) {
-        if (c !== conn || !d) return;
-        zuletztGehoert = Date.now();
-        if (d.t === 'stand') nimmStand(d);
-        else if (d.t === 'voll') { voll = true; zeige('getrennt', 'Es spielen schon zwei Handys mit.'); }
-      });
-      c.on('close', function () {
-        if (c !== conn) return;
-        conn = null;
-        if (!voll) zeige('getrennt', 'Verbindung weg. Verbinde neu…');
-        spaeterNeu(voll ? 5000 : 1000);
-      });
-      c.on('error', function () { if (c === conn) { conn = null; spaeterNeu(1500); } });
-    });
+    meiner.on('open', function () { pause = 0; klopfeAn(meiner); });
     meiner.on('error', function (fehler) {
       if (meiner !== peer) return;
-      if (fehler && fehler.type === 'peer-unavailable') zeige('getrennt', 'Raum ' + raum + ' nicht gefunden. Läuft das Spiel?');
-      else zeige('getrennt', 'Keine Verbindung. Versuche es wieder…');
-      spaeterNeu(2500);
+      if (fehler && fehler.type === 'peer-unavailable') {
+        // Die Vermittlung antwortet, aber das Spiel ist (noch) nicht da: über dieselbe Leitung wieder
+        // anklopfen, erst zügig, dann seltener, damit ein vergessenes Handy nicht endlos anklopft
+        zeige('getrennt', 'Raum ' + raum + ' nicht gefunden. Läuft das Spiel?');
+        versuche++;
+        spaeterNeu(versuche < 6 ? 2500 : versuche < 20 ? 6000 : 15000);
+      } else {
+        vermittlungWeg(meiner);
+      }
     });
     meiner.on('disconnected', function () {
       // Vermittlung weg: solange der Datenkanal steht, ist das egal
-      if (meiner === peer && !(conn && conn.open)) spaeterNeu(2000);
+      if (!(conn && conn.open)) vermittlungWeg(meiner);
     });
+  }
+
+  // Die Vermittlung ist nicht erreichbar oder weist uns ab: neu versuchen, aber mit jedem Fehlschlag
+  // doppelt so lange warten (2 s, 4 s ... höchstens 60 s). Wer im Sekundentakt weiter anklopft,
+  // wird von PeerJS nur länger ausgesperrt.
+  function vermittlungWeg(meiner) {
+    if (meiner !== peer || meiner.schonGemeldet) return;
+    meiner.schonGemeldet = true;
+    pause = pause ? Math.min(pause * 2, 60000) : 2000;
+    zeige('getrennt', 'Keine Verbindung. Neuer Versuch in ' + Math.round(pause / 1000) + ' s…');
+    spaeterNeu(pause);
+  }
+
+  // Beim Spiel anklopfen (über die bestehende Leitung zur Vermittlung)
+  function klopfeAn(meiner) {
+    if (meiner !== peer) return;
+    var c = meiner.connect(PRAEFIX + raum, { reliable: false, serialization: 'json' });
+    conn = c;
+    c.on('open', function () {
+      if (c !== conn) return;
+      zuletztGehoert = Date.now();
+      // neue Verbindung: Der Fernseher sagt, was gilt. "hallo" wird wiederholt, bis sein Stand da ist.
+      // Der alte Stand bleibt so lange stehen: Mitten im Spiel springt das Handy dann nicht kurz in
+      // die Figurenwahl (das würde Querformat und Vollbild lösen).
+      gemeldet = false; standNr = 0; wunschNr = 0;
+      sendeHallo();
+      zeigeRolle();
+    });
+    c.on('data', function (d) {
+      if (c !== conn || !d) return;
+      zuletztGehoert = Date.now();
+      versuche = 0;
+      if (d.t === 'stand') nimmStand(d);
+      else if (d.t === 'voll') { voll = true; stand = null; zeige('getrennt', 'Es spielen schon zwei Handys mit. Wird ein Platz frei, bist du dabei.'); }
+    });
+    c.on('close', function () {
+      if (c !== conn) return;
+      conn = null;
+      if (!voll) zeige('getrennt', 'Verbindung weg. Verbinde neu…');
+      spaeterNeu(voll ? 5000 : 1000);
+    });
+    c.on('error', function () { if (c === conn) { conn = null; spaeterNeu(1500); } });
+    // Kommt gar keine Antwort (das Spiel lädt gerade neu), nach ein paar Sekunden noch einmal anklopfen
+    setTimeout(function () { if (c === conn && !c.open) verbinde(); }, 8000);
   }
 
   function sendeHallo() {
@@ -669,7 +702,7 @@
   // Der Datenkanal wiederholt nichts von selbst: "hallo" und offene Wünsche schicken wir, bis sie ankommen
   setInterval(function () {
     if (!conn || !conn.open) return;
-    if (!stand) sendeHallo();
+    if (!gemeldet || !stand) sendeHallo();
     else if (stand.g < wunschNr) sendeWahl();
   }, 300);
 
@@ -709,7 +742,7 @@
 
   // Nur fürs Testen am Laptop
   window.__pad = {
-    zustand: zustand, wahl: wahl, wunsch: wunsch,
+    zustand: zustand, wahl: wahl, wunsch: wunsch, verbinde: verbinde, leitungen: function () { return leitungen; },
     status: function () { return statusEl.textContent; },
     rolle: function () { return rolle; },
     stand: function () { return stand; },

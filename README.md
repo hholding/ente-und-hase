@@ -36,6 +36,10 @@ Wer welche Figur spielt, entscheidet die Figurenwahl vor dem Spiel: Jeder sucht 
 Farbe und ein Accessoire aus und drückt "Bereit". Zu zweit gibt es jede Figur nur einmal. Am Laptop geht das
 mit Pfeiltasten und Enter oder mit der Maus (zurück mit E).
 
+Sind alle Freunde frei, steht im Schlussbild der Knopf "Zum Kikeriki-Kaiser": Er startet die Boss-Arena mit
+denselben Figuren, Farben und Accessoires. Die Knöpfe dort gehen mit der Maus oder mit dem Controller
+(Stick wählt aus, Springen bestätigt). Die Handys verbinden sich beim Wechsel von selbst wieder.
+
 Handy als Controller: Auf dem Startbildschirm den QR-Code scannen (oder `pad.html` öffnen und die vier
 Buchstaben des Raums eingeben). Das erste Handy ist Spieler 1, das zweite Spieler 2. Die Figur wählt man auf
 dem Handy (hochkant), zum Spielen hält man es quer:

@@ -7,6 +7,12 @@
 <title>Ente und Hase</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🦆%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="src/game/anzeige.css">
+<style>
+  /* Schluss-Szene: der Knopf, den Stick und Springen gerade meinen */
+  #ende .grossknopf.fokus { outline: calc(var(--u) * 0.7) solid #f2a541; outline-offset: calc(var(--u) * 0.6); }
+  #ende #weiter { font-size: calc(var(--u) * 5.4); background: #e76f51; box-shadow: 0 calc(var(--u) * 0.8) 0 #9c4028; }
+  #ende.mehr .knopfreihe .grossknopf { font-size: calc(var(--u) * 3.6); }
+</style>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js" } }
 </script>
@@ -62,11 +68,14 @@
   <div id="ende" class="schirm" hidden>
     <h1>Alle sind frei!</h1>
     <p id="schlusstext"></p>
+    <!-- Nur wenn das Level ein nächstes nennt ("weiter" in der Level-Datei), zum Beispiel "Zum Kikeriki-Kaiser" -->
+    <button id="weiter" class="grossknopf" hidden></button>
     <div class="knopfreihe">
       <button id="nochmal" class="grossknopf">Nochmal spielen</button>
       <button id="wechseln" class="grossknopf blass">Figuren wechseln</button>
+      <button id="zurueckLevel" class="grossknopf blass" hidden></button>
     </div>
-    <div class="klein">am Controller: Springen = nochmal, Aktion = Figuren wechseln</div>
+    <div class="klein">am Controller: Stick wählt aus, Springen bestätigt · Aktion = Figuren wechseln</div>
   </div>
 
   <div id="raumecke" hidden></div>

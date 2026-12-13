@@ -77,7 +77,8 @@ Eine Stufe bis 0,3 m laufen beide einfach hoch, ohne zu springen.
 
 | Feld | Bedeutung | Beispiel |
 |---|---|---|
-| `name` | Name der Welt, nur für uns zum Lesen | `"Tal"` |
+| `name` | Name der Welt. Steht auf dem Knopf "Zurück: ..." im Schlussbild des nächsten Levels. | `"Tal"` |
+| `weiter` | freiwillig: das nächste Level. Im Schlussbild erscheint dann ein großer Knopf, der es mit denselben Figuren, Farben und Accessoires startet. `level` ist der Dateiname in content/ ohne .json, `knopf` der Text auf dem Knopf. Im nächsten Level gibt es im Schlussbild von selbst einen Knopf zurück. | `{ "level": "boss1", "knopf": "Zum Kikeriki-Kaiser" }` |
 | `himmel` | Farbe des Himmels am Horizont und des Dunstes in der Ferne | `"#9ad0e8"` |
 | `himmelOben` | freiwillig: Farbe des Himmels ganz oben. Der Himmel verläuft von `himmel` (unten) nach `himmelOben`. Weglassen = etwas dunkler und kräftiger als `himmel`. | `"#4f9bd9"` |
 

@@ -228,7 +228,9 @@ export function baueWelt(level, scene) {
   });
 
   return {
-    solids, start, kaefige, material, fallHoehe: -14,
+    // fallHoehe: Wer tiefer fällt, taucht am letzten sicheren Platz wieder auf. Liegt unter der Tauchtiefe
+    // der Ente (schwimmen.js). Nichtschwimmer platschen im Wasser schon vorher (spieler.js).
+    solids, start, kaefige, material, fallHoehe: -4,
     // Einmal pro Bild: Gras wippen lassen, Himmel bei der Kamera halten
     bild(zeit, kameraPosition) {
       grasZeit.value = zeit;

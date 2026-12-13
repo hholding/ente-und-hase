@@ -126,6 +126,8 @@ async function start() {
   });
   // Die Ente schwimmt und taucht im Teich, statt unterzugehen (schwimmen.js)
   const schwimmen = createSchwimmen({ scene, level });
+  // Wer nicht schwimmen kann, platscht ins Wasser und taucht am letzten sicheren Platz wieder auf (spieler.js)
+  for (const s of alle) { s.wasser = schwimmen.zone; s.schwimmer = schwimmen.kann(s); }
   const tafeln = createTafeln({ scene, welt, level, material: welt.material });
   // Boss (nur wenn das Level einen hat, siehe boss.js). Wer das goldene Ei einsammelt, hat gewonnen.
   const boss = createBoss({
@@ -479,9 +481,14 @@ async function start() {
           schwimmen.step(a.spieler, a.eingabe, dt);
           const e = a.spieler.ereignisse;
           for (let k = 0; k < e.length; k++) {
-            audio.spiele(e[k]); // 'sprung', 'landen', 'flattern', 'zurueck', 'stampfen', 'autsch'
+            audio.spiele(e[k]); // 'sprung', 'landen', 'flattern', 'wende', 'platsch', 'zurueck', 'stampfen', 'autsch'
+            if (e[k] === 'platsch') {
+              // Schwimmer tauchen dort ein, wo sie gerade sind. Die anderen sind schon zurückgesetzt: dort, wo sie untergingen.
+              const sp = a.spieler, o = sp.schwimmt ? sp.body : sp.platschOrt;
+              leben.platsche(o.x, sp.schwimmt ? schwimmen.zone.y : o.y, o.z);
+            }
             // ins Wasser oder in den Abgrund gefallen: kostet Herzen
-            if (e[k] === 'zurueck' && leben.schaden(a.spieler, leben.regeln.wasser)) ohnmacht(a.spieler);
+            if (e[k] === 'zurueck' && !a.spieler.geschuetzt && leben.schaden(a.spieler, leben.regeln.wasser)) ohnmacht(a.spieler);
           }
           e.length = 0;
         }

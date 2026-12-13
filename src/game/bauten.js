@@ -6,7 +6,7 @@
 // Datenformat: "bauten" und "stil" bei Plattformen, siehe docs/datenformat.md.
 import * as THREE from 'three';
 import { part, faerbe, merge, toene } from '../engine/geo.js';
-import { addBox } from '../engine/collision.js';
+import { addBox, addCylinder } from '../engine/collision.js';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
 const _p = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -14,6 +14,7 @@ const zahl = (v, s) => (typeof v === 'number' && isFinite(v) ? v : s);
 
 const HOLZ = '#a0703f', HOLZ_HELL = '#c08a52', HOLZ_DUNKEL = '#7a5230';
 const WEISS = '#f3ede0', ROT = '#c0473a', STEIN = '#b9b2a3', CREME = '#efe3c8';
+const ZAUN_HOEHE = 0.8;
 const HEU = '#e2bf5b', SAND = '#e3cf98', WIESE = '#8fbf6a', SCHILF = '#6f9a44';
 
 // Wie part(), aber mit weichen Normalen (runde Dinge sehen rund aus statt kantig).
@@ -52,6 +53,12 @@ export function schattiere(g, unten = 0.72) {
 }
 
 const box = (b, h, t, farbe, pos, rot) => part(new THREE.BoxGeometry(b, h, t), farbe, { pos, rot });
+
+// Dünner Kollisionskasten für Zäune und Geländer. "luftig": Die Kamera schaut hindurch,
+// sie rückt deswegen nicht an die Figur heran (collision.js, strahl).
+function gelaender(solids, x, z, breite, tiefe, oben, unten) {
+  addBox(solids, x, z, breite, tiefe, oben, unten).luftig = true;
+}
 
 // ---------- Plattformen mit Stil ----------
 // Gibt Teile für eine Kasten-Plattform zurück (x, z Mitte, oben = Oberseite).
@@ -119,13 +126,16 @@ function scheune(d, teile, solids) {
   for (let i = 0; i < n; i++) {
     teile.push(box(b, 0.12, t / n - 0.04, i % 2 ? HOLZ_HELL : toene(HOLZ_HELL, 0.92), [x, h - 0.06, z - t / 2 + (i + 0.5) * (t / n)]));
   }
-  // niedriges Geländer (nur Deko)
+  // niedriges Geländer an drei Seiten, zum Tor hin offen. Man kann darüberspringen.
   const pfosten = (px, pz) => teile.push(box(0.1, 0.4, 0.1, WEISS, [px, h + 0.2, pz]));
   for (let i = 0; i <= 7; i++) { const px = x - b / 2 + (i / 7) * b; pfosten(px, z - t / 2 + 0.05); pfosten(px, z + t / 2 - 0.05); }
   for (let i = 1; i < 6; i++) { const pz = z - t / 2 + (i / 6) * t; pfosten(x + b / 2 - 0.05, pz); }
   teile.push(box(b, 0.07, 0.07, WEISS, [x, h + 0.38, z - t / 2 + 0.05]));
   teile.push(box(b, 0.07, 0.07, WEISS, [x, h + 0.38, z + t / 2 - 0.05]));
   teile.push(box(0.07, 0.07, t, WEISS, [x + b / 2 - 0.05, h + 0.38, z]));
+  gelaender(solids, x, z - t / 2 + 0.05, b, 0.1, h + 0.42, h);
+  gelaender(solids, x, z + t / 2 - 0.05, b, 0.1, h + 0.42, h);
+  gelaender(solids, x + b / 2 - 0.05, z, 0.1, t, h + 0.42, h);
   // kleines Giebelhäuschen hinten rechts auf der Terrasse (mit Kollision)
   const gx = x + b / 2 - 1.1, gz = z - t / 2 + 1.0;
   teile.push(schattiere(box(1.6, 1.1, 1.4, ROT, [gx, h + 0.55, gz]), 0.75));
@@ -171,7 +181,7 @@ function muehle(d, teile, scene) {
   return (zeit) => { fluegel.rotation.z = zeit * 0.6; };
 }
 
-function bruecke(d, teile) {
+function bruecke(d, teile, solids) {
   const x = zahl(d.x, 0), z = zahl(d.z, 0), b = zahl(d.breite, 2.4), t = zahl(d.tiefe, 5), h = zahl(d.hoehe, 1.9);
   const n = Math.round(t / 0.42);
   for (let i = 0; i < n; i++) {
@@ -186,6 +196,7 @@ function bruecke(d, teile) {
       teile.push(box(0.14, 0.75, 0.14, HOLZ_DUNKEL, [x + sx * (b / 2 - 0.07), h + 0.37, pz]));
     }
     teile.push(box(0.1, 0.1, t, HOLZ, [x + sx * (b / 2 - 0.07), h + 0.72, z]));
+    gelaender(solids, x + sx * (b / 2 - 0.07), z, 0.14, t, h + 0.77, h);
     teile.push(box(0.14, h, 0.14, HOLZ_DUNKEL, [x + sx * (b / 2 - 0.15), h / 2, z - t / 2 + 0.3]));
     teile.push(box(0.14, h, 0.14, HOLZ_DUNKEL, [x + sx * (b / 2 - 0.15), h / 2, z + t / 2 - 0.3]));
   }
@@ -215,7 +226,7 @@ function insel(d, teile) {
   }
 }
 
-function zaun(d, teile) {
+function zaun(d, teile, solids) {
   const ax = zahl(d.x, 0), az = zahl(d.z, 0), bis = d.bis || {};
   const bx = zahl(bis.x, ax), bz = zahl(bis.z, az);
   const len = Math.hypot(bx - ax, bz - az);
@@ -227,6 +238,16 @@ function zaun(d, teile) {
     teile.push(box(0.12, 0.8, 0.12, WEISS, [ax + (bx - ax) * t, 0.4, az + (bz - az) * t], [0, w, 0]));
   }
   for (const y of [0.35, 0.65]) teile.push(box(0.06, 0.09, len, WEISS, [(ax + bx) / 2, y, (az + bz) / 2], [0, w, 0]));
+  // Kollision: 0,8 m hoch, also überspringbar. Gerade Zäune sind ein dünner Kasten,
+  // schräge eine Kette kleiner Säulen (Kästen gibt es nur entlang der Achsen).
+  if (Math.abs(bx - ax) < 0.01) gelaender(solids, ax, (az + bz) / 2, 0.12, len, ZAUN_HOEHE, 0);
+  else if (Math.abs(bz - az) < 0.01) gelaender(solids, (ax + bx) / 2, az, len, 0.12, ZAUN_HOEHE, 0);
+  else {
+    const m = Math.ceil(len / 0.25);
+    for (let i = 0; i <= m; i++) {
+      addCylinder(solids, ax + (bx - ax) * (i / m), az + (bz - az) * (i / m), 0.08, ZAUN_HOEHE, 0).luftig = true;
+    }
+  }
 }
 
 // Baut alle "bauten" aus der Level-Datei in die Teile-Liste. Gibt eine Funktion fürs Bild zurück.
@@ -235,10 +256,10 @@ export function baueBauten(level, teile, solids, scene) {
   for (const d of level.bauten || []) {
     if (d.art === 'scheune') scheune(d, teile, solids);
     else if (d.art === 'muehle') jedesBild.push(muehle(d, teile, scene));
-    else if (d.art === 'bruecke') bruecke(d, teile);
+    else if (d.art === 'bruecke') bruecke(d, teile, solids);
     else if (d.art === 'steg') steg(d, teile);
     else if (d.art === 'insel') insel(d, teile);
-    else if (d.art === 'zaun') zaun(d, teile);
+    else if (d.art === 'zaun') zaun(d, teile, solids);
     else console.warn('Unbekannter Bau in level1.json:', d.art);
   }
   return (zeit) => { for (const f of jedesBild) f(zeit); };

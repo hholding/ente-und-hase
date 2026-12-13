@@ -60,6 +60,7 @@ export function createSchwimmen({ scene, level }) {
 
   const schwimmen = {
     zone,
+    kann: kannSchwimmen, // (spieler) => true, wenn die Figur schwimmt statt unterzugehen
 
     // Nach spieler.step(): hält die Figur an der Oberfläche oder lässt sie tauchen.
     step(s, eingabe, dt) {

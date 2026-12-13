@@ -2,6 +2,7 @@
 // - Wer von einem Gegner erwischt wird oder ins Wasser fällt (wer nicht schwimmen kann), verliert Herzen.
 // - Besiegte Gegner lassen ein Herz fallen, dazu liegen Herzen in der Welt. Einsammeln gibt Herzen zurück.
 // - Bei 0 Herzen: kurz "Uff!", die Figur steht wieder am Start und hat alle Herzen. Befreite Freunde bleiben frei.
+// - Wer ins Wasser fällt, platscht: eine kleine Krone aus Spritzern an der Wasserfläche.
 // Werte und Orte stehen in content/level1.json unter "leben" und "herzen" (siehe docs/datenformat.md).
 import * as THREE from 'three';
 import { merge } from '../engine/geo.js';
@@ -22,6 +23,20 @@ function baueHerzGeometrie() {
     glatt(new THREE.ConeGeometry(0.255, 0.36, 12), rot, { pos: [0, -0.16, 0], rot: [Math.PI, 0, 0] }),
     glatt(new THREE.SphereGeometry(0.05, 8, 6), '#ffd1d1', { pos: [-0.15, 0.16, 0.13] }),
   ]);
+}
+
+// Platscher: ein Ring mit acht Spritzern, der kurz aufsteigt, breiter wird und verblasst.
+const PLATSCH_DAUER = 0.5;
+function bauePlatschGeometrie() {
+  const weiss = '#eef9ff';
+  const teile = [glatt(new THREE.TorusGeometry(0.5, 0.05, 5, 14), weiss, { rot: [Math.PI / 2, 0, 0] })];
+  for (let i = 0; i < 8; i++) {
+    const w = (i / 8) * Math.PI * 2;
+    teile.push(glatt(new THREE.ConeGeometry(0.07, 0.6, 5), weiss, {
+      pos: [Math.sin(w) * 0.5, 0.3, Math.cos(w) * 0.5], rot: [Math.cos(w) * 0.5, 0, -Math.sin(w) * 0.5],
+    }));
+  }
+  return merge(teile);
 }
 
 export function createLeben({ scene, welt, level, anzeigeEl }) {
@@ -49,6 +64,17 @@ export function createLeben({ scene, welt, level, anzeigeEl }) {
   let herzen = []; // { x, y, z, vy, liegt, fest }
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1);
   const hoch = new THREE.Vector3(0, 1, 0);
+
+  // --- Platscher: drei Stück reichen (zwei Figuren und ein Herz). Unsichtbar kosten sie keinen Draw Call. ---
+  const platschGeo = bauePlatschGeometrie();
+  const platscher = [0, 1, 2].map(() => {
+    const mesh = new THREE.Mesh(platschGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+    mesh.name = 'platscher';
+    mesh.visible = false;
+    scene.add(mesh);
+    return { mesh, seit: -1, neu: false };
+  });
+  let naechsterPlatscher = 0;
 
   // --- Anzeige oben links: eine Zeile pro Figur ---
   let zeilen = [];
@@ -105,6 +131,14 @@ export function createLeben({ scene, welt, level, anzeigeEl }) {
       return true;
     },
 
+    // Etwas ist an dieser Stelle ins Wasser gefallen (y = Höhe der Wasserfläche)
+    platsche(x, y, z) {
+      const p = platscher[naechsterPlatscher];
+      naechsterPlatscher = (naechsterPlatscher + 1) % platscher.length;
+      p.mesh.position.set(x, y + 0.03, z);
+      p.neu = true;
+    },
+
     // Ein besiegter Gegner lässt an dieser Stelle ein Herz fallen
     lasseFallen(x, y, z) {
       if (herzen.length >= MAX_HERZEN_IN_WELT) return;
@@ -127,7 +161,7 @@ export function createLeben({ scene, welt, level, anzeigeEl }) {
           h.z += (h.vz || 0) * dt;
           let boden = groundHeightAt(welt.solids, h.x, h.z, h.y + 0.5);
           if (boden === -Infinity && imWasser(wasser, h.x, h.z)) boden = wasser.y - 0.2;
-          if (boden === -Infinity && h.y < -10) { herzen.splice(i, 1); continue; } // ins Wasser geplumpst
+          if (boden === -Infinity && h.y < -10) { herzen.splice(i, 1); continue; } // neben die Welt gefallen
           const ziel = boden + 0.6;
           if (h.vy < 0 && h.y <= ziel) { h.y = ziel; h.liegt = true; }
         }
@@ -156,6 +190,15 @@ export function createLeben({ scene, welt, level, anzeigeEl }) {
         herzMesh.setMatrixAt(i, m);
       }
       herzMesh.instanceMatrix.needsUpdate = true;
+      for (const pl of platscher) {
+        if (pl.neu) { pl.neu = false; pl.seit = zeit; pl.mesh.visible = true; }
+        if (!pl.mesh.visible) continue;
+        const t = (zeit - pl.seit) / PLATSCH_DAUER;
+        if (t >= 1) { pl.mesh.visible = false; continue; }
+        const breit = 0.5 + t * 1.3;
+        pl.mesh.scale.set(breit, Math.sin(t * Math.PI) * 1.3 + 0.05, breit);
+        pl.mesh.material.opacity = 1 - t * t;
+      }
     },
   };
   return leben;

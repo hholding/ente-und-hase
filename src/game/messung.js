@@ -126,7 +126,7 @@ function kollision(s) {
   s.setze(5, 0, -32);
   let zurueck = false, n = 0;
   for (; n < 300 && !zurueck; n++) { s.step(DT, AUS, 0); zurueck = s.ereignisse.length > 0; s.ereignisse.length = 0; }
-  aus.wasser = zurueck ? n * DT : 'nie';
+  aus.wasser = s.schwimmer ? 'schwimmt' : zurueck ? n * DT : 'nie';
   return aus;
 }
 

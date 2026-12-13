@@ -38,8 +38,11 @@ Was springen die Figuren? Mit den Werten aus der Beispieldatei:
 
 | | springt so hoch | springt so weit (auf gleiche Höhe) |
 |---|---|---|
-| Ente | 1,6 m | etwa 3,5 m, mit Flattern etwa 8 m |
+| Ente | 1,6 m | etwa 3,7 m, mit Flattern etwa 8,5 m |
 | Hase | 2,5 m | etwa 5 m |
+
+Von einer Kante aus geht es weiter, weil man im letzten Moment abspringen kann: Der Hase kommt
+über eine Lücke von gut 6 m, die Ente ohne Flattern über knapp 5 m, mit Flattern über fast 10 m.
 
 Eine Stufe bis 0,3 m laufen beide einfach hoch, ohne zu springen.
 
@@ -130,6 +133,9 @@ Faustregeln für faire Sprünge:
 - Nur die Ente: eine Lücke von 7 bis 9 m, am besten von einer Plattform, die 1 m höher liegt als
   das Ziel. Das Ziel muss mindestens 2,8 m hoch liegen, sonst springt der Hase einfach vom Boden hoch.
 - Auf geschlossenen Käfigen kann man stehen (1,8 m hoch). Das kann eine Abkürzung sein.
+- Seerosen sind runde Plattformen knapp über dem Wasser (`"hoehe": -0.42, "dicke": 0.1`). Sie liegen
+  mehr als 7 m vom Steg und vom Ufer entfernt: So erreicht sie nur die Ente, und der Hase kommt
+  nicht über sie zur Insel.
 
 ### kaefige
 
@@ -158,12 +164,12 @@ Plattform `"versteckt": true`: Sie zählt für Kollision und Sprünge, wird aber
 
 | `art` | Was es ist | Felder |
 |---|---|---|
-| `"scheune"` | rote Scheune mit Tor, Dachterrasse und Giebelhäuschen (das Häuschen ist fest) | `x`, `z`, `breite`, `tiefe`, `hoehe` (= Höhe der Terrasse) |
+| `"scheune"` | rote Scheune mit Tor, Dachterrasse mit niedrigem Geländer (zum Tor hin offen) und Giebelhäuschen (das Häuschen ist fest) | `x`, `z`, `breite`, `tiefe`, `hoehe` (= Höhe der Terrasse) |
 | `"muehle"` | Windmühle mit drehenden Flügeln, oben begehbar | `x`, `z`, `radius`, `hoehe` |
-| `"bruecke"` | Holzbrücke mit Geländer | `x`, `z`, `breite`, `tiefe`, `hoehe` |
+| `"bruecke"` | Holzbrücke mit Geländer (das Geländer hält auf, man kann darüberspringen) | `x`, `z`, `breite`, `tiefe`, `hoehe` |
 | `"steg"` | Holzsteg mit Pfählen ins Wasser | `x`, `z`, `breite`, `tiefe`, `hoehe` |
 | `"insel"` | Sandinsel mit Wiese und Schilf | `x`, `z`, `radius`, `hoehe` |
-| `"zaun"` | weißer Zaun von einem Punkt zum anderen (nur Deko, man läuft hindurch) | `x`, `z`, `bis` mit `x` und `z` |
+| `"zaun"` | weißer Zaun von einem Punkt zum anderen (0,8 m hoch: hält auf, man kann darüberspringen) | `x`, `z`, `bis` mit `x` und `z` |
 
 Die Zahlen sollten zu denen der versteckten Plattform passen, sonst steht man in der Luft.
 
@@ -274,7 +280,7 @@ einfach darüber, sie halten nichts auf.
 | `breite`, `tiefe` | Größe der Fläche | `"breite": 2, "tiefe": 5` |
 | `form`, `radius` | freiwillig: `"form": "rund"` mit `radius` macht einen Kreis (Teich) | `"radius": 3` |
 | `farbe` | Farbe | `"#6fb7d6"` |
-| `y` | freiwillig: feste Höhe. Mit `-0.5` liegt Wasser unterhalb der Kante, wer hineinfällt, taucht am letzten sicheren Platz wieder auf. | `-0.5` |
+| `y` | freiwillig: feste Höhe. Mit `-0.5` liegt Wasser unterhalb der Kante. Die Fläche ist nur Farbe: Wo man schwimmt oder untergeht, steht unter `wasser` (siehe unten). | `-0.5` |
 
 ### deko (freiwillig)
 
@@ -314,6 +320,8 @@ Datei wofür ist. Was fehlt, bleibt still. Ohne `klang` ist das ganze Spiel stum
 | `jubel` | Ein Freund hüpft heraus, und noch einmal in der Schluss-Szene | `"assets/jubel.ogg"` |
 | `flattern` | freiwillig: die Ente beginnt zu flattern | `"assets/flattern.ogg"` |
 | `zurueck` | freiwillig: eine Figur ist heruntergefallen und taucht wieder auf | `"assets/plopp.ogg"` |
+| `platsch` | freiwillig: eine Figur fällt ins Wasser | `"assets/platsch.ogg"` |
+| `wende` | freiwillig: eine Figur rutscht bei einer Kehrtwende aus vollem Lauf | `"assets/rutschen.ogg"` |
 | `stampfen` | freiwillig: eine Figur springt auf ein Blechhuhn | `"assets/stampfen.ogg"` |
 | `autsch` | freiwillig: ein Blechhuhn schubst eine Figur | `"assets/autsch.ogg"` |
 | `lautstaerke` | freiwillig: Zahl statt Datei. 1 = normal, 0.5 = halb so laut | `0.8` |
@@ -545,7 +553,7 @@ Bescheid. Neue Felder werden zuerst hier beschrieben und dann eingebaut.
 
 - Rechteck, in dem Wasser ist (Mitte x/z, Breite, Tiefe), `y` ist die Höhe der Wasseroberfläche.
 - Die Ente schwimmt dort an der Oberfläche und kann mit gehaltener Aktionstaste tauchen, so lange `luft` reicht (Sekunden).
-  Andere Figuren gehen unter und verlieren `leben.wasser` Herzen. Eine Figur kann es in content/figuren.json mit `"schwimmt": true/false` ändern.
+  Andere Figuren gehen unter: Schon knapp unter der Oberfläche platscht es, sie tauchen am letzten sicheren Platz wieder auf und verlieren `leben.wasser` Herzen. Eine Figur kann es in content/figuren.json mit `"schwimmt": true/false` ändern.
 - Herzen, die über dem Wasser fallen, schwimmen oben.
 - Gegner-Art `blechhecht`: wie das Blechhuhn mit `x`, `z`, `bis`, `tempo`, schwimmt aber an der Oberfläche.
   Berührung kostet `leben.hecht` Herzen (Standard 10). Von oben draufspringen besiegt ihn, wer taucht, kommt unter ihm durch.

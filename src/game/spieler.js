@@ -1,6 +1,6 @@
 // Eine spielbare Figur: Laufen, Springen, Besonderheit (Flattern oder Hochsprung), Animation.
 // Die Werte kommen aus content/figuren.json.
-import { moveBody, groundHeightAt } from '../engine/collision.js';
+import { moveBody, groundHeightAt, STUFE } from '../engine/collision.js';
 import { baueEnte, baueHase, baueSchatten } from './figuren.js';
 import { zahl } from './welt.js';
 
@@ -25,6 +25,8 @@ const MAX_FALL = 20;
 const COYOTE = 0.12;         // so lange nach der Kante darf man noch abspringen (Sekunden)
 const SPRUNGPUFFER = 0.15;   // so früh vor der Landung darf man schon drücken
 const FLATTER_FALL = 1.5;    // Fallgeschwindigkeit beim Flattern (m/s)
+const STUFE_ZEIT = 0.08;     // so lange zieht das Aussehen nach, wenn die Figur eine Stufe nimmt (Sekunden)
+const WASSER_TIEFE = 0.3;    // so tief unter der Wasserfläche platscht es und die Figur taucht wieder auf (Meter)
 
 // Senkrechte Geschwindigkeit nach einem Schritt.
 // haelt: die Sprungtaste ist seit dem Absprung unten. kurz: sie wurde im Aufstieg losgelassen.
@@ -69,6 +71,10 @@ export class Spieler {
     this.farbe = this.cfg.farbe || '#f2c14e'; // Farbe für Anzeige und Handy, ein Skin setzt sie neu (aussehen.js)
     this.solids = welt.solids;
     this.fallHoehe = welt.fallHoehe;
+    this.wasser = null;      // Wasserfläche des Levels { x0, x1, z0, z1, y } aus schwimmen.js, main.js setzt sie
+    this.schwimmer = false;  // wer schwimmen kann, geht nicht unter: schwimmen.js hält ihn an der Oberfläche
+    this.geschuetzt = false; // beim letzten Zurücksetzen blinkte die Figur noch: kostet keine Herzen
+    this.platschOrt = { x: 0, y: 0, z: 0 };           // dort ist die Figur zuletzt ins Wasser gefallen
     this.startpunkt = welt.start[art];
 
     this.tempo = zahl(this.cfg.tempo, 6);
@@ -80,7 +86,7 @@ export class Spieler {
     this.body = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 0.38, h: 1.0, grounded: false };
     this.modell = art === 'hase' ? baueHase(this.cfg) : baueEnte(this.cfg);
     this.schatten = baueSchatten();
-    this.ereignisse = []; // 'sprung', 'landen', 'flattern', 'zurueck': liest das Spiel für Sounds aus
+    this.ereignisse = []; // 'sprung', 'landen', 'flattern', 'wende', 'platsch', 'zurueck': liest das Spiel für Sounds aus
     // Dem folgt die Kamera (engine/camera.js): gezeichnete Position, letzte Bodenhöhe, Geschwindigkeit
     this.punkt = { x: 0, y: 0, z: 0, bodenY: 0, vx: 0, vz: 0, tempo: this.tempo };
     this.eingabeAus = { moveX: 0, moveY: 0, jump: false, action: false, camX: 0 };
@@ -105,7 +111,7 @@ export class Spieler {
     this.coyote = 0; this.puffer = 0; this.warSprungtaste = false; this.warAktion = false;
     this.imSprung = false; this.haelt = false;
     this.lauf = 0; this.rutschX = 0; this.rutschZ = 0; this.liefAmBoden = false;
-    this.wende = 0; this.wendeBremse = 0; this.blickVersatz = 0;
+    this.wende = 0; this.wendeBremse = 0; this.blickVersatz = 0; this.stufenVersatz = 0;
     this.flatterAn = false; this.flattert = false; this.flatterRest = this.flatterMax;
     this.bodenZeit = 0; this.zaehler = 0; this.stauchung = 0; this.phase = 0; this.blinken = 0;
     this.aktionGedrueckt = false;
@@ -115,7 +121,7 @@ export class Spieler {
   step(dt, eingabe, kameraYaw) {
     const b = this.body;
     const inp = eingabe || this.eingabeAus;
-    this.px = b.x; this.py = b.y; this.pz = b.z;
+    this.px = b.x; this.py = b.y + this.stufenVersatz; this.pz = b.z;
 
     // --- Laufen, relativ zur Kamera ---
     let mx = inp.moveX, my = inp.moveY;
@@ -220,6 +226,9 @@ export class Spieler {
     const warInDerLuft = !b.grounded;
     const fallTempo = b.vy;
     moveBody(b, this.solids, dt);
+    // Stufe genommen: Die Figur steht sofort richtig, ihr Aussehen zieht in rund 80 ms nach.
+    const zieh = (STUFE / STUFE_ZEIT) * dt, sv = this.stufenVersatz;
+    this.stufenVersatz = (sv > zieh ? sv - zieh : sv < -zieh ? sv + zieh : 0) - b.stufe;
 
     if (b.grounded) {
       if (warInDerLuft && fallTempo < -4) {
@@ -238,12 +247,24 @@ export class Spieler {
       this.bodenZeit = 0;
     }
 
-    // --- Aus der Welt gefallen: zurück zum letzten sicheren Standpunkt ---
-    if (b.y < this.fallHoehe) {
+    // --- Ins Wasser oder aus der Welt gefallen: zurück zum letzten sicheren Standpunkt ---
+    // Wer nicht schwimmen kann, platscht schon knapp unter der Wasserfläche und blinkt nur kurz.
+    const w = this.wasser;
+    const imWasser = !!w && !this.schwimmer && b.y < w.y - WASSER_TIEFE
+      && b.x > w.x0 && b.x < w.x1 && b.z > w.z0 && b.z < w.z1;
+    if (imWasser || b.y < this.fallHoehe) {
+      if (imWasser) {
+        this.platschOrt.x = b.x; this.platschOrt.y = w.y; this.platschOrt.z = b.z;
+        this.ereignisse.push('platsch');
+      }
       const blick = this.blick;
+      // Wer noch vom letzten Mal blinkt, verliert nicht gleich wieder Herzen (main.js fragt "geschuetzt" ab).
+      // Das Blinken läuft dann einfach aus, damit der Schutz nicht ewig hält.
+      const rest = this.blinken;
+      this.geschuetzt = rest > 0;
       this.setze(this.sicher.x, this.sicher.y + 0.05, this.sicher.z);
       this.blick = blick;
-      this.blinken = 1.2;
+      this.blinken = this.geschuetzt ? rest : imWasser ? 0.7 : 1.2;
       this.warSprungtaste = inp.jump;
       this.ereignisse.push('zurueck');
     }
@@ -269,7 +290,7 @@ export class Spieler {
   render(alpha, dt, zeit) {
     const b = this.body, m = this.modell;
     const x = this.px + (b.x - this.px) * alpha;
-    const y = this.py + (b.y - this.py) * alpha;
+    const y = this.py + (b.y + this.stufenVersatz - this.py) * alpha;
     const z = this.pz + (b.z - this.pz) * alpha;
     m.wurzel.position.set(x, y, z);
     m.wurzel.rotation.y = this.blick + this.blickVersatz;

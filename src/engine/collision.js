@@ -81,26 +81,36 @@ export function strahl(solids, ax, ay, az, bx, by, bz) {
   return frei;
 }
 
+// So weit schiebt ein Körper die Figur pro Schritt höchstens hinaus (Meter), zusätzlich zu dem Stück,
+// das sie in diesem Schritt selbst in ihn hineingelaufen ist. Wer gegen eine Wand läuft, wird also
+// immer ganz herausgeschoben. Wer neben einer Kante herunterfällt, gleitet weich von ihr weg, statt
+// einen Ruck zu bekommen. Kein Schritt ist damit weiter als das 1,5-Fache des vollen Lauftempos.
+const SANFT = 0.04;
+
 // Bewegt einen Körper { x, y, z, vx, vy, vz, r, h, grounded } um einen Zeitschritt.
+// Danach steht in b.stufe, um wie viel ihn eine Stufe gehoben (+) oder gesenkt (-) hat:
+// Die Figur zieht ihr Aussehen dann weich nach (Spieler.stufenVersatz).
 export function moveBody(b, solids, dt) {
+  const warAmBoden = b.grounded;
   // 1. Waagerecht bewegen und aus Wänden herausschieben
-  b.x += b.vx * dt;
-  b.z += b.vz * dt;
+  const wegX = b.vx * dt, wegZ = b.vz * dt;
+  b.x += wegX;
+  b.z += wegZ;
   for (let i = 0; i < solids.length; i++) {
     const s = solids[i];
     if (s.off) continue;
-    // Kein Kontakt, wenn wir darüber stehen (oder es nur eine kleine Stufe ist) oder darunter sind
-    if (b.y >= s.top - STUFE || b.y + b.h <= s.bottom) continue;
+    const tief = s.top - b.y; // so weit sind die Füße unter der Oberkante
+    if (tief <= 0 || b.y + b.h <= s.bottom) continue; // wir stehen darüber oder sind darunter
+    // Richtung (nx, nz) und Weite, um die der Körper hinausgeschoben werden muss
+    let nx, nz, schub;
     if (s.r !== undefined) {
       let dx = b.x - s.x, dz = b.z - s.z;
       const rr = b.r + s.r;
       const d2 = dx * dx + dz * dz;
-      if (d2 < rr * rr) {
-        let d = Math.sqrt(d2);
-        if (d < 1e-6) { dx = 1; dz = 0; d = 1; }
-        b.x = s.x + (dx / d) * rr;
-        b.z = s.z + (dz / d) * rr;
-      }
+      if (d2 >= rr * rr) continue;
+      let d = Math.sqrt(d2);
+      if (d < 1e-6) { dx = 1; dz = 0; d = 1; }
+      nx = dx / d; nz = dz / d; schub = rr - d;
     } else {
       const cx = b.x < s.minX ? s.minX : b.x > s.maxX ? s.maxX : b.x;
       const cz = b.z < s.minZ ? s.minZ : b.z > s.maxZ ? s.maxZ : b.z;
@@ -110,25 +120,42 @@ export function moveBody(b, solids, dt) {
         // Mittelpunkt steckt im Kasten: zur nächsten Seite hinaus
         const l = b.x - s.minX, r = s.maxX - b.x, v = b.z - s.minZ, h = s.maxZ - b.z;
         const m = Math.min(l, r, v, h);
-        if (m === l) b.x = s.minX - b.r;
-        else if (m === r) b.x = s.maxX + b.r;
-        else if (m === v) b.z = s.minZ - b.r;
-        else b.z = s.maxZ + b.r;
+        nx = 0; nz = 0;
+        if (m === l) nx = -1; else if (m === r) nx = 1; else if (m === v) nz = -1; else nz = 1;
+        schub = m + b.r;
       } else if (d2 < b.r * b.r) {
         const d = Math.sqrt(d2);
-        b.x = cx + (dx / d) * b.r;
-        b.z = cz + (dz / d) * b.r;
-      }
+        nx = dx / d; nz = dz / d; schub = b.r - d;
+      } else continue;
     }
+    if (tief <= STUFE) {
+      // Kleine Stufe: am Boden einfach hochlaufen, im Sprung an der Kante hochrutschen.
+      if (warAmBoden || b.vy > 0 || b.vx * nx + b.vz * nz < -0.01) continue;
+      // Wer neben der Kante herunterfällt, wird schon jetzt sanft weggeschoben. Sonst käme der
+      // ganze Schub auf einmal, sobald die Füße tiefer als eine Stufe sind. Liegt der Boden
+      // nur eine Stufe tiefer, landet die Figur vorher: kein Schub nötig.
+      if (s.top - groundHeightAt(solids, b.x, b.z, b.y + STUFE) <= STUFE) continue;
+    }
+    const hinein = -(wegX * nx + wegZ * nz);
+    const maxSchub = hinein > 0 ? SANFT + hinein : SANFT;
+    if (schub > maxSchub) schub = maxSchub;
+    b.x += nx * schub;
+    b.z += nz * schub;
+    // Der Teil der Geschwindigkeit, der in die Wand zeigt, ist weg (sonst liefe die Figur auf der Stelle)
+    const vn = b.vx * nx + b.vz * nz;
+    if (vn < 0) { b.vx -= vn * nx; b.vz -= vn * nz; }
   }
 
   // 2. Senkrecht bewegen: landen oder mit dem Kopf anstoßen
   const prevY = b.y;
   b.y += b.vy * dt;
   b.grounded = false;
+  b.stufe = 0;
   if (b.vy <= 0) {
     const ground = groundHeightAt(solids, b.x, b.z, prevY + STUFE);
-    if (b.y <= ground) {
+    // Landen. Wer schon am Boden war, bleibt dort, auch wenn es eine Stufe hinuntergeht.
+    if (b.y <= ground || (warAmBoden && ground >= prevY - STUFE - 1e-6)) {
+      if (warAmBoden || ground > prevY) b.stufe = ground - prevY;
       b.y = ground;
       b.vy = 0;
       b.grounded = true;

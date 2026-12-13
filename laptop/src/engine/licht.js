@@ -49,8 +49,34 @@ export function createLicht(scene, renderer, { bereich = 30, karte = 2048, low =
   const hemi = new THREE.HemisphereLight('#dff0ff', '#e6d9b0', 0.8);
   scene.add(hemi);
 
+  // Sterne und Mond für die Nacht in der Anfangsszene
+  const sternOrte = new Float32Array(260 * 3);
+  for (let i = 0; i < 260; i++) {
+    const w = Math.random() * Math.PI * 2, h = 0.12 + Math.random() * 0.85, r = Math.sqrt(1 - h * h) * 380;
+    sternOrte[i * 3] = Math.cos(w) * r; sternOrte[i * 3 + 1] = h * 380; sternOrte[i * 3 + 2] = Math.sin(w) * r;
+  }
+  const sternGeo = new THREE.BufferGeometry();
+  sternGeo.setAttribute('position', new THREE.BufferAttribute(sternOrte, 3));
+  const sterne = new THREE.Points(sternGeo, new THREE.PointsMaterial({ color: '#fff8dc', size: 2.2, sizeAttenuation: false, fog: false, depthWrite: false, toneMapped: false }));
+  sterne.frustumCulled = false; sterne.renderOrder = -9; sterne.visible = false;
+  const mond = new THREE.Mesh(new THREE.SphereGeometry(13, 20, 14), new THREE.MeshBasicMaterial({ color: '#fbf6d9', fog: false, toneMapped: false }));
+  mond.position.set(-150, 190, -260); mond.renderOrder = -8; mond.visible = false;
+  himmel.add(sterne, mond);
+
   const licht = {
     sonne, hemi, himmel, richtung,
+    // 'tag' oder 'nacht' (Anfangsszene)
+    stimmung(name) {
+      const nacht = name === 'nacht';
+      sonne.intensity = nacht ? 0.5 : 2.6;
+      sonne.color.set(nacht ? '#9db8ff' : '#fff0d2');
+      hemi.intensity = nacht ? 0.3 : 0.8;
+      hemi.color.set(nacht ? '#5f7fd0' : '#dff0ff');
+      himmel.material.color.set(nacht ? '#141d3d' : '#ffffff');
+      scene.fog.color.set(nacht ? '#141d3d' : '#d6ecf7');
+      scene.environmentIntensity = nacht ? 0.15 : 0.75;
+      sterne.visible = mond.visible = nacht;
+    },
     // Die Schattenfläche folgt dem Punkt, um den gerade gespielt wird.
     folge(x, y, z) {
       sonne.target.position.set(x, y, z);

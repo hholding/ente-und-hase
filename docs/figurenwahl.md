@@ -59,8 +59,8 @@ Die Accessoires sind schon gebaut: src/game/accessoires.js (je ein Mesh, Ursprun
 | grau | Grau | Hugo | #b9b4ad | #f4a7b9 | von Anfang an |
 | schokobraun | Schokobraun | Hugo | #7a5236 | #e9b8a0 | alle 5 Freunde befreit |
 
-Offen für Lucas: Die Stockente braucht für den grünen Kopf eine dritte Farbe (`kopffarbe`: #2e6b3a).
-Geht das nicht, bleibt sie graubraun ohne grünen Kopf.
+Bitte an Lucas: Die Stockente bekommt für den grünen Kopf eine dritte Farbe (`kopffarbe`: #2e6b3a).
+Geht das technisch nicht, bleibt sie graubraun ohne grünen Kopf. Beides ist für Michelle okay.
 
 **Accessoires** (für beide Figuren)
 

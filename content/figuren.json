@@ -1,6 +1,6 @@
 {
   "ente": {
-    "name": "Ente",
+    "name": "Emmi",
     "farbe": "#f2c14e",
     "akzentfarbe": "#e8833a",
     "tempo": 6,
@@ -9,7 +9,7 @@
     "flatterSekunden": 1.5
   },
   "hase": {
-    "name": "Hase",
+    "name": "Hugo",
     "farbe": "#f3ead8",
     "akzentfarbe": "#f4a7b9",
     "tempo": 6.5,
@@ -18,10 +18,10 @@
     "hochsprungProzent": 60
   },
   "freunde": {
-    "freund1": { "name": "Freund 1", "farbe": "#b08968", "akzentfarbe": "#f4a7b9", "ohren": "rund", "nase": "schnauze", "groesse": 0.8 },
-    "freund2": { "name": "Freund 2", "farbe": "#e9c46a", "akzentfarbe": "#e76f51", "ohren": "keine", "nase": "schnabel", "groesse": 0.7 },
-    "freund3": { "name": "Freund 3", "farbe": "#9aa5b1", "akzentfarbe": "#f4a7b9", "ohren": "spitz", "nase": "schnauze", "groesse": 0.9 },
-    "freund4": { "name": "Freund 4", "farbe": "#f4a7b9", "akzentfarbe": "#e5989b", "ohren": "spitz", "nase": "schnauze", "groesse": 1.0 },
-    "freund5": { "name": "Freund 5", "farbe": "#fefae0", "akzentfarbe": "#f4a7b9", "ohren": "lang", "nase": "keine", "groesse": 0.8 }
+    "freund1": { "name": "Bruno", "farbe": "#b5733f", "akzentfarbe": "#3b2a20", "ohren": "rund", "nase": "schnauze", "groesse": 0.9 },
+    "freund2": { "name": "Mila", "farbe": "#9aa5b1", "akzentfarbe": "#f4a7b9", "ohren": "spitz", "nase": "schnauze", "groesse": 0.8 },
+    "freund3": { "name": "Quentin", "farbe": "#7cb342", "akzentfarbe": "#f2c14e", "ohren": "keine", "nase": "keine", "groesse": 0.7 },
+    "freund4": { "name": "Tilda", "farbe": "#8d9b5a", "akzentfarbe": "#c2a878", "ohren": "keine", "nase": "keine", "groesse": 0.8 },
+    "freund5": { "name": "Flitz", "farbe": "#c8642b", "akzentfarbe": "#f4d3b0", "ohren": "spitz", "nase": "schnauze", "groesse": 0.7 }
   }
 }

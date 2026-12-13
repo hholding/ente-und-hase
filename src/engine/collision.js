@@ -40,6 +40,47 @@ export function groundHeightAt(solids, x, z, maxY = Infinity) {
   return best;
 }
 
+// Sichtlinie von A nach B: Gibt zurück, welcher Anteil der Strecke frei ist (1 = nichts im Weg).
+// Für die Kamera. Körper mit "luftig" (Bäume, Käfige, Zäune) zählen nicht, ebenso Körper,
+// in denen A schon steckt.
+export function strahl(solids, ax, ay, az, bx, by, bz) {
+  const dx = bx - ax, dy = by - ay, dz = bz - az;
+  let frei = 1;
+  for (let i = 0; i < solids.length; i++) {
+    const s = solids[i];
+    if (s.off || s.luftig) continue;
+    // t0 bis t1: der Teil der Strecke, der im Körper liegt
+    let t0 = 0, t1 = frei;
+    if (dy > 1e-9 || dy < -1e-9) {
+      const ta = (s.bottom - ay) / dy, tb = (s.top - ay) / dy;
+      t0 = Math.max(t0, Math.min(ta, tb)); t1 = Math.min(t1, Math.max(ta, tb));
+    } else if (ay <= s.bottom || ay >= s.top) continue;
+    if (t0 >= t1) continue;
+    if (s.r !== undefined) {
+      const fx = ax - s.x, fz = az - s.z;
+      const a = dx * dx + dz * dz, b = fx * dx + fz * dz, c = fx * fx + fz * fz - s.r * s.r;
+      if (a > 1e-12) {
+        const disk = b * b - a * c;
+        if (disk <= 0) continue;
+        const w = Math.sqrt(disk);
+        t0 = Math.max(t0, (-b - w) / a); t1 = Math.min(t1, (-b + w) / a);
+      } else if (c >= 0) continue;
+    } else {
+      if (dx > 1e-9 || dx < -1e-9) {
+        const ta = (s.minX - ax) / dx, tb = (s.maxX - ax) / dx;
+        t0 = Math.max(t0, Math.min(ta, tb)); t1 = Math.min(t1, Math.max(ta, tb));
+      } else if (ax <= s.minX || ax >= s.maxX) continue;
+      if (dz > 1e-9 || dz < -1e-9) {
+        const ta = (s.minZ - az) / dz, tb = (s.maxZ - az) / dz;
+        t0 = Math.max(t0, Math.min(ta, tb)); t1 = Math.min(t1, Math.max(ta, tb));
+      } else if (az <= s.minZ || az >= s.maxZ) continue;
+    }
+    if (t0 >= t1 || t0 <= 0) continue; // nicht getroffen, oder A steckt schon drin
+    frei = t0;
+  }
+  return frei;
+}
+
 // Bewegt einen Körper { x, y, z, vx, vy, vz, r, h, grounded } um einen Zeitschritt.
 export function moveBody(b, solids, dt) {
   // 1. Waagerecht bewegen und aus Wänden herausschieben

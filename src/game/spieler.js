@@ -35,6 +35,8 @@ export class Spieler {
     this.modell = art === 'hase' ? baueHase(this.cfg) : baueEnte(this.cfg);
     this.schatten = baueSchatten();
     this.ereignisse = []; // 'sprung', 'landen', 'flattern', 'zurueck': liest das Spiel für Sounds aus
+    // Dem folgt die Kamera (engine/camera.js): gezeichnete Position, letzte Bodenhöhe, Geschwindigkeit
+    this.punkt = { x: 0, y: 0, z: 0, bodenY: 0, vx: 0, vz: 0, tempo: this.tempo };
     this.eingabeAus = { moveX: 0, moveY: 0, jump: false, action: false, camX: 0 };
     this.zuruecksetzen();
   }
@@ -52,6 +54,8 @@ export class Spieler {
     const b = this.body;
     b.x = x; b.y = y; b.z = z; b.vx = 0; b.vy = 0; b.vz = 0; b.grounded = false;
     this.px = x; this.py = y; this.pz = z;
+    const p = this.punkt;
+    p.x = x; p.y = y; p.z = z; p.bodenY = y; p.vx = 0; p.vz = 0;
     this.coyote = 0; this.puffer = 0; this.warSprungtaste = false; this.warAktion = false;
     this.imSprung = false; this.flattert = false; this.flatterRest = this.flatterMax;
     this.bodenZeit = 0; this.zaehler = 0; this.stauchung = 0; this.phase = 0; this.blinken = 0;
@@ -159,6 +163,9 @@ export class Spieler {
     const z = this.pz + (b.z - this.pz) * alpha;
     m.wurzel.position.set(x, y, z);
     m.wurzel.rotation.y = this.blick;
+    const p = this.punkt;
+    p.x = x; p.y = y; p.z = z; p.vx = b.vx; p.vz = b.vz;
+    if (b.grounded) p.bodenY = y;
 
     const tempo = Math.hypot(b.vx, b.vz);
     const anteil = Math.min(1, tempo / this.tempo);

@@ -114,6 +114,12 @@ Quellen dafür, alle gleichzeitig möglich:
 Der Code dazu steht in src/engine/camera.js.
 
 - Solo: eine Kamera von schräg hinten, mit camX drehbar. Das Bild teilt sich nie.
+- Folgt die Kamera einer einzelnen Figur (solo und in jeder Hälfte des geteilten Bildes), dreht sie sich
+  nach 1 s ohne Kameraeingabe langsam hinter die Figur (nicht, wenn die Figur auf sie zuläuft).
+- Der Blickpunkt liegt 0,8 m in Laufrichtung vor der Figur und bleibt bei Sprüngen auf der Höhe,
+  auf der sie zuletzt stand (erst ab 2 m Unterschied geht er mit).
+- Verdeckt ein Gebäude die Sicht, rückt die Kamera davor (schnell heran, langsam zurück). Bäume, Käfige
+  und Zäune zählen nicht ("luftig" in collision.js).
 - Zu zweit, Figuren näher als 12 m: eine gemeinsame Kamera auf die Mitte der beiden. Der Zoom ist
   gedeckelt, weiter raus als bei 12 m Abstand geht sie nicht. camX von beiden dreht dieselbe Kamera.
 - Zu zweit, Figuren weiter als 14 m auseinander: Das Bild teilt sich senkrecht in zwei Hälften

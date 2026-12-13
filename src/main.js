@@ -99,8 +99,8 @@ async function start() {
   const welt = baueWelt(level, scene);
   const input = createInput();
   const host = createHost(input);
-  const kamera = createFollowCamera(camera);
-  const teilung = createSplitCamera(kamera, camera);
+  const kamera = createFollowCamera(camera, welt.solids);
+  const teilung = createSplitCamera(kamera, camera, welt.solids);
   const teilAnzeige = createSplitAnzeige(document.getElementById('teilung'));
   const anzeige = createAnzeige(camera, THREE.Vector3);
   const audio = createAudio(level.klang);
@@ -256,7 +256,7 @@ async function start() {
       s.dabei = dabei;
     }
     leben.zuruecksetzen(aktive);
-    kameraPunkte = aktive.map((a) => a.spieler.modell.wurzel.position);
+    kameraPunkte = aktive.map((a) => a.spieler.punkt);
     kamera.yaw = 0;
     kamera.springe();
     teilung.reset();
@@ -524,7 +524,8 @@ async function start() {
       } else {
         let camX = dreh;
         if (zustand === 'spiel') for (const a of aktive) camX += a.eingabe.camX;
-        kamera.update(dt, kameraPunkte, Math.max(-1, Math.min(1, camX)));
+        // Allein dreht sich die Kamera von selbst hinter die Figur. Steht etwas im Weg, rückt sie heran.
+        kamera.update(dt, kameraPunkte, Math.max(-1, Math.min(1, camX)), { auto: zustand === 'spiel', verdeckung: true });
       }
       welt.bild(zeit, camera.position);
       freunde.render(dt, zeit, kameraPunkte);

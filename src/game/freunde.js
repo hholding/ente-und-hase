@@ -31,6 +31,8 @@ export function createFreunde({ scene, welt, figuren, onBefreit }) {
     };
   });
 
+  for (const k of liste) k.solid.luftig = true; // durch die Stäbe sieht man durch: die Kamera rückt nicht heran
+
   const kaefige = new THREE.InstancedMesh(baueKaefigGeometrie(), figurenMaterial, Math.max(1, liste.length));
   kaefige.count = liste.length;
   kaefige.name = 'kaefige';

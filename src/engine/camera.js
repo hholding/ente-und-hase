@@ -1,71 +1,185 @@
 // Verfolgerkamera: schaut von schräg hinten auf die Mitte aller Figuren, zoomt heraus,
 // wenn sie sich voneinander entfernen, und lässt sich mit camX um die Figuren drehen.
 // Dazu das dynamisch geteilte Bild für zwei Spieler (createSplitCamera). Regeln: AGENTS.md, "Kamera".
+//
+// Ein Punkt, dem die Kamera folgt, ist { x, y, z } und darf mehr mitbringen (Spieler.punkt):
+//   bodenY   Höhe, auf der die Figur zuletzt stand: bei Sprüngen bleibt der Blick dort
+//   vx, vz   Geschwindigkeit: die Kamera schaut etwas voraus und dreht sich hinter die Figur
+//   tempo    das volle Lauftempo der Figur
 import * as THREE from 'three';
+import { strahl } from './collision.js';
 
 const NAH = 10;            // Abstand, wenn alle beieinander stehen (Meter)
 const FERN = 38;           // weiter zoomt die Kamera nicht heraus
 const ZOOM_JE_METER = 1.6; // so viel weiter weg pro Meter, den die Figuren von ihrer Mitte entfernt sind
 const NEIGUNG = 0.5;       // Blick von oben, in Radiant (rund 29 Grad)
 const DREHTEMPO = 2.2;     // Radiant pro Sekunde bei vollem Ausschlag
+const DREH_ANLAUF = 0.15;  // so lange schwillt das Drehtempo an und ab (Sekunden)
+
+const MITDREHEN = 0.8;       // so schnell dreht sich die Kamera von selbst hinter die Figur (rad/s bei seitlichem Lauf)
+const MITDREHEN_NACH = 1;    // erst so lange nach der letzten Kameraeingabe (Sekunden)
+const MITDREHEN_BIS = 2.36;  // läuft die Figur auf die Kamera zu (mehr als 135 Grad zur Blickrichtung): nicht drehen
+const VORAUS = 0.8;          // so weit liegt der Blickpunkt bei vollem Tempo vor der Figur (Meter)
+const HOEHEN_BAND = 2;       // erst so weit über oder unter der letzten Bodenhöhe geht der Blick mit (Meter)
+
+const SICHT_MIN = 2.5;       // näher rückt die Kamera nicht heran, auch wenn etwas im Weg steht (Meter)
+const SICHT_RAND = 0.4;      // so weit bleibt sie vor dem Hindernis
+const SICHT_BREITE = 0.35;   // zwei weitere Strahlen so weit links und rechts neben der Kamera
 
 export const TEILEN_AB = 14;   // Figuren weiter auseinander: das Bild teilt sich (Meter)
 export const VEREINEN_AB = 12; // Figuren näher zusammen: das Bild wächst wieder zusammen
 const UEBERGANG = 0.4;         // so lange dauert das Teilen und das Zusammenwachsen (Sekunden)
 
-// Kamera schräg hinter den Punkt (x, y, z) stellen.
-function stelle(camera, x, y, z, yaw, abstand) {
-  const flach = Math.cos(NEIGUNG) * abstand;
+// Kamera schräg hinter den Punkt (x, y, z) stellen. Sie schaut auf den Blickpunkt 1 m darüber.
+// naehe < 1 rückt sie auf der Blicklinie heran (wenn etwas im Weg steht), der Blickwinkel bleibt.
+function stelle(camera, x, y, z, yaw, abstand, naehe = 1) {
+  const flach = Math.cos(NEIGUNG) * abstand * naehe;
   camera.position.set(
     x + Math.sin(yaw) * flach,
-    y + Math.sin(NEIGUNG) * abstand,
+    y + 1 + (Math.sin(NEIGUNG) * abstand - 1) * naehe,
     z + Math.cos(yaw) * flach,
   );
   camera.lookAt(x, y + 1, z);
 }
 
-// Blickpunkt weich hinter einem Punkt herziehen.
-function folge(ziel, p, dt) {
-  const k = 1 - Math.exp(-dt * 6);
-  ziel.x += (p.x - ziel.x) * k;
-  ziel.z += (p.z - ziel.z) * k;
-  ziel.y += (p.y - ziel.y) * (1 - Math.exp(-dt * 3)); // Höhe träger, damit Sprünge nicht wackeln
-}
-
 // Winkel auf den kürzesten Weg bringen (-Pi bis Pi)
 function kurz(winkel) { return Math.atan2(Math.sin(winkel), Math.cos(winkel)); }
 
-export function createFollowCamera(camera) {
+// Blickpunkt für eine Figur: läuft mit ihr mit, schaut in Laufrichtung voraus
+// und bleibt bei Sprüngen auf der Höhe, auf der sie zuletzt stand.
+function createBlick() {
+  const b = { x: 0, y: 0, z: 0, vorX: 0, vorZ: 0, neu: true };
+  b.folge = function (p, dt) {
+    let hoehe = p.bodenY === undefined ? p.y : p.bodenY;
+    if (p.y > hoehe + HOEHEN_BAND) hoehe = p.y - HOEHEN_BAND;
+    else if (p.y < hoehe - HOEHEN_BAND) hoehe = p.y + HOEHEN_BAND;
+    if (b.neu) {
+      b.neu = false;
+      b.x = p.x; b.y = hoehe; b.z = p.z; b.vorX = 0; b.vorZ = 0;
+      return;
+    }
+    const vx = p.vx || 0, vz = p.vz || 0;
+    const je = VORAUS / (p.tempo || 6);
+    let zielX = vx * je, zielZ = vz * je;
+    const l = Math.hypot(zielX, zielZ);
+    if (l > VORAUS) { zielX *= VORAUS / l; zielZ *= VORAUS / l; }
+    const kv = 1 - Math.exp(-dt * 3);
+    b.vorX += (zielX - b.vorX) * kv;
+    b.vorZ += (zielZ - b.vorZ) * kv;
+    // mit der Figur mitlaufen (sonst hinge der Blick hinterher), den Rest weich nachziehen
+    const k = 1 - Math.exp(-dt * 6);
+    b.x += vx * dt; b.z += vz * dt;
+    b.x += (p.x + b.vorX - b.x) * k;
+    b.z += (p.z + b.vorZ - b.z) * k;
+    b.y += (hoehe - b.y) * (1 - Math.exp(-dt * 4));
+  };
+  return b;
+}
+
+// Drehen per Taste oder Stick: das Tempo schwillt in 0,15 s an und ab.
+function createDreher() {
+  const d = { tempo: 0, ruhe: MITDREHEN_NACH }; // ruhe: Sekunden seit der letzten Kameraeingabe
+  // Gibt zurück, um wie viel sich die Kamera in diesem Bild dreht.
+  d.schritt = function (camX, dt) {
+    const max = dt / DREH_ANLAUF, diff = camX - d.tempo;
+    d.tempo += diff > max ? max : diff < -max ? -max : diff;
+    d.ruhe = Math.abs(camX) > 0.05 || Math.abs(d.tempo) > 0.05 ? 0 : d.ruhe + dt;
+    return d.tempo * DREHTEMPO * dt;
+  };
+  return d;
+}
+
+// Um wie viel sich eine Kamera (Richtung yaw) in diesem Bild von selbst hinter die Figur p dreht.
+// Am stärksten, wenn die Figur quer durchs Bild läuft. Gar nicht, wenn sie auf die Kamera zuläuft.
+function mitdrehen(yaw, p, dt) {
+  const vx = p.vx || 0, vz = p.vz || 0, v = Math.hypot(vx, vz);
+  if (v < 0.5) return 0;
+  const diff = kurz(Math.atan2(-vx, -vz) - yaw); // 0 = die Figur läuft genau von der Kamera weg
+  const a = Math.abs(diff);
+  if (a >= MITDREHEN_BIS) return 0;
+  let staerke = Math.sin(a);
+  if (a > Math.PI / 2) staerke *= (MITDREHEN_BIS - a) / (MITDREHEN_BIS - Math.PI / 2);
+  const schritt = Math.min(a, staerke * MITDREHEN * Math.min(1, v / (p.tempo || 6)) * dt);
+  return diff < 0 ? -schritt : schritt;
+}
+
+// Verdeckung: Strahlen vom Blickpunkt zur Kamera (und knapp links und rechts daneben) gegen die
+// festen Körper der Welt. Steht etwas im Weg, rückt die Kamera davor: schnell heran, langsam zurück.
+// sicht.naehe ist der Anteil der vollen Entfernung (1 = nichts im Weg).
+function createSicht() {
+  const s = { naehe: 1 };
+  s.update = function (solids, x, y, z, yaw, abstand, dt, minimum) {
+    const flach = Math.cos(NEIGUNG) * abstand, hoch = Math.sin(NEIGUNG) * abstand;
+    const sx = Math.sin(yaw), cz = Math.cos(yaw);
+    const kx = x + sx * flach, kz = z + cz * flach;
+    let frei = 1;
+    for (let seite = -1; seite <= 1; seite++) {
+      const t = strahl(solids, x, y + 1, z, kx + cz * seite * SICHT_BREITE, y + hoch, kz - sx * seite * SICHT_BREITE);
+      if (t < frei) frei = t;
+    }
+    if (frei < 1) {
+      const laenge = Math.hypot(flach, hoch - 1);
+      frei = Math.min(1, Math.max(minimum / laenge, frei - SICHT_RAND / laenge));
+    }
+    s.naehe += (frei - s.naehe) * (1 - Math.exp(-dt * (frei < s.naehe ? 25 : 2)));
+    return s.naehe;
+  };
+  return s;
+}
+
+// solids: die festen Körper der Welt (für die Verdeckung), darf fehlen.
+export function createFollowCamera(camera, solids) {
   const ziel = new THREE.Vector3();
-  const mitte = new THREE.Vector3();
-  const cam = { yaw: 0, abstand: NAH, ziel };
+  const blicke = []; // je Figur ein Blickpunkt, die Kamera schaut auf ihre Mitte
+  const dreher = createDreher();
+  const sicht = createSicht();
+  const cam = { yaw: 0, abstand: NAH, naehe: 1, ziel, blicke };
   let erstesMal = true;
+  let anzahl = 0;
 
-  // punkte: Array von { x, y, z }. camX: -1 bis 1.
-  // maxStreuung deckelt den Zoom: weiter als bei diesem Abstand zur Mitte zoomt die Kamera nicht heraus.
-  cam.update = function (dt, punkte, camX, maxStreuung = Infinity) {
-    cam.yaw -= camX * DREHTEMPO * dt;
+  // punkte: Array von Punkten (siehe oben). camX: -1 bis 1.
+  // opt.maxStreuung deckelt den Zoom: weiter als bei diesem Abstand zur Mitte zoomt die Kamera nicht heraus.
+  // opt.auto: bei einer einzelnen Figur dreht sich die Kamera von selbst hinter sie.
+  // opt.verdeckung: die Kamera rückt heran, wenn etwas zwischen ihr und dem Blickpunkt steht.
+  cam.update = function (dt, punkte, camX, opt) {
+    const maxStreuung = opt && opt.maxStreuung !== undefined ? opt.maxStreuung : Infinity;
+    cam.yaw -= dreher.schritt(camX, dt);
+    if (opt && opt.auto && punkte.length === 1 && dreher.ruhe >= MITDREHEN_NACH) cam.yaw += mitdrehen(cam.yaw, punkte[0], dt);
 
-    mitte.set(0, 0, 0);
-    for (const p of punkte) { mitte.x += p.x; mitte.y += p.y; mitte.z += p.z; }
-    mitte.multiplyScalar(1 / punkte.length);
+    const n = punkte.length;
+    while (blicke.length < n) blicke.push(createBlick());
+    if (erstesMal || n !== anzahl) for (const b of blicke) b.neu = true;
+    anzahl = n;
+    let mx = 0, my = 0, mz = 0;
+    ziel.set(0, 0, 0);
+    for (let i = 0; i < n; i++) {
+      const p = punkte[i], b = blicke[i];
+      b.folge(p, dt);
+      ziel.x += b.x / n; ziel.y += b.y / n; ziel.z += b.z / n;
+      mx += p.x / n; my += p.y / n; mz += p.z / n;
+    }
     let streuung = 0;
     for (const p of punkte) {
-      const d = Math.hypot(p.x - mitte.x, p.y - mitte.y, p.z - mitte.z);
+      const d = Math.hypot(p.x - mx, p.y - my, p.z - mz);
       if (d > streuung) streuung = d;
     }
     const wunsch = Math.min(FERN, NAH + Math.min(streuung, maxStreuung) * ZOOM_JE_METER);
 
     if (erstesMal) {
-      ziel.copy(mitte);
       cam.abstand = wunsch;
+      sicht.naehe = 1;
       erstesMal = false;
     } else {
-      folge(ziel, mitte, dt);
       cam.abstand += (wunsch - cam.abstand) * (1 - Math.exp(-dt * 2.5));
     }
 
-    stelle(camera, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand);
+    // Im weit herausgezoomten Bild für zwei rückt die Kamera nur so weit heran wie im nahen Bild auch.
+    if (solids && opt && opt.verdeckung) {
+      cam.naehe = sicht.update(solids, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand, dt, SICHT_MIN + Math.max(0, cam.abstand - NAH));
+    } else {
+      cam.naehe = sicht.naehe = 1;
+    }
+    stelle(camera, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand, cam.naehe);
   };
 
   cam.springe = function () { erstesMal = true; };
@@ -78,10 +192,11 @@ export function createFollowCamera(camera) {
 // Unter 12 m Abstand gibt es ein Bild, über 14 m zwei Hälften mit je einer eigenen Kamera.
 // teil.anteil läuft dabei in 0,4 s von 0 (ein Bild) nach 1 (ganz geteilt) und wieder zurück.
 // Solange anteil > 0 ist, zeichnet das Spiel die zwei Kameras teil.kameras (links, rechts).
-export function createSplitCamera(gemeinsam, camera) {
+export function createSplitCamera(gemeinsam, camera, solids) {
   const kameras = [camera.clone(), camera.clone()];
-  const ziele = [new THREE.Vector3(), new THREE.Vector3()]; // Blickpunkt je Figur
   const yaws = [0, 0];                                      // Drehung der eigenen Kamera je Figur
+  const dreher = [createDreher(), createDreher()];
+  const sicht = [createSicht(), createSicht()];
   const v = new THREE.Vector3();
   let figuren = null; // die Positionen aus dem letzten update
   let s = 0; // Fortschritt des Übergangs, 0 bis 1, noch ohne weiches An- und Abbremsen
@@ -116,7 +231,7 @@ export function createSplitCamera(gemeinsam, camera) {
     return v.set(p.x, p.y, p.z).project(camera).x;
   }
 
-  // punkte: die Positionen der zwei Figuren. camX0, camX1: ihre Kameraeingaben (-1 bis 1).
+  // punkte: die zwei Figuren (Punkte wie oben). camX0, camX1: ihre Kameraeingaben (-1 bis 1).
   // breite, hoehe: Größe des ganzen Bildes in Pixeln.
   // darfTeilen: false lässt ein geteiltes Bild zusammenwachsen, egal wie weit die Figuren
   // auseinander sind (Schluss-Szene). Dann gilt auch der Zoom-Deckel nicht.
@@ -126,9 +241,13 @@ export function createSplitCamera(gemeinsam, camera) {
     // Im gemeinsamen Bild drehen beide dieselbe.
     let dreh0 = camX0, dreh1 = camX1;
     if (!teil.geteilt) dreh0 = dreh1 = Math.max(-1, Math.min(1, camX0 + camX1));
-    yaws[0] -= dreh0 * DREHTEMPO * dt;
-    yaws[1] -= dreh1 * DREHTEMPO * dt;
-    gemeinsam.update(dt, punkte, (dreh0 + dreh1) / 2, darfTeilen ? VEREINEN_AB / 2 : Infinity);
+    yaws[0] -= dreher[0].schritt(dreh0, dt);
+    yaws[1] -= dreher[1].schritt(dreh1, dt);
+    // Nur im geteilten Bild dreht sich die eigene Kamera von selbst hinter ihre Figur.
+    if (teil.geteilt) {
+      for (let i = 0; i < 2; i++) if (dreher[i].ruhe >= MITDREHEN_NACH) yaws[i] += mitdrehen(yaws[i], punkte[i], dt);
+    }
+    gemeinsam.update(dt, punkte, (dreh0 + dreh1) / 2, { maxStreuung: darfTeilen ? VEREINEN_AB / 2 : Infinity, verdeckung: true });
 
     const a = punkte[0], b = punkte[1];
     const abstand = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -136,8 +255,7 @@ export function createSplitCamera(gemeinsam, camera) {
       teil.geteilt = true;
       if (s === 0) {
         yaws[0] = yaws[1] = gemeinsam.yaw;
-        ziele[0].set(a.x, a.y, a.z);
-        ziele[1].set(b.x, b.y, b.z);
+        sicht[0].naehe = sicht[1].naehe = gemeinsam.naehe;
         // Links ist, wer im gemeinsamen Bild gerade links steht. Das gilt, bis das Bild wieder eins ist.
         camera.updateMatrixWorld();
         teil.links = bildX(b) < bildX(a) ? 1 : 0;
@@ -160,16 +278,14 @@ export function createSplitCamera(gemeinsam, camera) {
     const breiteLinks = Math.floor(breite / 2);
     for (let h = 0; h < 2; h++) {
       const i = h === 0 ? teil.links : 1 - teil.links;
-      const z = ziele[i];
-      folge(z, punkte[i], dt);
-      stelle(
-        kameras[h],
-        g.ziel.x + (z.x - g.ziel.x) * k,
-        g.ziel.y + (z.y - g.ziel.y) * k,
-        g.ziel.z + (z.z - g.ziel.z) * k,
-        g.yaw + (yaws[i] - g.yaw) * k,
-        g.abstand + (NAH - g.abstand) * k,
-      );
+      const z = g.blicke[i]; // der Blickpunkt dieser Figur, den die gemeinsame Kamera schon mitführt
+      const x = g.ziel.x + (z.x - g.ziel.x) * k;
+      const y = g.ziel.y + (z.y - g.ziel.y) * k;
+      const zz = g.ziel.z + (z.z - g.ziel.z) * k;
+      const yaw = g.yaw + (yaws[i] - g.yaw) * k;
+      const weit = g.abstand + (NAH - g.abstand) * k;
+      const eigene = solids ? sicht[i].update(solids, x, y, zz, yaw, weit, dt, SICHT_MIN) : 1;
+      stelle(kameras[h], x, y, zz, yaw, weit, g.naehe + (eigene - g.naehe) * k);
       const w = h === 0 ? breiteLinks : breite - breiteLinks;
       const rand = h === 0 ? 0 : breiteLinks;
       kameras[h].setViewOffset(breite, hoehe, rand + ((breite - w) / 2 - rand) * k, 0, w, hoehe);

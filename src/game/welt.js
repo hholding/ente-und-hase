@@ -152,7 +152,8 @@ export function baueWelt(level, scene) {
       m.compose(pos.set(x, y, z), q.setFromAxisAngle(hoch, winkel), sk.set(g, g, g));
       mesh.setMatrixAt(i, m);
       const k = DEKO[art].kollision;
-      if (k) addCylinder(solids, x, z, k.radius * g, y + k.hoehe * g, y);
+      // "luftig": Die Kamera rückt wegen eines Baumstamms oder Steins nicht heran (collision.js, strahl)
+      if (k) addCylinder(solids, x, z, k.radius * g, y + k.hoehe * g, y).luftig = true;
     });
     mesh.instanceMatrix.needsUpdate = true;
     scene.add(mesh);

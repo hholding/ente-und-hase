@@ -23,10 +23,8 @@ Michelles Antworten vom 13.12. sind eingetragen (Abschnitt "Michelles Entscheidu
   Sonnenblumen, Heuwagen), Schnee am Rand, Schwimmen und Tauchen mit Blechhecht.
 - Wichtigste Stelle: Blick vom Start über den Teich mit Holzbrücke und Steg, dahinter Windmühle und
   rote Scheune. Daran wird zuerst und am liebevollsten gearbeitet.
-- Weitere Welten: Michelle möchte, dass parallel schon damit angefangen wird (sie sagt, Lucas schaltet
-  alles frei) und hat das auf Nachfrage bestätigt ("passt, parallel"). Das weicht vom Auftrag in docs/prompt-laptop.md ab ("nur Mühlenhof"). Steht als Frage an
-  Lucas in ../docs/hinweise-fuer-lucas.md. Bis er es bestätigt: Mühlenhof hat Vorrang, weitere Welten
-  nur in eigenen Dateien unter laptop/, die den Mühlenhof nicht berühren.
+- Umfang (von Lucas am 13.12. um 18:36 geklärt): erst der Mühlenhof, danach der Boss Kikeriki-Kaiser.
+  Weitere Welten werden nicht angefangen.
 
 ## Stil
 

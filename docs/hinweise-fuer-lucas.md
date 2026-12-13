@@ -73,6 +73,12 @@ angefasst haben, damit dich nichts überrascht:
 
 ## Laptop-Version
 
-- Schritt 0 ist erledigt: laptop/AGENTS.md und laptop/PLAN.md. Michelles Antworten stehen in laptop/AGENTS.md.
-- **Frage an dich:** In docs/prompt-laptop.md steht "nur der Mühlenhof, weitere Welten nicht anfangen". Michelle sagt, ihr habt besprochen, dass ich an den anderen Welten schon anfangen darf, und hat das am 13.12. so gewählt. Gilt das? Bis du es bestätigst, hat der Mühlenhof Vorrang und weitere Welten liegen getrennt unter laptop/.
-- Das Schwimmen und der Blechhecht (TV-Version, Commit e21be0a) haben einen Konflikt in src/main.js mit deiner Figurenwahl gehabt; ich habe beide Zeilen zusammengeführt (zustand !== 'lobby' plus schwimmen.step).
+- Stand 13.12. abends: Mühlenhof und Kikeriki-Kaiser sind durchspielbar, solo und zu zweit. Abgehakt in laptop/PLAN.md, Anleitung in laptop/README.md.
+- Umfang wie von dir geklärt: nur Mühlenhof und Boss, keine weiteren Welten.
+- Alle Figuren und Dinge sind im Code selbst gebaut (laptop/src/game/figuren.js, tiere.js, dinge.js), keine Fremdmodelle, keine Dateien in laptop/assets/.
+- Ton kommt komplett aus WebAudio (laptop/src/engine/klang.js), also keine Sounddateien und keine Lizenzen.
+- Allein wechselt man mit X (Gamepad Y) zwischen Emmi und Hugo, sonst wären Mila und Quentin solo nicht zu befreien.
+- Der Boss ist wie in der TV-Version ein eigenes Level (laptop/content/boss1.json, ?level=boss1), die Seite lädt beim Wechsel neu.
+- laptop/ nutzt aus dem Rest des Repos nur vendor/. Spieler, Kollision, Herzen, Gegner und Boss sind Kopien vom Stand 13.12. nachmittags; deine späteren Änderungen an Steuerung und Kamera der TV-Version sind dort noch nicht nachgezogen.
+- Dreiecke: rund 780.000 mit Schatten im Hof, 1,1 Mio. im geteilten Bild, Arena rund 230.000. Bitte auf deinem Laptop mit ?debug=1 nachmessen.
+- **Offen:** Zu zweit ist fest Spieler 1 Emmi und Spieler 2 Hugo. Soll man das wählen können?

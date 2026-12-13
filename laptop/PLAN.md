@@ -1,6 +1,8 @@
 # Plan: Mühlenhof für den Laptop
 
-Stand 13.12.2026. Zum Abhaken, wird nach jedem Schritt aktualisiert.
+Stand 13.12.2026, abends. Zum Abhaken, wird nach jedem Schritt aktualisiert.
+Umfang (Lucas, 13.12.): der Mühlenhof und danach der Boss Kikeriki-Kaiser. Weitere Welten werden nicht angefangen.
+Die Nummern in Klammern sind die Punkte aus "Fertig heißt" in docs/prompt-laptop.md.
 
 ## Schritt 0: Regeln und Plan
 - [x] Auftrag, AGENTS.md, Spielidee, Story und Konzeptmappe gelesen
@@ -11,52 +13,64 @@ Stand 13.12.2026. Zum Abhaken, wird nach jedem Schritt aktualisiert.
 - [x] laptop/index.html mit Import-Map auf ../vendor/, noindex, Ladebalken
 - [x] Renderer: Kantenglättung, Pixelverhältnis bis 2, weiche Schatten, Farbabstimmung (Neutral), Himmel und Sonne (licht.js)
 - [x] Spielschleife, Kollision, Eingabe (Tastatur 2 Spieler, Gamepads) aus der TV-Version kopiert
-- [x] `?debug=1` (FPS, Draw Calls, Dreiecke), `?q=low` (ohne Schatten und Post-Processing)
+- [x] `?debug=1` (FPS, Draw Calls, Dreiecke), `?q=low` (ohne Schatten)
 
-## Schritt 2: Der Hof
+## Schritt 2: Der Hof (Punkt 3)
 - [x] Gelände mit Wiese, Wegen, sanften Hügeln am Rand, Schnee im Nordosten (gelaende.js)
 - [x] Teich mit Wasser-Shader (Wellen, Glitzern, Schaumrand), Insel, Steg, Seerosen, Schilf
 - [x] Bach mit Holzbrücke, Scheune mit Anbau (für Milas Käfig) und Silo, Windmühle mit drehenden Flügeln und Plattform (hof.js)
 - [x] Gemüsegarten mit Heuwagen und Sonnenblumen, Zäune, Bäume, Büsche, Blumen, Steine, Laternen, Wolken
-- [ ] Wasserfall, Felder, mehr Liebe im Detail (Fässer, Blumenkübel, Rosenbogen wie im Konzeptbild)
+- [ ] Wasserfall, weitere Felder, mehr Liebe im Detail (Fässer, Blumenkübel, Rosenbogen wie im Konzeptbild)
 - [ ] Gras und Bäume im Wind, Schmetterlinge, fallende Blätter, Schneeflocken am Rand
-- [ ] Dreiecke senken (Rundblick: rund 600.000 mit Schatten) und auf beiden Laptops FPS messen
 
 ## Schritt 3: Emmi und Hugo
-- [x] Emmi nach figuren.jpg: Halstuch mit Kompass, Rucksack, große Augen (2. Fassung mit Knopfaugen, von Michelle am 13.12. abgenommen)
+- [x] Emmi nach figuren.jpg: Halstuch mit Kompass, Rucksack (2. Fassung mit Knopfaugen, von Michelle am 13.12. abgenommen)
 - [x] Hugo nach figuren.jpg: orange Weste, orange Turnschuhe, lange Ohren (2. Fassung mit Knopfaugen, von Michelle am 13.12. abgenommen)
-- [ ] Gelenke und Animationen: Stehen, Laufen, Springen, Flattern, Schwimmen sind da (animation.js), Feinschliff offen
-- [x] Probebühne auf Michelles Laptop: 100 FPS (13.12.). Lucas' Laptop und der fertige Hof stehen noch aus.
+- [x] Gelenke und Animationen: Stehen, Laufen, Springen, Flattern, Schwimmen (animation.js)
+- [ ] Feinschliff der Animationen (Landen, Umdrehen)
 
 ## Schritt 4: Spielen
 - [x] Laufen, Springen, Flattern, Hochsprung, Schwimmen und Tauchen mit Luftblasen (spieler.js). Hugo geht im tiefen Wasser unter und steht wieder am Ufer.
 - [x] Kamera solo und zu zweit, ab 14 m geteiltes Bild (kamera.js, spiel.js)
 - [x] Wasserringe beim Schwimmen und Hineinplatschen
+- [x] Allein: mit X (Gamepad: Y) zwischen Emmi und Hugo wechseln, weil Mila nur Hugo und Quentin nur Emmi erreicht
 - [ ] Staub beim Landen, Spritzer
 
-## Schritt 5: Freunde und Käfige
-- [ ] Bruno, Mila, Quentin, Tilda, Flitz als Figuren
-- [ ] 5 Käfige an den Orten aus der Konzeptmappe, Befreien mit Aktionstaste, Sätze, Zähler
+## Schritt 5: Freunde und Käfige (Punkt 4)
+- [x] Bruno, Mila, Quentin, Tilda, Flitz als selbst gebaute Figuren (tiere.js)
+- [x] 5 Käfige an den Orten aus der Konzeptmappe, Befreien mit Aktionstaste, Sätze in Sprechblasen, Zähler "Freunde 0 / 5" (freunde.js)
 
-## Schritt 6: Gegner, Herzen, Tafeln, Opa Buddel
-- [ ] 3 Blechhühner (draufspringen), Blechhecht im Teich
-- [ ] Herzen (50, Treffer, Einsammeln, Ohnmacht)
-- [ ] 5 Hinweistafeln (eine von Rotpelz übermalt)
-- [ ] Opa Buddel mit Maulwurfshügel, Sätzen und Buddelfunke-Tipps
+## Schritt 6: Gegner, Herzen, Tafeln, Opa Buddel (Punkt 5)
+- [x] 3 Blechhühner (draufspringen), 2 Blechhechte im Teich (gegner.js)
+- [x] Herzen: 50, Treffer, Einsammeln, Ohnmacht (leben.js)
+- [x] 5 Hinweistafeln, eine von Rotpelz übermalt (tafeln.js)
+- [x] Opa Buddel mit Maulwurfshügel, Sätzen und Buddelfunke-Tipps (buddel.js)
 
-## Schritt 7: Start und Anfangsszene
-- [x] Startauswahl über dem Rundblick: Emmi, Hugo oder beide, mit Tastenübersicht (vorläufig, ohne Gamepad-Auswahl)
-- [ ] Anfangsszene in 3 Bildern (Nacht am Teich, Rotpelz' Flugmaschine, Morgen mit Schnee)
+## Schritt 7: Start und Anfangsszene (Punkte 1 und 2)
+- [x] Startauswahl über dem Rundblick: Emmi, Hugo oder beide, mit Tastenübersicht
+- [x] Anfangsszene in 3 Bildern: Nacht am Teich, Rotpelz' Flugmaschine, Morgen mit Hugo (szenen.js)
+- [ ] Zu zweit wählen, wer Emmi und wer Hugo spielt (jetzt fest: Spieler 1 Emmi, Spieler 2 Hugo)
 
-## Schritt 8: Schluss
-- [ ] Rotpelz in der Flugmaschine über der Windmühle, die Sonnenblume leuchtet, "Nochmal spielen"
+## Schritt 8: Schluss (Punkt 6)
+- [x] Rotpelz in der Flugmaschine vor der Windmühle, die Maschine stottert, die Sonnenblume leuchtet
+- [x] Schlussbild mit "Zum Kikeriki-Kaiser" und "Nochmal spielen"
 
-## Schritt 9: Klang
-- [ ] Sounds: Sprung, Landen, Flattern, Käfig auf, Jubel, Herz, Treffer
-- [ ] Musik (fröhlich, Ukulele, Akkordeon, Glockenspiel), Lizenzen in assets/LIZENZEN.md
+## Schritt 9: Klang (Punkt 7)
+- [x] Sounds: Sprung, Landen, Flattern, Platschen, Käfig auf, Jubel, Herz, Treffer und mehr (klang.js)
+- [x] Musik für Hof und Arena, M schaltet den Ton aus
+- [x] Alles im Browser erzeugt (WebAudio), keine Dateien, also auch keine Lizenzen nötig
+- [ ] Schönere Musik aus echten Instrumenten (Ukulele, Akkordeon, Glockenspiel), dann mit assets/LIZENZEN.md
 
-## Schritt 10: Feinschliff und Abnahme
+## Schritt 10: Boss Kikeriki-Kaiser (Punkt 9)
+- [x] Knopf "Zum Kikeriki-Kaiser" nach dem Mühlenhof (und als Link auf dem Startbild)
+- [x] Arena mit Strohballen, Zaun, Wimpeltor, zwei Blechhühnern und Herzen (arena.js, content/boss1.json)
+- [x] Kampf wie in der TV-Version: Kräh-Wellen, Sturmlauf, Schnabel steckt fest, drei Treffer von oben (boss.js)
+- [x] Schlussbild mit dem goldenen Ei, "Nochmal gegen den Kaiser" und "Zurück: Mühlenhof"
+
+## Schritt 11: Feinschliff und Abnahme (Punkte 8 und 10)
+- [x] Solo und zu zweit von der Startauswahl bis zum Schlussbild getestet, ohne Fehler in der Konsole (13.12.)
+- [x] laptop/README.md
+- [x] Michelles Laptop: 80 FPS im geteilten Bild (13.12., Stand: begehbarer Hof ohne Käfige und Gegner)
+- [ ] FPS auf beiden Laptops mit dem fertigen Level neu messen (jetzt rund 780.000 Dreiecke mit Schatten, im geteilten Bild 1,1 Mio.)
 - [ ] Bloom für leuchtende Dinge, Partikel, leichte Tiefenunschärfe
-- [ ] 60 FPS auf beiden Laptops, Ladezeit unter 10 s
-- [ ] Durchgespielt solo und zu zweit ohne Konsolenfehler
-- [ ] laptop/README.md
+- [ ] Die Kamera schaut manchmal durch Bäume und Wände

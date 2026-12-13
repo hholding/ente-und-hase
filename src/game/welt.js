@@ -55,6 +55,27 @@ export function baueWelt(level, scene) {
   sonne.position.set(6, 12, 4);
   scene.add(sonne);
 
+  // Verlaufshimmel: große Kugel um die Kamera, unten "himmel", oben "himmelOben".
+  // Wird nach der Welt gezeichnet, damit nur die wirklich sichtbaren Himmelspixel Arbeit machen.
+  const zenit = level.himmelOben ? new THREE.Color(level.himmelOben) : himmel.clone().offsetHSL(0, 0.18, -0.2);
+  const kugel = new THREE.SphereGeometry(150, 16, 8).toNonIndexed();
+  {
+    const p = kugel.attributes.position, farben = new Float32Array(p.count * 3), c = new THREE.Color();
+    for (let i = 0; i < p.count; i++) {
+      const t = Math.pow(Math.max(0, Math.min(1, p.getY(i) / 150)), 0.7);
+      c.copy(himmel).lerp(zenit, t);
+      farben[i * 3] = c.r; farben[i * 3 + 1] = c.g; farben[i * 3 + 2] = c.b;
+    }
+    kugel.setAttribute('color', new THREE.BufferAttribute(farben, 3));
+    kugel.deleteAttribute('uv');
+    kugel.deleteAttribute('normal');
+  }
+  const himmelKugel = new THREE.Mesh(kugel, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  himmelKugel.name = 'himmel';
+  himmelKugel.renderOrder = 5;
+  himmelKugel.frustumCulled = false;
+  scene.add(himmelKugel);
+
   // --- Boden ---
   const boden = level.boden || {};
   const bw = zahl(boden.breite, 60), bt = zahl(boden.tiefe, 60);
@@ -139,6 +160,61 @@ export function baueWelt(level, scene) {
     scene.add(mesh);
   }
 
+  // --- Gras: viele kleine Büschel auf der Wiese, ein InstancedMesh, wippt im Vertex-Shader ---
+  const grasZeit = { value: 0 };
+  const grasAnzahl = Math.max(0, Math.min(4000, Math.round(zahl(boden.gras, 1200))));
+  if (grasAnzahl > 0) {
+    const dunkel = new THREE.Color(boden.grasfarbe || bodenfarbe).multiplyScalar(0.86);
+    const hell = new THREE.Color(boden.grasfarbe || bodenfarbe).multiplyScalar(1.14);
+    // Ein Büschel = drei Halme, jeder Halm ein Dreieck (Vorder- und Rückseite). Unten dunkel, Spitze hell.
+    const halme = 3, ecken = new Float32Array(halme * 18), farben = new Float32Array(halme * 18), normalen = new Float32Array(halme * 18);
+    for (let h = 0; h < halme; h++) {
+      const w = (h / halme) * Math.PI + 0.4, bx = Math.cos(w) * 0.06, bz = Math.sin(w) * 0.06;
+      const ox = (h - 1) * 0.08, hoehe = 0.2 + h * 0.05;
+      const A = [ox - bx, 0, -bz], B = [ox + bx, 0, bz], C = [ox + bz * 0.8, hoehe, bx * 0.8];
+      const d = [dunkel.r, dunkel.g, dunkel.b], l = [hell.r, hell.g, hell.b];
+      ecken.set([...A, ...B, ...C, ...B, ...A, ...C], h * 18);
+      farben.set([...d, ...d, ...l, ...d, ...d, ...l], h * 18);
+      for (let i = 0; i < 6; i++) normalen.set([0, 1, 0], h * 18 + i * 3); // Normale nach oben: Gras ist so hell wie die Wiese
+    }
+    const grasGeo = new THREE.BufferGeometry();
+    grasGeo.setAttribute('position', new THREE.BufferAttribute(ecken, 3));
+    grasGeo.setAttribute('color', new THREE.BufferAttribute(farben, 3));
+    grasGeo.setAttribute('normal', new THREE.BufferAttribute(normalen, 3));
+    const grasMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    grasMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uZeit = grasZeit;
+      shader.vertexShader = 'uniform float uZeit;\n' + shader.vertexShader.replace('#include <begin_vertex>', [
+        '#include <begin_vertex>',
+        '#ifdef USE_INSTANCING',
+        '  float grasPhase = instanceMatrix[3].x * 0.6 + instanceMatrix[3].z * 0.8;',
+        '  float grasWind = sin(uZeit * 1.7 + grasPhase) * 0.35 * position.y;',
+        '  transformed.x += grasWind;',
+        '  transformed.z += grasWind * 0.5;',
+        '#endif',
+      ].join('\n'));
+    };
+    // Verteilung mit festem Zufall: bei jedem Start gleich. Nicht auf Plattformen und Flächen.
+    let saat = 12345;
+    const zufall = () => { saat = (saat * 1664525 + 1013904223) >>> 0; return saat / 4294967296; };
+    const aufFlaeche = (x, z) => (level.flaechen || []).some((f) => (f.form === 'rund'
+      ? Math.hypot(x - zahl(f.x, 0), z - zahl(f.z, 0)) < zahl(f.radius, 2) + 0.15
+      : Math.abs(x - zahl(f.x, 0)) < zahl(f.breite, 2) / 2 + 0.15 && Math.abs(z - zahl(f.z, 0)) < zahl(f.tiefe, 2) / 2 + 0.15));
+    const gras = new THREE.InstancedMesh(grasGeo, grasMat, grasAnzahl);
+    gras.name = 'gras';
+    let n = 0;
+    for (let versuch = 0; versuch < grasAnzahl * 3 && n < grasAnzahl; versuch++) {
+      const x = (zufall() - 0.5) * (bw - 0.6), z = (zufall() - 0.5) * (bt - 0.6);
+      const g = 0.7 + zufall() * 0.7, winkel = zufall() * 6.283;
+      if (groundHeightAt(begehbar, x, z) > 0.001 || aufFlaeche(x, z)) continue;
+      m.compose(pos.set(x, 0, z), q.setFromAxisAngle(hoch, winkel), sk.set(g, g, g));
+      gras.setMatrixAt(n++, m);
+    }
+    gras.count = n;
+    gras.instanceMatrix.needsUpdate = true;
+    scene.add(gras);
+  }
+
   // --- Startpunkte und Käfige ---
   const start = {};
   const standard = { ente: { x: -1.5, z: 0 }, hase: { x: 1.5, z: 0 } };
@@ -152,5 +228,12 @@ export function baueWelt(level, scene) {
     return { nr: i, x, y: hoeheBei(x, z, k.y), z, freund: k.freund };
   });
 
-  return { solids, start, kaefige, material, fallHoehe: -14 };
+  return {
+    solids, start, kaefige, material, fallHoehe: -14,
+    // Einmal pro Bild: Gras wippen lassen, Himmel bei der Kamera halten
+    bild(zeit, kameraPosition) {
+      grasZeit.value = zeit;
+      himmelKugel.position.copy(kameraPosition);
+    },
+  };
 }

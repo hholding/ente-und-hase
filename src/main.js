@@ -218,6 +218,7 @@ async function start() {
         if (zustand === 'spiel') for (const a of aktive) camX += a.eingabe.camX;
         kamera.update(dt, kameraPunkte, Math.max(-1, Math.min(1, camX)));
       }
+      welt.bild(zeit, camera.position);
       freunde.render(dt, zeit, kameraPunkte);
       anzeige.update(dt, zustand === 'spiel' ? freunde.hinweis : null, KAEFIG_HOEHE + 1.1);
       renderer.render(scene, camera);

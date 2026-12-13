@@ -77,7 +77,8 @@ Eine Stufe bis 0,3 m laufen beide einfach hoch, ohne zu springen.
 | Feld | Bedeutung | Beispiel |
 |---|---|---|
 | `name` | Name der Welt, nur für uns zum Lesen | `"Tal"` |
-| `himmel` | Farbe des Himmels und des Dunstes in der Ferne | `"#9ad0e8"` |
+| `himmel` | Farbe des Himmels am Horizont und des Dunstes in der Ferne | `"#9ad0e8"` |
+| `himmelOben` | freiwillig: Farbe des Himmels ganz oben. Der Himmel verläuft von `himmel` (unten) nach `himmelOben`. Weglassen = etwas dunkler und kräftiger als `himmel`. | `"#4f9bd9"` |
 
 ### boden
 
@@ -90,6 +91,8 @@ sicheren Standpunkt wieder auf.
 | `tiefe` | Ausdehnung von vorne nach hinten (z) | `60` |
 | `farbe` | Farbe der Wiese | `"#8fbf6a"` |
 | `karo` | freiwillig: `true` zeichnet ein leichtes Karomuster (hilft beim Abschätzen von Entfernungen), `false` oder weglassen = einfarbig | `true` |
+| `gras` | freiwillig: Anzahl der Grasbüschel, die auf der Wiese im Wind wippen. Weglassen = 1200, `0` = kein Gras, höchstens 4000. Auf Plattformen und Flächen wächst keins. | `1200` |
+| `grasfarbe` | freiwillig: Farbe der Grasbüschel. Weglassen = passend zur Bodenfarbe. | `"#6aa852"` |
 
 ### start
 

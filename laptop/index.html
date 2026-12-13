@@ -17,10 +17,16 @@
   <div id="laden"><div id="ladetitel">Ente und Hase</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
   <div id="debug" hidden></div>
   <div id="teiler" hidden></div>
+  <div id="blasen"></div>
+  <div id="herzen" hidden></div>
+  <div id="zaehler" hidden>Freunde <b>0 / 5</b></div>
+  <div id="bossbalken" hidden></div>
+  <div id="szene" hidden><div class="streifen oben"></div><div class="streifen unten"></div><div id="szenentext" hidden><b></b> <span></span></div></div>
   <div id="hinweis"></div>
   <div id="start" hidden>
     <div id="startkarte">
       <h1>Ente und Hase</h1>
+      <p id="startstory"></p>
       <p id="startfrage">Wer zieht los über den Mühlenhof?</p>
       <div id="startknoepfe">
         <button type="button" data-wahl="ente"><b>Emmi</b><span>allein · Taste 1</span></button>
@@ -32,8 +38,19 @@
         <tr><td>Allein, zu zweit Emmi</td><td>W A S D</td><td>Leertaste</td><td>E</td><td>Q und R</td></tr>
         <tr><td>Zu zweit Hugo</td><td>Pfeiltasten</td><td>Enter</td><td>Umschalt</td><td>Komma und Punkt</td></tr>
       </table>
-      <p id="starttipp">Emmi flattert, wenn du die Sprungtaste hältst. Im Teich schwimmt sie, mit der Aktionstaste taucht sie. Hugo springt höher, aber schwimmen kann er nicht. Gamepads gehen auch. Esc führt hierher zurück.</p>
-      <p id="startstand">Zwischenstand: Käfige, Freunde und Gegner kommen noch.</p>
+      <p id="starttipp">Emmi flattert, wenn du die Sprungtaste hältst, schwimmt und taucht mit der Aktionstaste. Hugo springt höher, aber schwimmen kann er nicht. Allein wechselst du mit X zwischen den beiden. M schaltet den Ton aus, Esc führt hierher zurück. Gamepads gehen auch.</p>
+      <p id="startstand"><button type="button" id="startlink">Direkt zum Kikeriki-Kaiser</button></p>
+    </div>
+  </div>
+  <div id="ende" hidden>
+    <div id="endekarte">
+      <h1></h1>
+      <p></p>
+      <div id="endeknoepfe">
+        <button type="button" id="weiter">Zum Kikeriki-Kaiser</button>
+        <button type="button" id="nochmal">Nochmal spielen</button>
+        <button type="button" id="zurueck">Zurück: Mühlenhof</button>
+      </div>
     </div>
   </div>
 </div>

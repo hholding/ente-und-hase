@@ -29,7 +29,8 @@ html, body { margin: 0; height: 100%; background: #1c2530; overflow: hidden; fon
 #startkarte { max-width: min(92vw, 760px); padding: 26px 34px 22px; border-radius: 26px; background: #fffaf0ee; color: #3a2a14;
   box-shadow: 0 10px 40px #0005; text-align: center; }
 #startkarte h1 { margin: 0; font-size: 50px; font-weight: 800; letter-spacing: 1px; }
-#startfrage { margin: 6px 0 18px; font-size: 20px; }
+#startstory { margin: 8px auto 0; max-width: 620px; font-size: 15px; line-height: 1.45; opacity: 0.85; }
+#startfrage { margin: 14px 0 16px; font-size: 20px; font-weight: 600; }
 #startknoepfe { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
 #startknoepfe button { min-width: 180px; padding: 14px 18px; border: 0; border-radius: 18px; background: #f5c542; color: #3a2a14; cursor: pointer;
   font: inherit; box-shadow: 0 5px 0 #c9982a; transition: transform 0.08s, box-shadow 0.08s; }
@@ -42,4 +43,62 @@ html, body { margin: 0; height: 100%; background: #1c2530; overflow: hidden; fon
 #tasten td { padding: 5px 12px; border-top: 1px solid #3a2a1422; }
 #tasten td:first-child { text-align: right; font-weight: 600; }
 #starttipp { margin: 14px 0 0; font-size: 15px; line-height: 1.45; }
-#startstand { margin: 10px 0 0; font-size: 13px; opacity: 0.6; }
+#startstand { margin: 12px 0 0; }
+#startlink { border: 0; background: none; color: #8a5a1e; font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+
+/* Herzen oben links, Freunde-Zähler und Boss-Balken oben in der Mitte */
+#herzen { position: absolute; left: 3%; top: 3%; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+#herzen[hidden] { display: none; }
+#debug:not([hidden]) ~ #herzen { top: 9%; }
+.herzzeile { display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 10px; border-radius: 22px; background: #fffaf0e6; color: #3a2a14; box-shadow: 0 3px 12px #0003; font-size: 24px; }
+.herzzeile .herz { color: #e5384a; font-size: 28px; line-height: 1; }
+.herzzeile b { min-width: 34px; font-weight: 800; }
+.herzzeile small { font-size: 15px; opacity: 0.7; }
+.herzzeile.wenig b { color: #d22f3f; }
+.herzzeile.autsch { animation: autsch 0.45s; }
+@keyframes autsch { 0% { transform: scale(1); } 30% { transform: scale(1.18) rotate(-3deg); background: #ffd3d3; } 100% { transform: scale(1); } }
+#zaehler, #bossbalken { position: absolute; left: 50%; top: 3%; transform: translateX(-50%); padding: 8px 22px; border-radius: 22px; background: #fffaf0e6; color: #3a2a14;
+  box-shadow: 0 3px 12px #0003; font-size: 20px; pointer-events: none; white-space: nowrap; }
+#zaehler[hidden], #bossbalken[hidden] { display: none; }
+#zaehler b { font-weight: 800; margin-left: 6px; }
+#bossbalken { display: flex; align-items: center; gap: 14px; }
+.bossleben { display: flex; gap: 6px; }
+.bossleben i { width: 54px; height: 16px; border-radius: 8px; background: #e5384a; box-shadow: inset 0 -3px 0 #0002; transition: background 0.3s, transform 0.3s; }
+.bossleben i.weg { background: #3a2a1433; transform: scaleY(0.6); }
+
+/* Sprechblasen und Tastenhinweise hängen an Punkten in der Welt */
+#blasen { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.blase, .tastenhinweis { position: absolute; left: 0; top: 0; will-change: transform; }
+.blase { max-width: 320px; padding: 10px 16px 12px; border-radius: 18px; background: #fffdf6f5; color: #3a2a14; font-size: 17px; line-height: 1.35;
+  box-shadow: 0 4px 14px #0004; border-bottom: 5px solid var(--farbe, #b5733f); }
+.blase b { display: block; font-size: 13px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--farbe, #b5733f); }
+.blase.neu span { animation: aufploppen 0.25s; display: inline-block; }
+@keyframes aufploppen { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.tastenhinweis span { display: inline-block; min-width: 26px; padding: 5px 11px; border-radius: 10px; background: #3a2a14; color: #fffaf0; font-weight: 800; font-size: 17px; text-align: center;
+  box-shadow: 0 4px 0 #1c140a, 0 6px 12px #0005; animation: wippen 0.8s infinite alternate ease-in-out; }
+@keyframes wippen { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+.blase[hidden], .tastenhinweis[hidden] { display: none; }
+
+/* Szenen: schwarze Streifen oben und unten, Text unten */
+#szene { position: absolute; inset: 0; pointer-events: none; }
+#szene[hidden] { display: none; }
+.streifen { position: absolute; left: 0; right: 0; height: 9%; background: #14100c; }
+.streifen.oben { top: 0; } .streifen.unten { bottom: 0; }
+#szenentext { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); max-width: min(86vw, 900px); padding: 14px 26px; border-radius: 18px;
+  background: #fffdf6f2; color: #3a2a14; font-size: 22px; line-height: 1.4; text-align: center; box-shadow: 0 4px 18px #0005; }
+#szenentext[hidden] { display: none; }
+#szenentext b { color: #b5531f; }
+#szene:not([hidden]) ~ #hinweis { bottom: 1.6%; font-size: 14px; padding: 5px 14px; background: #fffaf0cc; }
+
+/* Schlussbild */
+#ende { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7vh; background: linear-gradient(#1c253000 40%, #1c253066); }
+#ende[hidden] { display: none; }
+#endekarte { max-width: min(92vw, 780px); padding: 24px 36px 26px; border-radius: 26px; background: #fffaf0f2; color: #3a2a14; box-shadow: 0 10px 40px #0005; text-align: center; }
+#endekarte h1 { margin: 0; font-size: 44px; font-weight: 800; }
+#endekarte p { margin: 10px 0 20px; font-size: 18px; line-height: 1.5; }
+#endeknoepfe { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+#endeknoepfe button { padding: 14px 26px; border: 0; border-radius: 18px; background: #f5c542; color: #3a2a14; cursor: pointer; font: inherit; font-size: 21px; font-weight: 700;
+  box-shadow: 0 5px 0 #c9982a; transition: transform 0.08s, box-shadow 0.08s; }
+#endeknoepfe button:hover, #endeknoepfe button:focus-visible { transform: translateY(-2px); box-shadow: 0 7px 0 #c9982a; outline: 3px solid #3a2a14; }
+#endeknoepfe button[hidden] { display: none; }
+#nochmal, #zurueck { background: #fff1c9 !important; }

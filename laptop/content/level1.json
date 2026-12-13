@@ -19,10 +19,12 @@
   ],
   "steg": {"x":6,"z0":11.2,"z1":6.6,"breite":2,"hoehe":0.3},
   "bruecke": {"x":-14.2,"z":9.5,"breite":2.6,"laenge":6.4,"hoehe":0.75},
-  "scheune": {"x":14,"z":-20,"breite":9,"tiefe":7,"anbauHoehe":2.3},
+  "scheune": {"x":14,"z":-20,"breite":9,"tiefe":7,"anbauHoehe":3.4},
   "muehle": {"x":-13,"z":-19,"plattform":{"x":-8.2,"z":-17.2,"hoehe":2.1}},
   "garten": {"x":-25,"z":-12,"breite":9,"tiefe":8},
   "sonnenblume": {"x":-19.5,"z":-7},
+  "nest": {"x":-3.2,"z":11.1},
+  "buddel": {"x":3.2,"z":21.3},
   "kaefige": [
     {"x":7.5,"z":19,"freund":"freund1"},
     {"x":20.5,"z":-20,"freund":"freund2","auf":"anbau"},

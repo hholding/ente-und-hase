@@ -1,0 +1,49 @@
+{
+  "name": "Arena des Kikeriki-Kaisers",
+  "himmel": "#a8d8f0",
+  "boden": { "breite": 40, "tiefe": 40, "farbe": "#a9c96a", "karo": false },
+  "start": {
+    "ente": { "x": -1.5, "z": 11 },
+    "hase": { "x": 1.5, "z": 11 }
+  },
+  "boss": {
+    "art": "kikeriki", "name": "Kikeriki-Kaiser", "x": 0, "z": -2, "radius": 12, "schaden": 10,
+    "siegTitel": "Das erste Ei ist zurück!",
+    "siegText": "Der Kikeriki-Kaiser ist besiegt und das goldene Ei leuchtet wieder warm. Emmi (leise): \"Eins hab ich. Ich hol euch alle.\""
+  },
+  "plattformen": [
+    { "x": -7, "z": 4, "breite": 2.4, "tiefe": 2.4, "hoehe": 1.2, "farbe": "#c9a66b", "stil": "heu" },
+    { "x": 7, "z": 4, "breite": 2.4, "tiefe": 2.4, "hoehe": 1.2, "farbe": "#c9a66b", "stil": "heu" },
+    { "x": -6, "z": -9, "breite": 2.4, "tiefe": 2.4, "hoehe": 1.2, "farbe": "#c9a66b", "stil": "heu" },
+    { "x": 6, "z": -9, "breite": 2.4, "tiefe": 2.4, "hoehe": 1.2, "farbe": "#c9a66b", "stil": "heu" }
+  ],
+  "bauten": [
+    { "art": "zaun", "x": -18, "z": 18, "bis": {"x": -18, "z": -18} },
+    { "art": "zaun", "x": 18, "z": 18, "bis": {"x": 18, "z": -18} },
+    { "art": "zaun", "x": -18, "z": -18, "bis": {"x": 18, "z": -18} }
+  ],
+  "gegner": [
+    { "art": "blechhuhn", "x": -15, "z": -8, "bis": {"x": -15, "z": 8} },
+    { "art": "blechhuhn", "x": 15, "z": 8, "bis": {"x": 15, "z": -8} }
+  ],
+  "leben": { "max": 50, "huhn": 10, "wasser": 5, "herz": 10 },
+  "herzen": [
+    { "x": -7, "z": 4 },
+    { "x": 6, "z": -9 },
+    { "x": -15, "z": 14 },
+    { "x": 15, "z": 14 }
+  ],
+  "tafeln": [
+    { "x": -3.5, "z": 13, "drehung": 0, "text": "Kräh-Wellen: drüberspringen! Steckt sein Schnabel im Boden, spring ihm auf den Kopf." }
+  ],
+  "flaechen": [
+    { "form": "rund", "x": 0, "z": -2, "radius": 13, "farbe": "#d8c08e" }
+  ],
+  "deko": [
+    { "art": "baum", "x": -16, "z": -16, "groesse": 1.2 },
+    { "art": "baum", "x": 16, "z": -16 },
+    { "art": "busch", "x": -16, "z": 17 },
+    { "art": "busch", "x": 16, "z": 17 },
+    { "art": "stein", "x": 12, "z": 12 }
+  ]
+}

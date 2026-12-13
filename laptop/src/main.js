@@ -1,20 +1,23 @@
-// Einstieg der Laptop-Version. Stand: der Mühlenhof ist begehbar (Laufen, Springen, Flattern, Schwimmen),
-// dazu die Probebühne für die Figuren.
+// Einstieg der Laptop-Version: der Mühlenhof und, mit ?level=boss1, die Arena des Kikeriki-Kaisers.
 // URL-Schalter: ?debug=1 zeigt FPS, Draw Calls und Dreiecke. ?q=low ohne Schatten und Post-Processing.
-// ?probe=figuren zeigt Emmi und Hugo auf der Probebühne.
+// ?probe=figuren zeigt Emmi und Hugo auf der Probebühne. ?level=boss1 lädt die Boss-Arena,
+// ?spieler=ente|hase|beide überspringt dort die Auswahl (so kommt man vom Mühlenhof herüber).
 import * as THREE from 'three';
 import { createRenderer } from './engine/renderer.js';
 import { createLoop } from './engine/loop.js';
 import { createInput } from './engine/eingabe.js';
 import { createLicht } from './engine/licht.js';
+import { createKlang } from './engine/klang.js';
 import { createProbe } from './game/probe.js';
 import { createWelt } from './game/welt.js';
+import { createArena } from './game/arena.js';
 import { createSpiel } from './game/spiel.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
 const LOW = params.get('q') === 'low';
 const PROBE = params.get('probe') === 'figuren';
+const LEVEL = params.get('level') === 'boss1' ? 'boss1' : 'level1';
 
 const ladeEl = document.getElementById('laden');
 const balken = document.getElementById('ladebalken');
@@ -27,33 +30,61 @@ async function lade(pfad) {
   return antwort.json();
 }
 
+// Ein Level wird beim Laden der Seite gebaut. Zum Wechseln lädt die Seite neu, wie in der TV-Version.
+function gehe(level, wahl) {
+  const p = new URLSearchParams();
+  if (level) p.set('level', level);
+  if (wahl) p.set('spieler', wahl);
+  if (DEBUG) p.set('debug', '1');
+  if (LOW) p.set('q', 'low');
+  const anhang = p.toString();
+  location.href = location.pathname + (anhang ? '?' + anhang : '');
+}
+
 const canvas = document.getElementById('spiel');
 const { renderer, size, zeichne, onResize } = createRenderer(canvas, { low: LOW });
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(PROBE ? 38 : 46, size.aspect, 0.1, 600);
 onResize((s) => { camera.aspect = s.aspect; camera.updateProjectionMatrix(); });
 const eingabe = createInput();
-const licht = createLicht(scene, renderer, { bereich: PROBE ? 8 : 36, karte: PROBE ? 2048 : 4096, low: LOW });
+const licht = createLicht(scene, renderer, { bereich: PROBE ? 8 : LEVEL === 'boss1' ? 30 : 36, karte: PROBE ? 2048 : 4096, low: LOW });
 fortschritt(0.4);
 
-const hinweisEl = document.getElementById('hinweis');
+const id = (name) => document.getElementById(name);
 let buehne, welt = null;
 if (PROBE) {
-  buehne = createProbe({ scene, camera, licht, eingabe, hinweisEl });
+  buehne = createProbe({ scene, camera, licht, eingabe, hinweisEl: id('hinweis') });
 } else {
-  const [level, figuren] = await Promise.all([lade('content/level1.json'), lade('content/figuren.json')]);
+  const [level, figuren, dialoge] = await Promise.all([lade('content/' + LEVEL + '.json'), lade('content/figuren.json'), lade('content/dialoge.json')]);
   fortschritt(0.6);
-  welt = createWelt({ scene, level, low: LOW });
-  fortschritt(0.9);
+  const istBoss = !!level.boss;
+  welt = istBoss ? createArena({ scene, level }) : createWelt({ scene, level, low: LOW });
+  fortschritt(0.85);
+  if (istBoss) {
+    id('startfrage').textContent = 'Wer tritt gegen den Kikeriki-Kaiser an?';
+    id('startstory').textContent = 'Der Kikeriki-Kaiser bewacht das erste goldene Ei. Spring über seine Kräh-Wellen. Steckt sein Schnabel im Boden, spring ihm auf den Kopf.';
+    id('startstand').hidden = true;
+    id('startlink').textContent = 'Zurück: Mühlenhof';
+    id('startlink').addEventListener('click', () => gehe(null, null));
+  } else {
+    id('startstory').textContent = (dialoge.story && dialoge.story.anfang) || '';
+    id('startlink').addEventListener('click', () => gehe('boss1', null));
+  }
   buehne = createSpiel({
-    scene, camera, eingabe, welt, figuren, size,
-    el: { hinweis: hinweisEl, start: document.getElementById('start'), teiler: document.getElementById('teiler') },
+    scene, camera, eingabe, welt, figuren, dialoge, licht, size, gehe,
+    klang: createKlang(),
+    wahl: istBoss ? params.get('spieler') : null,
+    el: {
+      hinweis: id('hinweis'), start: id('start'), teiler: id('teiler'), hud: id('herzen'), zaehler: id('zaehler'), boss: id('bossbalken'),
+      blasen: id('blasen'), szene: id('szene'), szenentext: id('szenentext'), ende: id('ende'),
+      weiter: id('weiter'), nochmal: id('nochmal'), zurueck: id('zurueck'),
+    },
   });
 }
 fortschritt(1);
 
 // Anzeige für ?debug=1
-const debugEl = document.getElementById('debug');
+const debugEl = id('debug');
 let bilder = 0, seit = performance.now(), fps = 0;
 function zeigeDebug() {
   bilder++;
@@ -73,6 +104,7 @@ const loop = createLoop({
     zeit += dt;
     buehne.render(dt, zeit, alpha);
     zeichne(scene, camera, buehne.haelften ? buehne.haelften() : null);
+    if (buehne.nachBild) buehne.nachBild(dt);
     if (DEBUG) zeigeDebug();
   },
 });

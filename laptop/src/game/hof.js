@@ -7,9 +7,9 @@ import { addBox, addCylinder } from '../engine/collision.js';
 
 const PI = Math.PI;
 const HOLZ = '#a9743f', HOLZ_DUNKEL = '#7d532f', HOLZ_HELL = '#cfa46a', STEIN = '#b9b3a4', DACH = '#8a4f35', ROT = '#c8402f', WEISS = '#fbf5e6';
-const GRUEN = ['#5fae4e', '#6fbe58', '#4f9c47', '#7cc65e'];
+export const GRUEN = ['#5fae4e', '#6fbe58', '#4f9c47', '#7cc65e'];
 
-function zufall(saat) {
+export function zufall(saat) {
   let a = saat >>> 0;
   return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
@@ -177,7 +177,7 @@ function baueSteg(b, solids, s, gelaende) {
   addBox(solids, s.x, (s.z0 + s.z1) / 2, s.breite, lang, s.hoehe, s.hoehe - 0.25);
 }
 
-function baueZaun(b, solids, a, e, hoehe) {
+export function baueZaun(b, solids, a, e, hoehe) {
   const lang = Math.hypot(e[0] - a[0], e[1] - a[1]), n = Math.max(1, Math.round(lang / 2.1));
   for (let i = 0; i <= n; i++) {
     const x = a[0] + (e[0] - a[0]) * (i / n), z = a[1] + (e[1] - a[1]) * (i / n), y = hoehe(x, z);
@@ -191,7 +191,7 @@ function baueZaun(b, solids, a, e, hoehe) {
   for (let d = 0; d <= lang; d += 0.45) addCylinder(solids, a[0] + (e[0] - a[0]) * (d / lang), a[1] + (e[1] - a[1]) * (d / lang), 0.2, hoehe(a[0], a[1]) + 0.95, -1);
 }
 
-function baueBaum(b, solids, x, z, g, y, rnd) {
+export function baueBaum(b, solids, x, z, g, y, rnd) {
   b.teil(zylinder(0.2 * g, 0.34 * g, 1.9 * g, 10), stoff('#8a5f3c'), { pos: [x, y + 0.95 * g, z] });
   b.teil(zylinder(0.1 * g, 0.16 * g, 0.9 * g, 6), stoff('#8a5f3c'), { pos: [x + 0.3 * g, y + 1.9 * g, z], rot: [0, 0, -0.7] });
   const f = Math.floor(rnd() * GRUEN.length);
@@ -337,6 +337,8 @@ export function createHof({ scene, level, gelaende, solids }) {
 
   return {
     welt, muehle, sonnenblume: grosse,
+    // nachts leuchten die Wolken nicht
+    nacht(an) { wolken.traverse((o) => { if (o.isMesh) o.material.emissiveIntensity = an ? 0.06 : 0.55; }); },
     update(dt, zeit) {
       muehle.fluegel.rotation.z = -zeit * 0.45;
       wolken.rotation.y = zeit * 0.004;

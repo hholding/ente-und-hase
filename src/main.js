@@ -422,7 +422,11 @@ async function start() {
   }
 
   const debug = DEBUG ? createDebug(document.getElementById('debug'), renderer) : null;
-  if (DEBUG) window.__spiel = { groundHeightAt, audio, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, leben, tafeln, boss, renderer, scene, debug, starteSpiel, zeigeStart, zeigeLobby, zeigeEnde, wartet: () => wartetBis > 0, lobby, aussehen, zustand: () => zustand };
+  if (DEBUG) {
+    window.__spiel = { groundHeightAt, audio, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, leben, tafeln, boss, renderer, scene, debug, starteSpiel, zeigeStart, zeigeLobby, zeigeEnde, wartet: () => wartetBis > 0, lobby, aussehen, zustand: () => zustand };
+    // __spiel.messen() misst Laufen, Springen, Kollision und Kamera (src/game/messung.js)
+    import('./game/messung.js').then((m) => { window.__spiel.messen = () => m.messe(window.__spiel); });
+  }
 
   const mess = MESS ? createMesslauf({
     scene, camera, renderer, zeichne, size, setzeAufloesung, teilung, level, welt, sparsam: SPARSAM,

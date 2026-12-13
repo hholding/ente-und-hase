@@ -169,7 +169,8 @@ Die Zahlen sollten zu denen der versteckten Plattform passen, sonst steht man in
 
 Eine Liste mit Gegnern. Bisher gibt es eine Art: das Blechhuhn. Es läuft auf einer geraden Linie
 hin und her. Springt man von oben drauf, kippt es um und die Figur federt hoch. Berührt man es von
-der Seite, wird man ein Stück zurückgeschubst und blinkt kurz. Man verliert dabei nichts.
+der Seite, wird man ein Stück zurückgeschubst, blinkt kurz und verliert Herzen (siehe "leben").
+Ein besiegtes Huhn lässt ein Herz fallen.
 
 ```json
 "gegner": [
@@ -185,6 +186,56 @@ der Seite, wird man ein Stück zurückgeschubst und blinkt kurz. Man verliert da
 | `tempo` | freiwillig: Meter pro Sekunde, sonst 1,3 (gemütlich) | `1.3` |
 
 Beim "Nochmal spielen" stehen alle Hühner wieder auf.
+
+### leben (freiwillig)
+
+Herzen wie bei Luigi's Mansion 3. Jede Figur hat oben links ihre Herzzahl. Fehlt "leben",
+gelten die Zahlen aus dem Beispiel.
+
+```json
+"leben": { "max": 50, "huhn": 10, "wasser": 5, "herz": 10 }
+```
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `max` | so viele Herzen hat man am Anfang (und höchstens) | `50` |
+| `huhn` | so viele kostet ein Gegner, der einen von der Seite erwischt | `10` |
+| `wasser` | so viele kostet ein Sturz ins Wasser oder in den Abgrund | `5` |
+| `herz` | so viele gibt ein eingesammeltes Herz zurück | `10` |
+
+Bei 0 Herzen sagt die Figur "Uff!", steht wieder am Start und hat alle Herzen zurück.
+Befreite Freunde bleiben frei.
+
+### herzen (freiwillig)
+
+Herzen, die von Anfang an in der Welt liegen und sich drehen. Hinlaufen sammelt sie ein.
+Sie liegen auf Boden oder Plattform (auch auf versteckten wie dem Scheunendach).
+Mit `"y"` kann man die Höhe selbst festlegen.
+
+```json
+"herzen": [
+  { "x": 0, "z": 6 },
+  { "x": 19.5, "z": 1.5 }
+]
+```
+
+### tafeln (freiwillig)
+
+Hinweistafeln von Opa Buddel. Steht eine Figur davor, erscheint der Text als Sprechblase.
+
+```json
+"tafeln": [
+  { "x": -3.2, "z": 22.5, "text": "Springen: Sprungtaste." },
+  { "x": -6.5, "z": 7.4, "text": "Hier gibt es NICHTS zu sehen.", "falsch": true }
+]
+```
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `x`, `z` | wo die Tafel steht | `"x": -3.2, "z": 22.5` |
+| `text` | was draufsteht (kurz halten, 1 bis 2 Sätze) | `"Springen: Sprungtaste."` |
+| `falsch` | freiwillig: `true` = von Rotpelz übermalt, das Brett ist fuchsorange | `true` |
+| `drehung` | freiwillig: Blickrichtung in Grad. Weglassen = die Tafel schaut zum Start. | `90` |
 
 ### flaechen (freiwillig)
 

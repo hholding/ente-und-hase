@@ -39,7 +39,23 @@
   "gegner": [
     { "art": "blechhuhn", "x": -3, "z": 16, "bis": {"x": 3, "z": 16} },
     { "art": "blechhuhn", "x": 12, "z": -4, "bis": {"x": 12, "z": 4} },
-    { "art": "blechhuhn", "x": -8.5, "z": -10.5, "bis": {"x": -8.5, "z": -17.5} }
+    { "art": "blechhuhn", "x": -8.5, "z": -10.5, "bis": {"x": -8.5, "z": -17.5} }
+  ],
+  "leben": { "max": 50, "huhn": 10, "wasser": 5, "herz": 10 },
+  "herzen": [
+    { "x": 0, "z": 6 },
+    { "x": 9, "z": 15.5 },
+    { "x": -14.5, "z": -14 },
+    { "x": 19.5, "z": 1.5 },
+    { "x": 0, "z": -30 },
+    { "x": -18.5, "z": -14.8 }
+  ],
+  "tafeln": [
+    { "x": -3.2, "z": 22.5, "text": "Springen: Sprungtaste. Käfig öffnen: Aktionstaste. Herzen weg? Besiegte Hühner lassen welche fallen." },
+    { "x": 3.6, "z": 19.5, "text": "Blechhühner: von oben drauf. Von vorne lieber nicht, das kostet Herzen." },
+    { "x": 2.2, "z": -26.5, "text": "Ente: Sprungtaste gedrückt halten, dann flattert sie. Wer ins Wasser fällt, verliert Herzen." },
+    { "x": 13.5, "z": -2.2, "text": "Hase: springt höher als alle anderen." },
+    { "x": -6.5, "z": 7.4, "text": "Hier gibt es NICHTS zu sehen. Gar nichts. Weitergehen.", "falsch": true }
   ],
   "flaechen": [
     { "x": 0, "y": -0.5, "z": -48, "breite": 70, "tiefe": 36, "farbe": "#5aa9d6" },

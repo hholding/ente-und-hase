@@ -18,6 +18,19 @@ angefasst haben, damit dich nichts überrascht:
   Normalen (teil() aus bauten.js). Kästen bleiben kantig.
 - Neue Felder stehen in docs/datenformat.md (bauten, stil, versteckt).
 
+## Herzen und Hinweistafeln
+- Neu: src/game/leben.js: Herzen pro Figur (max 50), Schaden, Ohnmacht (zurück zum Start, volle
+  Herzen), Herzen in der Welt als ein InstancedMesh (1 Draw Call). Besiegte Hühner lassen eins fallen.
+- Neu: src/game/tafeln.js: Hinweistafeln, alle zusammen ein Mesh (1 Draw Call). Text als Sprechblase.
+- src/game/gegner.js: createGegner nimmt jetzt onBesiegt(huhn, spieler) und onTreffer(spieler, huhn).
+- src/main.js: createLeben und createTafeln einbinden, Wasser ("zurueck") kostet Herzen, Funktion
+  ohnmacht(), leben.step/render in der Schleife, Tafel-Blase im step.
+- index.html: neues div#herzanzeige. src/game/anzeige.css: Stil für #herzanzeige und .herzzeile.
+- content/level1.json: "leben", "herzen", "tafeln", beschrieben in docs/datenformat.md.
+- Klang: Das Spiel ruft audio.spiele('herz') und ('autsch'). Ohne Einträge in "klang" bleibt es still.
+- Mit ?debug=1: window.__spiel.leben.liste zeigt die Herzen in der Welt.
+- Getestet im Browser: Huhn -10, Wasser -5, Herz +10, Ohnmacht, Tafel-Blase, keine Fehler in der
+  Konsole. 36 Draw Calls im Einzelbild.
 ## Bitte prüfen
 - Dreiecke: etwa 15.000 vorher, etwa 30.000 jetzt (Draw Calls 24 bis 36). Auf dem Laptop
   ohne Fehler, am Fire TV Stick noch nicht gemessen.

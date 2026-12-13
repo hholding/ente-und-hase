@@ -49,7 +49,8 @@ function baueBlechhuhn() {
   return { wurzel, pose, schluessel };
 }
 
-export function createGegner({ scene, welt, level }) {
+// onBesiegt(huhn, spieler): von oben besiegt. onTreffer(spieler, huhn): von der Seite erwischt (Herzen weg).
+export function createGegner({ scene, welt, level, onBesiegt, onTreffer }) {
   const liste = [];
   for (const g of (level && level.gegner) || []) {
     if (g.art !== 'blechhuhn') { console.warn('Unbekannte Gegner-Art in level1.json:', g.art); continue; }
@@ -123,6 +124,7 @@ export function createGegner({ scene, welt, level }) {
             s.imSprung = false;
             s.stauchung = 0.3;
             s.ereignisse.push('stampfen');
+            if (onBesiegt) onBesiegt(h, s);
             break;
           }
           if ((s.huhnSchutz || 0) > 0) continue;
@@ -136,6 +138,7 @@ export function createGegner({ scene, welt, level }) {
           s.huhnSchutz = SCHUTZ;
           s.ereignisse.push('autsch');
           h.richtung = -h.richtung; // das Huhn dreht erschrocken um
+          if (onTreffer) onTreffer(s, h);
         }
       }
       for (const a of aktive) if (a.spieler.huhnSchutz > 0) a.spieler.huhnSchutz -= dt;

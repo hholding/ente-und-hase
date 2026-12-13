@@ -11,6 +11,8 @@ import { baueWelt } from './game/welt.js';
 import { Spieler } from './game/spieler.js';
 import { createFreunde } from './game/freunde.js';
 import { createGegner } from './game/gegner.js';
+import { createLeben } from './game/leben.js';
+import { createTafeln } from './game/tafeln.js';
 import { KAEFIG_HOEHE } from './game/figuren.js';
 import { tauscheModell } from './game/modelle.js';
 import { leseStory } from './game/story.js';
@@ -78,7 +80,14 @@ async function start() {
   tauscheModell(ente.modell, figurenDaten.ente, 1.0);
   tauscheModell(hase.modell, figurenDaten.hase, 1.5);
   const freunde = createFreunde({ scene, welt, figuren: figurenDaten, onBefreit });
-  const gegner = createGegner({ scene, welt, level });
+  // Herzen: Treffer und Wasser kosten welche, besiegte Hühner lassen eins fallen (leben.js)
+  const leben = createLeben({ scene, welt, level, anzeigeEl: document.getElementById('herzanzeige') });
+  const gegner = createGegner({
+    scene, welt, level,
+    onBesiegt: (huhn) => leben.lasseFallen(huhn.x, huhn.y, huhn.z),
+    onTreffer: (spieler) => { if (leben.schaden(spieler, leben.regeln.huhn)) ohnmacht(spieler); },
+  });
+  const tafeln = createTafeln({ scene, welt, level, material: welt.material });
 
   // ---------- Spielzustand ----------
   let zustand = 'start'; // 'start' | 'spiel' | 'ende'
@@ -120,6 +129,7 @@ async function start() {
       s.schatten.visible = dabei;
       s.dabei = dabei;
     }
+    leben.zuruecksetzen(aktive);
     kameraPunkte = aktive.map((a) => a.spieler.modell.wurzel.position);
     kamera.yaw = 0;
     kamera.springe();
@@ -159,6 +169,7 @@ async function start() {
     hilfe.hidden = true;
     ende.hidden = true;
     anzeige.zeigeZaehler(false);
+    leben.verstecke();
     startschirm.zeige(true);
   }
 
@@ -183,6 +194,12 @@ async function start() {
     if (freunde.befreit >= freunde.gesamt) spaeter.push({ in: 4.5, tu: zeigeEnde });
   }
 
+  // Keine Herzen mehr: Die Figur steht schon wieder am Start (leben.js), hier nur Spruch und Klang.
+  function ohnmacht(spieler) {
+    audio.spiele('autsch');
+    spaeter.push({ in: 0.2, tu: () => anzeige.sage(spieler.modell.wurzel.position, spieler.modell.kopfHoehe + 0.3, spieler.name, 'Uff! Alle Herzen weg. Nochmal ab dem Start!', 3) });
+  }
+
   function zeigeEnde() {
     zustand = 'ende';
     warSprung = true;
@@ -196,7 +213,7 @@ async function start() {
   }
 
   const debug = DEBUG ? createDebug(document.getElementById('debug'), renderer) : null;
-  if (DEBUG) window.__spiel = { groundHeightAt, audio, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
+  if (DEBUG) window.__spiel = { groundHeightAt, audio, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, leben, tafeln, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
 
   let zeit = 0;
   let bild = 0;
@@ -222,11 +239,18 @@ async function start() {
           const a = aktive[i];
           a.spieler.step(dt, a.eingabe, eigene ? teilung.yawFuer(i) : kamera.yaw);
           const e = a.spieler.ereignisse;
-          for (let k = 0; k < e.length; k++) audio.spiele(e[k]); // 'sprung', 'landen', 'flattern', 'zurueck'
+          for (let k = 0; k < e.length; k++) {
+            audio.spiele(e[k]); // 'sprung', 'landen', 'flattern', 'zurueck', 'stampfen', 'autsch'
+            // ins Wasser oder in den Abgrund gefallen: kostet Herzen
+            if (e[k] === 'zurueck' && leben.schaden(a.spieler, leben.regeln.wasser)) ohnmacht(a.spieler);
+          }
           e.length = 0;
         }
         freunde.step(dt, aktive);
         gegner.step(dt, aktive);
+        for (const s of leben.step(dt, aktive)) audio.spiele('herz');
+        const tafel = tafeln.naechste(aktive);
+        if (tafel) anzeige.sage(tafel.punkt, 2.0, 'Tafel', tafel.text, 0.3);
       } else {
         // Start und Schluss: Figuren stehen still, offene Käfige laufen zu Ende
         for (const s of alle) if (s.dabei) { s.step(dt, null, 0); s.ereignisse.length = 0; }
@@ -257,6 +281,7 @@ async function start() {
       welt.bild(zeit, camera.position);
       freunde.render(dt, zeit, kameraPunkte);
       gegner.render(dt, zeit);
+      leben.render(zeit);
       const geteilt = zuZweit() && teilung.anteil > 0;
       zeichne(scene, camera, geteilt ? teilung.kameras : null);
       // Nach dem Zeichnen, damit Sprechblasen und Hinweis zu den Kameras dieses Bildes passen

@@ -140,3 +140,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: #ffe08a; white-space: nowrap; animation: wippen 0.8s ease-in-out infinite alternate;
 }
 @keyframes wippen { from { margin-top: 0; } to { margin-top: calc(var(--u) * -1.2); } }
+
+/* Herzen oben links, eine Zeile pro Figur (leben.js) */
+#herzanzeige {
+  position: absolute; left: var(--rand); top: var(--rand);
+  display: flex; flex-direction: column; gap: calc(var(--u) * 0.8);
+}
+.debug-an #herzanzeige { top: calc(var(--rand) + var(--u) * 5); }
+.herzzeile {
+  display: flex; align-items: center; gap: calc(var(--u) * 1);
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 1.8); border-radius: calc(var(--u) * 3);
+  background: #fffbeee6; font-size: calc(var(--u) * 3.2); font-weight: 700; white-space: nowrap;
+}
+.herzzeile .herz { color: #e5484d; font-size: 1.2em; line-height: 1; }
+.herzzeile b { min-width: 1.6em; text-align: right; }
+.herzzeile small { font-size: 0.65em; font-weight: 600; opacity: 0.7; }
+.herzzeile.wenig .herz { animation: herzpochen 0.7s ease-in-out infinite; }
+.herzzeile.wenig b { color: #c0392b; }
+.herzzeile.autsch { animation: herzautsch 0.35s ease-out; }
+@keyframes herzpochen { 50% { transform: scale(1.35); } }
+@keyframes herzautsch { 0% { transform: translateX(0); background: #ffd6d6; } 30% { transform: translateX(-6%); } 60% { transform: translateX(5%); } 100% { transform: translateX(0); } }

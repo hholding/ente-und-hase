@@ -10,4 +10,5 @@ Tipps von einer Nebenfigur und von Hinweistafeln.
 - welten/00-prolog-muehlenhof.md: das erste Level (das bauen wir jetzt)
 - welten/01 bis 08: die Story der 8 Welten
 - konzept-uebersicht.md: Welten, Eingänge, Gegner, Bosse als Tabellen
+- bosse.md: wie die 8 Bosskämpfe ablaufen (Angriffe, Phasen, Herzen). Noch nicht im Spiel.
 - bilder/: Konzeptbilder (zeigen Stimmung, nicht den fertigen Low-Poly-Look)

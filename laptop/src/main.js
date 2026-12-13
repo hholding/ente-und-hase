@@ -1,4 +1,5 @@
-// Einstieg der Laptop-Version. Stand: der Mühlenhof als Rundblick, dazu die Probebühne für die Figuren.
+// Einstieg der Laptop-Version. Stand: der Mühlenhof ist begehbar (Laufen, Springen, Flattern, Schwimmen),
+// dazu die Probebühne für die Figuren.
 // URL-Schalter: ?debug=1 zeigt FPS, Draw Calls und Dreiecke. ?q=low ohne Schatten und Post-Processing.
 // ?probe=figuren zeigt Emmi und Hugo auf der Probebühne.
 import * as THREE from 'three';
@@ -8,7 +9,7 @@ import { createInput } from './engine/eingabe.js';
 import { createLicht } from './engine/licht.js';
 import { createProbe } from './game/probe.js';
 import { createWelt } from './game/welt.js';
-import { createHofblick } from './game/hofblick.js';
+import { createSpiel } from './game/spiel.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
@@ -20,11 +21,16 @@ const balken = document.getElementById('ladebalken');
 const fortschritt = (anteil) => { if (balken) balken.style.width = Math.round(anteil * 100) + '%'; };
 fortschritt(0.2);
 
-const PROBE_FOV = new URLSearchParams(location.search).get('probe') === 'figuren' ? 38 : 46;
+async function lade(pfad) {
+  const antwort = await fetch(pfad);
+  if (!antwort.ok) throw new Error(pfad + ' konnte nicht geladen werden (' + antwort.status + ')');
+  return antwort.json();
+}
+
 const canvas = document.getElementById('spiel');
 const { renderer, size, zeichne, onResize } = createRenderer(canvas, { low: LOW });
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(PROBE_FOV, size.aspect, 0.1, 600);
+const camera = new THREE.PerspectiveCamera(PROBE ? 38 : 46, size.aspect, 0.1, 600);
 onResize((s) => { camera.aspect = s.aspect; camera.updateProjectionMatrix(); });
 const eingabe = createInput();
 const licht = createLicht(scene, renderer, { bereich: PROBE ? 8 : 36, karte: PROBE ? 2048 : 4096, low: LOW });
@@ -35,13 +41,14 @@ let buehne, welt = null;
 if (PROBE) {
   buehne = createProbe({ scene, camera, licht, eingabe, hinweisEl });
 } else {
-  const antwort = await fetch('content/level1.json');
-  if (!antwort.ok) throw new Error('content/level1.json konnte nicht geladen werden (' + antwort.status + ')');
-  const level = await antwort.json();
+  const [level, figuren] = await Promise.all([lade('content/level1.json'), lade('content/figuren.json')]);
   fortschritt(0.6);
   welt = createWelt({ scene, level, low: LOW });
   fortschritt(0.9);
-  buehne = createHofblick({ scene, camera, licht, eingabe, welt, hinweisEl });
+  buehne = createSpiel({
+    scene, camera, eingabe, welt, figuren, size,
+    el: { hinweis: hinweisEl, start: document.getElementById('start'), teiler: document.getElementById('teiler') },
+  });
 }
 fortschritt(1);
 
@@ -64,8 +71,8 @@ const loop = createLoop({
   step(dt) { buehne.step(dt); },
   render(alpha, dt) {
     zeit += dt;
-    buehne.render(dt, zeit);
-    zeichne(scene, camera, null);
+    buehne.render(dt, zeit, alpha);
+    zeichne(scene, camera, buehne.haelften ? buehne.haelften() : null);
     if (DEBUG) zeigeDebug();
   },
 });

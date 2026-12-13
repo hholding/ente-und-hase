@@ -1,0 +1,19 @@
+{
+  "freunde": {
+    "freund1": "Endlich! Ich hab eure Spur die ganze Zeit geschnüffelt!",
+    "freund2": "Ich wär ja selbst rausgeklettert. Wenn ich gewollt hätte.",
+    "freund3": "Quaaak! Ohne Wasser fühl ich mich ganz trocken.",
+    "freund4": "Danke! Ich wäre auch gekommen. Irgendwann.",
+    "freund5": "Der Fuchs hat meine Nüsse eingefroren! Das gibt Rache!"
+  },
+  "ente": [
+    "Quak! Geschafft!",
+    "Der Fuchs kann was erleben!",
+    "Weiter, da warten noch mehr!"
+  ],
+  "hase": [
+    "Hopp, hopp, gut gemacht!",
+    "Zu leicht! Nicht mal geschwitzt.",
+    "Der Fuchs muss früher aufstehen!"
+  ]
+}

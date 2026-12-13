@@ -35,7 +35,9 @@ export function createRenderer(canvas, { low = false } = {}) {
     renderer.render(scene, haelften[0]);
     renderer.setViewport(links, 0, size.width - links, size.height);
     renderer.setScissor(links, 0, size.width - links, size.height);
+    renderer.shadowMap.autoUpdate = false; // die Schatten der linken Hälfte gelten auch rechts
     renderer.render(scene, haelften[1]);
+    renderer.shadowMap.autoUpdate = true;
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, size.width, size.height);
   }

@@ -23,15 +23,16 @@ Stand 13.12.2026. Zum Abhaken, wird nach jedem Schritt aktualisiert.
 - [ ] Dreiecke senken (Rundblick: rund 600.000 mit Schatten) und auf beiden Laptops FPS messen
 
 ## Schritt 3: Emmi und Hugo
-- [x] Emmi nach figuren.jpg: Halstuch mit Kompass, Rucksack, große Augen (2. Fassung mit Knopfaugen nach Michelles Rückmeldung "creepy", wartet auf ihr OK)
-- [x] Hugo nach figuren.jpg: orange Weste, orange Turnschuhe, lange Ohren (2. Fassung mit Knopfaugen nach Michelles Rückmeldung "creepy", wartet auf ihr OK)
+- [x] Emmi nach figuren.jpg: Halstuch mit Kompass, Rucksack, große Augen (2. Fassung mit Knopfaugen, von Michelle am 13.12. abgenommen)
+- [x] Hugo nach figuren.jpg: orange Weste, orange Turnschuhe, lange Ohren (2. Fassung mit Knopfaugen, von Michelle am 13.12. abgenommen)
 - [ ] Gelenke und Animationen: Stehen, Laufen, Springen, Flattern, Schwimmen sind da (animation.js), Feinschliff offen
 - [x] Probebühne auf Michelles Laptop: 100 FPS (13.12.). Lucas' Laptop und der fertige Hof stehen noch aus.
 
 ## Schritt 4: Spielen
-- [ ] Laufen, Springen, Flattern, Hochsprung, Schwimmen und Tauchen
-- [ ] Kamera solo und zu zweit, ab 14 m geteiltes Bild
-- [ ] Staub beim Landen, Wasserringe, Spritzer
+- [x] Laufen, Springen, Flattern, Hochsprung, Schwimmen und Tauchen mit Luftblasen (spieler.js). Hugo geht im tiefen Wasser unter und steht wieder am Ufer.
+- [x] Kamera solo und zu zweit, ab 14 m geteiltes Bild (kamera.js, spiel.js)
+- [x] Wasserringe beim Schwimmen und Hineinplatschen
+- [ ] Staub beim Landen, Spritzer
 
 ## Schritt 5: Freunde und Käfige
 - [ ] Bruno, Mila, Quentin, Tilda, Flitz als Figuren
@@ -44,7 +45,7 @@ Stand 13.12.2026. Zum Abhaken, wird nach jedem Schritt aktualisiert.
 - [ ] Opa Buddel mit Maulwurfshügel, Sätzen und Buddelfunke-Tipps
 
 ## Schritt 7: Start und Anfangsszene
-- [ ] Startbildschirm: 1 oder 2 Spieler, wer spielt wen
+- [x] Startauswahl über dem Rundblick: Emmi, Hugo oder beide, mit Tastenübersicht (vorläufig, ohne Gamepad-Auswahl)
 - [ ] Anfangsszene in 3 Bildern (Nacht am Teich, Rotpelz' Flugmaschine, Morgen mit Schnee)
 
 ## Schritt 8: Schluss

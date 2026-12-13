@@ -10,8 +10,16 @@ Die detaillierte Version für den Laptop. Regeln: AGENTS.md, Stand der Arbeit: P
 
 ## Was man gerade sieht
 
-Den Mühlenhof als Rundblick: Emmi und Hugo stehen am Start, Q und R drehen die Kamera, W und S fahren
-näher heran und weg. Laufen und Springen kommen als Nächstes.
+Den Mühlenhof zum Herumlaufen. Am Anfang wählt man Emmi, Hugo oder beide (Tasten 1, 2, 3 oder Mausklick).
+
+| | Laufen | Springen | Aktion | Kamera |
+|-|-|-|-|-|
+| Allein, zu zweit Emmi | W A S D | Leertaste | E | Q und R |
+| Zu zweit Hugo | Pfeiltasten | Enter | Umschalt | Komma und Punkt |
+
+Emmi flattert, solange man die Sprungtaste hält, schwimmt im Teich und taucht mit der Aktionstaste (3 Sekunden Luft).
+Hugo springt höher, geht im tiefen Wasser aber unter und steht dann wieder am Ufer. Zu zweit teilt sich das Bild,
+sobald die beiden mehr als 14 m auseinander sind. Esc führt zurück zur Auswahl. Gamepads gehen auch.
 
 Mit `?probe=figuren` erscheint die Probebühne mit Emmi und Hugo. Dort wechseln die Tasten 1 bis 5 die
 Bewegung (Stehen, Laufen, Springen, Flattern, Schwimmen).
@@ -21,4 +29,4 @@ Bewegung (Stehen, Laufen, Springen, Flattern, Schwimmen).
 
 ## Was noch fehlt
 
-Das Spiel selbst (Laufen, Käfige, Freunde, Gegner, Szenen, Ton), siehe PLAN.md ab Schritt 4.
+Käfige, Freunde, Gegner, Herzen, Szenen und Ton, siehe PLAN.md ab Schritt 5.

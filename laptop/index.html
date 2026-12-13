@@ -16,7 +16,26 @@
   <canvas id="spiel"></canvas>
   <div id="laden"><div id="ladetitel">Ente und Hase</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
   <div id="debug" hidden></div>
+  <div id="teiler" hidden></div>
   <div id="hinweis"></div>
+  <div id="start" hidden>
+    <div id="startkarte">
+      <h1>Ente und Hase</h1>
+      <p id="startfrage">Wer zieht los über den Mühlenhof?</p>
+      <div id="startknoepfe">
+        <button type="button" data-wahl="ente"><b>Emmi</b><span>allein · Taste 1</span></button>
+        <button type="button" data-wahl="hase"><b>Hugo</b><span>allein · Taste 2</span></button>
+        <button type="button" data-wahl="beide"><b>Beide</b><span>zu zweit · Taste 3</span></button>
+      </div>
+      <table id="tasten">
+        <tr><th></th><th>Laufen</th><th>Springen</th><th>Aktion</th><th>Kamera</th></tr>
+        <tr><td>Allein, zu zweit Emmi</td><td>W A S D</td><td>Leertaste</td><td>E</td><td>Q und R</td></tr>
+        <tr><td>Zu zweit Hugo</td><td>Pfeiltasten</td><td>Enter</td><td>Umschalt</td><td>Komma und Punkt</td></tr>
+      </table>
+      <p id="starttipp">Emmi flattert, wenn du die Sprungtaste hältst. Im Teich schwimmt sie, mit der Aktionstaste taucht sie. Hugo springt höher, aber schwimmen kann er nicht. Gamepads gehen auch. Esc führt hierher zurück.</p>
+      <p id="startstand">Zwischenstand: Käfige, Freunde und Gegner kommen noch.</p>
+    </div>
+  </div>
 </div>
 <script type="module" src="src/main.js"></script>
 </body>

@@ -15,6 +15,7 @@ const RADIUS = 0.42;        // Körper des Huhns (für Berührungen)
 const HOEHE = 0.95;         // bis zum Kamm
 const TEMPO = 1.3;          // m/s
 const ABPRALL = 9;          // so stark federt die Figur nach dem Draufspringen hoch (m/s)
+const ABPRALL_HOCH = 12;    // ... und so stark, wenn sie dabei die Sprungtaste hält
 const SCHUBS = 7;           // so stark wird die Figur von der Seite weggeschubst (m/s)
 const SCHUTZ = 1.0;         // Sekunden, in denen die Figur nach einem Schubs nicht nochmal geschubst wird
 
@@ -173,9 +174,12 @@ export function createGegner({ scene, welt, level, onBesiegt, onTreffer }) {
             h.plattZeit = 0;
             h.sx = h.x; h.sy = h.y + h.schluesselY; h.sz = h.z; h.svy = 6;
             gegner.besiegt++;
-            b.vy = ABPRALL;
+            // Sprungtaste beim Draufspringen gehalten = höherer Abprall
+            const hoch = !!(a.eingabe && a.eingabe.jump);
+            b.vy = hoch ? ABPRALL_HOCH : ABPRALL;
             b.grounded = false;
             s.imSprung = false;
+            s.haelt = hoch;
             s.stauchung = 0.3;
             s.ereignisse.push('stampfen');
             if (onBesiegt) onBesiegt(h, s);

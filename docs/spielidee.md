@@ -18,7 +18,7 @@ Eine kleine Welt, zwei Figuren, drei Mechaniken. Lieber klein und fertig als gro
 | | Ente | Hase |
 |---|---|---|
 | Name | Emmi (Vorschlag) | Hugo (Vorschlag) |
-| Besonderheit | Flattern: Sprungtaste halten bremst den Fall | Hochsprung: springt deutlich höher |
+| Besonderheit | Flattern: Sprungtaste in der Luft nochmal drücken und halten bremst den Fall | Hochsprung: springt deutlich höher |
 | Farbe | Gelb, blaues Halstuch, oranger Schnabel und Füße | Weiß, orange Weste, orange Turnschuhe |
 | Charakter in einem Satz | Mutig und dickköpfig, sie will ihre goldenen Eier zurück und lässt sich von niemandem aufhalten. | Flink und vorlaut, springt, bevor er denkt, und hat immer einen Spruch parat. |
 

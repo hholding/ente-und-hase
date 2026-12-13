@@ -362,7 +362,7 @@ anklicken, sonst bleibt es still. In der TV-App geht der Ton sofort.
 | `tempo` | Laufgeschwindigkeit in Metern pro Sekunde. 6 ist flott, 4 gemütlich. | `6` |
 | `sprunghoehe` | Wie hoch ein normaler Sprung geht, in Metern | `1.6` |
 | `besonderheit` | `"flattern"`, `"hochsprung"` oder `"keine"` | `"flattern"` |
-| `flatterSekunden` | nur bei `flattern`: so lange bremst Sprungtaste-Halten den Fall | `1.5` |
+| `flatterSekunden` | nur bei `flattern`: so lange bremst das Flattern den Fall (in der Luft die Sprungtaste nochmal drücken und halten) | `1.5` |
 | `hochsprungProzent` | nur bei `hochsprung`: so viel Prozent höher als `sprunghoehe`. 60 heißt: 1,6 m werden zu 2,56 m. | `60` |
 
 Achtung: Wer `tempo`, `sprunghoehe` oder die Besonderheit ändert, verändert auch, welche

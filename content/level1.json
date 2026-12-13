@@ -57,7 +57,7 @@
   "tafeln": [
     { "x": -3.2, "z": 22.5, "text": "Springen: Sprungtaste. Käfig öffnen: Aktionstaste. Herzen weg? Besiegte Hühner lassen welche fallen." },
     { "x": 3.6, "z": 19.5, "text": "Blechhühner: von oben drauf. Von vorne lieber nicht, das kostet Herzen." },
-    { "x": 2.2, "z": -26.5, "text": "Ente: Sprungtaste halten, dann flattert sie. Im Teich schwimmt sie, Aktionstaste halten zum Tauchen. Der Hase geht unter! Vorsicht, Blechhecht." },
+    { "x": 2.2, "z": -26.5, "text": "Ente: In der Luft die Sprungtaste nochmal drücken und halten, dann flattert sie. Im Teich schwimmt sie, Aktionstaste halten zum Tauchen. Der Hase geht unter! Vorsicht, Blechhecht." },
     { "x": 13.5, "z": -2.2, "text": "Hase: springt höher als alle anderen." },
     { "x": -6.5, "z": 7.4, "text": "Hier gibt es NICHTS zu sehen. Gar nichts. Weitergehen.", "falsch": true }
   ],

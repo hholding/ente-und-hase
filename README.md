@@ -47,7 +47,8 @@ links der Stick, rechts Springen und Aktion, oben rechts die Kamera. Beim lokale
 die Adresse 127.0.0.1 nicht, dann die Vercel-Adresse nehmen oder die IP des Laptops im WLAN.
 
 Controller (Gamepad): linker Stick läuft, A springt, X oder B ist Aktion, rechter Stick dreht die Kamera.
-Die Ente flattert, wenn man die Sprungtaste in der Luft gedrückt hält.
+Die Ente flattert, wenn man die Sprungtaste in der Luft noch einmal drückt und hält. Kurz tippen gibt einen kleinen Hüpfer.
+Wer beim Sprung auf ein Blechhuhn die Sprungtaste hält, federt höher ab.
 
 ## Adress-Zusätze zum Testen
 

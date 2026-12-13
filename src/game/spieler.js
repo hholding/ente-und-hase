@@ -4,14 +4,54 @@ import { moveBody, groundHeightAt } from '../engine/collision.js';
 import { baueEnte, baueHase, baueSchatten } from './figuren.js';
 import { zahl } from './welt.js';
 
-const SCHWERKRAFT = 30;      // m/s²
+const SCHRITT = 1 / 60;      // ein Logikschritt (Sekunden), siehe engine/loop.js
+const SCHWERKRAFT = 30;      // m/s² beim Aufsteigen
+const FALL_FAKTOR = 1.6;     // beim Fallen zieht es so viel stärker: Sprünge wirken knackig statt schwebend
+const SCHEITEL_FAKTOR = 0.6; // am höchsten Punkt hängt die Figur kurz in der Luft, solange die Taste gehalten wird ...
+const SCHEITEL_TEMPO = 1.5;  // ... und sie langsamer als so steigt oder fällt (m/s)
+const KURZ_FAKTOR = 3;       // Taste früh losgelassen: so viel stärker bremst der Aufstieg (kleiner Hüpfer)
 const BESCHL_BODEN = 50;     // wie schnell die Figur am Boden auf Tempo kommt
 const BESCHL_LUFT = 25;
-const MAX_FALL = 26;
-const COYOTE = 0.1;          // so lange nach der Kante darf man noch abspringen (Sekunden)
-const SPRUNGPUFFER = 0.1;    // so früh vor der Landung darf man schon drücken
+const MAX_FALL = 20;
+const COYOTE = 0.12;         // so lange nach der Kante darf man noch abspringen (Sekunden)
+const SPRUNGPUFFER = 0.15;   // so früh vor der Landung darf man schon drücken
 const FLATTER_FALL = 1.5;    // Fallgeschwindigkeit beim Flattern (m/s)
 const DREHTEMPO = 14;        // Radiant pro Sekunde
+
+// Senkrechte Geschwindigkeit nach einem Schritt.
+// haelt: die Sprungtaste ist seit dem Absprung unten. kurz: sie wurde im Aufstieg losgelassen.
+function falle(vy, dt, haelt, kurz) {
+  if (vy > 0) {
+    if (kurz) return vy - SCHWERKRAFT * KURZ_FAKTOR * dt;
+    if (!haelt) return vy - SCHWERKRAFT * dt;
+    if (vy <= SCHEITEL_TEMPO) return vy - SCHWERKRAFT * SCHEITEL_FAKTOR * dt;
+    // Der Übergang zum Schweben liegt mitten im Schritt: anteilig rechnen, damit die Sprunghöhe genau stimmt
+    const t = (vy - SCHEITEL_TEMPO) / SCHWERKRAFT;
+    return t >= dt ? vy - SCHWERKRAFT * dt : SCHEITEL_TEMPO - SCHWERKRAFT * SCHEITEL_FAKTOR * (dt - t);
+  }
+  if (haelt && vy > -SCHEITEL_TEMPO) return vy - SCHWERKRAFT * SCHEITEL_FAKTOR * dt;
+  return vy - SCHWERKRAFT * FALL_FAKTOR * dt;
+}
+
+// Absprungtempo, mit dem ein gehaltener Sprung genau "hoehe" Meter hoch geht. Gerechnet wird in
+// denselben 60stel-Schritten wie im Spiel, damit die Zahl aus figuren.json wirklich stimmt.
+function sprungTempoFuer(hoehe) {
+  const gipfel = (v0) => {
+    let vy = v0, y = 0;
+    for (let i = 0; i < 600; i++) {
+      vy = falle(vy, SCHRITT, true, false);
+      if (vy <= 0) break;
+      y += vy * SCHRITT;
+    }
+    return y;
+  };
+  let unten = 0, oben = 60;
+  for (let i = 0; i < 50; i++) {
+    const mitte = (unten + oben) / 2;
+    if (gipfel(mitte) < hoehe) unten = mitte; else oben = mitte;
+  }
+  return (unten + oben) / 2;
+}
 
 export class Spieler {
   constructor(art, cfg, welt) {
@@ -26,9 +66,7 @@ export class Spieler {
     this.tempo = zahl(this.cfg.tempo, 6);
     let hoehe = zahl(this.cfg.sprunghoehe, 1.6);
     if (this.cfg.besonderheit === 'hochsprung') hoehe *= 1 + zahl(this.cfg.hochsprungProzent, 60) / 100;
-    // Kleiner Zuschlag gleicht die Rechnung in festen 60stel-Schritten aus,
-    // damit die Figur wirklich so hoch springt, wie es in figuren.json steht.
-    this.sprungTempo = Math.sqrt(2 * SCHWERKRAFT * hoehe) + SCHWERKRAFT / 120;
+    this.sprungTempo = sprungTempoFuer(hoehe);
     this.flatterMax = this.cfg.besonderheit === 'flattern' ? zahl(this.cfg.flatterSekunden, 1.5) : 0;
 
     this.body = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 0.38, h: 1.0, grounded: false };
@@ -57,7 +95,8 @@ export class Spieler {
     const p = this.punkt;
     p.x = x; p.y = y; p.z = z; p.bodenY = y; p.vx = 0; p.vz = 0;
     this.coyote = 0; this.puffer = 0; this.warSprungtaste = false; this.warAktion = false;
-    this.imSprung = false; this.flattert = false; this.flatterRest = this.flatterMax;
+    this.imSprung = false; this.haelt = false;
+    this.flatterAn = false; this.flattert = false; this.flatterRest = this.flatterMax;
     this.bodenZeit = 0; this.zaehler = 0; this.stauchung = 0; this.phase = 0; this.blinken = 0;
     this.aktionGedrueckt = false;
   }
@@ -96,20 +135,23 @@ export class Spieler {
       b.grounded = false;
       this.puffer = 0; this.coyote = 0;
       this.imSprung = true;
+      this.haelt = true;
       this.stauchung = 0.3;
       this.ereignisse.push('sprung');
+    } else if (gedrueckt && !b.grounded && this.flatterMax > 0) {
+      // Flattern: in der Luft noch einmal drücken. Es läuft, solange die Taste unten bleibt.
+      this.flatterAn = true;
     }
-    // Taste früh loslassen = kleiner Hüpfer
-    if (this.imSprung && !inp.jump && b.vy > 0) { b.vy *= 0.45; this.imSprung = false; }
+    if (!inp.jump) { this.haelt = false; this.flatterAn = false; }
     if (b.vy <= 0) this.imSprung = false;
 
-    b.vy -= SCHWERKRAFT * dt;
+    // Hoch mit normaler Schwerkraft, am Scheitel kurz schweben, dann schneller fallen.
+    // Taste im Aufstieg losgelassen = kleiner Hüpfer.
+    b.vy = falle(b.vy, dt, this.haelt, this.imSprung && !this.haelt);
 
-    // --- Flattern: Sprungtaste in der Luft halten bremst den Fall ---
     const flatterte = this.flattert;
-    this.flattert = false;
-    if (this.flatterMax > 0 && !b.grounded && inp.jump && b.vy < 0 && this.flatterRest > 0) {
-      this.flattert = true;
+    this.flattert = this.flatterAn && !b.grounded && this.flatterRest > 0;
+    if (this.flattert) {
       this.flatterRest -= dt;
       if (b.vy < -FLATTER_FALL) b.vy = Math.min(-FLATTER_FALL, b.vy + 90 * dt);
       if (!flatterte) this.ereignisse.push('flattern');
@@ -126,6 +168,8 @@ export class Spieler {
         this.ereignisse.push('landen');
       }
       this.flatterRest = this.flatterMax;
+      this.flatterAn = false;
+      this.haelt = false;
       this.bodenZeit += dt;
       // Letzten sicheren Standpunkt merken (nicht direkt an einer Kante)
       if (this.bodenZeit > 0.25 && (this.zaehler++ % 6) === 0 && this.stehtSicher()) {

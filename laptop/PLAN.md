@@ -14,11 +14,13 @@ Stand 13.12.2026. Zum Abhaken, wird nach jedem Schritt aktualisiert.
 - [x] `?debug=1` (FPS, Draw Calls, Dreiecke), `?q=low` (ohne Schatten und Post-Processing)
 
 ## Schritt 2: Der Hof
-- [ ] Gelände mit Wiese, Wegen, sanften Hügeln am Rand, Schnee am Wiesenrand
-- [ ] Teich mit Wasser-Shader, Insel, Steg, Seerosen
-- [ ] Bach mit Holzbrücke, Scheune (mit Dach für Milas Käfig), Windmühle mit drehenden Flügeln
-- [ ] Gemüsegarten, Felder, Zäune, Bäume, Büsche, Blumen, Steine
-- [ ] Gras und Bäume im Wind, Himmel mit Wolken, Licht und Stimmung nach Michelles Wahl
+- [x] Gelände mit Wiese, Wegen, sanften Hügeln am Rand, Schnee im Nordosten (gelaende.js)
+- [x] Teich mit Wasser-Shader (Wellen, Glitzern, Schaumrand), Insel, Steg, Seerosen, Schilf
+- [x] Bach mit Holzbrücke, Scheune mit Anbau (für Milas Käfig) und Silo, Windmühle mit drehenden Flügeln und Plattform (hof.js)
+- [x] Gemüsegarten mit Heuwagen und Sonnenblumen, Zäune, Bäume, Büsche, Blumen, Steine, Laternen, Wolken
+- [ ] Wasserfall, Felder, mehr Liebe im Detail (Fässer, Blumenkübel, Rosenbogen wie im Konzeptbild)
+- [ ] Gras und Bäume im Wind, Schmetterlinge, fallende Blätter, Schneeflocken am Rand
+- [ ] Dreiecke senken (Rundblick: rund 600.000 mit Schatten) und auf beiden Laptops FPS messen
 
 ## Schritt 3: Emmi und Hugo
 - [x] Emmi nach figuren.jpg: Halstuch mit Kompass, Rucksack, große Augen (2. Fassung mit Knopfaugen nach Michelles Rückmeldung "creepy", wartet auf ihr OK)

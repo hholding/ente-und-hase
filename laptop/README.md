@@ -10,12 +10,15 @@ Die detaillierte Version für den Laptop. Regeln: AGENTS.md, Stand der Arbeit: P
 
 ## Was man gerade sieht
 
-Die Probebühne mit Emmi und Hugo. Tasten 1 bis 5 wechseln die Bewegung (Stehen, Laufen, Springen,
-Flattern, Schwimmen), Q und R drehen die Kamera.
+Den Mühlenhof als Rundblick: Emmi und Hugo stehen am Start, Q und R drehen die Kamera, W und S fahren
+näher heran und weg. Laufen und Springen kommen als Nächstes.
+
+Mit `?probe=figuren` erscheint die Probebühne mit Emmi und Hugo. Dort wechseln die Tasten 1 bis 5 die
+Bewegung (Stehen, Laufen, Springen, Flattern, Schwimmen).
 
 - `?debug=1` zeigt FPS, Draw Calls und Dreiecke.
 - `?q=low` schaltet die Schatten ab.
 
 ## Was noch fehlt
 
-Der ganze Hof und das Spiel selbst, siehe PLAN.md ab Schritt 2.
+Das Spiel selbst (Laufen, Käfige, Freunde, Gegner, Szenen, Ton), siehe PLAN.md ab Schritt 4.

@@ -23,7 +23,7 @@ function himmelKugel(radius) {
 }
 
 // bereich: halbe Kantenlänge der Fläche, auf die die Sonne Schatten wirft (Meter).
-export function createLicht(scene, renderer, { bereich = 30, low = false } = {}) {
+export function createLicht(scene, renderer, { bereich = 30, karte = 2048, low = false } = {}) {
   const himmel = himmelKugel(400);
   scene.add(himmel);
   scene.fog = new THREE.Fog('#d6ecf7', 70, 260);
@@ -39,7 +39,7 @@ export function createLicht(scene, renderer, { bereich = 30, low = false } = {})
   const sonne = new THREE.DirectionalLight('#fff0d2', 2.6);
   const richtung = new THREE.Vector3(0.55, 0.78, 0.5).normalize();
   sonne.castShadow = !low;
-  sonne.shadow.mapSize.set(2048, 2048);
+  sonne.shadow.mapSize.set(karte, karte);
   sonne.shadow.camera.left = -bereich; sonne.shadow.camera.right = bereich;
   sonne.shadow.camera.top = bereich; sonne.shadow.camera.bottom = -bereich;
   sonne.shadow.camera.near = 1; sonne.shadow.camera.far = 160;

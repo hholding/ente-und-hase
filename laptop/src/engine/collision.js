@@ -30,12 +30,22 @@ function contains(s, x, z) {
   return x >= s.minX && x <= s.maxX && z >= s.minZ && z <= s.maxZ;
 }
 
+// Gelände (Laptop-Version): ein Körper, dessen Höhe eine Formel ist (fn(x, z)). Es hat keine Wände,
+// man läuft Hänge einfach hinauf, und es zählt immer als Boden (auch wenn es über maxY liegt).
+export function addGelaende(solids, fn) {
+  const s = { fn, off: false };
+  solids.push(s);
+  return s;
+}
+
 // Höchste Oberfläche unter dem Punkt (x, z), die nicht über maxY liegt. -Infinity = Abgrund.
 export function groundHeightAt(solids, x, z, maxY = Infinity) {
   let best = -Infinity;
   for (let i = 0; i < solids.length; i++) {
     const s = solids[i];
-    if (s.off || s.top > maxY || s.top <= best) continue;
+    if (s.off) continue;
+    if (s.fn) { const h = s.fn(x, z); if (h > best) best = h; continue; }
+    if (s.top > maxY || s.top <= best) continue;
     if (contains(s, x, z)) best = s.top;
   }
   return best;
@@ -48,7 +58,7 @@ export function moveBody(b, solids, dt) {
   b.z += b.vz * dt;
   for (let i = 0; i < solids.length; i++) {
     const s = solids[i];
-    if (s.off) continue;
+    if (s.off || s.fn) continue;
     // Kein Kontakt, wenn wir darüber stehen (oder es nur eine kleine Stufe ist) oder darunter sind
     if (b.y >= s.top - STUFE || b.y + b.h <= s.bottom) continue;
     if (s.r !== undefined) {
@@ -97,7 +107,7 @@ export function moveBody(b, solids, dt) {
     const prevHead = prevY + b.h;
     for (let i = 0; i < solids.length; i++) {
       const s = solids[i];
-      if (s.off || s.bottom < prevHead - 0.01 || b.y + b.h <= s.bottom) continue;
+      if (s.off || s.fn || s.bottom < prevHead - 0.01 || b.y + b.h <= s.bottom) continue;
       if (contains(s, b.x, b.z)) {
         b.y = s.bottom - b.h;
         b.vy = 0;

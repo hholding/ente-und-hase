@@ -49,7 +49,7 @@ Die Nummern in Klammern sind die Punkte aus "Fertig heißt" in docs/prompt-lapto
 ## Schritt 7: Start und Anfangsszene (Punkte 1 und 2)
 - [x] Startauswahl über dem Rundblick: Emmi, Hugo oder beide, mit Tastenübersicht
 - [x] Anfangsszene in 3 Bildern: Nacht am Teich, Rotpelz' Flugmaschine, Morgen mit Hugo (szenen.js)
-- [ ] Zu zweit wählen, wer Emmi und wer Hugo spielt (jetzt fest: Spieler 1 Emmi, Spieler 2 Hugo)
+- [x] Zu zweit wählen, wer Emmi und wer Hugo spielt: Knopf "Tauschen" oder Taste T auf dem Startbild, gilt auch für den Boss
 
 ## Schritt 8: Schluss (Punkt 6)
 - [x] Rotpelz in der Flugmaschine vor der Windmühle, die Maschine stottert, die Sonnenblume leuchtet

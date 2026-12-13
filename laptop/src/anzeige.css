@@ -102,3 +102,8 @@ html, body { margin: 0; height: 100%; background: #1c2530; overflow: hidden; fon
 #endeknoepfe button:hover, #endeknoepfe button:focus-visible { transform: translateY(-2px); box-shadow: 0 7px 0 #c9982a; outline: 3px solid #3a2a14; }
 #endeknoepfe button[hidden] { display: none; }
 #nochmal, #zurueck { background: #fff1c9 !important; }
+
+/* Startbild: wer zu zweit wen spielt */
+#startwer { margin: 14px 0 4px; font-size: 15px; }
+#wertausch { margin-left: 8px; padding: 5px 14px; border: 0; border-radius: 12px; background: #fff1c9; color: #3a2a14; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #c9982a; }
+#wertausch:hover, #wertausch:focus-visible { transform: translateY(-1px); box-shadow: 0 4px 0 #c9982a; outline: 2px solid #3a2a14; }

@@ -13,7 +13,8 @@ Die detaillierte Version für den Laptop. Regeln: AGENTS.md, Stand der Arbeit: P
 
 Den Mühlenhof von Anfang bis Ende und danach den Boss Kikeriki-Kaiser.
 
-1. Startbild: Emmi, Hugo oder beide wählen (Tasten 1, 2, 3 oder Mausklick).
+1. Startbild: Emmi, Hugo oder beide wählen (Tasten 1, 2, 3 oder Mausklick). Zu zweit spielt Spieler 1 Emmi
+   und Spieler 2 Hugo; "Tauschen" oder die Taste T dreht das um.
 2. Anfangsszene in 3 Bildern. Leertaste oder E springt zum nächsten Bild.
 3. Auf dem Hof die 5 Freunde aus ihren Käfigen befreien: hinlaufen und die Aktionstaste drücken.
    Blechhühner und Blechhechte kosten Herzen, außer man springt von oben drauf. Tafeln und Opa Buddel geben Tipps.
@@ -25,8 +26,8 @@ Den Mühlenhof von Anfang bis Ende und danach den Boss Kikeriki-Kaiser.
 
 | | Laufen | Springen | Aktion | Kamera |
 |-|-|-|-|-|
-| Allein, zu zweit Emmi | W A S D | Leertaste | E | Q und R |
-| Zu zweit Hugo | Pfeiltasten | Enter | Umschalt | Komma und Punkt |
+| Allein, zu zweit Spieler 1 | W A S D | Leertaste | E | Q und R |
+| Zu zweit Spieler 2 | Pfeiltasten | Enter | Umschalt | Komma und Punkt |
 | Gamepad | linker Stick | A | B | rechter Stick |
 
 - X (Gamepad: Y): allein zwischen Emmi und Hugo wechseln. Geht nur mit festem Boden unter den Füßen.
@@ -40,10 +41,10 @@ Den Mühlenhof von Anfang bis Ende und danach den Boss Kikeriki-Kaiser.
 
 - `?debug=1` zeigt FPS, Draw Calls und Dreiecke.
 - `?q=low` schaltet die Schatten ab.
-- `?level=boss1` lädt die Arena, `&spieler=ente`, `hase` oder `beide` überspringt dort die Auswahl.
+- `?level=boss1` lädt die Arena, `&spieler=ente`, `hase`, `beide` oder `tausch` (beide, Spieler 1 spielt Hugo) überspringt dort die Auswahl.
 - `?probe=figuren` zeigt die Probebühne mit Emmi und Hugo (Tasten 1 bis 5 wechseln die Bewegung).
 
 ## Was noch fehlt
 
 Siehe die offenen Kästchen in PLAN.md: Wasserfall und Wind, Staub und Spritzer, schönere Musik,
-Figurenwahl zu zweit, FPS-Messung mit dem fertigen Level, Kamera durch Bäume.
+FPS-Messung mit dem fertigen Level, Kamera durch Bäume.

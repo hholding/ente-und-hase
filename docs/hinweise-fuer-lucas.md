@@ -81,4 +81,4 @@ angefasst haben, damit dich nichts überrascht:
 - Der Boss ist wie in der TV-Version ein eigenes Level (laptop/content/boss1.json, ?level=boss1), die Seite lädt beim Wechsel neu.
 - laptop/ nutzt aus dem Rest des Repos nur vendor/. Spieler, Kollision, Herzen, Gegner und Boss sind Kopien vom Stand 13.12. nachmittags; deine späteren Änderungen an Steuerung und Kamera der TV-Version sind dort noch nicht nachgezogen.
 - Dreiecke: rund 780.000 mit Schatten im Hof, 1,1 Mio. im geteilten Bild, Arena rund 230.000. Bitte auf deinem Laptop mit ?debug=1 nachmessen.
-- **Offen:** Zu zweit ist fest Spieler 1 Emmi und Spieler 2 Hugo. Soll man das wählen können?
+- Zu zweit kann man auf dem Startbild wählen, wer Emmi und wer Hugo spielt (Knopf "Tauschen" oder Taste T, Michelles Wunsch vom 13.12.). In der Adresse heißt das spieler=tausch.

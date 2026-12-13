@@ -1,7 +1,7 @@
 // Einstieg der Laptop-Version: der Mühlenhof und, mit ?level=boss1, die Arena des Kikeriki-Kaisers.
 // URL-Schalter: ?debug=1 zeigt FPS, Draw Calls und Dreiecke. ?q=low ohne Schatten und Post-Processing.
 // ?probe=figuren zeigt Emmi und Hugo auf der Probebühne. ?level=boss1 lädt die Boss-Arena,
-// ?spieler=ente|hase|beide überspringt dort die Auswahl (so kommt man vom Mühlenhof herüber).
+// ?spieler=ente|hase|beide|tausch überspringt dort die Auswahl (so kommt man vom Mühlenhof herüber).
 import * as THREE from 'three';
 import { createRenderer } from './engine/renderer.js';
 import { createLoop } from './engine/loop.js';
@@ -78,6 +78,7 @@ if (PROBE) {
       hinweis: id('hinweis'), start: id('start'), teiler: id('teiler'), hud: id('herzen'), zaehler: id('zaehler'), boss: id('bossbalken'),
       blasen: id('blasen'), szene: id('szene'), szenentext: id('szenentext'), ende: id('ende'),
       weiter: id('weiter'), nochmal: id('nochmal'), zurueck: id('zurueck'),
+      wer: id('wertext'), wertausch: id('wertausch'), zeile1: id('zeile1'), zeile2: id('zeile2'),
     },
   });
 }

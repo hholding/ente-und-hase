@@ -33,6 +33,7 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
 
   let zustand = 'start'; // 'start', 'intro', 'spiel', 'schluss', 'ende'
   let modus = 'beide';
+  let getauscht = false; // zu zweit: false = Spieler 1 spielt Emmi, true = Spieler 1 spielt Hugo
   let aktive = [];       // { spieler, eingabe }
   let punkte = [];       // wohin die Kamera schaut
   let rundblick = 0, hinweisRest = 0, zeitJetzt = 0;
@@ -159,11 +160,23 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
   }
 
   // wahl: 'ente', 'hase' oder 'beide'
+  // Zu zweit: wer spielt wen? Steht auf dem Startbild und in der Tastenübersicht.
+  function zeigeWer() {
+    const a = getauscht ? alle.hase.name : alle.ente.name, b = getauscht ? alle.ente.name : alle.hase.name;
+    el.wer.textContent = 'Zu zweit: Spieler 1 spielt ' + a + ', Spieler 2 spielt ' + b + '.';
+    el.zeile1.textContent = 'Allein, zu zweit ' + a;
+    el.zeile2.textContent = 'Zu zweit ' + b;
+  }
+  function tauscheWer() { getauscht = !getauscht; zeigeWer(); klang.spiele('wechsel'); }
+
+  // w: 'ente', 'hase', 'beide' oder 'tausch' (beide, aber Spieler 1 spielt Hugo)
   function starte(w) {
+    if (w === 'tausch') { getauscht = true; w = 'beide'; zeigeWer(); }
     modus = w;
     const zuZweit = w === 'beide';
+    const erste = getauscht ? alle.hase : alle.ente, zweite = getauscht ? alle.ente : alle.hase;
     aktive = zuZweit
-      ? [{ spieler: alle.ente, eingabe: eingabe.players[0] }, { spieler: alle.hase, eingabe: eingabe.players[1] }]
+      ? [{ spieler: erste, eingabe: eingabe.players[0] }, { spieler: zweite, eingabe: eingabe.players[1] }]
       : [{ spieler: alle[w], eingabe: eingabe.all }];
     setzeWelt();
     leben.zuruecksetzen(aktive, liste);
@@ -204,7 +217,7 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
     zeigeZaehler();
     klang.musik(istBoss ? 'boss' : 'hof');
     hinweis(zuZweit
-      ? 'Emmi: W A S D, Leertaste, E, Kamera Q und R · Hugo: Pfeiltasten, Enter, Umschalt, Kamera Komma und Punkt'
+      ? aktive[0].spieler.name + ': W A S D, Leertaste, E, Kamera Q und R · ' + aktive[1].spieler.name + ': Pfeiltasten, Enter, Umschalt, Kamera Komma und Punkt'
       : 'Laufen: W A S D oder Pfeiltasten · Springen: Leertaste · Aktion: E · Kamera: Q und R · Figur wechseln: X', 10);
     if (buddel) spaeter.push({ in: 1.0, tu: () => buddel.sprich(SAETZE.hallo) });
     soloTipp = false;
@@ -260,7 +273,8 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
 
   for (const knopf of el.start.querySelectorAll('button[data-wahl]')) knopf.addEventListener('click', () => starte(knopf.dataset.wahl));
   el.nochmal.addEventListener('click', () => starte(modus === 'beide' ? 'beide' : aktive.length === 1 ? aktive[0].spieler.art : modus));
-  el.weiter.addEventListener('click', () => gehe('boss1', aktive.length === 2 ? 'beide' : aktive[0].spieler.art));
+  el.weiter.addEventListener('click', () => gehe('boss1', aktive.length === 2 ? (getauscht ? 'tausch' : 'beide') : aktive[0].spieler.art));
+  el.wertausch.addEventListener('click', () => { tauscheWer(); el.wertausch.blur(); });
   el.zurueck.addEventListener('click', () => gehe(null, null));
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
@@ -269,6 +283,7 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
       if (e.code === 'Digit1' || e.code === 'Numpad1') starte('ente');
       else if (e.code === 'Digit2' || e.code === 'Numpad2') starte('hase');
       else if (e.code === 'Digit3' || e.code === 'Numpad3') starte('beide');
+      else if (e.code === 'KeyT') tauscheWer();
     } else if (e.code === 'Escape') zurStartauswahl();
     else if (e.code === 'KeyX') tausche();
   });
@@ -421,8 +436,9 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
   }
   function nachBild(dt) { blasen.update(dt, ansicht); }
 
+  zeigeWer();
   zurStartauswahl();
-  if (wahl === 'ente' || wahl === 'hase' || wahl === 'beide') starte(wahl);
+  if (wahl === 'ente' || wahl === 'hase' || wahl === 'beide' || wahl === 'tausch') starte(wahl);
 
   return {
     step, render, nachBild, starte, zurStartauswahl, tausche, starteSchluss,

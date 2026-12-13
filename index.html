@@ -14,11 +14,39 @@
 <body>
 <div id="buehne">
   <canvas id="spiel"></canvas>
+
+  <!-- Startbildschirm -->
+  <div id="start" class="schirm" hidden>
+    <h1>Ente und Hase</h1>
+    <p id="anfangstext"></p>
+    <div id="wahlreihe">
+      <button class="wahl" data-modus="ente"><small>1 Spieler</small><b>Ente</b></button>
+      <button class="wahl" data-modus="hase"><small>1 Spieler</small><b>Hase</b></button>
+      <button class="wahl" data-modus="2"><small>2 Spieler</small><b>Ente und Hase</b></button>
+    </div>
+    <div id="handys">
+      <canvas id="qr" width="10" height="10"></canvas>
+      <div id="handytext">
+        <div><b>Handy als Controller:</b> QR-Code scannen</div>
+        <div class="klein">oder <span id="padadresse"></span> öffnen und Raum <b id="raumcode">····</b> eingeben</div>
+        <div id="geraet0" class="geraet"></div>
+        <div id="geraet1" class="geraet"></div>
+        <div id="netzstatus" class="klein"></div>
+      </div>
+      <button id="los">Los geht's</button>
+    </div>
+    <div class="klein tipp">Auswählen: Stick nach links oder rechts · Starten: Springen drücken oder "Los geht's" anklicken</div>
+    <div class="klein tipp" id="tastaturtipp">Tastatur: Ente mit WASD + Leertaste, Hase mit Pfeiltasten + Enter</div>
+  </div>
+
+  <div id="raumecke" hidden></div>
   <div id="debug" hidden></div>
   <div id="hilfe" hidden></div>
-  <div id="meldung" hidden>Das Spiel lädt…</div>
+  <div id="meldung" hidden></div>
   <a id="testlink" href="test.html" tabindex="-1">Gerätetest</a>
 </div>
+<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/qrcode.js"></script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

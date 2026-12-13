@@ -2,15 +2,19 @@
 // entkoppelt. Auf dem Fire TV Stick (30 Bilder) laufen also zwei Logikschritte pro Bild.
 // before(): einmal pro Bild vor der Logik (Eingabe lesen). step(dt): ein Logikschritt.
 // render(alpha, sekundenSeitLetztemBild): ein Bild zeichnen.
-export function createLoop({ before, step, render, hz = 60, maxSteps = 5 }) {
+// maxFps: 30 auf dem Fernseher, damit das Bild gleichmäßig läuft (0 = keine Grenze).
+export function createLoop({ before, step, render, hz = 60, maxSteps = 5, maxFps = 0 }) {
   const dt = 1 / hz;
   let acc = 0;
   let last = 0;
   let running = false;
+  // 4 ms Luft, damit bei 60 Hz genau jedes zweite Bild gezeichnet wird
+  const minAbstand = maxFps > 0 ? 1000 / maxFps - 4 : 0;
 
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
+    if (now - last < minAbstand) return;
     let elapsed = (now - last) / 1000;
     last = now;
     if (elapsed < 0) elapsed = 0;

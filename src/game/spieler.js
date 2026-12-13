@@ -41,6 +41,8 @@ export class Spieler {
   zuruecksetzen() {
     const s = this.startpunkt;
     this.setze(s.x, s.y, s.z);
+    this.warSprungtaste = true; // die Taste, die das Spiel startet, löst keinen Sprung aus
+    this.warAktion = true;
     this.blick = Math.PI; // schaut vom Start weg in die Welt (Richtung -z)
     this.sicher = { x: s.x, y: s.y, z: s.z };
   }

@@ -25,6 +25,11 @@ weil der Browser Module nur über einen Webserver lädt.
 | Aktion | E | Umschalt |
 | Kamera drehen | Q und R | Komma und Punkt |
 
+Handy als Controller: Auf dem Startbildschirm den QR-Code scannen (oder `pad.html` öffnen und die vier
+Buchstaben des Raums eingeben). Das erste Handy steuert die Ente, das zweite den Hasen. Das Handy quer halten:
+links der Stick, rechts Springen und Aktion, oben rechts die Kamera. Beim lokalen Testen erreicht das Handy
+die Adresse 127.0.0.1 nicht, dann die Vercel-Adresse nehmen oder die IP des Laptops im WLAN.
+
 Controller (Gamepad): linker Stick läuft, A springt, X oder B ist Aktion, rechter Stick dreht die Kamera.
 Die Ente flattert, wenn man die Sprungtaste in der Luft gedrückt hält.
 
@@ -32,7 +37,8 @@ Die Ente flattert, wenn man die Sprungtaste in der Luft gedrückt hält.
 
 - `?debug=1` zeigt FPS und Draw Calls
 - `?q=high` rendert in voller Auflösung (nur Laptop)
-- `?start=ente` oder `?start=hase` startet sofort allein mit dieser Figur, `?start=2` zu zweit
+- `?tv=1` verhält sich wie auf dem Fernseher (30 Bilder pro Sekunde), `?fps=60` hebt die Grenze dort auf
+- `?start=ente` oder `?start=hase` überspringt den Startbildschirm und startet allein mit dieser Figur, `?start=2` zu zweit
 
 Mehrere lassen sich mit `&` verbinden: `index.html?debug=1&start=hase`.
 

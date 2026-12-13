@@ -2,3 +2,4 @@
 
 - three.module.min.js: Three.js r170 (MIT), von cdn.jsdelivr.net/npm/three@0.170.0
 - peerjs.min.js: PeerJS 1.5.4 (MIT), von cdn.jsdelivr.net/npm/peerjs@1.5.4, stellt das globale `Peer` bereit
+- qrcode.js: qrcode-generator 1.4.4 (MIT, Kazuhiko Arase), von cdn.jsdelivr.net/npm/qrcode-generator@1.4.4, stellt das globale `qrcode` bereit

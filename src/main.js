@@ -19,17 +19,21 @@ import { tauscheModell, bewegeModelle } from './game/modelle.js';
 import { leseStory } from './game/story.js';
 import { createStart } from './game/start.js';
 import { createAnzeige, createDebug, createSplitAnzeige, zeigeMeldung } from './game/anzeige.js';
+import { createMesslauf } from './game/messlauf.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
 const HIGH = params.get('q') === 'high';
 // Zu zweit teilt sich das Bild, wenn die Figuren weit auseinander sind. ?split=0 schaltet das ab.
-const SPLIT = params.get('split') !== '0';
+// ?mess=1: Messlauf für das geteilte Bild (game/messlauf.js). Startet zu zweit, ohne Eingabe,
+// ohne die 30er-Grenze, und zeigt nach etwa einer Minute eine Tabelle.
+const MESS = params.get('mess') === '1';
+const SPLIT = params.get('split') !== '0' || MESS;
 // ?start=ente, ?start=hase oder ?start=2 überspringt den Startbildschirm.
 const START = params.get('start');
 // Auf dem Fernseher fest 30 Bilder pro Sekunde (siehe AGENTS.md). ?fps=60 hebt die Grenze auf.
 const TV = /Silk|AFT/.test(navigator.userAgent) || params.get('tv') === '1';
-const MAX_FPS = TV && params.get('fps') !== '60' ? 30 : 0;
+const MAX_FPS = TV && params.get('fps') !== '60' && !MESS ? 30 : 0;
 // ?level=boss1 lädt content/boss1.json statt content/level1.json (zum Beispiel die Boss-Arena)
 const LEVEL = /^[a-z0-9-]+$/.test(params.get('level') || '') ? params.get('level') : 'level1';
 
@@ -61,7 +65,7 @@ async function start() {
   const story = leseStory(storyText);
 
   const canvas = document.getElementById('spiel');
-  const { renderer, size, onResize, zeichne } = createRenderer(canvas, { high: HIGH });
+  const { renderer, size, onResize, zeichne, setzeAufloesung } = createRenderer(canvas, { high: HIGH });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(55, size.aspect, 0.1, 220);
   onResize((s) => { camera.aspect = s.aspect; camera.updateProjectionMatrix(); });
@@ -234,11 +238,18 @@ async function start() {
   const debug = DEBUG ? createDebug(document.getElementById('debug'), renderer) : null;
   if (DEBUG) window.__spiel = { groundHeightAt, audio, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, leben, tafeln, boss, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
 
+  const mess = MESS ? createMesslauf({
+    scene, camera, renderer, zeichne, size, setzeAufloesung, teilung, level, welt,
+    buehne: document.getElementById('buehne'), fortschritt: raumecke,
+  }) : null;
+  const male = mess ? mess.zeichne : zeichne; // im Messlauf mit Stoppuhr um renderer.render
+
   let zeit = 0;
   let bild = 0;
   const loop = createLoop({
     maxFps: MAX_FPS,
-    before() {
+    before(bildzeit) {
+      if (mess) mess.bildAnfang(bildzeit);
       const jetzt = performance.now();
       input.update();
       host.update(jetzt);
@@ -279,6 +290,7 @@ async function start() {
       }
     },
     render(alpha, dt) {
+      if (mess) mess.nachLogik();
       zeit += dt;
       for (let i = spaeter.length - 1; i >= 0; i--) {
         spaeter[i].in -= dt;
@@ -305,7 +317,7 @@ async function start() {
       leben.render(zeit);
       if (boss) boss.render(dt, zeit);
       const geteilt = zuZweit() && teilung.anteil > 0;
-      zeichne(scene, camera, geteilt ? teilung.kameras : null);
+      male(scene, camera, geteilt ? teilung.kameras : null);
       // Nach dem Zeichnen, damit Sprechblasen und Hinweis zu den Kameras dieses Bildes passen
       anzeige.update(dt, zustand === 'spiel' ? freunde.hinweise : null, KAEFIG_HOEHE + 1.1, geteilt ? teilung : null);
       teilAnzeige.zeige(
@@ -314,11 +326,16 @@ async function start() {
         geteilt ? aktive[1 - teilung.links].spieler.name : '',
       );
       if (debug) debug.bild(performance.now());
+      if (mess) mess.bildEnde();
     },
   });
 
   document.getElementById('meldung').hidden = true;
-  if (START === 'ente' || START === 'hase' || START === '2') starteSpiel(START);
+  if (mess) {
+    starteSpiel('2');
+    hilfe.hidden = true; // die Tastaturhilfe gibt es am Fernseher nicht, sie würde die Messung verändern
+    mess.stelleAuf(aktive);
+  } else if (START === 'ente' || START === 'hase' || START === '2') starteSpiel(START);
   else zeigeStart();
   loop.start();
 }

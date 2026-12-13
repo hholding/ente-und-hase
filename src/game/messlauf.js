@@ -1,0 +1,289 @@
+// Messlauf (?mess=1): sucht, was im geteilten Bild die Bildzeit kostet. Optimiert nichts.
+// Beide Figuren stehen ohne Eingabe in zwei gegenüberliegenden Ecken, das Bild ist geteilt.
+// Nacheinander läuft jede Variante 5 Sekunden (davor 1 Sekunde Einschwingen, die nicht zählt),
+// zum Schluss noch einmal "alles an" als Kontrolle. Dann steht eine große Tabelle auf dem
+// Bildschirm, sortiert nach Gewinn gegenüber "alles an".
+//
+// Gemessen wird je Bild:
+//   Bildzeit  Abstand zum vorigen Bild (Zeitstempel aus requestAnimationFrame)
+//   Logik     before() und alle Logikschritte
+//   Render    die Aufrufe von renderer.render (geteilt sind es zwei)
+//   Skript    der ganze Bildaufruf, also Logik, Animation, Anzeigen und Render
+// Bildzeit minus Skript ist die Zeit, in der die Seite auf Grafikchip und Bildschirm wartet.
+import * as THREE from 'three';
+import { groundHeightAt } from '../engine/collision.js';
+import { figurenMaterial } from './figuren.js';
+
+const ANLAUF = 5000;       // ms am Anfang: Bild teilt sich, Shader werden gebaut, der Browser läuft warm
+const EINSCHWINGEN = 1000; // ms nach jedem Umschalten, zählen nicht mit
+const DAUER = 5000;        // ms Messung je Variante
+// So weit stehen die Figuren von der Kante der Wiese weg (Meter). Ungleich, damit die Kamera
+// noch über der Wiese steht und kein Baum genau vor ihr.
+const RAND_X = 10, RAND_Z = 5;
+const STILL = { moveX: 0, moveY: 0, jump: false, action: false, camX: 0 };
+
+const zahl = (v, stellen = 1) => v.toFixed(stellen).replace('.', ',');
+
+function neu(art, klasse, text) {
+  const el = document.createElement(art);
+  if (klasse) el.className = klasse;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+// zeichne, size, setzeAufloesung: aus createRenderer. teilung: das geteilte Bild aus camera.js.
+// fortschritt: ein Element, das im Spiel sowieso zu sehen ist und den Stand anzeigt.
+export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAufloesung, teilung, level, welt, buehne, fortschritt }) {
+  const lambert = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const einzelKamera = camera.clone();
+  const nebel = scene.fog;
+  const volleGroesse = { breite: size.width, hoehe: size.height };
+  let einzelbild = false;
+  let getauscht = [];
+
+  const zeige = (namen, an) => {
+    for (const name of namen) {
+      const o = scene.getObjectByName(name);
+      if (o) o.visible = an;
+    }
+  };
+
+  const varianten = [
+    { nr: 1, name: 'alles an', an() {}, aus() {} },
+    { nr: 2, name: 'ohne Gras', an() { zeige(['gras'], false); }, aus() { zeige(['gras'], true); } },
+    {
+      nr: 3, name: 'ohne Bäume und Büsche',
+      an() { zeige(['deko-baum', 'deko-busch'], false); },
+      aus() { zeige(['deko-baum', 'deko-busch'], true); },
+    },
+    {
+      // Alle Figuren teilen sich ein Toon-Material: Ente, Hase, Freunde, Käfige, Hühner, Herzen.
+      nr: 4, name: 'Lambert statt Toon',
+      an() {
+        getauscht = [];
+        scene.traverse((o) => { if (o.material === figurenMaterial) { o.material = lambert; getauscht.push(o); } });
+      },
+      aus() { for (const o of getauscht) o.material = figurenMaterial; getauscht = []; },
+    },
+    {
+      nr: 5, name: 'ohne Nebel und Himmel',
+      an() { scene.fog = null; zeige(['himmel'], false); },
+      aus() { scene.fog = nebel; zeige(['himmel'], true); },
+    },
+    {
+      nr: 6, name: 'ohne HTML-Anzeigen',
+      an() { document.body.classList.add('mess-ohne-html'); },
+      aus() { document.body.classList.remove('mess-ohne-html'); },
+    },
+    {
+      nr: 7, name: 'halbe Auflösung ' + Math.round(volleGroesse.breite / 2) + 'x' + Math.round(volleGroesse.hoehe / 2),
+      an() { setzeAufloesung(volleGroesse.breite / 2, volleGroesse.hoehe / 2); },
+      aus() { setzeAufloesung(volleGroesse.breite, volleGroesse.hoehe); },
+    },
+    {
+      // Ein Durchlauf über das ganze Bild mit der Kamera der linken Hälfte
+      nr: 8, name: 'ein Bild statt geteilt',
+      an() { einzelKamera.aspect = size.aspect; einzelKamera.updateProjectionMatrix(); einzelbild = true; },
+      aus() { einzelbild = false; },
+    },
+    // Zum Schluss noch einmal wie (1): zeigt, wie stark die Messung von selbst schwankt
+    { nr: 0, name: 'alles an (Kontrolle)', an() {}, aus() {} },
+  ];
+
+  let phase = 'anlauf'; // 'anlauf' | 'einschwingen' | 'messen' | 'fertig'
+  let nummer = -1;      // welche Variante gerade läuft
+  let phaseSeit = -1;
+  let bildzeit = 0, vorigesBild = -1, abstand = 0;
+  let t0 = 0, logik = 0, render = 0;
+  let summe = null;
+  let blicke = null;    // Kamerarichtung je Figur, wird gesetzt, sobald das Bild geteilt ist
+  let warGeteilt = true;
+  const ergebnisse = [];
+
+  function leereSumme() {
+    summe = { bilder: 0, abstand: 0, laengstes: 0, logik: 0, render: 0, skript: 0, drawCalls: 0, dreiecke: 0 };
+  }
+
+  function starte(n, jetzt) {
+    if (nummer >= 0) varianten[nummer].aus();
+    nummer = n;
+    if (n >= varianten.length) { fertig(); return; }
+    const v = varianten[n];
+    v.an();
+    if (fortschritt) {
+      fortschritt.textContent = v.nr ? 'Messlauf ' + v.nr + ' von 8 · ' + v.name : 'Messlauf Kontrolle · alles an';
+      fortschritt.hidden = false;
+    }
+    phase = 'einschwingen';
+    phaseSeit = jetzt;
+  }
+
+  function fertig() {
+    phase = 'fertig';
+    if (fortschritt) fortschritt.hidden = true;
+    const basis = ergebnisse[0];
+    const kontrolle = ergebnisse[ergebnisse.length - 1];
+    for (const e of ergebnisse) e.gewinn = basis.bildzeit - e.bildzeit;
+    const rauschen = Math.abs(kontrolle.gewinn);
+    const sortiert = ergebnisse.slice(1, -1).sort((a, b) => b.gewinn - a.gewinn);
+
+    let grafikchip = '';
+    try {
+      const gl = renderer.getContext();
+      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      if (info) grafikchip = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    } catch (fehler) { /* dann eben ohne */ }
+
+    const bericht = {
+      ergebnisse, rauschen, warGeteilt, grafikchip,
+      aufloesung: volleGroesse.breite + 'x' + volleGroesse.hoehe,
+    };
+    window.__mess = bericht;
+    console.log('Messlauf fertig', JSON.stringify(bericht));
+
+    const tafel = neu('div');
+    tafel.id = 'messtafel';
+    const kopf = neu('div', 'messkopf');
+    kopf.append(neu('h1', '', 'Messlauf geteiltes Bild'));
+    const nochmal = neu('button', 'grossknopf', 'Nochmal messen');
+    nochmal.addEventListener('click', () => location.reload());
+    const zurueck = neu('button', 'grossknopf leise', 'Zum Spiel');
+    zurueck.addEventListener('click', () => {
+      const p = new URLSearchParams(location.search);
+      p.delete('mess');
+      location.search = p.toString();
+    });
+    kopf.append(nochmal, zurueck);
+    tafel.append(kopf);
+
+    const tabelle = neu('table');
+    const kopfzeile = neu('tr');
+    for (const [titel, einheit] of [['Variante', ''], ['Bildzeit', 'ms'], ['FPS', ''], ['längstes Bild', 'ms'],
+      ['Logik', 'ms'], ['Render', 'ms'], ['Skript gesamt', 'ms'], ['Gewinn', 'ms']]) {
+      const th = neu('th', '', titel);
+      if (einheit) th.append(neu('small', '', ' ' + einheit));
+      kopfzeile.append(th);
+    }
+    tabelle.append(kopfzeile);
+    for (const e of [basis, ...sortiert, kontrolle]) {
+      const tr = neu('tr', e === basis ? 'basis' : e === kontrolle ? 'kontrolle' : '');
+      tr.append(neu('td', 'name', e === kontrolle ? 'Kontrolle: (1) nochmal' : '(' + e.nr + ') ' + e.name));
+      tr.append(neu('td', '', zahl(e.bildzeit)));
+      tr.append(neu('td', '', zahl(e.fps)));
+      tr.append(neu('td', '', zahl(e.laengstes)));
+      tr.append(neu('td', '', zahl(e.logik)));
+      tr.append(neu('td', '', zahl(e.render)));
+      tr.append(neu('td', '', zahl(e.skript)));
+      if (e === basis) {
+        tr.append(neu('td', 'gewinn', 'Vergleich'));
+      } else {
+        // Grün nur, wenn der Gewinn deutlich über dem liegt, was die Messung von selbst schwankt
+        const deutlich = e !== kontrolle && e.gewinn > Math.max(0.5, rauschen * 2);
+        const vorzeichen = Math.abs(e.gewinn) < 0.05 ? '' : e.gewinn > 0 ? '+' : '−';
+        const td = neu('td', 'gewinn' + (deutlich ? ' deutlich' : ''), vorzeichen + zahl(Math.abs(e.gewinn)));
+        td.append(neu('small', '', ' ' + Math.round((e.gewinn / basis.bildzeit) * 100) + ' %'));
+        tr.append(td);
+      }
+      tabelle.append(tr);
+    }
+    tafel.append(tabelle);
+
+    const zeilen = [
+      'Kontrolle = (1) am Ende nochmal gemessen. Sie weicht um ' + zahl(rauschen) + ' ms ab, Gewinne in dieser Größe sind Messrauschen.',
+      'Bildzeit minus Skript gesamt = Warten auf Grafikchip und Bildschirm. Skript gesamt = Logik, Animation, Anzeigen und Render.',
+    ];
+    if (basis.fps > 55) zeilen.push('Dieses Gerät schafft (1) schon mit ' + Math.round(basis.fps) + ' FPS. Schneller als der Bildschirm geht es nicht, hier zählt nur die Skriptzeit.');
+    if (!warGeteilt) zeilen.push('Achtung: Das Bild war nicht geteilt (Level zu klein?), die Messung gilt für ein Bild.');
+    zeilen.push([bericht.aufloesung, basis.drawCalls + ' Draw Calls', basis.dreiecke.toLocaleString('de-DE') + ' Dreiecke',
+      grafikchip, new Date().toLocaleString('de-DE')].filter(Boolean).join(' · '));
+    const fuss = neu('div', 'messfuss');
+    for (const z of zeilen) fuss.append(neu('div', '', z));
+    tafel.append(fuss);
+    buehne.append(tafel);
+  }
+
+  return {
+    // Beide Figuren fest in zwei gegenüberliegende Ecken stellen, Blick zur Mitte, ohne Eingabe.
+    stelleAuf(aktive) {
+      const boden = level.boden || {};
+      const bw = typeof boden.breite === 'number' ? boden.breite : 60;
+      const bt = typeof boden.tiefe === 'number' ? boden.tiefe : 60;
+      const ex = Math.max(1, bw / 2 - RAND_X), ez = Math.max(1, bt / 2 - RAND_Z);
+      const ecken = [{ x: -ex, z: ez }, { x: ex, z: -ez }];
+      blicke = [];
+      aktive.forEach((a, i) => {
+        const { x, z } = ecken[i];
+        const h = groundHeightAt(welt.solids, x, z);
+        const y = h === -Infinity ? 0 : h;
+        a.eingabe = STILL;
+        a.spieler.setze(x, y, z);
+        a.spieler.sicher = { x, y, z };
+        a.spieler.blick = Math.atan2(-x, -z);
+        blicke[i] = Math.atan2(x, z); // Kamera steht hinter der Figur und schaut zur Mitte der Welt
+      });
+      if (fortschritt) fortschritt.textContent = 'Messlauf startet, dauert etwa eine Minute';
+    },
+
+    // Als Erstes in before(): bildzeit ist der Zeitstempel aus requestAnimationFrame
+    bildAnfang(jetzt) {
+      t0 = performance.now();
+      bildzeit = jetzt;
+      abstand = vorigesBild < 0 ? 0 : jetzt - vorigesBild;
+      vorigesBild = jetzt;
+      if (phaseSeit < 0) phaseSeit = jetzt;
+    },
+
+    // Als Erstes in render(): die Logik dieses Bildes ist durch
+    nachLogik() { logik = performance.now() - t0; },
+
+    // Statt zeichne() aus dem Renderer: misst die Zeit in renderer.render
+    zeichne(szene, kamera, haelften) {
+      let k = kamera, h = haelften;
+      if (einzelbild && haelften) {
+        einzelKamera.position.copy(haelften[0].position);
+        einzelKamera.quaternion.copy(haelften[0].quaternion);
+        k = einzelKamera;
+        h = null;
+      }
+      const t = performance.now();
+      zeichne(szene, k, h);
+      render = performance.now() - t;
+      if (phase === 'messen' && nummer === 0 && !haelften) warGeteilt = false;
+    },
+
+    // Als Letztes in render(): Bild zählen und bei Bedarf zur nächsten Variante schalten
+    bildEnde() {
+      if (phase === 'fertig') return;
+      const skript = performance.now() - t0;
+      const seit = bildzeit - phaseSeit;
+      if (phase === 'anlauf') {
+        if (blicke && teilung.anteil >= 1) {
+          blicke.forEach((yaw, i) => teilung.setzeYaw(i, yaw));
+          blicke = null;
+        }
+        if (seit >= ANLAUF) starte(0, bildzeit);
+      } else if (phase === 'einschwingen') {
+        if (seit >= EINSCHWINGEN) { phase = 'messen'; phaseSeit = bildzeit; leereSumme(); }
+      } else {
+        summe.bilder++;
+        summe.abstand += abstand;
+        if (abstand > summe.laengstes) summe.laengstes = abstand;
+        summe.logik += logik;
+        summe.render += render;
+        summe.skript += skript;
+        summe.drawCalls = renderer.info.render.calls;
+        summe.dreiecke = renderer.info.render.triangles;
+        if (seit >= DAUER) {
+          const n = summe.bilder, v = varianten[nummer];
+          ergebnisse.push({
+            nr: v.nr, name: v.name, bilder: n,
+            bildzeit: summe.abstand / n, fps: (1000 * n) / summe.abstand, laengstes: summe.laengstes,
+            logik: summe.logik / n, render: summe.render / n, skript: summe.skript / n,
+            drawCalls: summe.drawCalls, dreiecke: summe.dreiecke,
+          });
+          starte(nummer + 1, bildzeit);
+        }
+      }
+    },
+  };
+}

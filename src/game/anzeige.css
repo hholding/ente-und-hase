@@ -73,6 +73,39 @@ button { font: inherit; color: inherit; cursor: pointer; }
   white-space: pre-wrap; z-index: 30;
 }
 
+/* ---------- Messlauf (?mess=1, messlauf.js) ---------- */
+/* Variante "ohne HTML-Anzeigen": nur noch das Canvas */
+.mess-ohne-html #buehne > :not(canvas) { display: none !important; }
+/* Ergebnistabelle über dem ganzen Bild: lesbar aus 3 m und fürs Handyfoto */
+#messtafel {
+  position: absolute; inset: 0; box-sizing: border-box; z-index: 40;
+  padding: var(--rand) calc(var(--u) * 9);
+  display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 1.6);
+  background: #1b2130; color: #fff;
+}
+.messkopf { display: flex; align-items: center; gap: calc(var(--u) * 2.5); }
+.messkopf h1 { margin: 0 auto 0 0; font-size: calc(var(--u) * 5); line-height: 1; }
+.messkopf .grossknopf { padding: calc(var(--u) * 1.4) calc(var(--u) * 3); font-size: calc(var(--u) * 3); }
+.messkopf .grossknopf.leise { background: #56607a; box-shadow: 0 calc(var(--u) * 0.8) 0 #363d50; }
+#messtafel table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#messtafel th {
+  padding: 0 calc(var(--u) * 1) calc(var(--u) * 0.8); text-align: right; vertical-align: bottom;
+  font-size: calc(var(--u) * 2.5); line-height: 1.1; font-weight: 600; color: #b9c3dc;
+}
+#messtafel th small { font-size: 1em; font-weight: 400; }
+#messtafel td {
+  padding: calc(var(--u) * 0.9) calc(var(--u) * 1); text-align: right; white-space: nowrap;
+  font-size: calc(var(--u) * 4); line-height: 1.1; font-weight: 700; border-top: calc(var(--u) * 0.2) solid #ffffff2e;
+}
+#messtafel th:first-child, #messtafel td.name { text-align: left; }
+#messtafel td.name { font-size: calc(var(--u) * 3.4); font-weight: 600; }
+#messtafel tr.basis td { background: #ffffff1c; }
+#messtafel tr.kontrolle td { color: #aab4cc; }
+#messtafel td.gewinn { color: #c3cbdd; }
+#messtafel td.gewinn.deutlich { color: #8ff08a; }
+#messtafel td.gewinn small { font-size: 0.62em; font-weight: 600; }
+.messfuss { font-size: calc(var(--u) * 2.2); line-height: 1.35; color: #c9d1e4; }
+
 /* ---------- Bildschirme über dem Spiel (Start, Schluss) ---------- */
 .schirm {
   position: absolute; inset: 0; box-sizing: border-box; padding: var(--rand) calc(var(--u) * 12);

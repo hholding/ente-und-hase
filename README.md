@@ -39,6 +39,8 @@ Die Ente flattert, wenn man die Sprungtaste in der Luft gedrückt hält.
 - `?q=high` rendert in voller Auflösung (nur Laptop)
 - `?tv=1` verhält sich wie auf dem Fernseher (30 Bilder pro Sekunde), `?fps=60` hebt die Grenze dort auf
 - `?start=ente` oder `?start=hase` überspringt den Startbildschirm und startet allein mit dieser Figur, `?start=2` zu zweit
+- `?mess=1` startet den Messlauf für das geteilte Bild: rund eine Minute ohne Eingabe, danach steht eine Tabelle
+  auf dem Bildschirm, welche Variante (ohne Gras, halbe Auflösung, ein Bild statt geteilt ...) wie viel Bildzeit spart
 
 Mehrere lassen sich mit `&` verbinden: `index.html?debug=1&start=hase`.
 

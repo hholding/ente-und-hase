@@ -17,19 +17,22 @@ export function createRenderer(canvas, { high = false } = {}) {
   const size = { width: BREITE, height: HOEHE, aspect: BREITE / HOEHE };
   const listeners = [];
 
-  function resize() {
-    if (high) {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      size.width = Math.max(1, canvas.clientWidth);
-      size.height = Math.max(1, canvas.clientHeight);
-    } else {
-      renderer.setPixelRatio(1);
-      size.width = BREITE;
-      size.height = HOEHE;
-    }
+  function setze(breite, hoehe) {
+    size.width = breite;
+    size.height = hoehe;
     renderer.setSize(size.width, size.height, false);
     size.aspect = size.width / size.height;
     for (const fn of listeners) fn(size);
+  }
+
+  function resize() {
+    if (high) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      setze(Math.max(1, canvas.clientWidth), Math.max(1, canvas.clientHeight));
+    } else {
+      renderer.setPixelRatio(1);
+      setze(BREITE, HOEHE);
+    }
   }
 
   if (high) window.addEventListener('resize', resize);
@@ -59,6 +62,8 @@ export function createRenderer(canvas, { high = false } = {}) {
     renderer,
     size,
     zeichne,
+    // Interne Auflösung von Hand setzen. Nur für den Messlauf (?mess=1), das CSS skaliert weiter auf Vollbild.
+    setzeAufloesung(breite, hoehe) { setze(Math.max(1, Math.round(breite)), Math.max(1, Math.round(hoehe))); },
     onResize(fn) { listeners.push(fn); fn(size); },
   };
 }

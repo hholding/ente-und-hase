@@ -32,6 +32,7 @@ Der ältere Stick (3. Generation, PowerVR GE8300, 1 GB RAM) ist nur noch Kür.
 - Höchstens 150 Draw Calls. Gleiche Objekte als InstancedMesh, statische Welt zusammenfassen.
 - Texturen höchstens 512 px, lieber Vertex-Farben. Alle Assets zusammen unter 20 MB.
 - URL-Parameter: ?debug=1 zeigt FPS und Draw Calls, ?q=high erlaubt volle Auflösung auf dem Laptop.
+  ?mess=1 startet den Messlauf für das geteilte Bild (src/game/messlauf.js) und zeigt am Ende eine Tabelle.
 
 ## Bedienung am Fernseher (gemessen)
 

@@ -100,6 +100,10 @@ export function createSplitCamera(gemeinsam, camera) {
     return gemeinsam.yaw + (yaws[i] - gemeinsam.yaw) * teil.anteil;
   };
 
+  // Die eigene Kamera der Figur i fest in eine Richtung drehen. Nur für den Messlauf (?mess=1),
+  // und nur sinnvoll, solange das Bild geteilt ist (beim Teilen werden die Richtungen neu gesetzt).
+  teil.setzeYaw = function (i, yaw) { yaws[i] = yaw; };
+
   // In welcher Hälfte (0 links, 1 rechts) etwas steht, das am Punkt p hängt, zum Beispiel
   // eine Sprechblase: in der Hälfte der Figur, die näher dran ist.
   teil.haelfteFuer = function (p) {

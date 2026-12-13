@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ente und Hase (Laptop)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🦆%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/anzeige.css">
+<script type="importmap">
+{ "imports": { "three": "../vendor/three.module.min.js", "three/addons/": "../vendor/three-addons/" } }
+</script>
+</head>
+<body>
+<div id="buehne">
+  <canvas id="spiel"></canvas>
+  <div id="laden"><div id="ladetitel">Ente und Hase</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
+  <div id="debug" hidden></div>
+  <div id="hinweis"></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

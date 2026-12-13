@@ -8,10 +8,10 @@ Stand 13.12.2026. Zum Abhaken, wird nach jedem Schritt aktualisiert.
 - [x] Michelles Antworten eingetragen (Spätsommer-Nachmittag, Figuren selbst bauen mit Probebild, Teich mit Brücke zuerst)
 
 ## Schritt 1: Grundgerüst
-- [ ] laptop/index.html mit Import-Map auf ../vendor/, noindex, Ladebalken
-- [ ] Renderer: Kantenglättung, Pixelverhältnis bis 2, weiche Schatten, Farbabstimmung (ACES)
-- [ ] Spielschleife, Kollision, Eingabe (Tastatur 2 Spieler, Gamepads) aus der TV-Version kopiert
-- [ ] `?debug=1` (FPS, Draw Calls, Dreiecke), `?q=low` (ohne Schatten und Post-Processing)
+- [x] laptop/index.html mit Import-Map auf ../vendor/, noindex, Ladebalken
+- [x] Renderer: Kantenglättung, Pixelverhältnis bis 2, weiche Schatten, Farbabstimmung (Neutral), Himmel und Sonne (licht.js)
+- [x] Spielschleife, Kollision, Eingabe (Tastatur 2 Spieler, Gamepads) aus der TV-Version kopiert
+- [x] `?debug=1` (FPS, Draw Calls, Dreiecke), `?q=low` (ohne Schatten und Post-Processing)
 
 ## Schritt 2: Der Hof
 - [ ] Gelände mit Wiese, Wegen, sanften Hügeln am Rand, Schnee am Wiesenrand
@@ -21,9 +21,10 @@ Stand 13.12.2026. Zum Abhaken, wird nach jedem Schritt aktualisiert.
 - [ ] Gras und Bäume im Wind, Himmel mit Wolken, Licht und Stimmung nach Michelles Wahl
 
 ## Schritt 3: Emmi und Hugo
-- [ ] Emmi nach figuren.jpg: Halstuch mit Kompass, Rucksack, große Augen
-- [ ] Hugo nach figuren.jpg: orange Weste, orange Turnschuhe, lange Ohren
-- [ ] Knochen und Animationen: Stehen, Laufen, Springen, Flattern, Hochsprung, Schwimmen, Tauchen
+- [x] Emmi nach figuren.jpg: Halstuch mit Kompass, Rucksack, große Augen (Probebild, wartet auf Michelles OK)
+- [x] Hugo nach figuren.jpg: orange Weste, orange Turnschuhe, lange Ohren (Probebild, wartet auf Michelles OK)
+- [ ] Gelenke und Animationen: Stehen, Laufen, Springen, Flattern, Schwimmen sind da (animation.js), Feinschliff offen
+- [ ] 60 FPS auf Michelles und Lucas' Laptop mit ?debug=1 nachmessen (auf dem Bau-PC nicht verlässlich messbar)
 
 ## Schritt 4: Spielen
 - [ ] Laufen, Springen, Flattern, Hochsprung, Schwimmen und Tauchen

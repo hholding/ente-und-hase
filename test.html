@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gerätetest · Ente und Hase</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d2433; color: #f4efe3; font-family: system-ui, sans-serif; overflow: hidden; }
+  #wrap { display: flex; height: 100%; }
+  #left { flex: 1.2; position: relative; background: #000; }
+  #c { width: 100%; height: 100%; display: block; }
+  #fps { position: absolute; left: 2vw; top: 2vh; font-size: 5vh; font-weight: 700; text-shadow: 0 2px 6px #000; }
+  #right { flex: 1; padding: 2vh 2vw; font-size: 2.6vh; line-height: 1.45; overflow: hidden; }
+  h1 { font-size: 3.6vh; margin: 0 0 1vh; }
+  .row { display: flex; gap: 1vw; border-bottom: 1px solid #ffffff22; padding: .4vh 0; }
+  .k { flex: 0 0 34%; opacity: .75; }
+  .v { flex: 1; word-break: break-word; }
+  .ok { color: #9be28a; } .bad { color: #ff8f7a; } .warn { color: #ffd166; }
+  #hint { margin-top: 1.5vh; font-size: 2.2vh; opacity: .8; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="left"><canvas id="c"></canvas><div id="fps">startet…</div></div>
+  <div id="right">
+    <h1>Gerätetest</h1>
+    <div id="rows"></div>
+    <div id="hint">Drücke Tasten auf Fernbedienung, Tastatur oder Controller. Der Lasttest läuft rund 40 Sekunden. Danach bitte ein Foto von diesem Bildschirm machen.</div>
+  </div>
+</div>
+
+<script>
+// Teil 1: laeuft auch, wenn Three.js nicht laedt
+var rows = {};
+function set(key, value, cls) {
+  var box = document.getElementById('rows');
+  if (!rows[key]) {
+    var r = document.createElement('div'); r.className = 'row';
+    var k = document.createElement('div'); k.className = 'k'; k.textContent = key;
+    var v = document.createElement('div'); v.className = 'v';
+    r.appendChild(k); r.appendChild(v); box.appendChild(r); rows[key] = v;
+  }
+  rows[key].textContent = value;
+  rows[key].className = 'v ' + (cls || '');
+}
+window.setRow = set;
+
+set('Bildschirm', screen.width + ' x ' + screen.height + ', Fenster ' + innerWidth + ' x ' + innerHeight + ', dpr ' + devicePixelRatio);
+var ua = navigator.userAgent;
+var chrome = (ua.match(/Chrome\/(\d+)/) || [])[1];
+var silk = (ua.match(/Silk\/([\d.]+)/) || [])[1];
+set('Browser', (silk ? 'Silk ' + silk + ', ' : '') + (chrome ? 'Chromium ' + chrome : ua.slice(0, 80)));
+
+(function () {
+  var cv = document.createElement('canvas');
+  var gl = cv.getContext('webgl2');
+  if (!gl) { set('WebGL2', 'nein', 'bad'); return; }
+  var ext = gl.getExtension('WEBGL_debug_renderer_info');
+  var name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  set('WebGL2', 'ja, ' + name + ', max. Textur ' + gl.getParameter(gl.MAX_TEXTURE_SIZE), 'ok');
+})();
+
+set('3D-Lasttest', 'wartet auf Three.js…', 'warn');
+set('Tasten', 'noch keine Taste erkannt', 'warn');
+set('Gamepad', 'keins erkannt', 'warn');
+set('WebRTC lokal', 'läuft…', 'warn');
+set('Handy-Vermittlung', 'läuft…', 'warn');
+
+// Tasten
+var keyLog = [];
+addEventListener('keydown', function (e) {
+  keyLog.unshift((e.key || '?') + ' (' + e.keyCode + ')');
+  keyLog = keyLog.slice(0, 5);
+  set('Tasten', keyLog.join(', '), 'ok');
+});
+
+// Gamepad
+setInterval(function () {
+  var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  var out = [];
+  for (var i = 0; i < pads.length; i++) {
+    var p = pads[i]; if (!p) continue;
+    var pressed = [];
+    for (var b = 0; b < p.buttons.length; b++) if (p.buttons[b].pressed) pressed.push(b);
+    var ax = []; for (var a = 0; a < p.axes.length; a++) ax.push(p.axes[a].toFixed(1));
+    out.push(p.id.slice(0, 30) + ' [' + p.mapping + '] Knöpfe: ' + (pressed.join(',') || '-') + ' Achsen: ' + ax.join(' '));
+  }
+  if (out.length) set('Gamepad', out.join(' | '), 'ok');
+}, 200);
+
+// WebRTC-Datenkanal im selben Fenster
+(function () {
+  if (!window.RTCPeerConnection) { set('WebRTC lokal', 'nicht vorhanden', 'bad'); return; }
+  try {
+    var a = new RTCPeerConnection(), b = new RTCPeerConnection();
+    a.onicecandidate = function (e) { if (e.candidate) b.addIceCandidate(e.candidate); };
+    b.onicecandidate = function (e) { if (e.candidate) a.addIceCandidate(e.candidate); };
+    var t0, done = false;
+    var ch = a.createDataChannel('t');
+    ch.onopen = function () { t0 = performance.now(); ch.send('ping'); };
+    ch.onmessage = function () { done = true; set('WebRTC lokal', 'Datenkanal ok, ' + (performance.now() - t0).toFixed(1) + ' ms hin und zurück', 'ok'); };
+    b.ondatachannel = function (e) { e.channel.onmessage = function () { e.channel.send('pong'); }; };
+    a.createOffer().then(function (o) { return a.setLocalDescription(o); })
+      .then(function () { return b.setRemoteDescription(a.localDescription); })
+      .then(function () { return b.createAnswer(); })
+      .then(function (an) { return b.setLocalDescription(an); })
+      .then(function () { return a.setRemoteDescription(b.localDescription); })
+      .catch(function (err) { set('WebRTC lokal', 'Fehler: ' + err.message, 'bad'); });
+    setTimeout(function () { if (!done) set('WebRTC lokal', 'keine Verbindung nach 8 s', 'bad'); }, 8000);
+  } catch (err) { set('WebRTC lokal', 'Fehler: ' + err.message, 'bad'); }
+})();
+
+addEventListener('error', function (e) { set('Fehler', (e.message || 'unbekannt') + ' ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || ''), 'bad'); });
+</script>
+
+<script src="vendor/peerjs.min.js"></script>
+<script>
+// Vermittlungsserver fuer den Handy-Controller erreichbar?
+(function () {
+  if (!window.Peer) { set('Handy-Vermittlung', 'PeerJS nicht geladen', 'bad'); return; }
+  var ok = false, t0 = performance.now();
+  try {
+    var peer = new Peer();
+    peer.on('open', function (id) { ok = true; set('Handy-Vermittlung', 'erreichbar nach ' + Math.round(performance.now() - t0) + ' ms', 'ok'); });
+    peer.on('error', function (err) { if (!ok) set('Handy-Vermittlung', 'Fehler: ' + err.type, 'bad'); });
+    setTimeout(function () { if (!ok) set('Handy-Vermittlung', 'keine Antwort nach 10 s', 'bad'); }, 10000);
+  } catch (err) { set('Handy-Vermittlung', 'Fehler: ' + err.message, 'bad'); }
+})();
+</script>
+
+<script type="module">
+// Teil 2: 3D-Lasttest mit denselben Einstellungen wie spaeter im Spiel
+import * as THREE from './vendor/three.module.min.js';
+const set = window.setRow;
+const canvas = document.getElementById('c');
+const fpsEl = document.getElementById('fps');
+const W = 1280, H = 720;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9ad0e8);
+scene.fog = new THREE.Fog(0x9ad0e8, 30, 90);
+const cam = new THREE.PerspectiveCamera(55, W / H, 0.1, 200);
+scene.add(new THREE.HemisphereLight(0xfff4d6, 0x5b7a4a, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(5, 10, 3); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 24), new THREE.MeshLambertMaterial({ color: 0x8fbf6a }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+const geos = [new THREE.IcosahedronGeometry(0.8, 0), new THREE.BoxGeometry(1.2, 1.2, 1.2), new THREE.ConeGeometry(0.8, 1.8, 6), new THREE.CylinderGeometry(0.5, 0.7, 1.4, 7)];
+const cols = [0xf2c14e, 0xe76f51, 0x6a994e, 0xf4a7b9, 0x8ecae6, 0xfefae0];
+const objs = [];
+function add(n) {
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(geos[objs.length % geos.length], new THREE.MeshToonMaterial({ color: cols[objs.length % cols.length] }));
+    const r = 4 + Math.sqrt(objs.length) * 1.6, a = objs.length * 2.399;
+    m.position.set(Math.cos(a) * r, 0.9 + (objs.length % 5) * 0.5, Math.sin(a) * r);
+    scene.add(m); objs.push(m);
+  }
+}
+
+const steps = [50, 100, 150, 200, 300, 400];
+const results = [];
+let step = 0, stepStart = performance.now(), frames = [], last = performance.now(), shown = 0;
+add(steps[0]);
+const STEP_MS = 6500, WARM_MS = 1500;
+
+function median(a) { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; }
+
+function loop(now) {
+  const dt = now - last; last = now;
+  const t = now / 1000;
+  for (let i = 0; i < objs.length; i++) { objs[i].rotation.y = t + i; }
+  cam.position.set(Math.cos(t * 0.25) * 26, 9, Math.sin(t * 0.25) * 26);
+  cam.lookAt(0, 1, 0);
+  renderer.render(scene, cam);
+
+  if (step < steps.length) {
+    if (now - stepStart > WARM_MS) frames.push(dt);
+    if (now - shown > 500 && frames.length > 5) { shown = now; fpsEl.textContent = Math.round(1000 / median(frames.slice(-30))) + ' fps · ' + objs.length + ' Objekte'; }
+    if (now - stepStart > STEP_MS) {
+      const med = 1000 / median(frames);
+      const sorted = frames.slice().sort((x, y) => y - x);
+      const p10 = 1000 / sorted[Math.floor(sorted.length * 0.1)];
+      results.push(steps[step] + ': ' + Math.round(med) + ' (' + Math.round(p10) + ')');
+      set('3D-Lasttest', 'Objekte: fps (schwächste 10 %) → ' + results.join(' · '), 'ok');
+      step++; frames = []; stepStart = now;
+      if (step < steps.length) add(steps[step] - objs.length);
+      else fpsEl.textContent = 'Lasttest fertig · Draw Calls zuletzt ' + renderer.info.render.calls;
+    }
+  }
+  requestAnimationFrame(loop);
+}
+set('3D-Lasttest', 'läuft, 720p, Toon-Material, keine Schatten…', 'warn');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

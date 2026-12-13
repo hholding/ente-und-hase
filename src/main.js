@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { createRenderer } from './engine/renderer.js';
 import { createLoop } from './engine/loop.js';
 import { createInput } from './engine/input.js';
-import { createFollowCamera } from './engine/camera.js';
+import { createFollowCamera, createSplitCamera } from './engine/camera.js';
 import { groundHeightAt } from './engine/collision.js';
 import { createHost } from './engine/net.js';
 import { baueWelt } from './game/welt.js';
@@ -13,11 +13,13 @@ import { createGegner } from './game/gegner.js';
 import { KAEFIG_HOEHE } from './game/figuren.js';
 import { leseStory } from './game/story.js';
 import { createStart } from './game/start.js';
-import { createAnzeige, createDebug, zeigeMeldung } from './game/anzeige.js';
+import { createAnzeige, createDebug, createSplitAnzeige, zeigeMeldung } from './game/anzeige.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
 const HIGH = params.get('q') === 'high';
+// Zu zweit teilt sich das Bild, wenn die Figuren weit auseinander sind. ?split=0 schaltet das ab.
+const SPLIT = params.get('split') !== '0';
 // ?start=ente, ?start=hase oder ?start=2 überspringt den Startbildschirm.
 const START = params.get('start');
 // Auf dem Fernseher fest 30 Bilder pro Sekunde (siehe AGENTS.md). ?fps=60 hebt die Grenze auf.
@@ -25,6 +27,7 @@ const TV = /Silk|AFT/.test(navigator.userAgent) || params.get('tv') === '1';
 const MAX_FPS = TV && params.get('fps') !== '60' ? 30 : 0;
 
 if (HIGH) document.body.classList.add('q-high');
+if (DEBUG) document.body.classList.add('debug-an');
 
 async function ladeText(pfad) {
   const antwort = await fetch(pfad, { cache: 'no-cache' });
@@ -51,7 +54,7 @@ async function start() {
   const story = leseStory(storyText);
 
   const canvas = document.getElementById('spiel');
-  const { renderer, size, onResize } = createRenderer(canvas, { high: HIGH });
+  const { renderer, size, onResize, zeichne } = createRenderer(canvas, { high: HIGH });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(55, size.aspect, 0.1, 220);
   onResize((s) => { camera.aspect = s.aspect; camera.updateProjectionMatrix(); });
@@ -60,6 +63,8 @@ async function start() {
   const input = createInput();
   const host = createHost(input);
   const kamera = createFollowCamera(camera);
+  const teilung = createSplitCamera(kamera, camera);
+  const teilAnzeige = createSplitAnzeige(document.getElementById('teilung'));
   const anzeige = createAnzeige(camera, THREE.Vector3);
 
   const ente = new Spieler('ente', figurenDaten.ente, welt);
@@ -76,6 +81,8 @@ async function start() {
   let kameraPunkte = [];
   let warSprung = true;
   const spaeter = [];    // kleine Warteschlange: { in: Sekunden, tu: Funktion }
+  // Geteiltes Bild gibt es nur zu zweit, nie im Solo-Modus und nie auf dem Startbildschirm.
+  const zuZweit = () => SPLIT && zustand !== 'start' && aktive.length === 2;
   // Auf dem Startbildschirm kreist die Kamera langsam über der Welt
   const rundblick = [{ x: -13, y: 0, z: 2 }, { x: 13, y: 0, z: 2 }];
 
@@ -110,6 +117,7 @@ async function start() {
     kameraPunkte = aktive.map((a) => a.spieler.modell.wurzel.position);
     kamera.yaw = 0;
     kamera.springe();
+    teilung.reset();
     freunde.zuruecksetzen();
     gegner.zuruecksetzen();
     for (const s of alle) s.huhnSchutz = 0;
@@ -125,7 +133,7 @@ async function start() {
     if (!TV && !host.verbunden(0)) {
       hilfe.textContent = aktive.length === 1
         ? 'Laufen: WASD oder Pfeile · Springen: Leertaste oder Enter · Aktion: E · Kamera: Q und R'
-        : 'Ente: WASD, Leertaste, E · Hase: Pfeile, Enter, Umschalt · Kamera: Q und R';
+        : 'Ente: WASD, Leertaste, E · Hase: Pfeile, Enter, Umschalt · Kamera: Q/R und Komma/Punkt';
       hilfe.classList.remove('weg');
       hilfe.hidden = false;
       setTimeout(() => hilfe.classList.add('weg'), 10000);
@@ -139,6 +147,7 @@ async function start() {
     aktive = [];
     for (const s of alle) { s.zuruecksetzen(); s.modell.wurzel.visible = true; s.dabei = true; }
     kamera.springe();
+    teilung.reset();
     raumecke.hidden = true;
     hilfe.hidden = true;
     ende.hidden = true;
@@ -177,7 +186,7 @@ async function start() {
   }
 
   const debug = DEBUG ? createDebug(document.getElementById('debug'), renderer) : null;
-  if (DEBUG) window.__spiel = { groundHeightAt, ente, hase, aktive, input, host, kamera, welt, freunde, gegner, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
+  if (DEBUG) window.__spiel = { groundHeightAt, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
 
   let zeit = 0;
   let bild = 0;
@@ -197,8 +206,11 @@ async function start() {
     },
     step(dt) {
       if (zustand === 'spiel') {
-        for (const a of aktive) {
-          a.spieler.step(dt, a.eingabe, kamera.yaw);
+        // Jede Figur läuft nach der Kamera, die sie gerade zeigt (geteilt: nach ihrer eigenen).
+        const eigene = zuZweit();
+        for (let i = 0; i < aktive.length; i++) {
+          const a = aktive[i];
+          a.spieler.step(dt, a.eingabe, eigene ? teilung.yawFuer(i) : kamera.yaw);
           a.spieler.ereignisse.length = 0;
         }
         freunde.step(dt, aktive);
@@ -217,18 +229,31 @@ async function start() {
         if (spaeter[i].in <= 0) spaeter.splice(i, 1)[0].tu();
       }
       for (const s of alle) if (s.dabei) s.render(alpha, dt, zeit);
+      const dreh = zustand === 'ende' ? 0.1 : 0; // in der Schluss-Szene kreist die Kamera langsam
       if (zustand === 'start') {
         kamera.update(dt, rundblick, 0.06);
+      } else if (zuZweit()) {
+        // In der Schluss-Szene wächst ein geteiltes Bild wieder zusammen.
+        const spielt = zustand === 'spiel';
+        teilung.update(dt, kameraPunkte, spielt ? aktive[0].eingabe.camX : dreh / 2, spielt ? aktive[1].eingabe.camX : dreh / 2,
+          size.width, size.height, spielt);
       } else {
-        let camX = zustand === 'ende' ? 0.1 : 0;
+        let camX = dreh;
         if (zustand === 'spiel') for (const a of aktive) camX += a.eingabe.camX;
         kamera.update(dt, kameraPunkte, Math.max(-1, Math.min(1, camX)));
       }
       welt.bild(zeit, camera.position);
       freunde.render(dt, zeit, kameraPunkte);
       gegner.render(dt, zeit);
-      anzeige.update(dt, zustand === 'spiel' ? freunde.hinweis : null, KAEFIG_HOEHE + 1.1);
-      renderer.render(scene, camera);
+      const geteilt = zuZweit() && teilung.anteil > 0;
+      zeichne(scene, camera, geteilt ? teilung.kameras : null);
+      // Nach dem Zeichnen, damit Sprechblasen und Hinweis zu den Kameras dieses Bildes passen
+      anzeige.update(dt, zustand === 'spiel' ? freunde.hinweis : null, KAEFIG_HOEHE + 1.1, geteilt ? teilung : null);
+      teilAnzeige.zeige(
+        geteilt ? teilung.anteil : 0,
+        geteilt ? aktive[teilung.links].spieler.name : '',
+        geteilt ? aktive[1 - teilung.links].spieler.name : '',
+      );
       if (debug) debug.bild(performance.now());
     },
   });

@@ -68,6 +68,29 @@ Quellen dafür, alle gleichzeitig möglich:
 2. Tastatur (Spieler 1: WASD + Leertaste + E, Spieler 2: Pfeiltasten + Enter + Umschalt)
 3. Gamepad API (falls ein Controller erkannt wird)
 
+## Kamera
+
+Der Code dazu steht in src/engine/camera.js.
+
+- Solo: eine Kamera von schräg hinten, mit camX drehbar. Das Bild teilt sich nie.
+- Zu zweit, Figuren näher als 12 m: eine gemeinsame Kamera auf die Mitte der beiden. Der Zoom ist
+  gedeckelt, weiter raus als bei 12 m Abstand geht sie nicht. camX von beiden dreht dieselbe Kamera.
+- Zu zweit, Figuren weiter als 14 m auseinander: Das Bild teilt sich senkrecht in zwei Hälften
+  (wie in den LEGO-Spielen). Jede Figur hat ihre eigene Kamera von schräg hinten, camX dreht nur
+  die eigene. Unter 12 m wächst das Bild wieder zusammen. Die Lücke zwischen 12 und 14 m
+  verhindert Flackern.
+- Links ist die Figur, die im Moment der Teilung im gemeinsamen Bild links steht. Das bleibt so,
+  bis das Bild wieder zusammengewachsen ist.
+- Der Übergang dauert 0,4 s und hat keinen harten Schnitt: Die Kameras gleiten von der gemeinsamen
+  Position zu ihren eigenen, die Trennlinie (4 px, hell) blendet ein.
+- Technik: ein Renderer, ein Canvas, zwei Durchläufe mit setViewport und setScissor, jede Hälfte
+  640x720 mit passendem Seitenverhältnis. Kein zweites Canvas, keine Render-Targets.
+- Anzeige: Der Zähler der befreiten Freunde bleibt oben in der Mitte über beiden Hälften.
+  In jeder Hälfte steht oben klein der Name der Figur.
+- Budget: Die 150 Draw Calls gelten für beide Durchläufe zusammen. ?debug=1 zählt sie zusammen
+  und färbt die Anzeige rot, wenn es mehr sind.
+- ?split=0 schaltet die Teilung zum Vergleichen ab.
+
 ## Git
 
 - Wir arbeiten beide direkt auf main. Kleine Commits, oft pushen.

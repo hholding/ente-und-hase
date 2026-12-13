@@ -1,6 +1,9 @@
 // Alles, was als Schrift über dem Spielbild liegt (HTML, nicht 3D).
 
+const MAX_DRAW_CALLS = 150; // Budget aus AGENTS.md
+
 // ?debug=1: FPS und Draw Calls oben links, zweimal pro Sekunde aktualisiert.
+// Im geteilten Bild sind es die Draw Calls beider Hälften zusammen. Über dem Budget wird die Anzeige rot.
 export function createDebug(el, renderer) {
   let bilder = 0;
   let seit = performance.now();
@@ -15,8 +18,29 @@ export function createDebug(el, renderer) {
       werte.drawCalls = renderer.info.render.calls;
       werte.dreiecke = renderer.info.render.triangles;
       el.textContent = werte.fps + ' FPS · ' + werte.drawCalls + ' Draw Calls · ' + werte.dreiecke + ' Dreiecke';
+      el.classList.toggle('zuviel', werte.drawCalls > MAX_DRAW_CALLS);
       bilder = 0;
       seit = jetzt;
+    },
+  };
+}
+
+// Geteiltes Bild: helle Trennlinie in der Mitte, oben in jeder Hälfte klein der Name der Figur.
+export function createSplitAnzeige(el) {
+  const namen = el.querySelectorAll('.haelftenname');
+  let gezeigt = 0;
+  return {
+    // staerke: 0 (ein Bild) bis 1 (ganz geteilt). Linie und Namen blenden damit ein und aus.
+    zeige(staerke, nameLinks, nameRechts) {
+      const s = Math.round(staerke * 50) / 50;
+      if (s === gezeigt) return;
+      if (gezeigt === 0) {
+        namen[0].textContent = nameLinks;
+        namen[1].textContent = nameRechts;
+      }
+      gezeigt = s;
+      el.style.opacity = s;
+      el.hidden = s === 0;
     },
   };
 }
@@ -41,10 +65,21 @@ export function createAnzeige(camera, Vector3) {
   const v = new Vector3();
 
   // Setzt ein Element über einen Punkt der Welt. Liefert false, wenn der Punkt hinter der Kamera liegt.
-  function haenge(el, punkt, hoehe) {
-    v.set(punkt.x, punkt.y + hoehe, punkt.z).project(camera);
+  // teilung: das geteilte Bild aus engine/camera.js, solange es zu sehen ist, sonst null.
+  // Geteilt erscheint das Element in der Hälfte der Figur, die dem Punkt am nächsten ist.
+  function haenge(el, punkt, hoehe, teilung) {
+    let cam = camera, anfang = 0, breite = 100, min = 12, max = 88;
+    if (teilung) {
+      const h = teilung.haelfteFuer(punkt), k = teilung.anteil;
+      cam = teilung.kameras[h];
+      anfang = h * 50; breite = 50;
+      // der Rand wandert mit dem Übergang von "ganzes Bild" zu "nur diese Hälfte"
+      min += (anfang + 16 - min) * k;
+      max += (anfang + 34 - max) * k;
+    }
+    v.set(punkt.x, punkt.y + hoehe, punkt.z).project(cam);
     if (v.z > 1 || v.z < -1) return false;
-    const links = Math.max(12, Math.min(88, (v.x * 0.5 + 0.5) * 100));
+    const links = Math.max(min, Math.min(max, anfang + (v.x * 0.5 + 0.5) * breite));
     const oben = Math.max(14, Math.min(92, (-v.y * 0.5 + 0.5) * 100));
     el.style.left = links.toFixed(2) + '%';
     el.style.top = oben.toFixed(2) + '%';
@@ -75,13 +110,13 @@ export function createAnzeige(camera, Vector3) {
     },
 
     // Einmal pro Bild. hinweisPunkt: Käfig, vor dem jemand steht (oder null).
-    update(dt, hinweisPunkt, hinweisHoehe) {
+    update(dt, hinweisPunkt, hinweisHoehe, teilung) {
       for (const b of blasen) {
         if (b.rest <= 0) continue;
         b.rest -= dt;
-        b.el.hidden = b.rest <= 0 || !haenge(b.el, b.punkt, b.hoehe);
+        b.el.hidden = b.rest <= 0 || !haenge(b.el, b.punkt, b.hoehe, teilung);
       }
-      hinweis.hidden = !hinweisPunkt || !haenge(hinweis, hinweisPunkt, hinweisHoehe);
+      hinweis.hidden = !hinweisPunkt || !haenge(hinweis, hinweisPunkt, hinweisHoehe, teilung);
     },
   };
 }

@@ -27,6 +27,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: #000a; color: #b9f5a8; font: 700 calc(var(--u) * 2.4) ui-monospace, Consolas, monospace;
   z-index: 20;
 }
+#debug.zuviel { color: #ff9a8a; }
+
+/* Geteiltes Bild: Trennlinie (4 von 1280 Pixeln breit) und die Namen über den Hälften */
+#teilung { position: absolute; inset: 0; pointer-events: none; }
+#trennlinie {
+  position: absolute; left: 50%; top: 0; bottom: 0; width: 0.3125%;
+  transform: translateX(-50%); background: #fffbee;
+}
+.haelftenname {
+  position: absolute; top: var(--rand); transform: translateX(-50%);
+  padding: calc(var(--u) * 0.4) calc(var(--u) * 1.4); border-radius: calc(var(--u) * 1.5);
+  background: #fffbeeb3; font-size: calc(var(--u) * 2.2);
+}
+#nameLinks { left: 25%; }
+#nameRechts { left: 75%; }
+/* Mit ?debug=1 steht oben links die FPS-Anzeige, die Namen rücken darunter */
+.debug-an .haelftenname { top: calc(var(--rand) + var(--u) * 5); }
 
 #testlink {
   position: absolute; right: calc(var(--u) * 1.5); bottom: calc(var(--u) * 1.2);

@@ -12,6 +12,8 @@ export function createRenderer(canvas, { high = false } = {}) {
     powerPreference: 'high-performance',
     stencil: false,
   });
+  // Wir setzen den Zähler selbst zurück, damit ?debug=1 beim geteilten Bild beide Durchläufe zusammenzählt.
+  renderer.info.autoReset = false;
   const size = { width: BREITE, height: HOEHE, aspect: BREITE / HOEHE };
   const listeners = [];
 
@@ -33,9 +35,30 @@ export function createRenderer(canvas, { high = false } = {}) {
   if (high) window.addEventListener('resize', resize);
   resize();
 
+  // Ein Bild zeichnen. haelften: die zwei Kameras des geteilten Bildes (links, rechts), sonst leer.
+  // Geteilt sind es zwei Durchläufe im selben Canvas, jede Hälfte 640x720.
+  function zeichne(scene, camera, haelften) {
+    renderer.info.reset();
+    if (!haelften) {
+      renderer.render(scene, camera);
+      return;
+    }
+    const links = Math.floor(size.width / 2);
+    renderer.setScissorTest(true);
+    renderer.setViewport(0, 0, links, size.height);
+    renderer.setScissor(0, 0, links, size.height);
+    renderer.render(scene, haelften[0]);
+    renderer.setViewport(links, 0, size.width - links, size.height);
+    renderer.setScissor(links, 0, size.width - links, size.height);
+    renderer.render(scene, haelften[1]);
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, size.width, size.height);
+  }
+
   return {
     renderer,
     size,
+    zeichne,
     onResize(fn) { listeners.push(fn); fn(size); },
   };
 }

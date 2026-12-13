@@ -9,6 +9,7 @@ import { createHost } from './engine/net.js';
 import { baueWelt } from './game/welt.js';
 import { Spieler } from './game/spieler.js';
 import { createFreunde } from './game/freunde.js';
+import { createGegner } from './game/gegner.js';
 import { KAEFIG_HOEHE } from './game/figuren.js';
 import { leseStory } from './game/story.js';
 import { createStart } from './game/start.js';
@@ -66,6 +67,7 @@ async function start() {
   const alle = [ente, hase];
   for (const s of alle) scene.add(s.modell.wurzel, s.schatten);
   const freunde = createFreunde({ scene, welt, figuren: figurenDaten, onBefreit });
+  const gegner = createGegner({ scene, welt, level });
 
   // ---------- Spielzustand ----------
   let zustand = 'start'; // 'start' | 'spiel' | 'ende'
@@ -109,6 +111,8 @@ async function start() {
     kamera.yaw = 0;
     kamera.springe();
     freunde.zuruecksetzen();
+    gegner.zuruecksetzen();
+    for (const s of alle) s.huhnSchutz = 0;
     spaeter.length = 0;
     anzeige.leere();
     anzeige.setzeZaehler(0, freunde.gesamt);
@@ -173,7 +177,7 @@ async function start() {
   }
 
   const debug = DEBUG ? createDebug(document.getElementById('debug'), renderer) : null;
-  if (DEBUG) window.__spiel = { groundHeightAt, ente, hase, aktive, input, host, kamera, welt, freunde, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
+  if (DEBUG) window.__spiel = { groundHeightAt, ente, hase, aktive, input, host, kamera, welt, freunde, gegner, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
 
   let zeit = 0;
   let bild = 0;
@@ -198,10 +202,12 @@ async function start() {
           a.spieler.ereignisse.length = 0;
         }
         freunde.step(dt, aktive);
+        gegner.step(dt, aktive);
       } else {
         // Start und Schluss: Figuren stehen still, offene Käfige laufen zu Ende
         for (const s of alle) if (s.dabei) { s.step(dt, null, 0); s.ereignisse.length = 0; }
         freunde.step(dt, []);
+        gegner.step(dt, []);
       }
     },
     render(alpha, dt) {
@@ -220,6 +226,7 @@ async function start() {
       }
       welt.bild(zeit, camera.position);
       freunde.render(dt, zeit, kameraPunkte);
+      gegner.render(dt, zeit);
       anzeige.update(dt, zustand === 'spiel' ? freunde.hinweis : null, KAEFIG_HOEHE + 1.1);
       renderer.render(scene, camera);
       if (debug) debug.bild(performance.now());

@@ -11,9 +11,7 @@ Eine kleine Welt, zwei Figuren, drei Mechaniken. Lieber klein und fertig als gro
   Das ist der Mühlenhof: Windmühle, rote Scheune, Gemüsegarten, Teich, Bach mit Holzbrücke.
 - Ziel: 5 Freunde aus Käfigen befreien. Sind alle frei, gibt es eine kleine Schluss-Szene.
 - Spielzeit: 5 bis 10 Minuten.
-- Wunsch von Michelle: schon 3 Blechhühner als erste Gegner, um das Draufspringen zu lernen
-  (langsam hin und her laufen, von oben besiegt, von der Seite nur zurückschubsen). Details und
-  Positionen: docs/konzeptmappe/welten/00-prolog-muehlenhof.md
+- 3 Blechhühner als erste Gegner zum Draufspringen-Lernen (eingebaut, Laufwege in content/level1.json).
 
 ## Figuren
 
@@ -52,11 +50,11 @@ Bild: docs/konzeptmappe/bilder/fuchs.jpg
 | 1 | Hund | Bruno (Vorschlag) | Am Zaun neben dem Start, gleich sichtbar und leicht | "Endlich! Ich hab eure Spur schon die ganze Zeit geschnüffelt!" |
 | 2 | Katze | Mila (Vorschlag) | Oben auf dem Scheunendach, nur mit dem Hochsprung des Hasen | "Ich wäre ja selbst rausgeklettert. Wenn ich gewollt hätte." |
 | 3 | Frosch | Quentin (Vorschlag) | Auf der kleinen Insel im Teich, nur mit dem Flattern der Ente | "Quaaak! Ohne Wasser fühl ich mich ganz trocken." |
-| 4 | Schildkröte | Tilda (Vorschlag) | Am Bach unter der Holzbrücke | "Danke! Ich wäre auch gekommen. Irgendwann." |
+| 4 | Schildkröte | Tilda (Vorschlag) | Im Bach direkt neben der Holzbrücke | "Danke! Ich wäre auch gekommen. Irgendwann." |
 | 5 | Eichhörnchen | Flitz (Vorschlag) | Auf der Plattform an der Windmühle | "Der Fuchs hat meine Nüsse eingefroren! Das gibt Rache!" |
 
 Im Spiel (content/figuren.json, dialoge.json): freund1 Bruno, freund2 Mila, freund3 Quentin, freund4 Tilda, freund5 Flitz.
-In der grauen Testwelt stehen die Käfige noch an Lucas' Testplätzen, nicht an den Orten oben.
+Die Welt ist als Mühlenhof in content/level1.json gebaut. Geprüft per Simulation: Aufs Scheunendach (2,3 m) kommt nur Hugo, auf die Teichinsel (6,5 m Lücke vom Steg) nur Emmi mit Flattern.
 
 Tipp: Mindestens ein Käfig ist nur mit dem Flattern der Ente erreichbar, einer nur mit dem
 Hochsprung des Hasen. So lohnt sich der Zwei-Spieler-Modus.

@@ -139,6 +139,27 @@ Eine Liste mit den Käfigen. In jedem sitzt ein Freund.
 Die Anzeige "Freunde 0 / 5" zählt die Käfige in dieser Liste. Mehr oder weniger als fünf
 gehen auch.
 
+### gegner (freiwillig)
+
+Eine Liste mit Gegnern. Bisher gibt es eine Art: das Blechhuhn. Es läuft auf einer geraden Linie
+hin und her. Springt man von oben drauf, kippt es um und die Figur federt hoch. Berührt man es von
+der Seite, wird man ein Stück zurückgeschubst und blinkt kurz. Man verliert dabei nichts.
+
+```json
+"gegner": [
+  { "art": "blechhuhn", "x": -3, "z": 16, "bis": { "x": 3, "z": 16 } }
+]
+```
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `art` | Welcher Gegner. Bisher nur `"blechhuhn"` | `"blechhuhn"` |
+| `x`, `z` | Wo der Laufweg anfängt. Das Huhn stellt sich auf Boden oder Plattform. | `"x": -3, "z": 16` |
+| `bis` | Wo der Laufweg aufhört, mit `x` und `z`. Weglassen = es tritt auf der Stelle. | `{ "x": 3, "z": 16 }` |
+| `tempo` | freiwillig: Meter pro Sekunde, sonst 1,3 (gemütlich) | `1.3` |
+
+Beim "Nochmal spielen" stehen alle Hühner wieder auf.
+
 ### flaechen (freiwillig)
 
 Flache Farbflächen auf dem Boden oder auf einer Plattform: Wege, Wasser, Beete. Man läuft
@@ -150,6 +171,7 @@ einfach darüber, sie halten nichts auf.
 | `breite`, `tiefe` | Größe der Fläche | `"breite": 2, "tiefe": 5` |
 | `form`, `radius` | freiwillig: `"form": "rund"` mit `radius` macht einen Kreis (Teich) | `"radius": 3` |
 | `farbe` | Farbe | `"#6fb7d6"` |
+| `y` | freiwillig: feste Höhe. Mit `-0.5` liegt Wasser unterhalb der Kante, wer hineinfällt, taucht am letzten sicheren Platz wieder auf. | `-0.5` |
 
 ### deko (freiwillig)
 

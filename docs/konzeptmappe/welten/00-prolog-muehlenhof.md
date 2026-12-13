@@ -47,7 +47,7 @@ Nach dem ersten besiegten Huhn: "Hoho! Wie in meiner Jugend. Nur mit mehr Blech.
 | Bruno, Hund | Am Zaun neben dem Start | "Endlich! Ich hab eure Spur schon die ganze Zeit geschnüffelt!" |
 | Mila, Katze | Scheunendach (nur Hugo) | "Ich wäre ja selbst rausgeklettert. Wenn ich gewollt hätte." |
 | Quentin, Frosch | Teichinsel (nur Emmi) | "Quaaak! Ohne Wasser fühl ich mich ganz trocken." |
-| Tilda, Schildkröte | Unter der Holzbrücke | "Danke! Ich wäre auch gekommen. Irgendwann." |
+| Tilda, Schildkröte | Im Bach direkt neben der Holzbrücke | "Danke! Ich wäre auch gekommen. Irgendwann." |
 | Flitz, Eichhörnchen | Plattform an der Windmühle | "Der Fuchs hat meine Nüsse eingefroren! Das gibt Rache!" |
 
 Tipps über die Buddelfunke, wenn man länger festhängt:

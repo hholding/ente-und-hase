@@ -9,8 +9,10 @@ Michelles Antworten vom 13.12. sind eingetragen (Abschnitt "Michelles Entscheidu
 - Laptop im Browser (Chrome, Edge oder Firefox, aktuell), Bild 1920x1080, auch am Fernseher per HDMI.
 - Michelles und Lucas' Laptop sind die Messgeräte. Der Fire TV Stick spielt hier keine Rolle.
 - Eingabe: Tastatur (Spieler 1 WASD, Leertaste, E, Kamera Q und R; Spieler 2 Pfeile, Enter,
-  Umschalt, Kamera Komma und Punkt) und Gamepads über die Gamepad API (1. Controller Spieler 1,
-  2. Controller Spieler 2). Kein Handy-Controller.
+  Umschalt, Kamera Komma und Punkt), Gamepads über die Gamepad API (1. Controller Spieler 1,
+  2. Controller Spieler 2) und Handys als Controller wie in der TV-Version (Michelles Wunsch vom
+  13.12. abends, vorher stand hier "Kein Handy-Controller"): QR-Code auf dem Startbild, das Handy
+  öffnet laptop/pad.html.
 - Solo und zu zweit an einem Laptop.
 
 ## Michelles Entscheidungen (13.12.2026)
@@ -59,6 +61,7 @@ Michelles Antworten vom 13.12. sind eingetragen (Abschnitt "Michelles Entscheidu
 | Ordner | Inhalt |
 |---|---|
 | laptop/index.html | Einstieg, Import-Map auf ../vendor/, `<meta name="robots" content="noindex">` |
+| laptop/pad.html | Controller-Seite für das Handy (Kopie aus der TV-Version) |
 | laptop/src/ | Code (Spielschleife, Kollision, Eingabe, Kamera, Figuren, Welt, Gegner ...) |
 | laptop/content/ | Level, Dialoge, Figurenwerte als JSON |
 | laptop/assets/ | Modelle, Texturen, Sounds, Musik, LIZENZEN.md |
@@ -77,7 +80,8 @@ kommen später. Ideen dafür nur in laptop/SPAETER.md.
 
 ## Fertig heißt (Mühlenhof)
 
-1. Startbildschirm: 1 oder 2 Spieler, wer spielt Emmi und wer Hugo.
+1. Startbildschirm: 1 oder 2 Spieler, QR-Code für die Handys. Danach die Figurenwahl wie in der
+   TV-Version: wer spielt Emmi und wer Hugo, Farbe und Accessoire.
 2. Anfangsszene in 3 Bildern (../docs/konzeptmappe/welten/00-prolog-muehlenhof.md).
 3. Der Hof komplett: Scheune, Windmühle, Teich mit Insel, Bach mit Holzbrücke, Wege, Felder, Zäune.
 4. Alle 5 Käfige (Bruno, Mila, Quentin, Tilda, Flitz) an den Orten aus der Konzeptmappe.

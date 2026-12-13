@@ -49,11 +49,20 @@ Die Nummern in Klammern sind die Punkte aus "Fertig heißt" in docs/prompt-lapto
 ## Schritt 7: Start und Anfangsszene (Punkte 1 und 2)
 - [x] Startauswahl über dem Rundblick: Emmi, Hugo oder beide, mit Tastenübersicht
 - [x] Anfangsszene in 3 Bildern: Nacht am Teich, Rotpelz' Flugmaschine, Morgen mit Hugo (szenen.js)
-- [x] Zu zweit wählen, wer Emmi und wer Hugo spielt: Knopf "Tauschen" oder Taste T auf dem Startbild, gilt auch für den Boss
+- [x] Zu zweit wählen, wer Emmi und wer Hugo spielt (erst Knopf "Tauschen", seit 13.12. spätabends die Figurenwahl)
+- [x] Startbild wie in der TV-Version: 1 oder 2 Spieler, QR-Code für die Handys (start.js)
+- [x] Figurenwahl wie in der TV-Version: Podeste, Figur, Farbe, Accessoire, "Bereit", Countdown (lobby.js), am Laptop per Maus, Tastatur, Gamepad, am Handy auf dem Handy
+- [x] Aussehen: 3 Farben je Figur, 7 Accessoires für den Kopf, die Freunde schalten sie frei (aussehen.js, accessoires.js, content/aussehen.json)
+
+## Schritt 7b: Handy als Controller (Michelles Wunsch, 13.12. spätabends)
+- [x] Handys steuern wie am Fernseher: Raum mit vier Buchstaben, QR-Code, pad.html (engine/netz.js, engine/eingabe.js, pad.html als Kopien aus der TV-Version)
+- [x] Allein am Handy: Aktion lange halten wechselt die Figur
+- [x] Levelwechsel zum Boss: Raum, Platz, Figur und Aussehen bleiben, das Handy verbindet sich von selbst wieder (getestet, rund 3 Sekunden)
+- [ ] Mit zwei echten Handys im WLAN durchspielen (bisher nur mit einem nachgestellten Handy im Browser getestet)
 
 ## Schritt 8: Schluss (Punkt 6)
 - [x] Rotpelz in der Flugmaschine vor der Windmühle, die Maschine stottert, die Sonnenblume leuchtet
-- [x] Schlussbild mit "Zum Kikeriki-Kaiser" und "Nochmal spielen"
+- [x] Schlussbild mit "Zum Kikeriki-Kaiser", "Nochmal spielen" und "Figuren wechseln", bedienbar mit Maus, Tasten, Gamepad und Handy
 
 ## Schritt 9: Klang (Punkt 7)
 - [x] Sounds: Sprung, Landen, Flattern, Platschen, Käfig auf, Jubel, Herz, Treffer und mehr (klang.js)

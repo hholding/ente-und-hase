@@ -3,6 +3,13 @@
 Stand 13.12.2026. Antwort auf die vier Fragen von Michelles Calzifer. Wer davon abweichen will,
 ändert diese Datei und sagt der anderen Seite Bescheid.
 
+## Stand 13.12., 17:15 Uhr: vorerst einfache Figuren
+
+Michelles Seite hat 5 CC0-Modelle geprüft, keins passt ins Budget (zu viele Dreiecke oder Knochen,
+Textur-Atlas, keine Ente). Wir bleiben bei den einfachen Figuren, bis der Stick 30 Bilder schafft.
+Der Schalter `?modelle=1` und die Animationen (Paket A) sind gebaut und bleiben liegen.
+Paket B (Anker und Skins für .glb) ist zurückgestellt. Nichts nach assets/ hochladen.
+
 ## Die vier Antworten
 
 1. **Animationen:** Der erste Test läuft ohne. Das Modell bewegt sich wie bisher als Ganzes

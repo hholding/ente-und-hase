@@ -31,12 +31,15 @@ export function createSplitAnzeige(el) {
   let gezeigt = 0;
   return {
     // staerke: 0 (ein Bild) bis 1 (ganz geteilt). Linie und Namen blenden damit ein und aus.
-    zeige(staerke, nameLinks, nameRechts) {
+    // links, rechts: die Figuren der beiden Hälften (Spieler aus spieler.js) mit Name und Farbe des Skins
+    zeige(staerke, links, rechts) {
       const s = Math.round(staerke * 50) / 50;
       if (s === gezeigt) return;
-      if (gezeigt === 0) {
-        namen[0].textContent = nameLinks;
-        namen[1].textContent = nameRechts;
+      if (gezeigt === 0 && links && rechts) {
+        namen[0].textContent = links.name;
+        namen[1].textContent = rechts.name;
+        namen[0].style.setProperty('--farbe', links.farbe);
+        namen[1].style.setProperty('--farbe', rechts.farbe);
       }
       gezeigt = s;
       el.style.opacity = s;
@@ -96,12 +99,15 @@ export function createAnzeige(camera, Vector3) {
     },
 
     // punkt: Objekt mit x, y, z, das sich bewegen darf (zum Beispiel modell.wurzel.position)
-    sage(punkt, hoehe, name, text, sekunden) {
+    // farbe: freiwillig, die Farbe der Figur als Punkt vor dem Namen
+    sage(punkt, hoehe, name, text, sekunden, farbe) {
       // dieselbe Figur spricht in ihrer alten Blase weiter, sonst die Blase, die am ehesten frei ist
       let b = blasen.find((x) => x.rest > 0 && x.punkt === punkt);
       if (!b) b = blasen.reduce((a, x) => (x.rest < a.rest ? x : a), blasen[0]);
       b.punkt = punkt; b.hoehe = hoehe; b.rest = sekunden;
       b.name.textContent = name;
+      b.name.classList.toggle('farbig', !!farbe);
+      if (farbe) b.name.style.setProperty('--farbe', farbe);
       b.text.textContent = text;
     },
 

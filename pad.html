@@ -61,9 +61,64 @@
     letter-spacing: 0.15em; border: 0; border-radius: 3vh; padding: 2vh 0; background: #fffbee; color: #2b2b2b;
   }
   #los { font: 700 7vh system-ui, sans-serif; border: 0; border-radius: 3vh; padding: 3vh 8vw; background: #f2c14e; color: #2b2b2b; }
-  #raumwahl.offen { display: flex; }
+  #raumwahl.offen { display: flex; z-index: 8; }
+
+  /* ---------- Figurenwahl (Lobby): im Hochformat bedienbar, quer geht auch ---------- */
+  #lobby {
+    justify-content: flex-start; gap: 3vmin; padding: 0 5vmin 5vmin; font-size: 4.4vmin;
+    overflow-y: auto; touch-action: pan-y; z-index: 6;
+  }
+  .im-lobby #lobby { display: flex; }
+  #lkopf {
+    align-self: stretch; margin: 0 -5vmin; padding: 2.5vmin 4vmin; display: flex; align-items: center; justify-content: center;
+    gap: 2.5vmin; font-size: 4.4vmin; font-weight: 700; background: #0004; flex: none;
+  }
+  #lpunkt { width: 3.4vmin; height: 3.4vmin; border-radius: 50%; background: #ffd166; flex: none; }
+  #lobby.verbunden #lpunkt { background: #9be28a; }
+  #lobby.getrennt #lpunkt { background: #ff8f7a; }
+  .lteil { display: none; flex-direction: column; align-items: center; gap: 3vmin; width: 100%; max-width: 130vmin; margin: auto 0; }
+  .lteil.offen { display: flex; }
+  #lobby h1 { margin: 0; font-size: 7vmin; line-height: 1.15; }
+  #lobby h2 { margin: 1vmin 0 -1.5vmin; font-size: 4.2vmin; align-self: flex-start; opacity: 0.85; }
+  #lobby p { margin: 0; font-size: 4.6vmin; line-height: 1.35; }
+  #lobby button { font-family: inherit; color: #2b2b2b; border: 0; }
+  #lwisch { display: flex; align-items: center; justify-content: center; gap: 2vmin; width: 100%; }
+  .pfeil { width: 13vmin; height: 22vmin; border-radius: 4vmin; background: #ffffff22; color: #fffbee !important; font-size: 12vmin; line-height: 1; flex: none; }
+  #lkarte {
+    flex: 1; max-width: 60vmin; display: flex; flex-direction: column; align-items: center; gap: 1vmin;
+    padding: 3vmin 2vmin 4vmin; border-radius: 6vmin; background: #fffbee; color: #2b2b2b;
+  }
+  #lkarte.weg { opacity: 0.6; }
+  .figurbild { width: 40vmin; height: 40vmin; }
+  .figurbild svg { width: 100%; height: 100%; display: block; }
+  #lname { font-size: 8vmin; line-height: 1; }
+  #lkann { font-size: 4.4vmin; opacity: 0.75; }
+  #lpunkte { font-size: 5vmin; letter-spacing: 1.5vmin; opacity: 0.8; margin: -1vmin 0; }
+  .lgross {
+    font-size: 7vmin; font-weight: 700; padding: 4vmin 10vmin; border-radius: 5vmin; background: #f2c14e;
+    box-shadow: 0 1.4vmin 0 #0006;
+  }
+  .lgross:active, .lklein:active, .chip:active { transform: translateY(0.6vmin); }
+  .lgross:disabled { background: #8a8f86; color: #2b2b2bb3 !important; box-shadow: none; font-size: 5.2vmin; }
+  .lklein { font-size: 4.6vmin; font-weight: 700; padding: 3.2vmin 5vmin; border-radius: 4vmin; background: #fffbee; box-shadow: 0 1vmin 0 #0006; }
+  #ldu { display: flex; align-items: center; justify-content: center; gap: 3vmin; }
+  #ldu .figurbild { width: 20vmin; height: 20vmin; background: #fffbee; border-radius: 50%; }
+  .chips { display: flex; flex-wrap: wrap; gap: 2vmin; width: 100%; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 1.6vmin; padding: 2.4vmin 3.4vmin; border-radius: 5vmin;
+    background: #fffbee; font-size: 4.4vmin; border: 0.9vmin solid transparent !important;
+  }
+  .chip i { width: 5vmin; height: 5vmin; border-radius: 50%; box-shadow: 0 0 0 0.4vmin #0003; flex: none; }
+  .chip.an { background: #ffe08a; border-color: #e76f51 !important; font-weight: 700; }
+  .chip.gesperrt { background: #9aa095; color: #2b2b2bb3 !important; }
+  .chip.gesperrt i { filter: grayscale(1); opacity: 0.6; }
+  #lhinweis { min-height: 1.4em; font-size: 4.2vmin; color: #ffd98a; }
+  .lreihe { display: flex; align-items: center; justify-content: center; gap: 4vmin; flex-wrap: wrap; }
+  #lbereitda .figurbild { width: 34vmin; height: 34vmin; background: #fffbee; border-radius: 50%; }
+  #lzahl { font-size: 30vmin; font-weight: 800; line-height: 1; color: #f2c14e; min-height: 30vmin; }
+
   @media (orientation: portrait) {
-    #quer { display: flex; z-index: 9; }
+    .im-spiel #quer { display: flex; z-index: 9; }
     #quer h1 { font-size: 9vw; } #quer p { font-size: 5vw; }
     #quer .dreh { font-size: 30vw; }
     #raumwahl h1 { font-size: 8vw; } #raumwahl p { font-size: 4.5vw; }
@@ -71,7 +126,7 @@
   }
 </style>
 </head>
-<body>
+<body class="im-lobby">
 <div id="pad">
   <div id="leiste"><span id="punkt"></span><span id="status">Verbinde…</span></div>
   <div id="stickfeld"><div id="basis"><div id="knauf"></div></div></div>
@@ -89,6 +144,47 @@
   <button id="los">Verbinden</button>
 </div>
 
+<div class="schirm" id="lobby">
+  <div id="lkopf"><span id="lpunkt"></span><span id="lstatus">Verbinde…</span></div>
+
+  <div class="lteil offen" id="lwarten"><p id="lwartetext">Einen Moment…</p></div>
+
+  <!-- Schritt 1: Figur aussuchen (wischen oder Pfeile), "Nehme ich" -->
+  <div class="lteil" id="lfigur">
+    <h1>Wer möchtest du sein?</h1>
+    <div id="lwisch">
+      <button class="pfeil" id="lzur">‹</button>
+      <div id="lkarte"><div class="figurbild" id="lbild"></div><b id="lname"></b><small id="lkann"></small></div>
+      <button class="pfeil" id="lvor">›</button>
+    </div>
+    <div id="lpunkte"></div>
+    <button class="lgross" id="lnimm">Nehme ich</button>
+  </div>
+
+  <!-- Schritt 2: Farbe und Accessoire, "Bereit" -->
+  <div class="lteil" id="llook">
+    <div id="ldu"><div class="figurbild" id="lbildklein"></div><h1 id="ldutext"></h1></div>
+    <h2>Farbe</h2>
+    <div class="chips" id="lskins"></div>
+    <h2>Accessoire</h2>
+    <div class="chips" id="laccs"></div>
+    <div id="lhinweis"></div>
+    <div class="lreihe">
+      <button class="lklein" id="lfrei">Andere Figur</button>
+      <button class="lgross" id="lbereit">Bereit</button>
+    </div>
+  </div>
+
+  <!-- Schritt 3: warten, bis alle bereit sind, dann zählt es herunter -->
+  <div class="lteil" id="lbereitda">
+    <div class="figurbild" id="lbildbereit"></div>
+    <h1 id="lbereittext">Bereit!</h1>
+    <p id="lgleich"></p>
+    <div id="lzahl"></div>
+    <button class="lklein" id="ldoch">Doch nicht</button>
+  </div>
+</div>
+
 <div class="schirm" id="quer">
   <div class="dreh">↻</div>
   <h1>Bitte das Handy quer halten</h1>
@@ -101,6 +197,7 @@
   'use strict';
   var PRAEFIX = 'entehase-';
   var pad = document.getElementById('pad');
+  var lobbyEl = document.getElementById('lobby');
   var statusEl = document.getElementById('status');
   var basis = document.getElementById('basis');
   var knauf = document.getElementById('knauf');
@@ -232,7 +329,9 @@
   ['gesturestart', 'gesturechange', 'gestureend', 'contextmenu', 'dblclick'].forEach(function (n) {
     document.addEventListener(n, function (e) { e.preventDefault(); }, passivAus);
   });
-  document.addEventListener('touchmove', function (e) { if (e.target !== codeFeld) e.preventDefault(); }, passivAus);
+  document.addEventListener('touchmove', function (e) {
+    if (e.target !== codeFeld && !lobbyEl.contains(e.target)) e.preventDefault(); // in der Figurenwahl darf man scrollen
+  }, passivAus);
 
   // Beim ersten Tippen: Vollbild, Querformat sperren, Bildschirm wach halten (wo das Handy es erlaubt)
   var wach = null, erstes = true;
@@ -258,20 +357,256 @@
 
   // ---------- Verbindung ----------
   var peer = null, conn = null, nr = 0, zuletztGehoert = 0, wiederTimer = null, rolle = null, voll = false;
+  var statusText = 'Verbinde…';
 
   function zeige(klasse, text) {
     pad.classList.remove('verbunden', 'getrennt');
-    if (klasse) pad.classList.add(klasse);
+    lobbyEl.classList.remove('verbunden', 'getrennt');
+    if (klasse) { pad.classList.add(klasse); lobbyEl.classList.add(klasse); }
+    statusText = text;
     statusEl.textContent = text;
+    zeichneLobby();
   }
 
   function zeigeRolle() {
+    rolle = stand && stand.rolle ? stand.rolle : null;
     if (rolle) {
       pad.style.setProperty('--figur', rolle.farbe || '#f2c14e');
       zeige('verbunden', 'Verbunden · Du spielst: ' + (rolle.name || rolle.figur));
     } else {
       zeige('verbunden', 'Verbunden');
     }
+  }
+
+  // ---------- Figurenwahl (Lobby) ----------
+  // Der Fernseher entscheidet (src/game/lobby.js). Das Handy schickt nur Wünsche ("wahl") und zeigt,
+  // was im "stand" zurückkommt. Solange ein Wunsch unterwegs ist, zeigt es ihn schon einmal an.
+  // Was es gibt, liest das Handy selbst aus content/figuren.json und content/aussehen.json.
+  var ARTEN = ['ente', 'hase'];
+  var KOENNEN = { flattern: 'kann flattern', hochsprung: 'springt extra hoch' };
+  var MERKER = 'entehase-wahl';
+  var inhalt = null;     // { figuren, skins: { ente: [], hase: [] }, accs: [] }
+  var stand = null;      // letzter Stand vom Fernseher
+  var standNr = 0;
+  var wunsch = { ansicht: 'ente', figur: null, look: { ente: {}, hase: {} }, bereit: false };
+  var wunschNr = 0;      // zählt bei jeder Änderung hoch, der Fernseher bestätigt mit stand.g
+  var hinweis = '';
+  var ansichtWar = '';
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function kopie(o) { return JSON.parse(JSON.stringify(o || {})); }
+
+  // Die letzte Wahl merkt sich das Handy und schlägt sie beim nächsten Mal vor
+  function gemerkt() {
+    try { return JSON.parse(localStorage.getItem(MERKER) || 'null'); } catch (e) { return null; }
+  }
+  function merke() {
+    if (!wunsch.figur) return;
+    try { localStorage.setItem(MERKER, JSON.stringify({ figur: wunsch.figur, look: wunsch.look })); } catch (e) {}
+  }
+
+  function ladeInhalt() {
+    function hole(pfad, pflicht) {
+      return fetch(pfad, { cache: 'no-cache' }).then(function (a) {
+        if (a.ok) return a.json();
+        if (pflicht) throw new Error(pfad);
+        return {};
+      });
+    }
+    Promise.all([hole('content/figuren.json', true), hole('content/aussehen.json', false)]).then(function (a) {
+      var figuren = a[0], roh = a[1] || {};
+      var skins = { ente: [], hase: [] };
+      (roh.skins || []).forEach(function (s) { if (s && s.kennung && skins[s.figur]) skins[s.figur].push(s); });
+      ARTEN.forEach(function (art) {
+        if (skins[art].some(function (s) { return s.start; })) return;
+        var f = figuren[art] || {};
+        skins[art].unshift({ kennung: 'standard-' + art, name: 'Standard', figur: art, farbe: f.farbe, akzentfarbe: f.akzentfarbe, start: true });
+      });
+      inhalt = { figuren: figuren, skins: skins, accs: (roh.accessoires || []).filter(function (x) { return x && x.kennung; }) };
+      zeichneLobby();
+    }).catch(function () {
+      setTimeout(ladeInhalt, 3000);
+    });
+  }
+
+  function istFrei(e) {
+    var frei = (stand && stand.frei) || [];
+    if (e.start || frei.indexOf('*') >= 0) return true;
+    if (e.freund !== 'alle') return frei.indexOf(e.freund) >= 0;
+    var alle = Object.keys(inhalt.figuren.freunde || {}); // "alle": erst wenn jeder Freund einmal befreit wurde
+    return alle.length > 0 && alle.every(function (k) { return frei.indexOf(k) >= 0; });
+  }
+  function wieBekommen(e) {
+    if (e.freund === 'alle') return '🔒 Befreie alle Freunde, dann gehört "' + e.name + '" dir.';
+    var f = inhalt.figuren.freunde && inhalt.figuren.freunde[e.freund];
+    return f ? '🔒 Befreie ' + (f.name || e.freund) + ', dann gehört "' + e.name + '" dir.' : '🔒 Noch gesperrt.';
+  }
+  function nameVon(art) { return (inhalt.figuren[art] && inhalt.figuren[art].name) || art; }
+  function skinVon(art) {
+    var liste = inhalt.skins[art], k = (wunsch.look[art] || {}).skin;
+    for (var i = 0; i < liste.length; i++) if (liste[i].kennung === k) return liste[i];
+    return liste[0];
+  }
+  function accsFuer(art) {
+    return inhalt.accs.filter(function (a) { return !a.figur || a.figur === 'beide' || a.figur === art; });
+  }
+
+  // Kleines Bild der Figur in den Farben des Skins (das echte Modell steht auf dem Fernseher)
+  function bildVon(art, s) {
+    var f = s.farbe || '#f2c14e', a = s.akzentfarbe || '#e8833a', k = s.kopffarbe || f, rand = ' stroke="#0003" stroke-width="1.5"';
+    var svg = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">';
+    if (art === 'hase') {
+      svg += '<ellipse cx="39" cy="24" rx="8" ry="21" fill="' + k + '"' + rand + '/><ellipse cx="61" cy="24" rx="8" ry="21" fill="' + k + '"' + rand + '/>' +
+        '<ellipse cx="39" cy="26" rx="3.5" ry="14" fill="' + a + '"/><ellipse cx="61" cy="26" rx="3.5" ry="14" fill="' + a + '"/>' +
+        '<ellipse cx="50" cy="78" rx="21" ry="18" fill="' + f + '"' + rand + '/>' +
+        '<circle cx="50" cy="52" r="20" fill="' + k + '"' + rand + '/>' +
+        '<circle cx="42" cy="48" r="3" fill="#2b2b2b"/><circle cx="58" cy="48" r="3" fill="#2b2b2b"/><ellipse cx="50" cy="57" rx="4" ry="3" fill="' + a + '"/>';
+    } else {
+      svg += '<ellipse cx="36" cy="92" rx="9" ry="4" fill="' + a + '"/><ellipse cx="56" cy="92" rx="9" ry="4" fill="' + a + '"/>' +
+        '<ellipse cx="44" cy="68" rx="29" ry="23" fill="' + f + '"' + rand + '/>' +
+        '<ellipse cx="38" cy="70" rx="15" ry="11" fill="#0000001f"/>' +
+        '<circle cx="58" cy="36" r="19" fill="' + k + '"' + rand + '/>' +
+        '<path d="M74 33 L94 39 L74 45 Z" fill="' + a + '"/><circle cx="63" cy="31" r="3" fill="#2b2b2b"/>';
+    }
+    return svg + '</svg>';
+  }
+
+  function chipHtml(art, k, text, an, gesperrt, farbe) {
+    return '<button class="chip' + (an ? ' an' : '') + (gesperrt ? ' gesperrt' : '') + '" data-art="' + art + '" data-k="' + esc(k) + '">' +
+      (farbe ? '<i style="background:' + esc(farbe) + '"></i>' : '') + esc(text) + (gesperrt ? ' 🔒' : '') + '</button>';
+  }
+
+  function zeigeTeil(id) {
+    ['lwarten', 'lfigur', 'llook', 'lbereitda'].forEach(function (t) { el(t).classList.toggle('offen', t === id); });
+  }
+
+  // Baut die Ansicht neu: Lobby oder Controller, in der Lobby der passende Schritt
+  function zeichneLobby() {
+    var imSpiel = !!stand && (stand.phase === 'spiel' || stand.phase === 'ende');
+    var ansicht = imSpiel ? 'im-spiel' : 'im-lobby';
+    if (ansicht !== ansichtWar) {
+      ansichtWar = ansicht;
+      document.body.className = ansicht;
+      // alles loslassen, beim nächsten Tippen im Spiel wieder Vollbild und Querformat
+      for (var id in finger) delete finger[id];
+      werteKnoepfeAus();
+      if (stick) loeseStick();
+      erstes = true;
+      if (!imSpiel && screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (e) {} }
+      if (imSpiel) merke();
+    }
+    if (imSpiel) return;
+    var da = !!(conn && conn.open && stand);
+    el('lstatus').textContent = da ? 'Spieler ' + stand.nr + ' · Raum ' + raum : statusText;
+    if (!da || !inhalt) {
+      el('lwartetext').textContent = !da ? statusText : 'Lade die Figuren…';
+      zeigeTeil('lwarten');
+      return;
+    }
+    var art = wunsch.figur || wunsch.ansicht;
+    if (ARTEN.indexOf(art) < 0) art = 'ente';
+    var skin = skinVon(art), bild = bildVon(art, skin);
+    if (wunsch.bereit && wunsch.figur) {
+      el('lbildbereit').innerHTML = bild;
+      el('lbereittext').textContent = nameVon(art) + ' ist bereit!';
+      el('lzahl').textContent = stand.countdown > 0 ? stand.countdown : '';
+      el('lgleich').textContent = stand.countdown > 0 ? 'Gleich geht es los. Halte das Handy quer!'
+        : stand.zuZweit ? 'Warte auf den anderen Spieler…' : 'Gleich geht es los…';
+      zeigeTeil('lbereitda');
+    } else if (wunsch.figur) {
+      el('lbildklein').innerHTML = bild;
+      el('ldutext').textContent = 'Du bist ' + nameVon(art);
+      var look = wunsch.look[art] || {};
+      el('lskins').innerHTML = inhalt.skins[art].map(function (s) {
+        return chipHtml('skin', s.kennung, s.name, s.kennung === skin.kennung, !istFrei(s), s.kopffarbe || s.farbe);
+      }).join('');
+      el('laccs').innerHTML = chipHtml('acc', '', 'Ohne', !look.acc, false, '') + accsFuer(art).map(function (a) {
+        return chipHtml('acc', a.kennung, a.name, look.acc === a.kennung, !istFrei(a), a.farbe);
+      }).join('');
+      el('lhinweis').textContent = hinweis;
+      zeigeTeil('llook');
+    } else {
+      var weg = stand.vergeben && stand.vergeben[art] >= 0;
+      el('lbild').innerHTML = bild;
+      el('lname').textContent = nameVon(art);
+      el('lkann').textContent = KOENNEN[(inhalt.figuren[art] || {}).besonderheit] || '';
+      el('lkarte').classList.toggle('weg', !!weg);
+      el('lpunkte').textContent = art === 'ente' ? '●○' : '○●';
+      el('lnimm').disabled = !!weg;
+      el('lnimm').textContent = weg ? 'Schon vergeben (Spieler ' + (stand.vergeben[art] + 1) + ')' : 'Nehme ich';
+      zeigeTeil('lfigur');
+    }
+  }
+
+  function sendeWahl() {
+    if (!conn || !conn.open) return;
+    try {
+      conn.send({ t: 'wahl', n: wunschNr, ansicht: wunsch.ansicht, figur: wunsch.figur, look: wunsch.look, bereit: wunsch.bereit });
+    } catch (e) {}
+  }
+  // Jede Änderung in der Figurenwahl läuft hier durch
+  function aendere(fn) {
+    if (!stand || !inhalt) return;
+    hinweis = '';
+    fn();
+    wunschNr++;
+    sendeWahl();
+    vibriere();
+    zeichneLobby();
+  }
+  var wahl = {
+    blaettere: function () { if (!wunsch.figur) aendere(function () { wunsch.ansicht = wunsch.ansicht === 'ente' ? 'hase' : 'ente'; }); },
+    nimm: function () {
+      var art = wunsch.ansicht;
+      if (stand && stand.vergeben && stand.vergeben[art] >= 0) return;
+      aendere(function () { wunsch.figur = art; });
+    },
+    gibFrei: function () { aendere(function () { wunsch.figur = null; wunsch.bereit = false; }); },
+    kleide: function (was, k) {
+      var art = wunsch.figur;
+      if (!art || !inhalt) return;
+      var liste = was === 'skin' ? inhalt.skins[art] : accsFuer(art), e = null;
+      for (var i = 0; i < liste.length; i++) if (liste[i].kennung === k) e = liste[i];
+      if (e && !istFrei(e)) { hinweis = wieBekommen(e); vibriere(); zeichneLobby(); return; }
+      if (!e && !(was === 'acc' && k === '')) return;
+      aendere(function () { if (!wunsch.look[art]) wunsch.look[art] = {}; wunsch.look[art][was] = k; });
+    },
+    bereit: function (an) { aendere(function () { wunsch.bereit = !!an && !!wunsch.figur; }); if (an) merke(); }
+  };
+
+  el('lzur').addEventListener('click', wahl.blaettere);
+  el('lvor').addEventListener('click', wahl.blaettere);
+  el('lnimm').addEventListener('click', wahl.nimm);
+  el('lfrei').addEventListener('click', wahl.gibFrei);
+  el('lbereit').addEventListener('click', function () { wahl.bereit(true); });
+  el('ldoch').addEventListener('click', function () { wahl.bereit(false); });
+  ['lskins', 'laccs'].forEach(function (id) {
+    el(id).addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.chip') : null;
+      if (b) wahl.kleide(b.getAttribute('data-art'), b.getAttribute('data-k'));
+    });
+  });
+  // Wischen über die Karte blättert zwischen den Figuren
+  var wischX = null;
+  el('lkarte').addEventListener('touchstart', function (e) { wischX = e.changedTouches[0].clientX; }, { passive: true });
+  el('lkarte').addEventListener('touchend', function (e) {
+    if (wischX !== null && Math.abs(e.changedTouches[0].clientX - wischX) > 40) wahl.blaettere();
+    wischX = null;
+  }, { passive: true });
+
+  function nimmStand(d) {
+    if (stand && d.s < standNr && standNr - d.s < 1000) return; // älter als der letzte (der Kanal ist ungeordnet)
+    standNr = d.s;
+    stand = d;
+    if (d.g >= wunschNr) {
+      // Der Fernseher hat alle Wünsche gesehen: Was er sagt, gilt (auch wenn eine Figur schon weg war)
+      if (wunsch.figur && !d.figur && !d.bereit && d.vergeben && d.vergeben[wunsch.figur] >= 0) hinweis = '';
+      wunsch.ansicht = d.ansicht;
+      wunsch.figur = d.figur;
+      wunsch.look = kopie(d.look);
+      wunsch.bereit = !!d.bereit;
+    }
+    zeigeRolle();
   }
 
   function spaeterNeu(ms) {
@@ -297,13 +632,15 @@
       c.on('open', function () {
         if (c !== conn) return;
         zuletztGehoert = Date.now();
-        c.send({ t: 'hallo', id: meineId });
+        // neue Verbindung: Der Fernseher sagt, was gilt. "hallo" wird wiederholt, bis sein Stand da ist.
+        stand = null; standNr = 0; wunschNr = 0;
+        sendeHallo();
         zeigeRolle();
       });
       c.on('data', function (d) {
         if (c !== conn || !d) return;
         zuletztGehoert = Date.now();
-        if (d.t === 'rolle') { rolle = d; zeigeRolle(); }
+        if (d.t === 'stand') nimmStand(d);
         else if (d.t === 'voll') { voll = true; zeige('getrennt', 'Es spielen schon zwei Handys mit.'); }
       });
       c.on('close', function () {
@@ -325,6 +662,16 @@
       if (meiner === peer && !(conn && conn.open)) spaeterNeu(2000);
     });
   }
+
+  function sendeHallo() {
+    if (conn && conn.open) { try { conn.send({ t: 'hallo', id: meineId, wahl: gemerkt() }); } catch (e) {} }
+  }
+  // Der Datenkanal wiederholt nichts von selbst: "hallo" und offene Wünsche schicken wir, bis sie ankommen
+  setInterval(function () {
+    if (!conn || !conn.open) return;
+    if (!stand) sendeHallo();
+    else if (stand.g < wunschNr) sendeWahl();
+  }, 300);
 
   // 30-mal pro Sekunde den Zustand schicken
   setInterval(function () {
@@ -356,11 +703,18 @@
     if (stick) loeseStick();
   });
 
+  ladeInhalt();
   if (raum) verbinde();
   else { raumwahl.classList.add('offen'); zeige('', 'Kein Raum gewählt'); }
 
   // Nur fürs Testen am Laptop
-  window.__pad = { zustand: zustand, status: function () { return statusEl.textContent; }, rolle: function () { return rolle; } };
+  window.__pad = {
+    zustand: zustand, wahl: wahl, wunsch: wunsch,
+    status: function () { return statusEl.textContent; },
+    rolle: function () { return rolle; },
+    stand: function () { return stand; },
+    inhalt: function () { return inhalt; }
+  };
 })();
 </script>
 </body>

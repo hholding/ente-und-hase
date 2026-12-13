@@ -89,6 +89,11 @@ Der Kopfpunkt liegt etwas im Kopf, damit Hutkrempen auf dem runden Kopf aufliege
 
 ## Teil Lucas: Technik
 
+Stand 13.12.2026: gebaut (src/game/lobby.js, aussehen.js, pad.html), mit Michelles Accessoires und
+Ankermaßen aus accessoires.js und ihrer Liste als content/aussehen.json. Die Stockente hat ihren grünen
+Kopf (`kopffarbe`). Das Format steht in docs/datenformat.md, die Nachrichten zwischen Handy und
+Fernseher in src/engine/net.js.
+
 - Lobby als eigener Spielzustand zwischen Startbildschirm und Spiel.
 - Nachrichten Handy an Fernseher: Figur ansehen, Figur nehmen oder freigeben, Skin, Accessoire,
   bereit. Fernseher an Handys: wer hat was, was ist freigeschaltet, Countdown.

@@ -18,6 +18,8 @@ import { KAEFIG_HOEHE } from './game/figuren.js';
 import { tauscheModell, bewegeModelle } from './game/modelle.js';
 import { leseStory } from './game/story.js';
 import { createStart } from './game/start.js';
+import { createAussehen } from './game/aussehen.js';
+import { createLobby } from './game/lobby.js';
 import { createAnzeige, createDebug, createSplitAnzeige, zeigeMeldung } from './game/anzeige.js';
 import { createMesslauf } from './game/messlauf.js';
 
@@ -29,8 +31,10 @@ const HIGH = params.get('q') === 'high';
 // ohne die 30er-Grenze, und zeigt nach etwa einer Minute eine Tabelle.
 const MESS = params.get('mess') === '1';
 const SPLIT = params.get('split') !== '0' || MESS;
-// ?start=ente, ?start=hase oder ?start=2 überspringt den Startbildschirm.
+// ?start=ente, ?start=hase oder ?start=2 überspringt Startbildschirm und Figurenwahl.
 const START = params.get('start');
+// ?alles=1 schaltet zum Ausprobieren alle Skins und Accessoires frei (wird nicht gespeichert).
+const ALLES_FREI = params.get('alles') === '1';
 // Auf dem Fernseher fest 30 Bilder pro Sekunde (siehe AGENTS.md). ?fps=60 hebt die Grenze auf.
 const TV = /Silk|AFT/.test(navigator.userAgent) || params.get('tv') === '1';
 const MAX_FPS = TV && params.get('fps') !== '60' && !MESS ? 30 : 0;
@@ -56,11 +60,13 @@ async function ladeJson(pfad) {
 }
 
 async function start() {
-  const [level, figurenDaten, dialoge, storyText] = await Promise.all([
+  const [level, figurenDaten, dialoge, storyText, aussehenDaten] = await Promise.all([
     ladeJson('content/' + LEVEL + '.json'),
     ladeJson('content/figuren.json'),
     ladeJson('content/dialoge.json'),
     ladeText('content/story.md').catch(() => ''),
+    // Fehlt die Datei, gibt es nur das Aussehen aus figuren.json. Ein Tippfehler wird gemeldet.
+    ladeJson('content/aussehen.json').catch((fehler) => { if (/Tippfehler/.test(fehler.message)) throw fehler; return {}; }),
   ]);
   const story = leseStory(storyText);
 
@@ -82,7 +88,11 @@ async function start() {
   const ente = new Spieler('ente', figurenDaten.ente, welt);
   const hase = new Spieler('hase', figurenDaten.hase, welt);
   const alle = [ente, hase];
+  const figur = { ente, hase };
   for (const s of alle) scene.add(s.modell.wurzel, s.schatten);
+  // Skins und Accessoires (content/aussehen.json). Jede Figur beginnt mit ihrem ersten Start-Skin.
+  const aussehen = createAussehen(aussehenDaten, figurenDaten, { allesFrei: ALLES_FREI });
+  for (const s of alle) aussehen.wendeAn(s, aussehen.standard(s.art));
   // Liegt in figuren.json ein "modell" (assets/ente.glb), ersetzt es die einfachen Formen
   tauscheModell(ente.modell, figurenDaten.ente, 1.0);
   tauscheModell(hase.modell, figurenDaten.hase, 1.5);
@@ -105,14 +115,14 @@ async function start() {
   });
 
   // ---------- Spielzustand ----------
-  let zustand = 'start'; // 'start' | 'spiel' | 'ende'
-  let modus = '2';
-  let aktive = [];       // wer mitspielt: { spieler, eingabe }
+  let zustand = 'start'; // 'start' | 'lobby' | 'spiel' | 'ende'
+  let zuordnung = [];    // Ergebnis der Figurenwahl: je Mitspieler { platz, figur, look }
+  let aktive = [];       // wer mitspielt: { spieler, eingabe, platz }
   let kameraPunkte = [];
-  let warSprung = true;
+  let warSprung = true, warAktion = true;
   const spaeter = [];    // kleine Warteschlange: { in: Sekunden, tu: Funktion }
-  // Geteiltes Bild gibt es nur zu zweit, nie im Solo-Modus und nie auf dem Startbildschirm.
-  const zuZweit = () => SPLIT && zustand !== 'start' && aktive.length === 2;
+  // Geteiltes Bild gibt es nur zu zweit, nie im Solo-Modus, nie auf dem Startbildschirm oder in der Figurenwahl.
+  const zuZweit = () => SPLIT && (zustand === 'spiel' || zustand === 'ende') && aktive.length === 2;
   // Auf dem Startbildschirm kreist die Kamera langsam über der Welt
   const rundblick = [{ x: -13, y: 0, z: 2 }, { x: 13, y: 0, z: 2 }];
 
@@ -126,22 +136,74 @@ async function start() {
     document.getElementById('schlusstext').textContent = level.boss.siegText || '';
   }
   document.getElementById('nochmal').addEventListener('click', (e) => { e.currentTarget.blur(); nochmal(); });
+  document.getElementById('wechseln').addEventListener('click', (e) => { e.currentTarget.blur(); wechsleFiguren(); });
+  const neuEl = document.getElementById('neu');
+  let neuRest = 0; // so lange steht die Meldung "Neu in der Figurenwahl" noch (Sekunden)
 
   const startschirm = createStart({
-    figuren: figurenDaten,
     anfangstext: story.anfang,
     host,
     input,
     istTv: TV,
+    onStart: zeigeLobby,
+  });
+  const lobby = createLobby({
+    el: document.getElementById('lobby'),
+    figuren: figurenDaten,
+    aussehen, host, input, scene, camera, welt,
+    spieler: figur,
+    istTv: TV,
     onStart: starteSpiel,
+    onZurueck: zeigeStart,
   });
 
-  function starteSpiel(neuerModus) {
-    modus = neuerModus;
-    // Allein hört die eine Figur auf alle Eingabegeräte.
-    if (modus === 'ente') aktive = [{ spieler: ente, eingabe: input.all }];
-    else if (modus === 'hase') aktive = [{ spieler: hase, eingabe: input.all }];
-    else aktive = [{ spieler: ente, eingabe: input.players[0] }, { spieler: hase, eingabe: input.players[1] }];
+  // ---------- Handys ----------
+  // Welche Figur steuert das Handy auf Platz i? Allein hören alle Handys auf dieselbe Figur.
+  function rolleFuer(i) {
+    if (!aktive.length) return null;
+    const a = aktive.find((x) => x.platz === i) || aktive[0];
+    return { figur: a.spieler.art, name: a.spieler.name, farbe: a.spieler.farbe };
+  }
+  host.standFuer = (i) => Object.assign(lobby.standFuer(i), {
+    phase: zustand,
+    rolle: zustand === 'spiel' || zustand === 'ende' ? rolleFuer(i) : null,
+  });
+  host.onHallo = (i, wahl, neuesGeraet) => lobby.hallo(i, wahl, neuesGeraet);
+  host.onWahl = (i, d) => {
+    if (zustand === 'start') zeigeLobby(startschirm.anzahl());
+    if (zustand === 'lobby') lobby.wunsch(i, d);
+    else lobby.bestaetige(i, d.n);
+  };
+  let handysBisher = 0;
+  host.onChange = () => {
+    const handys = host.plaetze.filter((p) => p.conn).length;
+    lobby.geraeteGeaendert();
+    // Ein Handy kommt dazu, während der Startbildschirm steht: gleich weiter in die Figurenwahl
+    if (zustand === 'start' && handys > handysBisher) zeigeLobby(startschirm.anzahl());
+    else startschirm.auffrischen();
+    handysBisher = handys;
+  };
+
+  // Figurenwahl ohne Lobby (für ?start=...): Spieler 1 die Ente, Spieler 2 der Hase, erstes Aussehen
+  function standardZuordnung(wer) {
+    const eintrag = (platz, art) => ({ platz, figur: art, look: aussehen.standard(art) });
+    if (wer === 'ente' || wer === 'hase') return [eintrag(0, wer)];
+    return [eintrag(0, 'ente'), eintrag(1, 'hase')];
+  }
+
+  // neueZuordnung: je Mitspieler { platz, figur, look }, kommt aus der Figurenwahl.
+  // Die Fähigkeit hängt an der Figur: Wer den Hasen wählt, springt hoch, egal auf welchem Platz.
+  function starteSpiel(neueZuordnung) {
+    zuordnung = neueZuordnung;
+    // Allein hört die eine Figur auf alle Eingabegeräte, zu zweit jede auf die ihres Platzes.
+    aktive = zuordnung.map((z) => ({
+      spieler: figur[z.figur],
+      eingabe: zuordnung.length === 1 ? input.all : input.players[z.platz],
+      platz: z.platz,
+    }));
+    for (const z of zuordnung) aussehen.wendeAn(figur[z.figur], z.look);
+    lobby.schliesse();
+    neuEl.hidden = true;
     for (const s of alle) {
       const dabei = aktive.some((a) => a.spieler === s);
       s.zuruecksetzen();
@@ -162,37 +224,59 @@ async function start() {
     anzeige.setzeZaehler(0, freunde.gesamt);
     anzeige.zeigeZaehler(freunde.gesamt > 0);
     if (boss) { boss.zuruecksetzen(); boss.zeigeBalken(true); }
-    host.setRollen(startschirm.rollenFuer(modus));
     startschirm.zeige(false);
     ende.hidden = true;
     raumecke.textContent = 'Handy dazu? Raum ' + host.code;
     raumecke.hidden = false;
-    if (!TV && !host.verbunden(0)) {
+    if (!TV && aktive.some((a) => !host.verbunden(a.platz))) {
+      const tasten = ['WASD, Leertaste, E', 'Pfeile, Enter, Umschalt'];
       hilfe.textContent = aktive.length === 1
         ? 'Laufen: WASD oder Pfeile · Springen: Leertaste oder Enter · Aktion: E · Kamera: Q und R'
-        : 'Ente: WASD, Leertaste, E · Hase: Pfeile, Enter, Umschalt · Kamera: Q/R und Komma/Punkt';
+        : aktive.map((a) => a.spieler.name + ': ' + tasten[a.platz]).join(' · ') + ' · Kamera: Q/R und Komma/Punkt';
       hilfe.classList.remove('weg');
       hilfe.hidden = false;
       setTimeout(() => hilfe.classList.add('weg'), 10000);
     }
     zustand = 'spiel';
+    host.standGeaendert();
     audio.musikAn();
     if (window.__spiel) window.__spiel.aktive = aktive;
   }
 
-  function zeigeStart() {
-    zustand = 'start';
+  // Alles wegräumen, was nur im Spiel zu sehen ist (für Startbildschirm und Figurenwahl)
+  function raeumeAuf() {
     aktive = [];
+    if (window.__spiel) window.__spiel.aktive = aktive;
     for (const s of alle) { s.zuruecksetzen(); s.modell.wurzel.visible = true; s.dabei = true; }
-    kamera.springe();
+    kameraPunkte = alle.map((s) => s.modell.wurzel.position);
+    spaeter.length = 0;
     teilung.reset();
     raumecke.hidden = true;
     hilfe.hidden = true;
     ende.hidden = true;
+    neuEl.hidden = true;
+    anzeige.leere();
     anzeige.zeigeZaehler(false);
     leben.verstecke();
     if (boss) boss.zeigeBalken(false);
+  }
+
+  function zeigeStart() {
+    zustand = 'start';
+    raeumeAuf();
+    lobby.schliesse();
+    kamera.springe();
     startschirm.zeige(true);
+    host.standGeaendert();
+  }
+
+  // Figurenwahl. anzahl: 1 oder 2 Spieler (vom Startbildschirm), weglassen = wie zuletzt.
+  function zeigeLobby(anzahl) {
+    zustand = 'lobby';
+    raeumeAuf();
+    startschirm.zeige(false);
+    lobby.oeffne(anzahl);
+    audio.entsperre();
   }
 
   function satzVon(kennwort) {
@@ -211,7 +295,17 @@ async function start() {
     const saetze = dialoge[spieler.art];
     if (Array.isArray(saetze) && saetze.length) {
       const satz = saetze[Math.floor(Math.random() * saetze.length)];
-      spaeter.push({ in: 3.2, tu: () => anzeige.sage(spieler.modell.wurzel.position, spieler.modell.kopfHoehe + 0.3, spieler.name, String(satz), 2.5) });
+      spaeter.push({ in: 3.2, tu: () => anzeige.sage(spieler.modell.wurzel.position, spieler.modell.kopfHoehe + 0.3, spieler.name, String(satz), 2.5, spieler.farbe) });
+    }
+    // Jeder Freund schaltet Aussehen für die Figurenwahl frei (aussehen.json), das Gerät merkt es sich
+    const neu = aussehen.schalteFrei(kaefig.kennwort);
+    if (neu.length) {
+      host.standGeaendert();
+      spaeter.push({ in: 1, tu: () => {
+        neuEl.textContent = '🎁 Neu in der Figurenwahl: ' + neu.map((e) => e.name).join(', ');
+        neuEl.hidden = false;
+        neuRest = 4.5;
+      } });
     }
     if (freunde.befreit >= freunde.gesamt) spaeter.push({ in: 4.5, tu: zeigeEnde });
   }
@@ -219,24 +313,30 @@ async function start() {
   // Keine Herzen mehr: Die Figur steht schon wieder am Start (leben.js), hier nur Spruch und Klang.
   function ohnmacht(spieler) {
     audio.spiele('autsch');
-    spaeter.push({ in: 0.2, tu: () => anzeige.sage(spieler.modell.wurzel.position, spieler.modell.kopfHoehe + 0.3, spieler.name, 'Uff! Alle Herzen weg. Nochmal ab dem Start!', 3) });
+    spaeter.push({ in: 0.2, tu: () => anzeige.sage(spieler.modell.wurzel.position, spieler.modell.kopfHoehe + 0.3, spieler.name, 'Uff! Alle Herzen weg. Nochmal ab dem Start!', 3, spieler.farbe) });
   }
 
   function zeigeEnde() {
     if (boss) boss.zeigeBalken(false);
     zustand = 'ende';
-    warSprung = true;
+    warSprung = true; warAktion = true;
+    host.standGeaendert();
     hilfe.hidden = true;
     ende.hidden = false;
     audio.spiele('jubel');
   }
 
   function nochmal() {
-    if (zustand === 'ende') starteSpiel(modus);
+    if (zustand === 'ende') starteSpiel(zuordnung); // dieselben Figuren noch einmal
+  }
+
+  // Aus der Schluss-Szene zurück in die Figurenwahl, mit so vielen Spielern wie eben
+  function wechsleFiguren() {
+    if (zustand === 'ende') zeigeLobby(zuordnung.length === 2 ? 2 : 1);
   }
 
   const debug = DEBUG ? createDebug(document.getElementById('debug'), renderer) : null;
-  if (DEBUG) window.__spiel = { groundHeightAt, audio, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, leben, tafeln, boss, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
+  if (DEBUG) window.__spiel = { groundHeightAt, audio, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, leben, tafeln, boss, renderer, scene, debug, starteSpiel, zeigeStart, zeigeLobby, lobby, aussehen, zustand: () => zustand };
 
   const mess = MESS ? createMesslauf({
     scene, camera, renderer, zeichne, size, setzeAufloesung, teilung, level, welt,
@@ -256,9 +356,13 @@ async function start() {
       if (zustand === 'start') {
         startschirm.update();
         if ((bild++ & 31) === 0) startschirm.auffrischen();
+      } else if (zustand === 'lobby') {
+        lobby.update(jetzt);
       } else if (zustand === 'ende') {
         if (input.all.jump && !warSprung) nochmal();
+        else if (input.all.action && !warAktion) wechsleFiguren();
         warSprung = input.all.jump;
+        warAktion = input.all.action;
       }
     },
     step(dt) {
@@ -283,8 +387,9 @@ async function start() {
         const tafel = tafeln.naechste(aktive);
         if (tafel) anzeige.sage(tafel.punkt, 2.0, 'Tafel', tafel.text, 0.3);
       } else {
-        // Start und Schluss: Figuren stehen still, offene Käfige laufen zu Ende
-        for (const s of alle) if (s.dabei) { s.step(dt, null, 0); s.ereignisse.length = 0; }
+        // Start und Schluss: Figuren stehen still, offene Käfige laufen zu Ende.
+        // In der Figurenwahl stehen sie auf ihren Podesten (lobby.stelle).
+        if (zustand !== 'lobby') for (const s of alle) if (s.dabei) { s.step(dt, null, 0); s.ereignisse.length = 0; }
         freunde.step(dt, []);
         gegner.step(dt, []);
       }
@@ -296,11 +401,15 @@ async function start() {
         spaeter[i].in -= dt;
         if (spaeter[i].in <= 0) spaeter.splice(i, 1)[0].tu();
       }
+      if (zustand === 'lobby') lobby.stelle(dt);
+      if (neuRest > 0 && (neuRest -= dt) <= 0) neuEl.hidden = true;
       for (const s of alle) if (s.dabei) s.render(alpha, dt, zeit);
       bewegeModelle(dt, alle); // Animationen der .glb-Modelle (nur mit ?modelle=1)
       const dreh = zustand === 'ende' ? 0.1 : 0; // in der Schluss-Szene kreist die Kamera langsam
       if (zustand === 'start') {
         kamera.update(dt, rundblick, 0.06);
+      } else if (zustand === 'lobby') {
+        lobby.kamera(zeit);
       } else if (zuZweit()) {
         // In der Schluss-Szene wächst ein geteiltes Bild wieder zusammen.
         const spielt = zustand === 'spiel';
@@ -322,9 +431,10 @@ async function start() {
       anzeige.update(dt, zustand === 'spiel' ? freunde.hinweise : null, KAEFIG_HOEHE + 1.1, geteilt ? teilung : null);
       teilAnzeige.zeige(
         geteilt ? teilung.anteil : 0,
-        geteilt ? aktive[teilung.links].spieler.name : '',
-        geteilt ? aktive[1 - teilung.links].spieler.name : '',
+        geteilt ? aktive[teilung.links].spieler : null,
+        geteilt ? aktive[1 - teilung.links].spieler : null,
       );
+      if (zustand === 'lobby') lobby.schilder();
       if (debug) debug.bild(performance.now());
       if (mess) mess.bildEnde();
     },
@@ -332,10 +442,11 @@ async function start() {
 
   document.getElementById('meldung').hidden = true;
   if (mess) {
-    starteSpiel('2');
+    starteSpiel(standardZuordnung('2'));
     hilfe.hidden = true; // die Tastaturhilfe gibt es am Fernseher nicht, sie würde die Messung verändern
     mess.stelleAuf(aktive);
-  } else if (START === 'ente' || START === 'hase' || START === '2') starteSpiel(START);
+  } else if (START === 'ente' || START === 'hase' || START === '2') starteSpiel(standardZuordnung(START));
+  else if (START === 'lobby') zeigeLobby(1);
   else zeigeStart();
   loop.start();
 }

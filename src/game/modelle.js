@@ -196,6 +196,9 @@ export function tauscheModell(figur, cfg, standardHoehe) {
     gegen.matrixAutoUpdate = false;
     gegen.add(modell);
     figur.pose.add(gegen);
+    // Die Ankerpunkte für Accessoires bleiben (Maße der einfachen Figur). Skins färben nur die einfachen Formen.
+    if (figur.anker) for (const a of Object.values(figur.anker)) figur.pose.add(a);
+    figur.koerper = null;
     figur.fluegel = null;
     figur.ohren = null;
     figur.kopfHoehe = hoehe + 0.2;

@@ -209,3 +209,124 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bossleben i.weg { background: #d9d4c4; }
 /* Solange die Steuerungshilfe da ist, rückt sie über den Balken */
 #bossbalken:not([hidden]) ~ #hilfe { bottom: calc(var(--rand) + var(--u) * 7); }
+
+/* Farbpunkt vor dem Namen einer Figur (Farbe des gewählten Skins) */
+.haelftenname::before, .blase .wer.farbig::before {
+  content: ""; display: inline-block; width: 0.75em; height: 0.75em; margin-right: 0.4em; border-radius: 50%;
+  background: var(--farbe, #f2c14e); box-shadow: 0 0 0 0.08em #0004; vertical-align: -0.05em;
+}
+.knopfreihe { display: flex; gap: calc(var(--u) * 3); }
+.grossknopf.blass { background: #fffdf5; color: #3b3a30; box-shadow: 0 calc(var(--u) * 0.8) 0 #0003; }
+
+/* Neu freigeschaltet (nach einer Befreiung), unter dem Zähler */
+#neu {
+  position: absolute; left: 50%; top: calc(var(--rand) + var(--u) * 9); transform: translateX(-50%);
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 2.4); border-radius: calc(var(--u) * 2.5);
+  background: #ffe08a; font-size: calc(var(--u) * 2.8); font-weight: 700; white-space: nowrap;
+  box-shadow: 0 calc(var(--u) * 0.5) 0 #0003;
+}
+
+/* ---------- Figurenwahl (Lobby) ---------- */
+#lobby { position: absolute; inset: 0; text-align: center; }
+#lobby h1 {
+  position: absolute; left: 0; right: 0; top: var(--rand); margin: 0;
+  font-size: calc(var(--u) * 5); line-height: 1; color: #fffdf5; text-shadow: 0 calc(var(--u) * 0.5) 0 #0005;
+}
+#lobbyunter {
+  position: absolute; left: 50%; top: calc(var(--rand) + var(--u) * 5.6); transform: translateX(-50%);
+  padding: calc(var(--u) * 0.4) calc(var(--u) * 2); border-radius: calc(var(--u) * 2);
+  background: #fffbeed9; font-size: calc(var(--u) * 2.4); white-space: nowrap;
+}
+.kleinknopf {
+  position: absolute; left: var(--rand); top: var(--rand);
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 2.6); border: 0; border-radius: calc(var(--u) * 2.5);
+  background: #fffdf5; font-size: calc(var(--u) * 3); font-weight: 700; box-shadow: 0 calc(var(--u) * 0.6) 0 #0003;
+}
+.debug-an .kleinknopf { top: calc(var(--rand) + var(--u) * 5); }
+.kleinknopf:hover { filter: brightness(0.96); }
+
+/* Über jeder Figur: Namenskarte, darunter wer sie ansieht oder hat */
+.schild {
+  position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column;
+  gap: calc(var(--u) * 0.7); align-items: center; pointer-events: none;
+}
+.marken { display: flex; gap: calc(var(--u) * 0.8); min-height: calc(var(--u) * 5.4); align-items: center; }
+.marke {
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 2);
+  border: calc(var(--u) * 0.5) dashed var(--farbe); background: #fffdf5; color: #3b3a30;
+  font-size: calc(var(--u) * 2.6); font-weight: 700; white-space: nowrap;
+}
+.marke.hat { border-style: solid; background: var(--farbe); color: #fff; font-size: calc(var(--u) * 3); }
+
+/* Namenskarte: Name, Fähigkeit, gewähltes Aussehen. Anklicken = nehmen (für den Spieler am Pult). */
+.figurkarte {
+  min-width: calc(var(--u) * 28); pointer-events: auto;
+  display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.1);
+  padding: calc(var(--u) * 0.7) calc(var(--u) * 2); border-radius: calc(var(--u) * 2.2);
+  border: calc(var(--u) * 0.6) solid var(--farbe, transparent); background: #fffdf5e6;
+  box-shadow: 0 calc(var(--u) * 0.5) 0 #0003;
+}
+.figurkarte div { display: flex; align-items: baseline; gap: calc(var(--u) * 1.2); white-space: nowrap; }
+.figurkarte b { font-size: calc(var(--u) * 3.4); line-height: 1.1; }
+.figurkarte small { font-size: calc(var(--u) * 2.1); opacity: 0.8; }
+.figurkarte span { font-size: calc(var(--u) * 2); color: #8a5a2b; min-height: 1.2em; }
+
+/* Pult: Wahl am Gerät selbst */
+#pult {
+  position: absolute; left: 50%; bottom: var(--rand); transform: translateX(-50%);
+  width: calc(var(--u) * 150); box-sizing: border-box;
+  display: flex; flex-direction: column; gap: calc(var(--u) * 0.8);
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 2); border-radius: calc(var(--u) * 2.5);
+  background: #fffdf5f2; box-shadow: 0 calc(var(--u) * 0.6) 0 #0003; text-align: left;
+}
+.pultkopf { display: flex; align-items: center; gap: calc(var(--u) * 1.5); font-size: calc(var(--u) * 2.1); }
+.pultkopf b { padding: calc(var(--u) * 0.3) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 2); color: #fff; font-size: calc(var(--u) * 2.6); }
+.pultkopf span { opacity: 0.7; }
+.pultkopf span.wichtig { opacity: 1; color: #8a4a1b; font-weight: 700; font-size: calc(var(--u) * 2.4); }
+.pultwahl { display: flex; align-items: center; gap: calc(var(--u) * 2.5); }
+.pultlinks { flex: 1; display: flex; flex-direction: column; gap: calc(var(--u) * 0.8); }
+.pultrechts { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: calc(var(--u) * 1.4); }
+.pultzeile { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--u) * 0.7); }
+.pultlinks .pultzeile { align-items: flex-start; padding-left: calc(var(--u) * 14.7); position: relative; }
+.pultlinks .pultname { position: absolute; left: 0; top: calc(var(--u) * 0.9); }
+.pultzeile.mitte { justify-content: center; gap: calc(var(--u) * 2); }
+.pultname { width: calc(var(--u) * 14); flex: none; font-size: calc(var(--u) * 2.5); font-weight: 700; }
+.pulttext { font-size: calc(var(--u) * 3.2); font-weight: 700; }
+.chip {
+  display: inline-flex; align-items: center; gap: calc(var(--u) * 0.7);
+  padding: calc(var(--u) * 0.7) calc(var(--u) * 1.3); border-radius: calc(var(--u) * 2);
+  border: calc(var(--u) * 0.45) solid #0000; background: #f1ead6; font-size: calc(var(--u) * 2.2); white-space: nowrap;
+}
+.chip i { width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); border-radius: 50%; box-shadow: 0 0 0 calc(var(--u) * 0.2) #0003; flex: none; }
+.chip.an { background: #ffe08a; font-weight: 700; }
+.chip.gesperrt { opacity: 0.55; filter: grayscale(1); }
+.chip.fokus, .pultknopf.fokus { border-color: #e76f51; }
+.chip:hover, .pultknopf:hover { border-color: #e76f5188; }
+.pultknopf {
+  padding: calc(var(--u) * 1.3) calc(var(--u) * 3.4); border-radius: calc(var(--u) * 2.4);
+  border: calc(var(--u) * 0.55) solid #0000; background: #ffe9a8; font-size: calc(var(--u) * 3.2); font-weight: 700;
+  box-shadow: 0 calc(var(--u) * 0.5) 0 #0003; white-space: nowrap;
+}
+.pultknopf.gruen { background: #6a994e; color: #fff; }
+.pultknopf.blass { background: #f1ead6; }
+.pultknopf.klein { font-size: calc(var(--u) * 2.4); padding: calc(var(--u) * 0.9) calc(var(--u) * 2); }
+.pultknopf.gesperrt { opacity: 0.5; }
+
+#lobbyhandy {
+  position: absolute; right: var(--rand); top: var(--rand);
+  display: flex; align-items: center; gap: calc(var(--u) * 1.5); text-align: left;
+  padding: calc(var(--u) * 1.2); border-radius: calc(var(--u) * 2); background: #fffdf5e6;
+  font-size: calc(var(--u) * 2.1); line-height: 1.3;
+}
+#lobbyqr { width: calc(var(--u) * 13); height: calc(var(--u) * 13); image-rendering: pixelated; border-radius: calc(var(--u) * 0.6); }
+#lobbyraum { font: 700 calc(var(--u) * 2.8) ui-monospace, Consolas, monospace; letter-spacing: 0.1em; }
+
+#countdown {
+  position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+  width: calc(var(--u) * 20); height: calc(var(--u) * 20); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #e76f51; color: #fff; font-size: calc(var(--u) * 14); font-weight: 800;
+  box-shadow: 0 calc(var(--u) * 1) 0 #0004; pointer-events: none;
+}
+#countdown.tick { animation: tick 0.9s ease-out; }
+@keyframes tick { from { transform: translate(-50%, -50%) scale(1.35); } to { transform: translate(-50%, -50%) scale(1); } }

@@ -1,12 +1,13 @@
 # Datenformat: So änderst du Welt, Figuren und Texte
 
-Alles, was man im Spiel sieht und liest, steht in vier Dateien im Ordner `content/`.
+Alles, was man im Spiel sieht und liest, steht in fünf Dateien im Ordner `content/`.
 Du kannst sie mit jedem Texteditor ändern. Danach die Seite im Browser neu laden, fertig.
 
 | Datei | Inhalt |
 |---|---|
 | `content/level1.json` | Die Welt: Boden, Plattformen, Käfige, Startpunkte, Deko |
 | `content/figuren.json` | Ente, Hase und die fünf Freunde: Namen, Farben, Werte |
+| `content/aussehen.json` | Figurenwahl: Farben (Skins) und Accessoires, und was man freispielen muss |
 | `content/dialoge.json` | Was die Freunde, die Ente und der Hase sagen |
 | `content/story.md` | Anfangstext und Schlusstext |
 
@@ -355,8 +356,8 @@ anklicken, sonst bleibt es still. In der TV-App geht der Ton sofort.
 | Feld | Bedeutung | Beispiel |
 |---|---|---|
 | `name` | So heißt die Figur im Spiel (Startbildschirm, Handy, Sprechblase) | `"Frieda"` |
-| `farbe` | Farbe von Körper und Kopf | `"#f2c14e"` |
-| `akzentfarbe` | Ente: Schnabel und Füße. Hase: Nase und Ohr-Innenseite. | `"#e8833a"` |
+| `farbe` | Farbe von Körper und Kopf. Gilt nur, solange in `aussehen.json` kein Skin für diese Figur steht, sonst bestimmen die Skins die Farben. | `"#f2c14e"` |
+| `akzentfarbe` | Ente: Schnabel und Füße. Hase: Nase und Ohr-Innenseite. Wie `farbe` nur der Ersatz, wenn es keinen Skin gibt. | `"#e8833a"` |
 | `tempo` | Laufgeschwindigkeit in Metern pro Sekunde. 6 ist flott, 4 gemütlich. | `6` |
 | `sprunghoehe` | Wie hoch ein normaler Sprung geht, in Metern | `1.6` |
 | `besonderheit` | `"flattern"`, `"hochsprung"` oder `"keine"` | `"flattern"` |
@@ -401,6 +402,88 @@ gebaut, über Ohren, Nase und Farben wird daraus eine Maus, ein Küken, eine Kat
 | `ohren` | `"rund"` (Maus, Bär), `"spitz"` (Katze, Fuchs), `"lang"` (Hase, Esel) oder `"keine"` (Küken, Frosch) | `"rund"` |
 | `nase` | `"schnauze"`, `"schnabel"` oder `"keine"` | `"schnauze"` |
 | `groesse` | freiwillig: 1 = so groß wie die Ente, 0.7 = kleiner | `0.8` |
+
+---
+
+## content/aussehen.json
+
+Die Figurenwahl vor dem Spiel: Jeder sucht sich eine Figur, eine Farbe (Skin) und ein Accessoire aus.
+In dieser Datei steht, was es gibt und was man erst freispielen muss. Ablauf, Regeln und Michelles
+Liste stehen in `docs/figurenwahl.md`.
+
+```json
+{
+  "skins": [
+    { "kennung": "sonnengelb", "name": "Sonnengelb", "figur": "ente", "farbe": "#f2c14e", "akzentfarbe": "#e8833a", "start": true },
+    { "kennung": "stockente", "name": "Stockente", "figur": "ente", "farbe": "#8a7a66", "kopffarbe": "#2e6b3a", "akzentfarbe": "#e8a33a", "freund": "alle" }
+  ],
+  "accessoires": [
+    { "kennung": "strohhut", "name": "Strohhut", "sitz": "kopf", "figur": "beide", "farbe": "#e6c36a", "start": true },
+    { "kennung": "zylinder", "name": "Zylinder", "sitz": "kopf", "figur": "beide", "farbe": "#2b2b2b", "freund": "freund1" }
+  ]
+}
+```
+
+### Von Anfang an da oder zum Freispielen
+
+Jeder Eintrag (Skin oder Accessoire) hat genau eins von beiden:
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `start` | `true` = von Anfang an da | `"start": true` |
+| `freund` | Kennwort eines Freundes aus `figuren.json`: Sobald dieser Freund einmal befreit wurde, ist der Eintrag frei. Ein Freund darf mehrere Einträge freischalten. Mit `"alle"` wird der Eintrag erst frei, wenn jeder Freund aus `figuren.json` einmal befreit wurde. | `"freund": "freund3"` oder `"freund": "alle"` |
+
+Was freigeschaltet ist, merkt sich das Gerät, auf dem das Spiel läuft (der Fernseher), auch nach dem
+Ausschalten. Die Handys erfahren es beim Verbinden. Gesperrte Einträge sind in der Figurenwahl grau mit
+Schloss, beim Antippen steht dort "Befreie Bruno, dann gehört ... dir" (der Name kommt aus `figuren.json`).
+Nach einer Befreiung meldet das Spiel oben kurz, was neu dazugekommen ist.
+Zum Anschauen aller Einträge ohne Freispielen: `?alles=1` an die Adresse hängen.
+
+Skins und Accessoires sind nur Aussehen. Tempo, Sprung und Besonderheit bleiben die der Figur.
+
+### skins
+
+Ein Skin tauscht nur die Farben einer Figur. Jede Figur braucht mindestens einen Skin mit
+`"start": true`. Der erste davon in der Liste ist ihr Aussehen, solange niemand etwas anderes wählt.
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `kennung` | Kurzes Wort ohne Leerzeichen, das es in der ganzen Datei nur einmal gibt. Später nicht mehr ändern: Handys merken sich die letzte Wahl unter diesem Wort. | `"sonnengelb"` |
+| `name` | So heißt der Skin in der Figurenwahl | `"Sonnengelb"` |
+| `figur` | Für wen: `"ente"` oder `"hase"` | `"ente"` |
+| `farbe` | Farbe von Körper und Kopf | `"#f2c14e"` |
+| `akzentfarbe` | Ente: Schnabel und Füße. Hase: Nase und Ohr-Innenseite. | `"#e8833a"` |
+| `kopffarbe` | freiwillig: eine dritte Farbe nur für den Kopf (beim Hasen auch für die Ohren). So bekommt die Stockente ihren grünen Kopf. Weglassen = Kopf wie `farbe`. | `"#2e6b3a"` |
+| `start` oder `freund` | siehe oben | `"start": true` |
+
+Skins gelten für die einfachen Figuren. Ein eigenes 3D-Modell (`?modelle=1`) färben sie nicht um.
+
+### accessoires
+
+Ein Accessoire ist ein kleines Teil aus einfachen Formen, das an Kopf, Hals oder Rücken der Figur
+hängt. Jede Figur trägt höchstens eins. "Ohne" gibt es in der Figurenwahl immer.
+
+Die Formen und ihre Farben sind in `src/game/accessoires.js` gebaut. Diese Datei hier wählt nur
+aus, welche davon in der Figurenwahl erscheinen, wie sie heißen und wie man sie bekommt. Gebaut sind:
+`strohhut`, `schleife`, `halstuch`, `zylinder`, `sonnenbrille`, `krone`, `blumenkranz`, `rucksack`.
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `kennung` | Welches Accessoire. Muss genau so in `src/game/accessoires.js` stehen (Liste oben). | `"strohhut"` |
+| `name` | So heißt es in der Figurenwahl. Weglassen = der Name aus accessoires.js. | `"Strohhut"` |
+| `sitz` | freiwillig: `"kopf"`, `"hals"` oder `"ruecken"`. Weglassen = der Sitz, für den das Teil gebaut ist. Am besten nicht ändern, die Formen passen nur an ihren Platz. | `"kopf"` |
+| `figur` | freiwillig: `"ente"`, `"hase"` oder `"beide"`. Weglassen = beide. | `"beide"` |
+| `farbe` | Nur der kleine Farbpunkt neben dem Namen in der Figurenwahl. Die Farben des Teils selbst stehen in accessoires.js. | `"#e6c36a"` |
+| `start` oder `freund` | siehe oben | `"freund": "freund1"` |
+
+Die Reihenfolge in der Liste ist die Reihenfolge in der Figurenwahl. Ein Eintrag mit einer Kennung,
+die nicht gebaut ist, wird weggelassen, das Spiel schreibt dann einen Hinweis in die Konsole des
+Browsers (F12). Ein neues Accessoire (zum Beispiel eine Mütze) wird zuerst in accessoires.js gebaut
+und dann hier eingetragen.
+
+Wo die Teile sitzen, bestimmen die Ankerpunkte der Figuren (Kopf, Hals, Rücken). Die Maße stehen als
+`ANKER_EINFACH` in accessoires.js und in `docs/figurenwahl.md`. Beim Hasen schauen die Ohren oben
+aus den Hüten heraus, das ist gewollt.
 
 ---
 

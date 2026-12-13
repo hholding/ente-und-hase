@@ -52,7 +52,7 @@ Der ältere Stick (3. Generation, PowerVR GE8300, 1 GB RAM) ist nur noch Kür.
 |---|---|---|
 | src/engine/ | Renderer, Spielschleife, Eingabe, Kamera, Kollision, Netz | Lucas |
 | src/game/ | Spieler, Freunde, Käfige, Nebenfiguren, Anzeige | Lucas, Michelle nach Absprache |
-| content/ | level1.json, dialoge.json, figuren.json, story.md | Michelle |
+| content/ | level1.json, dialoge.json, figuren.json, aussehen.json, story.md | Michelle |
 | assets/ | Modelle (.glb), Sounds, Musik | Michelle |
 | vendor/ | Fremdbibliotheken | Lucas |
 | docs/ | Spielidee, Prompts, Notizen | beide |

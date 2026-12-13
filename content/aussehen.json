@@ -1,0 +1,20 @@
+{
+  "skins": [
+    { "kennung": "sonnengelb", "name": "Sonnengelb", "figur": "ente", "farbe": "#f2c14e", "akzentfarbe": "#e8833a", "start": true },
+    { "kennung": "schneeweiss", "name": "Schneeweiß", "figur": "ente", "farbe": "#f4f1ea", "akzentfarbe": "#f2a541", "start": true },
+    { "kennung": "stockente", "name": "Stockente", "figur": "ente", "farbe": "#8a7a66", "kopffarbe": "#2e6b3a", "akzentfarbe": "#e8a33a", "freund": "alle" },
+    { "kennung": "creme", "name": "Creme", "figur": "hase", "farbe": "#f3ead8", "akzentfarbe": "#f4a7b9", "start": true },
+    { "kennung": "grau", "name": "Grau", "figur": "hase", "farbe": "#b9b4ad", "akzentfarbe": "#f4a7b9", "start": true },
+    { "kennung": "schokobraun", "name": "Schokobraun", "figur": "hase", "farbe": "#7a5236", "akzentfarbe": "#e9b8a0", "freund": "alle" }
+  ],
+  "accessoires": [
+    { "kennung": "strohhut", "name": "Strohhut", "sitz": "kopf", "figur": "beide", "farbe": "#e6c36a", "start": true },
+    { "kennung": "schleife", "name": "Schleife", "sitz": "kopf", "figur": "beide", "farbe": "#e85d8a", "start": true },
+    { "kennung": "halstuch", "name": "Rotes Halstuch", "sitz": "hals", "figur": "beide", "farbe": "#d64541", "start": true },
+    { "kennung": "zylinder", "name": "Zylinder", "sitz": "kopf", "figur": "beide", "farbe": "#2b2b2b", "freund": "freund1" },
+    { "kennung": "sonnenbrille", "name": "Sonnenbrille", "sitz": "kopf", "figur": "beide", "farbe": "#1f2a36", "freund": "freund2" },
+    { "kennung": "krone", "name": "Krone", "sitz": "kopf", "figur": "beide", "farbe": "#f2c94c", "freund": "freund3" },
+    { "kennung": "blumenkranz", "name": "Blumenkranz", "sitz": "kopf", "figur": "beide", "farbe": "#5f9e4a", "freund": "freund4" },
+    { "kennung": "rucksack", "name": "Rucksack", "sitz": "ruecken", "figur": "beide", "farbe": "#4f8a5b", "freund": "freund5" }
+  ]
+}

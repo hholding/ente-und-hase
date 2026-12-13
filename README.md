@@ -18,15 +18,20 @@ weil der Browser Module nur über einen Webserver lädt.
 
 ## Steuerung
 
-| | Ente (Spieler 1) | Hase (Spieler 2) |
+| | Spieler 1 | Spieler 2 |
 |---|---|---|
 | Laufen | W A S D | Pfeiltasten |
 | Springen | Leertaste | Enter |
 | Aktion | E | Umschalt |
 | Kamera drehen | Q und R | Komma und Punkt |
 
+Wer welche Figur spielt, entscheidet die Figurenwahl vor dem Spiel: Jeder sucht sich Ente oder Hase, eine
+Farbe und ein Accessoire aus und drückt "Bereit". Zu zweit gibt es jede Figur nur einmal. Am Laptop geht das
+mit Pfeiltasten und Enter oder mit der Maus (zurück mit E).
+
 Handy als Controller: Auf dem Startbildschirm den QR-Code scannen (oder `pad.html` öffnen und die vier
-Buchstaben des Raums eingeben). Das erste Handy steuert die Ente, das zweite den Hasen. Das Handy quer halten:
+Buchstaben des Raums eingeben). Das erste Handy ist Spieler 1, das zweite Spieler 2. Die Figur wählt man auf
+dem Handy (hochkant), zum Spielen hält man es quer:
 links der Stick, rechts Springen und Aktion, oben rechts die Kamera. Beim lokalen Testen erreicht das Handy
 die Adresse 127.0.0.1 nicht, dann die Vercel-Adresse nehmen oder die IP des Laptops im WLAN.
 
@@ -38,7 +43,8 @@ Die Ente flattert, wenn man die Sprungtaste in der Luft gedrückt hält.
 - `?debug=1` zeigt FPS und Draw Calls
 - `?q=high` rendert in voller Auflösung (nur Laptop)
 - `?tv=1` verhält sich wie auf dem Fernseher (30 Bilder pro Sekunde), `?fps=60` hebt die Grenze dort auf
-- `?start=ente` oder `?start=hase` überspringt den Startbildschirm und startet allein mit dieser Figur, `?start=2` zu zweit
+- `?start=ente` oder `?start=hase` überspringt Startbildschirm und Figurenwahl und startet allein mit dieser Figur, `?start=2` zu zweit (Spieler 1 die Ente), `?start=lobby` springt direkt in die Figurenwahl
+- `?alles=1` schaltet in der Figurenwahl alle Farben und Accessoires frei (zum Anschauen, wird nicht gespeichert)
 - `?mess=1` startet den Messlauf für das geteilte Bild: rund eine Minute ohne Eingabe, danach steht eine Tabelle
   auf dem Bildschirm, welche Variante (ohne Gras, halbe Auflösung, ein Bild statt geteilt ...) wie viel Bildzeit spart
 

@@ -18,6 +18,7 @@ export class Spieler {
     this.art = art;
     this.cfg = cfg || {};
     this.name = this.cfg.name || art;
+    this.farbe = this.cfg.farbe || '#f2c14e'; // Farbe für Anzeige und Handy, ein Skin setzt sie neu (aussehen.js)
     this.solids = welt.solids;
     this.fallHoehe = welt.fallHoehe;
     this.startpunkt = welt.start[art];

@@ -20,14 +20,13 @@
     <h1>Ente und Hase</h1>
     <p id="anfangstext"></p>
     <div id="wahlreihe">
-      <button class="wahl" data-modus="ente"><small>1 Spieler</small><b>Ente</b></button>
-      <button class="wahl" data-modus="hase"><small>1 Spieler</small><b>Hase</b></button>
-      <button class="wahl" data-modus="2"><small>2 Spieler</small><b>Ente und Hase</b></button>
+      <button class="wahl" data-anzahl="1"><small>Allein</small><b>1 Spieler</b></button>
+      <button class="wahl" data-anzahl="2"><small>Zusammen</small><b>2 Spieler</b></button>
     </div>
     <div id="handys">
       <canvas id="qr" width="10" height="10"></canvas>
       <div id="handytext">
-        <div><b>Handy als Controller:</b> QR-Code scannen</div>
+        <div><b>Handy als Controller:</b> QR-Code scannen und Figur wählen</div>
         <div class="klein">oder <span id="padadresse"></span> öffnen und Raum <b id="raumcode">····</b> eingeben</div>
         <div id="geraet0" class="geraet"></div>
         <div id="geraet1" class="geraet"></div>
@@ -35,9 +34,12 @@
       </div>
       <button id="los" class="grossknopf">Los geht's</button>
     </div>
-    <div class="klein tipp">Auswählen: Stick nach links oder rechts · Starten: Springen drücken oder "Los geht's" anklicken</div>
-    <div class="klein tipp" id="tastaturtipp">Tastatur: Ente mit WASD + Leertaste, Hase mit Pfeiltasten + Enter</div>
+    <div class="klein tipp">Ohne Handy: Anzahl anklicken, dann "Los geht's". Danach sucht sich jeder eine Figur aus.</div>
+    <div class="klein tipp" id="tastaturtipp">Tastatur: Pfeiltasten wählen aus, Enter bestätigt</div>
   </div>
+
+  <!-- Figurenwahl (Lobby), Inhalt baut src/game/lobby.js -->
+  <div id="lobby" hidden></div>
 
   <!-- Geteiltes Bild im Zwei-Spieler-Modus: Trennlinie und Namen der Figuren -->
   <div id="teilung" hidden>
@@ -49,6 +51,7 @@
   <!-- Anzeige im Spiel -->
   <div id="zaehler" hidden><span id="zaehlertext"></span><span id="zaehlerpunkte"></span></div>
   <div id="herzanzeige" hidden></div>
+  <div id="neu" hidden></div>
   <div class="hinweis" hidden>Aktion drücken!</div>
   <div class="hinweis" hidden>Aktion drücken!</div>
   <div class="blase" hidden><div class="wer"></div><div class="was"></div></div>
@@ -59,8 +62,11 @@
   <div id="ende" class="schirm" hidden>
     <h1>Alle sind frei!</h1>
     <p id="schlusstext"></p>
-    <button id="nochmal" class="grossknopf">Nochmal spielen</button>
-    <div class="klein">oder am Controller Springen drücken</div>
+    <div class="knopfreihe">
+      <button id="nochmal" class="grossknopf">Nochmal spielen</button>
+      <button id="wechseln" class="grossknopf blass">Figuren wechseln</button>
+    </div>
+    <div class="klein">am Controller: Springen = nochmal, Aktion = Figuren wechseln</div>
   </div>
 
   <div id="raumecke" hidden></div>

@@ -1,14 +1,28 @@
 // Netz: Das Spiel (Fernseher) öffnet mit PeerJS einen Raum mit vier Buchstaben.
 // Handys verbinden sich über pad.html?room=XXXX und schicken 30-mal pro Sekunde ihren
-// Eingabezustand über einen WebRTC-Datenkanal. Erstes Handy = Platz 0 (Ente), zweites = Platz 1 (Hase).
+// Eingabezustand über einen WebRTC-Datenkanal. Erstes Handy = Platz 0 (Spieler 1), zweites = Platz 1
+// (Spieler 2). Welche Figur ein Platz spielt, entscheidet die Figurenwahl (src/game/lobby.js).
+//
+// Der Datenkanal ist ungeordnet und ohne Wiederholung (schnell, aber ein Paket kann fehlen). Darum
+// sind alle Nachrichten ganze Zustände, die wiederholt werden, nie einzelne Befehle.
 //
 // Nachrichten Handy -> Spiel:
-//   { t: 'hallo', id }                    einmal nach dem Verbinden, id bleibt beim Neuverbinden gleich
+//   { t: 'hallo', id, wahl }              nach dem Verbinden, wiederholt bis der erste "stand" kommt.
+//                                         id bleibt beim Neuverbinden gleich. wahl = letzte Figurenwahl
+//                                         dieses Handys als Vorschlag: { figur, look }
 //   [nr, moveX, moveY, knoepfe, camX]     Eingabe, knoepfe: Bit 1 = Springen, Bit 2 = Aktion
+//   { t: 'wahl', n, ansicht, figur, look, bereit }
+//                                         Wunsch in der Figurenwahl: welche Figur das Handy ansieht,
+//                                         welche es nimmt (null = freigeben), look = { ente: { skin, acc },
+//                                         hase: { skin, acc } }, bereit. n zählt bei jeder Änderung hoch,
+//                                         das Handy wiederholt den Wunsch, bis "stand" ihn mit g >= n bestätigt.
 // Nachrichten Spiel -> Handy:
-//   { t: 'rolle', platz, figur, name, farbe }   welche Figur dieses Handy steuert
-//   { t: 'ping' }                               jede Sekunde, damit das Handy einen Abbruch bemerkt
-//   { t: 'voll' }                               es sind schon zwei Handys verbunden
+//   { t: 'stand', s, phase, ... }         zweimal pro Sekunde und sofort bei jeder Änderung, dient auch als
+//                                         Lebenszeichen. s zählt hoch (ältere verwirft das Handy).
+//                                         phase: 'start' | 'lobby' | 'spiel' | 'ende'. Dazu aus lobby.js:
+//                                         nr, g, ansicht, figur, look, bereit, vergeben, zuZweit, frei, countdown
+//                                         und im Spiel rolle: { figur, name, farbe }.
+//   { t: 'voll' }                         es sind schon zwei Handys verbunden
 
 export const PEER_PRAEFIX = 'entehase-';
 const BUCHSTABEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // ohne I und O, die man mit 1 und 0 verwechselt
@@ -27,7 +41,7 @@ function begrenze(v) {
 
 export function createHost(input) {
   const neuerPlatz = () => ({
-    conn: null, id: null, nr: -1, zuletzt: 0, aktiv: false,
+    conn: null, id: null, nr: -1, zuletzt: 0, aktiv: false, s: 0, neu: false,
     zustand: { moveX: 0, moveY: 0, jump: false, action: false, camX: 0 },
   });
   const host = {
@@ -35,11 +49,13 @@ export function createHost(input) {
     status: 'startet', // 'startet' | 'bereit' | 'getrennt' | 'fehler'
     plaetze: [neuerPlatz(), neuerPlatz()],
     onChange: null,
+    onHallo: null,   // (platz, wahl, neuesGeraet): ein Handy hat sich gemeldet
+    onWahl: null,    // (platz, nachricht): Wunsch aus der Figurenwahl
+    standFuer: null, // (platz) => Objekt, das als "stand" an dieses Handy geht
   };
   let peer = null;
   let versuche = 0;
-  let rollen = [null, null];
-  let letzterPing = 0;
+  let letzterStand = 0;
 
   try { host.code = sessionStorage.getItem('entehase-raum') || ''; } catch (e) { /* privat */ }
   if (!/^[A-Z]{4}$/.test(host.code)) host.code = neuerCode();
@@ -52,8 +68,11 @@ export function createHost(input) {
     if (c && c.open) { try { c.send(nachricht); } catch (e) { /* Verbindung gerade weg */ } }
   }
 
-  function sendeRolle(i) {
-    if (rollen[i]) sende(host.plaetze[i], Object.assign({ t: 'rolle', platz: i }, rollen[i]));
+  function sendeStand(i) {
+    const p = host.plaetze[i];
+    if (!p.conn || !host.standFuer) return;
+    p.neu = false;
+    sende(p, Object.assign({ t: 'stand', s: ++p.s }, host.standFuer(i)));
   }
 
   function gibFrei(conn) {
@@ -66,7 +85,9 @@ export function createHost(input) {
     melde();
   }
 
-  function weiseZu(conn, id) {
+  function weiseZu(conn, id, wahl) {
+    const schon = host.plaetze.findIndex((p) => p.conn === conn);
+    if (schon >= 0) { sendeStand(schon); return; } // wiederholtes "hallo": nur noch einmal antworten
     let i = host.plaetze.findIndex((p) => p.id === id); // bekanntes Handy bekommt seinen Platz zurück
     if (i < 0) i = host.plaetze.findIndex((p) => !p.conn);
     if (i < 0) i = host.plaetze.findIndex((p) => !p.aktiv); // Handy ist verstummt: Platz neu vergeben
@@ -77,16 +98,19 @@ export function createHost(input) {
     }
     const p = host.plaetze[i];
     if (p.conn && p.conn !== conn) { try { p.conn.close(); } catch (e) { /* egal */ } }
+    const neuesGeraet = p.id !== id;
     p.conn = conn;
     p.id = id;
+    p.s = 0;
     p.nr = -1;
     p.zuletzt = performance.now();
     p.aktiv = true;
     const z = p.zustand;
     z.moveX = 0; z.moveY = 0; z.camX = 0; z.jump = false; z.action = false;
     input.setHandy(i, z);
-    sendeRolle(i);
+    if (host.onHallo) host.onHallo(i, wahl && typeof wahl === 'object' ? wahl : null, neuesGeraet);
     melde();
+    sendeStand(i);
   }
 
   function nimmAn(conn) {
@@ -105,7 +129,12 @@ export function createHost(input) {
         z.camX = begrenze(d[4]);
         p.zuletzt = performance.now();
       } else if (d && d.t === 'hallo') {
-        weiseZu(conn, String(d.id).slice(0, 40));
+        weiseZu(conn, String(d.id).slice(0, 40), d.wahl);
+      } else if (d && d.t === 'wahl') {
+        const i = host.plaetze.findIndex((q) => q.conn === conn);
+        if (i < 0) return;
+        host.plaetze[i].zuletzt = performance.now();
+        if (host.onWahl) host.onWahl(i, d);
       }
     });
     conn.on('close', () => gibFrei(conn));
@@ -137,7 +166,7 @@ export function createHost(input) {
     });
   }
 
-  // Einmal pro Bild aufrufen: stumme Handys anhalten, Pings schicken.
+  // Einmal pro Bild aufrufen: stumme Handys anhalten, den Stand schicken.
   host.update = function (jetzt) {
     for (let i = 0; i < 2; i++) {
       const p = host.plaetze[i];
@@ -155,16 +184,14 @@ export function createHost(input) {
         try { alt.close(); } catch (e) { /* egal */ }
       }
     }
-    if (jetzt - letzterPing > 1000) {
-      letzterPing = jetzt;
-      for (const p of host.plaetze) sende(p, { t: 'ping' });
-    }
+    const faellig = jetzt - letzterStand > 500;
+    if (faellig) letzterStand = jetzt;
+    for (let i = 0; i < 2; i++) if (faellig || host.plaetze[i].neu) sendeStand(i);
   };
 
-  // liste[i] = { figur, name, farbe } für Platz i
-  host.setRollen = function (liste) {
-    rollen = liste;
-    for (let i = 0; i < 2; i++) sendeRolle(i);
+  // Etwas hat sich geändert, das die Handys wissen müssen: Der Stand geht beim nächsten Bild sofort raus.
+  host.standGeaendert = function () {
+    for (const p of host.plaetze) p.neu = true;
   };
 
   host.verbunden = (i) => !!host.plaetze[i].conn && host.plaetze[i].aktiv;

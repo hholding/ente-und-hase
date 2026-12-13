@@ -18,15 +18,32 @@ Solo oder zu zweit an einem Bildschirm. Details: docs/spielidee.md.
 
 ## Zielgerät und Budget
 
-Das schwächste Gerät ist ein Fire TV Stick 3. Generation (PowerVR GE8300, 1 GB RAM, Silk-Browser).
-Alles muss dort mit 30 Bildern pro Sekunde laufen.
+Zielgerät ist unser neuerer Fire TV Stick (Grafikchip Mali-G310, Silk-Browser auf Chromium 156,
+Bild 1920x1080). Gemessen am 13.12.2026 mit test.html: 400 Objekte und rund 250 Draw Calls
+laufen mit mindestens 30 Bildern pro Sekunde, die Rate springt aber zwischen 30 und 60.
+Der ältere Stick (3. Generation, PowerVR GE8300, 1 GB RAM) ist nur noch Kür.
 
+- Auf dem Fernseher fest 30 Bilder pro Sekunde rendern (jedes zweite requestAnimationFrame),
+  damit das Bild gleichmäßig läuft. Die Logik bleibt bei 60 Schritten. ?fps=60 hebt die Grenze auf,
+  auf Laptops gilt sie nicht (Erkennung: "Silk" oder "AFT" im User-Agent, oder ?tv=1).
 - Interne Renderauflösung 1280x720, per CSS auf Vollbild skaliert. pixelRatio fest 1.
 - Keine Echtzeit-Schatten (runder Fake-Schatten unter Figuren), kein Post-Processing.
 - MeshToonMaterial oder MeshLambertMaterial, flat shading. Kein MeshStandardMaterial.
-- Höchstens 100 Draw Calls. Gleiche Objekte als InstancedMesh, statische Welt zusammenfassen.
+- Höchstens 150 Draw Calls. Gleiche Objekte als InstancedMesh, statische Welt zusammenfassen.
 - Texturen höchstens 512 px, lieber Vertex-Farben. Alle Assets zusammen unter 20 MB.
 - URL-Parameter: ?debug=1 zeigt FPS und Draw Calls, ?q=high erlaubt volle Auflösung auf dem Laptop.
+
+## Bedienung am Fernseher (gemessen)
+
+- Im Silk-Browser kommen die Tasten der Fernbedienung NICHT bei der Seite an. Das Steuerkreuz
+  bewegt nur einen Mauszeiger, die Mitteltaste klickt. Zurück und Home verlassen den Browser.
+- Deshalb: Jeder Bildschirm (Start, Spielerwahl, Nochmal spielen) muss per Mausklick auf große
+  Knöpfe UND vom Handy-Controller aus bedienbar sein. Nichts darf eine Tastatur voraussetzen.
+- Gespielt wird am Fernseher mit dem Handy als Controller. WebRTC-Datenkanal und die
+  PeerJS-Vermittlung funktionieren auf dem Stick (getestet).
+- Das Fenster ist in Silk nur 1920x980 groß (Adressleiste). Wichtige Anzeigen nicht an den
+  äußersten Rand setzen, 5 % Abstand halten.
+- Tasten der Fernbedienung gibt es erst in der eigenen TV-App (docs/prompt-tv-app.md).
 
 ## Ordner und wer was anfasst
 

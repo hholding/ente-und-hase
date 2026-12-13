@@ -9,6 +9,24 @@ Vorbilder: Super Mario 64 (Bewegung, kleine offene Welt), Yoshi's Island (Flatte
 Luigi's Mansion (Freunde aus Käfigen befreien). Look: Low-Poly, gemütlich wie Stardew Valley.
 Solo oder zu zweit an einem Bildschirm. Details: docs/spielidee.md.
 
+## Zwei Versionen (seit 13.12.2026)
+
+| | TV-Version | Laptop-Version |
+|---|---|---|
+| Ordner | alles außerhalb von laptop/ | laptop/ |
+| Adresse | ente-und-hase.vercel.app | ente-und-hase.vercel.app/laptop/ |
+| Zielgerät | Fire TV Stick, Handy als Controller | Laptop im Browser, Tastatur und Gamepad |
+| Grafik | sparsam, Budget siehe unten | detailliert, Regeln in laptop/AGENTS.md |
+| Zuständig | Lucas (Technik), Michelle (Inhalte) | Michelle und ihr Agent |
+
+- Alle Abschnitte ab "Technik" gelten für die TV-Version. Für laptop/ gilt laptop/AGENTS.md,
+  nur der Abschnitt "Git" gilt für beide.
+- Beide Versionen teilen sich Geschichte, Figuren und Namen (docs/spielidee.md, docs/konzeptmappe/),
+  aber keinen Code. laptop/ importiert nichts aus src/ oder content/ und umgekehrt. Übernehmen heißt
+  kopieren. Gemeinsam genutzt wird nur vendor/.
+- Die Laptop-Version umfasst vorerst nur den Mühlenhof, dafür vollständig. Der Auftrag steht in
+  docs/prompt-laptop.md.
+
 ## Technik
 
 - Statische Website ohne Build-Schritt. Nur HTML, CSS und JavaScript-Module.
@@ -22,6 +40,12 @@ Zielgerät ist unser neuerer Fire TV Stick (Grafikchip Mali-G310, Silk-Browser a
 Bild 1920x1080). Gemessen am 13.12.2026 mit test.html: 400 Objekte und rund 250 Draw Calls
 laufen mit mindestens 30 Bildern pro Sekunde, die Rate springt aber zwischen 30 und 60.
 Der ältere Stick (3. Generation, PowerVR GE8300, 1 GB RAM) ist nur noch Kür.
+
+Messlauf am Stick (13.12.2026, 17:21 Uhr, geteiltes Bild, 66 Draw Calls, 79.000 Dreiecke, ?mess=1):
+33,4 ms pro Bild, davon nur 8,2 ms Skript. Halbe Auflösung spart 6,9 ms, ohne HTML-Anzeigen über dem
+Bild 5,6 ms, ein Bild statt geteilt 2,1 ms. Ohne Bäume, Büsche, Gras, Nebel oder mit Lambert statt
+Toon ändert sich nichts. Am Stick bremsen also Pixel und HTML-Anzeigen, nicht Dreiecke. Das Bild
+rastet auf 33 oder 50 ms ein, deshalb kippt schon eine kleine Mehrlast von 30 auf 20 Bilder.
 
 - Auf dem Fernseher fest 30 Bilder pro Sekunde rendern (jedes zweite requestAnimationFrame),
   damit das Bild gleichmäßig läuft. Die Logik bleibt bei 60 Schritten. ?fps=60 hebt die Grenze auf,
@@ -56,6 +80,7 @@ Der ältere Stick (3. Generation, PowerVR GE8300, 1 GB RAM) ist nur noch Kür.
 | assets/ | Modelle (.glb), Sounds, Musik | Michelle |
 | vendor/ | Fremdbibliotheken | Lucas |
 | docs/ | Spielidee, Prompts, Notizen | beide |
+| laptop/ | Laptop-Version, eigene Regeln in laptop/AGENTS.md | Michelle |
 
 Level, Dialoge und Figurenwerte stehen als Daten in content/, nie fest im Code.
 Wer ein neues Feld in einer content-Datei braucht, schreibt es in docs/datenformat.md.

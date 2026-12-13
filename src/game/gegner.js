@@ -19,8 +19,8 @@ const SCHUTZ = 1.0;         // Sekunden, in denen die Figur nach einem Schubs ni
 const BLECH = '#c9cdd2', KAMM = '#d64541', SCHNABEL = '#f2a541', AUGE = '#2b2b2b', GOLD = '#e2b33c';
 const ico = kugel;
 
-// Vorne ist +z, Ursprung bei den Füßen.
-function baueBlechhuhn() {
+// Vorne ist +z, Ursprung bei den Füßen. Auch der Kikeriki-Kaiser (boss.js) ist daraus gebaut.
+export function baueBlechhuhn() {
   const wurzel = new THREE.Group();
   const pose = new THREE.Group();
   wurzel.add(pose);

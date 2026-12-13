@@ -31,6 +31,15 @@ angefasst haben, damit dich nichts überrascht:
 - Mit ?debug=1: window.__spiel.leben.liste zeigt die Herzen in der Welt.
 - Getestet im Browser: Huhn -10, Wasser -5, Herz +10, Ohnmacht, Tafel-Blase, keine Fehler in der
   Konsole. 36 Draw Calls im Einzelbild.
+## Erster Boss: Kikeriki-Kaiser
+- Neu: src/game/boss.js (Zustände intro, kraehen, zielen, sturm, stecken, aufrappeln, zurueck,
+  getroffen, besiegt). Wellen als 3 Ring-Meshes, Boss 2 Meshes, Ei 1. Arena: 26 Draw Calls.
+- Neu: content/boss1.json, aufrufbar mit ?level=boss1. Das normale Spiel bleibt unverändert.
+- src/main.js: Parameter ?level=, createBoss mit Callbacks (Herzen, Sprechblase, Sieg), Zähler
+  versteckt sich ohne Käfige, Schlussbild nimmt siegTitel und siegText aus dem Level.
+- src/game/gegner.js: baueBlechhuhn wird exportiert (der Kaiser ist ein dreifach großes Blechhuhn).
+- anzeige.css: #bossbalken unten in der Mitte, #hilfe rückt darüber.
+- Getestet: ganzer Kampf mit 3 Treffern bis zum Schlussbild, keine Fehler in der Konsole.
 ## Bitte prüfen
 - Dreiecke: etwa 15.000 vorher, etwa 30.000 jetzt (Draw Calls 24 bis 36). Auf dem Laptop
   ohne Fehler, am Fire TV Stick noch nicht gemessen.

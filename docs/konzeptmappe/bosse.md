@@ -1,6 +1,7 @@
 # Die Bosse: ein Kampf pro Welt
 
-Stand: 13.12.2026. Alle Bosse sind **Konzept**. Im Spiel eingebaut ist noch keiner.
+Stand: 13.12.2026. Der **Kikeriki-Kaiser ist als erster Boss eingebaut** (Test-Arena: Spiel-Link mit ?level=boss1).
+Die anderen sind noch Konzept.
 Jeder Kampf findet am Frostturm der Welt statt. Wer gewinnt, bekommt das goldene Ei der Welt zurück.
 
 ## Regeln für alle Bosse
@@ -20,7 +21,8 @@ Ein riesiger Blechhahn mit Krone und Aufziehschlüssel auf dem Rücken. Die Aren
 - **Angriff 2, Pick-Sturm:** Er rennt quer durch die Arena und pickt. Ausweichen hinter die Heuballen.
 - **So besiegt man ihn:** Nach dem Pick-Sturm steckt sein Schnabel im Boden fest. Dann auf den Kopf stampfen, der Aufziehschlüssel dreht sich rückwärts.
 - **Phase 2:** Zwei Kräh-Wellen hintereinander, dazu laufen 3 Blechküken herum (lassen Herzen fallen).
-- **Phase 3:** Wellen in verschiedenen Höhen: tiefe überspringen, hohe unterducken.
+- **Phase 3:** Drei Wellen schnell hintereinander, er rennt noch schneller.
+- **Eingebaut (13.12.):** Krähen, Pick-Sturm, Feststecken in Heuballen, 3 Phasen, Herzen aus der Krone, goldenes Ei. Die Blechküken laufen als 2 Blechhühner am Rand. Hohe Wellen zum Ducken fehlen noch (es gibt noch kein Ducken).
 - **Ente/Hase:** Der Hase kann über hohe Wellen springen. Die Ente flattert über zwei Wellen auf einmal.
 - **Technik:** Baut auf dem Blechhuhn auf (Laufweg, Stampfen, Zurückschubsen). Neu sind nur der Wellenring und der Balken. Das ist der leichteste Boss zum Einbauen.
 

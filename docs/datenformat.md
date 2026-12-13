@@ -237,6 +237,30 @@ Hinweistafeln von Opa Buddel. Steht eine Figur davor, erscheint der Text als Spr
 | `falsch` | freiwillig: `true` = von Rotpelz übermalt, das Brett ist fuchsorange | `true` |
 | `drehung` | freiwillig: Blickrichtung in Grad. Weglassen = die Tafel schaut zum Start. | `90` |
 
+### boss (freiwillig)
+
+Ein Bosskampf im Level. Bisher gibt es einen: den Kikeriki-Kaiser (Welt 1). Er kräht Wellen über
+den Boden (drüberspringen), rennt dann auf eine Figur zu und bleibt mit dem Schnabel in einem
+Heuballen oder am Rand stecken. Jetzt auf den Kopf springen. 3 Treffer, danach liegt in der Mitte
+das goldene Ei. Wer es einsammelt, hat gewonnen. Die Arena zum Ausprobieren: `?level=boss1`
+(lädt content/boss1.json statt content/level1.json).
+
+```json
+"boss": { "art": "kikeriki", "name": "Kikeriki-Kaiser", "x": 0, "z": -2, "radius": 12, "schaden": 10,
+          "siegTitel": "Das erste Ei ist zurück!", "siegText": "..." }
+```
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `art` | welcher Boss. Bisher nur `"kikeriki"` | `"kikeriki"` |
+| `name` | steht am Lebensbalken und über seinen Sprechblasen | `"Kikeriki-Kaiser"` |
+| `x`, `z` | Mitte der Arena, dort steht er und dort erscheint das Ei | `"x": 0, "z": -2` |
+| `radius` | so weit rennt er höchstens von der Mitte weg | `12` |
+| `schaden` | so viele Herzen kostet ein Treffer (Welle oder Zusammenstoß) | `10` |
+| `siegTitel`, `siegText` | Überschrift und Text im Schlussbild | |
+
+Heuballen (Plattformen mit `"stil": "heu"`) in der Arena sind wichtig: Er rennt hinein und steckt fest.
+
 ### flaechen (freiwillig)
 
 Flache Farbflächen auf dem Boden oder auf einer Plattform: Wege, Wasser, Beete. Man läuft

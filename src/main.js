@@ -13,6 +13,7 @@ import { createFreunde } from './game/freunde.js';
 import { createGegner } from './game/gegner.js';
 import { createLeben } from './game/leben.js';
 import { createTafeln } from './game/tafeln.js';
+import { createBoss } from './game/boss.js';
 import { KAEFIG_HOEHE } from './game/figuren.js';
 import { tauscheModell } from './game/modelle.js';
 import { leseStory } from './game/story.js';
@@ -29,6 +30,8 @@ const START = params.get('start');
 // Auf dem Fernseher fest 30 Bilder pro Sekunde (siehe AGENTS.md). ?fps=60 hebt die Grenze auf.
 const TV = /Silk|AFT/.test(navigator.userAgent) || params.get('tv') === '1';
 const MAX_FPS = TV && params.get('fps') !== '60' ? 30 : 0;
+// ?level=boss1 lädt content/boss1.json statt content/level1.json (zum Beispiel die Boss-Arena)
+const LEVEL = /^[a-z0-9-]+$/.test(params.get('level') || '') ? params.get('level') : 'level1';
 
 if (HIGH) document.body.classList.add('q-high');
 if (DEBUG) document.body.classList.add('debug-an');
@@ -50,7 +53,7 @@ async function ladeJson(pfad) {
 
 async function start() {
   const [level, figurenDaten, dialoge, storyText] = await Promise.all([
-    ladeJson('content/level1.json'),
+    ladeJson('content/' + LEVEL + '.json'),
     ladeJson('content/figuren.json'),
     ladeJson('content/dialoge.json'),
     ladeText('content/story.md').catch(() => ''),
@@ -88,6 +91,14 @@ async function start() {
     onTreffer: (spieler) => { if (leben.schaden(spieler, leben.regeln.huhn)) ohnmacht(spieler); },
   });
   const tafeln = createTafeln({ scene, welt, level, material: welt.material });
+  // Boss (nur wenn das Level einen hat, siehe boss.js). Wer das goldene Ei einsammelt, hat gewonnen.
+  const boss = createBoss({
+    scene, welt, level,
+    onTreffer: (spieler, menge) => { if (leben.schaden(spieler, menge)) ohnmacht(spieler); },
+    onHerz: (x, y, z) => leben.lasseFallen(x, y, z),
+    onSage: (punkt, hoehe, name, text, sekunden) => anzeige.sage(punkt, hoehe, name, text, sekunden),
+    onSieg: () => { audio.spiele('jubel'); spaeter.push({ in: 0.8, tu: zeigeEnde }); },
+  });
 
   // ---------- Spielzustand ----------
   let zustand = 'start'; // 'start' | 'spiel' | 'ende'
@@ -105,6 +116,11 @@ async function start() {
   const hilfe = document.getElementById('hilfe');
   const ende = document.getElementById('ende');
   document.getElementById('schlusstext').textContent = story.schluss || 'Alle Freunde sind wieder frei!';
+  // In einer Boss-Arena steht im Schluss der Text aus dem Level ("boss": "siegTitel", "siegText")
+  if (level.boss) {
+    ende.querySelector('h1').textContent = level.boss.siegTitel || 'Gewonnen!';
+    document.getElementById('schlusstext').textContent = level.boss.siegText || '';
+  }
   document.getElementById('nochmal').addEventListener('click', (e) => { e.currentTarget.blur(); nochmal(); });
 
   const startschirm = createStart({
@@ -140,7 +156,8 @@ async function start() {
     spaeter.length = 0;
     anzeige.leere();
     anzeige.setzeZaehler(0, freunde.gesamt);
-    anzeige.zeigeZaehler(true);
+    anzeige.zeigeZaehler(freunde.gesamt > 0);
+    if (boss) { boss.zuruecksetzen(); boss.zeigeBalken(true); }
     host.setRollen(startschirm.rollenFuer(modus));
     startschirm.zeige(false);
     ende.hidden = true;
@@ -170,6 +187,7 @@ async function start() {
     ende.hidden = true;
     anzeige.zeigeZaehler(false);
     leben.verstecke();
+    if (boss) boss.zeigeBalken(false);
     startschirm.zeige(true);
   }
 
@@ -201,6 +219,7 @@ async function start() {
   }
 
   function zeigeEnde() {
+    if (boss) boss.zeigeBalken(false);
     zustand = 'ende';
     warSprung = true;
     hilfe.hidden = true;
@@ -213,7 +232,7 @@ async function start() {
   }
 
   const debug = DEBUG ? createDebug(document.getElementById('debug'), renderer) : null;
-  if (DEBUG) window.__spiel = { groundHeightAt, audio, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, leben, tafeln, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
+  if (DEBUG) window.__spiel = { groundHeightAt, audio, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, leben, tafeln, boss, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
 
   let zeit = 0;
   let bild = 0;
@@ -248,6 +267,7 @@ async function start() {
         }
         freunde.step(dt, aktive);
         gegner.step(dt, aktive);
+        if (boss) boss.step(dt, aktive);
         for (const s of leben.step(dt, aktive)) audio.spiele('herz');
         const tafel = tafeln.naechste(aktive);
         if (tafel) anzeige.sage(tafel.punkt, 2.0, 'Tafel', tafel.text, 0.3);
@@ -282,6 +302,7 @@ async function start() {
       freunde.render(dt, zeit, kameraPunkte);
       gegner.render(dt, zeit);
       leben.render(zeit);
+      if (boss) boss.render(dt, zeit);
       const geteilt = zuZweit() && teilung.anteil > 0;
       zeichne(scene, camera, geteilt ? teilung.kameras : null);
       // Nach dem Zeichnen, damit Sprechblasen und Hinweis zu den Kameras dieses Bildes passen

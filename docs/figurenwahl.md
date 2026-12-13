@@ -45,7 +45,7 @@ Bis dahin die Liste schon in dieser Datei unter "Michelles Liste" sammeln.
 
 ### Michelles Liste
 
-Stand 13.12.2026, Entwurf von Calzifer auf Basis von Lucas' Vorschlag. Michelle kann alles ändern.
+Stand 13.12.2026, von Michelle bestätigt (Liste und welcher Freund was freischaltet).
 Die Accessoires sind schon gebaut: src/game/accessoires.js (je ein Mesh, Ursprung = Ankerpunkt).
 
 **Skins** (nur Farben, `farbe` und `akzentfarbe` wie in figuren.json)

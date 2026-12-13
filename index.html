@@ -33,10 +33,25 @@
         <div id="geraet1" class="geraet"></div>
         <div id="netzstatus" class="klein"></div>
       </div>
-      <button id="los">Los geht's</button>
+      <button id="los" class="grossknopf">Los geht's</button>
     </div>
     <div class="klein tipp">Auswählen: Stick nach links oder rechts · Starten: Springen drücken oder "Los geht's" anklicken</div>
     <div class="klein tipp" id="tastaturtipp">Tastatur: Ente mit WASD + Leertaste, Hase mit Pfeiltasten + Enter</div>
+  </div>
+
+  <!-- Anzeige im Spiel -->
+  <div id="zaehler" hidden><span id="zaehlertext"></span><span id="zaehlerpunkte"></span></div>
+  <div id="hinweis" hidden>Aktion drücken!</div>
+  <div class="blase" hidden><div class="wer"></div><div class="was"></div></div>
+  <div class="blase" hidden><div class="wer"></div><div class="was"></div></div>
+  <div class="blase" hidden><div class="wer"></div><div class="was"></div></div>
+
+  <!-- Schluss-Szene -->
+  <div id="ende" class="schirm" hidden>
+    <h1>Alle sind frei!</h1>
+    <p id="schlusstext"></p>
+    <button id="nochmal" class="grossknopf">Nochmal spielen</button>
+    <div class="klein">oder am Controller Springen drücken</div>
   </div>
 
   <div id="raumecke" hidden></div>

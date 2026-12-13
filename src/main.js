@@ -8,9 +8,11 @@ import { groundHeightAt } from './engine/collision.js';
 import { createHost } from './engine/net.js';
 import { baueWelt } from './game/welt.js';
 import { Spieler } from './game/spieler.js';
+import { createFreunde } from './game/freunde.js';
+import { KAEFIG_HOEHE } from './game/figuren.js';
 import { leseStory } from './game/story.js';
 import { createStart } from './game/start.js';
-import { createDebug, zeigeMeldung } from './game/anzeige.js';
+import { createAnzeige, createDebug, zeigeMeldung } from './game/anzeige.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
@@ -39,9 +41,10 @@ async function ladeJson(pfad) {
 }
 
 async function start() {
-  const [level, figurenDaten, storyText] = await Promise.all([
+  const [level, figurenDaten, dialoge, storyText] = await Promise.all([
     ladeJson('content/level1.json'),
     ladeJson('content/figuren.json'),
+    ladeJson('content/dialoge.json'),
     ladeText('content/story.md').catch(() => ''),
   ]);
   const story = leseStory(storyText);
@@ -56,21 +59,29 @@ async function start() {
   const input = createInput();
   const host = createHost(input);
   const kamera = createFollowCamera(camera);
+  const anzeige = createAnzeige(camera, THREE.Vector3);
 
   const ente = new Spieler('ente', figurenDaten.ente, welt);
   const hase = new Spieler('hase', figurenDaten.hase, welt);
   const alle = [ente, hase];
   for (const s of alle) scene.add(s.modell.wurzel, s.schatten);
+  const freunde = createFreunde({ scene, welt, figuren: figurenDaten, onBefreit });
 
   // ---------- Spielzustand ----------
-  let zustand = 'start'; // 'start' | 'spiel'
+  let zustand = 'start'; // 'start' | 'spiel' | 'ende'
+  let modus = '2';
   let aktive = [];       // wer mitspielt: { spieler, eingabe }
   let kameraPunkte = [];
+  let warSprung = true;
+  const spaeter = [];    // kleine Warteschlange: { in: Sekunden, tu: Funktion }
   // Auf dem Startbildschirm kreist die Kamera langsam über der Welt
   const rundblick = [{ x: -13, y: 0, z: 2 }, { x: 13, y: 0, z: 2 }];
 
   const raumecke = document.getElementById('raumecke');
   const hilfe = document.getElementById('hilfe');
+  const ende = document.getElementById('ende');
+  document.getElementById('schlusstext').textContent = story.schluss || 'Alle Freunde sind wieder frei!';
+  document.getElementById('nochmal').addEventListener('click', (e) => { e.currentTarget.blur(); nochmal(); });
 
   const startschirm = createStart({
     figuren: figurenDaten,
@@ -81,7 +92,8 @@ async function start() {
     onStart: starteSpiel,
   });
 
-  function starteSpiel(modus) {
+  function starteSpiel(neuerModus) {
+    modus = neuerModus;
     // Allein hört die eine Figur auf alle Eingabegeräte.
     if (modus === 'ente') aktive = [{ spieler: ente, eingabe: input.all }];
     else if (modus === 'hase') aktive = [{ spieler: hase, eingabe: input.all }];
@@ -96,14 +108,20 @@ async function start() {
     kameraPunkte = aktive.map((a) => a.spieler.modell.wurzel.position);
     kamera.yaw = 0;
     kamera.springe();
+    freunde.zuruecksetzen();
+    spaeter.length = 0;
+    anzeige.leere();
+    anzeige.setzeZaehler(0, freunde.gesamt);
+    anzeige.zeigeZaehler(true);
     host.setRollen(startschirm.rollenFuer(modus));
     startschirm.zeige(false);
+    ende.hidden = true;
     raumecke.textContent = 'Handy dazu? Raum ' + host.code;
     raumecke.hidden = false;
     if (!TV && !host.verbunden(0)) {
       hilfe.textContent = aktive.length === 1
-        ? 'Laufen: WASD oder Pfeile · Springen: Leertaste oder Enter · Kamera: Q und R'
-        : 'Ente: WASD + Leertaste · Hase: Pfeile + Enter · Kamera: Q und R';
+        ? 'Laufen: WASD oder Pfeile · Springen: Leertaste oder Enter · Aktion: E · Kamera: Q und R'
+        : 'Ente: WASD, Leertaste, E · Hase: Pfeile, Enter, Umschalt · Kamera: Q und R';
       hilfe.classList.remove('weg');
       hilfe.hidden = false;
       setTimeout(() => hilfe.classList.add('weg'), 10000);
@@ -119,11 +137,43 @@ async function start() {
     kamera.springe();
     raumecke.hidden = true;
     hilfe.hidden = true;
+    ende.hidden = true;
+    anzeige.zeigeZaehler(false);
     startschirm.zeige(true);
   }
 
+  function satzVon(kennwort) {
+    const s = dialoge.freunde && dialoge.freunde[kennwort];
+    if (typeof s === 'string') return s;
+    if (s && typeof s === 'object') return s.satz || s.text || 'Danke!';
+    return 'Danke!';
+  }
+
+  // Ein Käfig ist aufgegangen: Zähler, Sprechblase des Freundes, danach ein Satz der Figur.
+  function onBefreit(kaefig, spieler) {
+    anzeige.setzeZaehler(freunde.befreit, freunde.gesamt);
+    anzeige.sage(kaefig.modell.wurzel.position, kaefig.modell.kopfHoehe + 0.5, kaefig.name, satzVon(kaefig.kennwort), 3);
+    const saetze = dialoge[spieler.art];
+    if (Array.isArray(saetze) && saetze.length) {
+      const satz = saetze[Math.floor(Math.random() * saetze.length)];
+      spaeter.push({ in: 3.2, tu: () => anzeige.sage(spieler.modell.wurzel.position, spieler.modell.kopfHoehe + 0.3, spieler.name, String(satz), 2.5) });
+    }
+    if (freunde.befreit >= freunde.gesamt) spaeter.push({ in: 4.5, tu: zeigeEnde });
+  }
+
+  function zeigeEnde() {
+    zustand = 'ende';
+    warSprung = true;
+    hilfe.hidden = true;
+    ende.hidden = false;
+  }
+
+  function nochmal() {
+    if (zustand === 'ende') starteSpiel(modus);
+  }
+
   const debug = DEBUG ? createDebug(document.getElementById('debug'), renderer) : null;
-  if (DEBUG) window.__spiel = { groundHeightAt, ente, hase, aktive, input, host, kamera, welt, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
+  if (DEBUG) window.__spiel = { groundHeightAt, ente, hase, aktive, input, host, kamera, welt, freunde, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
 
   let zeit = 0;
   let bild = 0;
@@ -136,6 +186,9 @@ async function start() {
       if (zustand === 'start') {
         startschirm.update();
         if ((bild++ & 31) === 0) startschirm.auffrischen();
+      } else if (zustand === 'ende') {
+        if (input.all.jump && !warSprung) nochmal();
+        warSprung = input.all.jump;
       }
     },
     step(dt) {
@@ -144,20 +197,29 @@ async function start() {
           a.spieler.step(dt, a.eingabe, kamera.yaw);
           a.spieler.ereignisse.length = 0;
         }
+        freunde.step(dt, aktive);
       } else {
-        for (const s of alle) { s.step(dt, null, 0); s.ereignisse.length = 0; }
+        // Start und Schluss: Figuren stehen still, offene Käfige laufen zu Ende
+        for (const s of alle) if (s.dabei) { s.step(dt, null, 0); s.ereignisse.length = 0; }
+        freunde.step(dt, []);
       }
     },
     render(alpha, dt) {
       zeit += dt;
-      for (const s of alle) if (s.dabei) s.render(alpha, dt, zeit);
-      if (zustand === 'spiel') {
-        let camX = 0;
-        for (const a of aktive) camX += a.eingabe.camX;
-        kamera.update(dt, kameraPunkte, Math.max(-1, Math.min(1, camX)));
-      } else {
-        kamera.update(dt, rundblick, 0.06);
+      for (let i = spaeter.length - 1; i >= 0; i--) {
+        spaeter[i].in -= dt;
+        if (spaeter[i].in <= 0) spaeter.splice(i, 1)[0].tu();
       }
+      for (const s of alle) if (s.dabei) s.render(alpha, dt, zeit);
+      if (zustand === 'start') {
+        kamera.update(dt, rundblick, 0.06);
+      } else {
+        let camX = zustand === 'ende' ? 0.1 : 0;
+        if (zustand === 'spiel') for (const a of aktive) camX += a.eingabe.camX;
+        kamera.update(dt, kameraPunkte, Math.max(-1, Math.min(1, camX)));
+      }
+      freunde.render(dt, zeit, kameraPunkte);
+      anzeige.update(dt, zustand === 'spiel' ? freunde.hinweis : null, KAEFIG_HOEHE + 1.1);
       renderer.render(scene, camera);
       if (debug) debug.bild(performance.now());
     },

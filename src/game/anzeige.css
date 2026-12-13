@@ -90,10 +90,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .geraet { font-size: calc(var(--u) * 2.8); }
 .geraet::before { content: "○ "; color: #b8860b; }
 .geraet.da::before { content: "● "; color: #4c9a2a; }
-#los {
+.grossknopf {
   padding: calc(var(--u) * 2.6) calc(var(--u) * 4.5); border: 0; border-radius: calc(var(--u) * 3);
   background: #6a994e; color: #fff; font-size: calc(var(--u) * 4.4); font-weight: 700;
   box-shadow: 0 calc(var(--u) * 0.8) 0 #3f5e2d; white-space: nowrap;
 }
-#los:hover { filter: brightness(1.1); }
-#los:active { transform: translateY(calc(var(--u) * 0.5)); box-shadow: 0 calc(var(--u) * 0.3) 0 #3f5e2d; }
+.grossknopf:hover { filter: brightness(1.1); }
+.grossknopf:active { transform: translateY(calc(var(--u) * 0.5)); box-shadow: 0 calc(var(--u) * 0.3) 0 #3f5e2d; }
+
+/* ---------- Anzeige im Spiel ---------- */
+#zaehler {
+  position: absolute; left: 50%; top: var(--rand); transform: translateX(-50%);
+  display: flex; align-items: center; gap: calc(var(--u) * 2);
+  padding: calc(var(--u) * 1) calc(var(--u) * 3); border-radius: calc(var(--u) * 3);
+  background: #fffbeee6; font-size: calc(var(--u) * 3.6); font-weight: 700; white-space: nowrap;
+}
+#zaehlerpunkte { color: #e76f51; letter-spacing: 0.15em; }
+
+.blase, #hinweis {
+  position: absolute; transform: translate(-50%, -100%); pointer-events: none;
+  border-radius: calc(var(--u) * 2.2); background: #fffdf5; text-align: center;
+  box-shadow: 0 calc(var(--u) * 0.5) 0 #0003;
+}
+.blase { max-width: calc(var(--u) * 52); padding: calc(var(--u) * 1.2) calc(var(--u) * 2.4); font-size: calc(var(--u) * 3.2); line-height: 1.25; }
+.blase::after {
+  content: ""; position: absolute; left: 50%; bottom: calc(var(--u) * -1.5); margin-left: calc(var(--u) * -1.5);
+  border: calc(var(--u) * 1.5) solid transparent; border-bottom: 0; border-top-color: #fffdf5;
+}
+.blase .wer { font-size: calc(var(--u) * 2.2); font-weight: 700; color: #b8642c; }
+#hinweis {
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 2); font-size: calc(var(--u) * 2.8); font-weight: 700;
+  background: #ffe08a; white-space: nowrap; animation: wippen 0.8s ease-in-out infinite alternate;
+}
+@keyframes wippen { from { margin-top: 0; } to { margin-top: calc(var(--u) * -1.2); } }

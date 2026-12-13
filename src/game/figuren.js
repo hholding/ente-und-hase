@@ -77,3 +77,65 @@ export function baueSchatten() {
   s.renderOrder = 1;
   return s;
 }
+
+// Ein Freund aus dem Käfig. Aussehen aus content/figuren.json (farbe, akzentfarbe, ohren, nase, groesse).
+// Alles in einer Geometrie: ein Draw Call pro Freund.
+export function baueFreund(cfg = {}) {
+  const farbe = cfg.farbe || '#b08968', akzent = cfg.akzentfarbe || '#f4a7b9';
+  const hell = toene(farbe, 1.18);
+  const teile = [
+    part(ico(0.3), farbe, { pos: [0, 0.36, 0], scale: [1, 1.05, 0.95] }),
+    part(ico(0.25), farbe, { pos: [0, 0.8, 0.06] }),
+    part(ico(0.045, 0), AUGE, { pos: [0.11, 0.87, 0.26] }),
+    part(ico(0.045, 0), AUGE, { pos: [-0.11, 0.87, 0.26] }),
+    part(new THREE.BoxGeometry(0.15, 0.07, 0.26), farbe, { pos: [0.13, 0.035, 0.08] }),
+    part(new THREE.BoxGeometry(0.15, 0.07, 0.26), farbe, { pos: [-0.13, 0.035, 0.08] }),
+    part(ico(0.09, 0), hell, { pos: [0, 0.32, -0.3] }),
+  ];
+  for (const seite of [1, -1]) {
+    if (cfg.ohren === 'rund') {
+      teile.push(part(ico(0.12, 0), farbe, { pos: [seite * 0.21, 1.02, 0.04], scale: [1, 1, 0.5] }));
+      teile.push(part(ico(0.065, 0), akzent, { pos: [seite * 0.21, 1.02, 0.08], scale: [1, 1, 0.5] }));
+    } else if (cfg.ohren === 'spitz') {
+      teile.push(part(new THREE.ConeGeometry(0.1, 0.24, 4), farbe, { pos: [seite * 0.15, 1.08, 0.04], rot: [0, 0, -seite * 0.25] }));
+      teile.push(part(new THREE.ConeGeometry(0.05, 0.13, 4), akzent, { pos: [seite * 0.15, 1.06, 0.085], rot: [0, 0, -seite * 0.25] }));
+    } else if (cfg.ohren === 'lang') {
+      teile.push(part(new THREE.CylinderGeometry(0.05, 0.07, 0.42, 6), farbe, { pos: [seite * 0.12, 1.2, 0.02], rot: [-0.15, 0, -seite * 0.18] }));
+      teile.push(part(new THREE.BoxGeometry(0.06, 0.28, 0.02), akzent, { pos: [seite * 0.125, 1.2, 0.085], rot: [-0.15, 0, -seite * 0.18] }));
+    }
+  }
+  if (cfg.nase === 'schnabel') {
+    teile.push(part(new THREE.ConeGeometry(0.09, 0.2, 5), akzent, { pos: [0, 0.77, 0.36], rot: [Math.PI / 2, 0, 0], scale: [1.1, 1, 0.65] }));
+  } else if (cfg.nase !== 'keine') {
+    teile.push(part(ico(0.1, 0), hell, { pos: [0, 0.74, 0.27], scale: [1.1, 0.8, 1] }));
+    teile.push(part(ico(0.04, 0), akzent, { pos: [0, 0.78, 0.36] }));
+  }
+  const { wurzel, pose } = rahmen();
+  pose.add(new THREE.Mesh(merge(teile), material));
+  const g = typeof cfg.groesse === 'number' && cfg.groesse > 0 ? cfg.groesse : 1;
+  wurzel.scale.setScalar(g);
+  return { wurzel, pose, groesse: g, kopfHoehe: 1.35 * g };
+}
+
+// Ein Käfig als eine Geometrie (alle Käfige zusammen sind ein InstancedMesh).
+export const KAEFIG_RADIUS = 0.9;
+export const KAEFIG_HOEHE = 1.8;
+export function baueKaefigGeometrie() {
+  const metall = '#5d6168', gold = '#c9a23f';
+  const teile = [
+    part(new THREE.CylinderGeometry(KAEFIG_RADIUS, KAEFIG_RADIUS, 0.1, 12), '#7a6a58', { pos: [0, 0.05, 0] }),
+    part(new THREE.CylinderGeometry(KAEFIG_RADIUS, KAEFIG_RADIUS, 0.1, 12), metall, { pos: [0, KAEFIG_HOEHE - 0.05, 0] }),
+    part(new THREE.ConeGeometry(KAEFIG_RADIUS * 0.95, 0.4, 12), metall, { pos: [0, KAEFIG_HOEHE + 0.2, 0] }),
+    part(ico(0.12, 0), gold, { pos: [0, KAEFIG_HOEHE + 0.45, 0] }),
+  ];
+  const staebe = 10;
+  for (let i = 0; i < staebe; i++) {
+    const w = (i / staebe) * Math.PI * 2;
+    teile.push(part(new THREE.CylinderGeometry(0.035, 0.035, KAEFIG_HOEHE - 0.2, 5), metall, {
+      pos: [Math.sin(w) * (KAEFIG_RADIUS - 0.07), KAEFIG_HOEHE / 2, Math.cos(w) * (KAEFIG_RADIUS - 0.07)],
+    }));
+  }
+  return merge(teile);
+}
+
+export const figurenMaterial = material;

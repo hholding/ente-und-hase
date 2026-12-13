@@ -20,7 +20,7 @@ export function animiere(f, zustand, zeit, dt) {
   const z = zustand || {};
   const tempo = Math.max(0, Math.min(1, z.tempo || 0));
   const amBoden = z.amBoden !== false;
-  const hase = f.art === 'hase';
+  const hase = f.art !== 'ente'; // alle Freunde bewegen Arme und Beine wie der Hase
   const k = Math.min(1, dt * 14); // wie schnell Haltungen ineinander übergehen
   r.lauf += dt * (hase ? 13 : 15) * tempo;
   const s = Math.sin(r.lauf), c = Math.cos(r.lauf);

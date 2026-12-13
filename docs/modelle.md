@@ -9,6 +9,8 @@ Michelles Seite hat 5 CC0-Modelle geprüft, keins passt ins Budget (zu viele Dre
 Textur-Atlas, keine Ente). Wir bleiben bei den einfachen Figuren, bis der Stick 30 Bilder schafft.
 Der Schalter `?modelle=1` und die Animationen (Paket A) sind gebaut und bleiben liegen.
 Paket B (Anker und Skins für .glb) ist zurückgestellt. Nichts nach assets/ hochladen.
+Detaillierte Modelle mit Knochen und Animationen gehören in die Laptop-Version
+(docs/prompt-laptop.md), dort gilt dieses Budget nicht.
 
 ## Die vier Antworten
 
@@ -36,10 +38,10 @@ Paket B (Anker und Skins für .glb) ist zurückgestellt. Nichts nach assets/ hoc
 ## Budget pro Figuren-Modell
 
 - Datei unter 500 KB, ohne Draco, Texturen höchstens 512 Pixel
-- höchstens 1.500 Dreiecke (die einfachen Figuren haben rund 1.100), höchstens 4 Materialien (jedes kostet einen Draw Call), höchstens 30 Knochen
-- Grund: Am Fire TV Stick gemessen (13.12., zu zweit, geteiltes Bild): 22 Bilder pro Sekunde bei
-  33 Draw Calls und 54.890 Dreiecken. Das Ziel sind 30. Solange das nicht erreicht ist, kommt
-  nichts dazu, was mehr kostet als die jetzigen Figuren. Die Ursache wird gerade gemessen.
+- höchstens 5.000 Dreiecke, höchstens 4 Materialien (jedes kostet einen Draw Call), höchstens 30 Knochen
+- Das zwischenzeitliche Limit von 1.500 Dreiecken ist zurückgenommen. Der Messlauf am Stick
+  (13.12., 17:21 Uhr) zeigt: Dreiecke bremsen dort nicht, es sind Pixel und HTML-Anzeigen
+  (Zahlen in AGENTS.md unter "Zielgerät und Budget").
 
 ## Teil Michelle
 

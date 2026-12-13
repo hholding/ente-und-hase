@@ -535,3 +535,16 @@ Alle fünf Freunde sind wieder frei. ...
 
 Wenn dir etwas fehlt (zum Beispiel eine neue Deko-Art oder bewegliche Plattformen), sag Lucas
 Bescheid. Neue Felder werden zuerst hier beschrieben und dann eingebaut.
+
+## Wasser (Schwimmen und Tauchen)
+
+```json
+"wasser": { "x": 0, "z": -48, "breite": 70, "tiefe": 36, "y": -0.5, "luft": 3 }
+```
+
+- Rechteck, in dem Wasser ist (Mitte x/z, Breite, Tiefe), `y` ist die Höhe der Wasseroberfläche.
+- Die Ente schwimmt dort an der Oberfläche und kann mit gehaltener Aktionstaste tauchen, so lange `luft` reicht (Sekunden).
+  Andere Figuren gehen unter und verlieren `leben.wasser` Herzen. Eine Figur kann es in content/figuren.json mit `"schwimmt": true/false` ändern.
+- Herzen, die über dem Wasser fallen, schwimmen oben.
+- Gegner-Art `blechhecht`: wie das Blechhuhn mit `x`, `z`, `bis`, `tempo`, schwimmt aber an der Oberfläche.
+  Berührung kostet `leben.hecht` Herzen (Standard 10). Von oben draufspringen besiegt ihn, wer taucht, kommt unter ihm durch.

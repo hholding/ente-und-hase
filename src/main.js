@@ -14,6 +14,7 @@ import { createGegner } from './game/gegner.js';
 import { createLeben } from './game/leben.js';
 import { createTafeln } from './game/tafeln.js';
 import { createBoss } from './game/boss.js';
+import { createSchwimmen } from './game/schwimmen.js';
 import { KAEFIG_HOEHE } from './game/figuren.js';
 import { tauscheModell, bewegeModelle } from './game/modelle.js';
 import { leseStory } from './game/story.js';
@@ -102,8 +103,10 @@ async function start() {
   const gegner = createGegner({
     scene, welt, level,
     onBesiegt: (huhn) => leben.lasseFallen(huhn.x, huhn.y, huhn.z),
-    onTreffer: (spieler) => { if (leben.schaden(spieler, leben.regeln.huhn)) ohnmacht(spieler); },
+    onTreffer: (spieler, g) => { if (leben.schaden(spieler, g && g.fisch ? leben.regeln.hecht : leben.regeln.huhn)) ohnmacht(spieler); },
   });
+  // Die Ente schwimmt und taucht im Teich, statt unterzugehen (schwimmen.js)
+  const schwimmen = createSchwimmen({ scene, level });
   const tafeln = createTafeln({ scene, welt, level, material: welt.material });
   // Boss (nur wenn das Level einen hat, siehe boss.js). Wer das goldene Ei einsammelt, hat gewonnen.
   const boss = createBoss({
@@ -372,6 +375,7 @@ async function start() {
         for (let i = 0; i < aktive.length; i++) {
           const a = aktive[i];
           a.spieler.step(dt, a.eingabe, eigene ? teilung.yawFuer(i) : kamera.yaw);
+          schwimmen.step(a.spieler, a.eingabe, dt);
           const e = a.spieler.ereignisse;
           for (let k = 0; k < e.length; k++) {
             audio.spiele(e[k]); // 'sprung', 'landen', 'flattern', 'zurueck', 'stampfen', 'autsch'
@@ -389,7 +393,7 @@ async function start() {
       } else {
         // Start und Schluss: Figuren stehen still, offene Käfige laufen zu Ende.
         // In der Figurenwahl stehen sie auf ihren Podesten (lobby.stelle).
-        if (zustand !== 'lobby') for (const s of alle) if (s.dabei) { s.step(dt, null, 0); s.ereignisse.length = 0; }
+        if (zustand !== 'lobby') for (const s of alle) if (s.dabei) { s.step(dt, null, 0); schwimmen.step(s, null, dt); s.ereignisse.length = 0; }
         freunde.step(dt, []);
         gegner.step(dt, []);
       }
@@ -404,6 +408,7 @@ async function start() {
       if (zustand === 'lobby') lobby.stelle(dt);
       if (neuRest > 0 && (neuRest -= dt) <= 0) neuEl.hidden = true;
       for (const s of alle) if (s.dabei) s.render(alpha, dt, zeit);
+      schwimmen.render(alle, dt, zeit);
       bewegeModelle(dt, alle); // Animationen der .glb-Modelle (nur mit ?modelle=1)
       const dreh = zustand === 'ende' ? 0.1 : 0; // in der Schluss-Szene kreist die Kamera langsam
       if (zustand === 'start') {

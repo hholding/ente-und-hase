@@ -1,4 +1,5 @@
-// Gegner. Bisher eine Art: das Blechhuhn (läuft hin und her wie ein Gumba).
+// Gegner: das Blechhuhn (läuft hin und her wie ein Gumba) und der Blechhecht (schwimmt im Teich hin und her).
+// Der Blechhecht erwischt nur, wer schwimmt; wer abtaucht, kommt unter ihm durch.
 // Von oben draufspringen: Es kippt um, der Aufziehschlüssel fliegt weg, die Figur federt hoch.
 // Von der Seite berührt: Die Figur wird zurückgeschubst und blinkt kurz, sonst passiert nichts.
 // Positionen und Laufwege kommen aus content/level1.json ("gegner"), siehe docs/datenformat.md.
@@ -8,6 +9,7 @@ import { teil as part, kugel } from './bauten.js';
 import { groundHeightAt } from '../engine/collision.js';
 import { baueSchatten, figurenMaterial } from './figuren.js';
 import { zahl } from './welt.js';
+import { wasserZone } from './schwimmen.js';
 
 const RADIUS = 0.42;        // Körper des Huhns (für Berührungen)
 const HOEHE = 0.95;         // bis zum Kamm
@@ -49,16 +51,57 @@ export function baueBlechhuhn() {
   return { wurzel, pose, schluessel };
 }
 
+// Der Blechhecht: langer Blechfisch mit Zähnen, Ursprung an der Wasserlinie, vorne ist +z.
+const HECHT = '#c5d0cc', HECHT_RUECKEN = '#5f8a6e', HECHT_BAUCH = '#f1f4f2', FLOSSE = '#e0703a';
+export function baueBlechhecht() {
+  const wurzel = new THREE.Group();
+  const pose = new THREE.Group();
+  wurzel.add(pose);
+  const koerper = new THREE.Mesh(merge([
+    part(ico(0.25), HECHT, { pos: [0, 0.3, 0], scale: [0.75, 0.8, 2.4] }),
+    part(ico(0.2), HECHT_RUECKEN, { pos: [0, 0.4, -0.05], scale: [0.6, 0.5, 2.5] }),
+    part(ico(0.2), HECHT_BAUCH, { pos: [0, 0.22, 0.05], scale: [0.7, 0.5, 2.2] }),
+    part(new THREE.ConeGeometry(0.14, 0.4, 6), HECHT, { pos: [0, 0.3, 0.72], rot: [Math.PI / 2, 0, 0] }), // Maul oben
+    part(new THREE.ConeGeometry(0.1, 0.34, 5), toene(HECHT, 0.8), { pos: [0, 0.2, 0.7], rot: [Math.PI / 2 + 0.3, 0, 0] }), // Unterkiefer
+    part(new THREE.ConeGeometry(0.025, 0.07, 3), '#ffffff', { pos: [0.06, 0.22, 0.7], rot: [Math.PI, 0, 0] }), // Zähne
+    part(new THREE.ConeGeometry(0.025, 0.07, 3), '#ffffff', { pos: [-0.06, 0.22, 0.7], rot: [Math.PI, 0, 0] }),
+    part(new THREE.ConeGeometry(0.02, 0.06, 3), '#ffffff', { pos: [0.035, 0.23, 0.8], rot: [Math.PI, 0, 0] }),
+    part(new THREE.ConeGeometry(0.02, 0.06, 3), '#ffffff', { pos: [-0.035, 0.23, 0.8], rot: [Math.PI, 0, 0] }),
+    part(ico(0.07, 0), '#f2d23c', { pos: [0.13, 0.39, 0.42] }), // Augen gelb mit Pupille
+    part(ico(0.07, 0), '#f2d23c', { pos: [-0.13, 0.39, 0.42] }),
+    part(ico(0.035, 0), AUGE, { pos: [0.175, 0.4, 0.46] }),
+    part(ico(0.035, 0), AUGE, { pos: [-0.175, 0.4, 0.46] }),
+    part(new THREE.BoxGeometry(0.03, 0.03, 0.14), AUGE, { pos: [0.13, 0.47, 0.43], rot: [0, 0, -0.5] }), // böse Brauen
+    part(new THREE.BoxGeometry(0.03, 0.03, 0.14), AUGE, { pos: [-0.13, 0.47, 0.43], rot: [0, 0, 0.5] }),
+    part(new THREE.ConeGeometry(0.13, 0.26, 4), FLOSSE, { pos: [0, 0.56, -0.3], rot: [-0.6, 0, 0] }), // Rückenflosse
+    part(new THREE.ConeGeometry(0.15, 0.34, 4), FLOSSE, { pos: [0, 0.42, -0.74], rot: [2.21, 0, 0] }), // Schwanz oben
+    part(new THREE.ConeGeometry(0.15, 0.34, 4), FLOSSE, { pos: [0, 0.18, -0.74], rot: [0.93, 0, 0] }), // Schwanz unten
+    part(new THREE.ConeGeometry(0.07, 0.18, 4), FLOSSE, { pos: [0.19, 0.22, 0.2], rot: [0, 0, -1.9] }), // Seitenflossen
+    part(new THREE.ConeGeometry(0.07, 0.18, 4), FLOSSE, { pos: [-0.19, 0.22, 0.2], rot: [0, 0, 1.9] }),
+  ]), figurenMaterial);
+  pose.add(koerper);
+  wurzel.scale.setScalar(1.3);
+  const schluessel = new THREE.Mesh(merge([
+    part(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 5), GOLD, { pos: [0, 0, -0.11], rot: [Math.PI / 2, 0, 0] }),
+    part(new THREE.TorusGeometry(0.09, 0.03, 4, 8), GOLD, { pos: [0.1, 0, -0.24], rot: [0, Math.PI / 2, 0] }),
+    part(new THREE.TorusGeometry(0.09, 0.03, 4, 8), GOLD, { pos: [-0.1, 0, -0.24], rot: [0, Math.PI / 2, 0] }),
+  ]), figurenMaterial);
+  return { wurzel, pose, schluessel };
+}
+
 // onBesiegt(huhn, spieler): von oben besiegt. onTreffer(spieler, huhn): von der Seite erwischt (Herzen weg).
 export function createGegner({ scene, welt, level, onBesiegt, onTreffer }) {
   const liste = [];
+  const wz = wasserZone(level);
+  const wasserY = wz ? wz.y : -0.5;
   for (const g of (level && level.gegner) || []) {
-    if (g.art !== 'blechhuhn') { console.warn('Unbekannte Gegner-Art in level1.json:', g.art); continue; }
+    if (g.art !== 'blechhuhn' && g.art !== 'blechhecht') { console.warn('Unbekannte Gegner-Art in level1.json:', g.art); continue; }
+    const fisch = g.art === 'blechhecht';
     const ax = zahl(g.x, 0), az = zahl(g.z, 0);
     const bis = g.bis || {};
     const bx = zahl(bis.x, ax), bz = zahl(bis.z, az);
     const boden = groundHeightAt(welt.solids, ax, az);
-    const modell = baueBlechhuhn();
+    const modell = fisch ? baueBlechhecht() : baueBlechhuhn();
     const schatten = baueSchatten();
     schatten.scale.setScalar(0.8);
     scene.add(modell.wurzel, modell.schluessel, schatten);
@@ -66,7 +109,13 @@ export function createGegner({ scene, welt, level, onBesiegt, onTreffer }) {
       ax, az, bx, bz,
       weg: Math.hypot(bx - ax, bz - az),
       tempo: zahl(g.tempo, TEMPO),
-      basis: boden === -Infinity ? 0 : boden,
+      basis: fisch ? zahl(g.y, wasserY) - 0.2 : (boden === -Infinity ? 0 : boden),
+      fisch,
+      radius: fisch ? 0.38 : RADIUS,   // der Hecht ist lang: Berührung entlang seiner Länge
+      laenge: fisch ? 0.7 : 0,
+      groesse: fisch ? 0.75 : HOEHE,
+      schluesselY: fisch ? 0.82 : 0.55,
+      schluesselHinten: fisch ? 0.15 : 0.32,
       modell, schatten,
       x: ax, y: 0, z: az, t: 0, richtung: 1, blick: 0, phase: 0,
       platt: false, plattZeit: 0, sx: 0, sy: 0, sz: 0, svy: 0,
@@ -88,7 +137,7 @@ export function createGegner({ scene, welt, level, onBesiegt, onTreffer }) {
         h.modell.schluessel.visible = true;
         h.modell.pose.rotation.set(0, 0, 0);
         h.modell.pose.position.set(0, 0, 0);
-        h.schatten.visible = true;
+        h.schatten.visible = !h.fisch;
       }
     },
 
@@ -104,20 +153,25 @@ export function createGegner({ scene, welt, level, onBesiegt, onTreffer }) {
           h.x = h.ax + (h.bx - h.ax) * h.t;
           h.z = h.az + (h.bz - h.az) * h.t;
           h.blick = Math.atan2((h.bx - h.ax) * h.richtung, (h.bz - h.az) * h.richtung);
-          h.phase += dt * 9;
+          h.phase += dt * (h.fisch ? 6 : 9);
         }
         h.y = hoehe(h);
 
         for (const a of aktive) {
           const s = a.spieler, b = s.body;
-          const dx = b.x - h.x, dz = b.z - h.z;
+          if (s.taucht) continue; // abgetaucht: drunter durch
+          // Abstand zur Mittellinie des Gegners (beim Huhn ein Punkt, beim Hecht eine Strecke)
+          const ax = Math.sin(h.blick), az = Math.cos(h.blick);
+          let dx = b.x - h.x, dz = b.z - h.z;
+          const t = Math.max(-h.laenge, Math.min(h.laenge, dx * ax + dz * az));
+          dx -= ax * t; dz -= az * t;
           const d = Math.hypot(dx, dz);
-          if (d > RADIUS + b.r || b.y > h.y + HOEHE || b.y + b.h < h.y) continue;
-          if (b.vy < 0 && b.y > h.y + HOEHE * 0.45) {
+          if (d > h.radius + b.r || b.y > h.y + h.groesse || b.y + b.h < h.y) continue;
+          if (b.vy < 0 && b.y > h.y + h.groesse * 0.45) {
             // von oben: besiegt
             h.platt = true;
             h.plattZeit = 0;
-            h.sx = h.x; h.sy = h.y + 0.55; h.sz = h.z; h.svy = 6;
+            h.sx = h.x; h.sy = h.y + h.schluesselY; h.sz = h.z; h.svy = 6;
             gegner.besiegt++;
             b.vy = ABPRALL;
             b.grounded = false;
@@ -155,20 +209,33 @@ export function createGegner({ scene, welt, level, onBesiegt, onTreffer }) {
         const k = m.schluessel;
         if (!h.platt) {
           // watscheln und den Schlüssel drehen
-          m.pose.rotation.z = Math.sin(h.phase) * 0.12;
-          m.pose.position.y = Math.abs(Math.sin(h.phase)) * 0.05;
-          k.position.set(h.x, h.y + 0.55, h.z);
+          if (h.fisch) {
+            // schwimmen: Schwanz schlägt, leichtes Auf und Ab
+            m.pose.rotation.y = Math.sin(h.phase) * 0.15;
+            m.pose.rotation.z = 0;
+            m.pose.position.y = Math.sin(zeit * 2.3 + h.ax) * 0.04;
+          } else {
+            m.pose.rotation.z = Math.sin(h.phase) * 0.12;
+            m.pose.position.y = Math.abs(Math.sin(h.phase)) * 0.05;
+          }
+          k.position.set(h.x, h.y + h.schluesselY, h.z);
           k.rotation.set(0, w.rotation.y, 0);
           k.rotateZ(zeit * 6);
-          k.position.x -= Math.sin(w.rotation.y) * 0.32;
-          k.position.z -= Math.cos(w.rotation.y) * 0.32;
+          k.position.x -= Math.sin(w.rotation.y) * h.schluesselHinten;
+          k.position.z -= Math.cos(w.rotation.y) * h.schluesselHinten;
           h.schatten.position.set(h.x, h.y + 0.03, h.z);
         } else {
           // umkippen, Schlüssel fliegt im Bogen weg und verschwindet
           const t = Math.min(1, h.plattZeit / 0.25);
-          m.pose.rotation.z = 0;
-          m.pose.rotation.x = -t * Math.PI / 2;
-          m.pose.position.y = t * 0.3;
+          if (h.fisch) {
+            // dreht sich auf den Rücken und treibt
+            m.pose.rotation.set(0, 0, t * Math.PI);
+            m.pose.position.y = 0.55 * t + Math.sin(zeit * 2) * 0.03;
+          } else {
+            m.pose.rotation.z = 0;
+            m.pose.rotation.x = -t * Math.PI / 2;
+            m.pose.position.y = t * 0.3;
+          }
           if (k.visible) {
             h.svy -= 20 * dt;
             h.sy += h.svy * dt;
@@ -186,6 +253,7 @@ export function createGegner({ scene, welt, level, onBesiegt, onTreffer }) {
   };
 
   function hoehe(h) {
+    if (h.fisch) return h.basis;
     const g = groundHeightAt(welt.solids, h.x, h.z, h.basis + 0.3);
     return g === -Infinity ? h.basis : g;
   }

@@ -2,6 +2,7 @@
   "name": "Mühlenhof",
   "himmel": "#9ad0e8",
   "boden": { "breite": 60, "tiefe": 60, "farbe": "#8fbf6a", "karo": false },
+  "wasser": { "x": 0, "z": -48, "breite": 70, "tiefe": 36, "y": -0.5, "luft": 3 },
   "start": {
     "ente": { "x": -1.5, "z": 24 },
     "hase": { "x": 1.5, "z": 24 }
@@ -39,9 +40,11 @@
   "gegner": [
     { "art": "blechhuhn", "x": -3, "z": 16, "bis": {"x": 3, "z": 16} },
     { "art": "blechhuhn", "x": 12, "z": -4, "bis": {"x": 12, "z": 4} },
-    { "art": "blechhuhn", "x": -8.5, "z": -10.5, "bis": {"x": -8.5, "z": -17.5} }
+    { "art": "blechhuhn", "x": -8.5, "z": -10.5, "bis": {"x": -8.5, "z": -17.5} },
+    { "art": "blechhecht", "x": -5, "z": -36.5, "bis": {"x": 5, "z": -36.5}, "tempo": 1.6 },
+    { "art": "blechhecht", "x": 5, "z": -45, "bis": {"x": 13, "z": -45}, "tempo": 1.4 }
   ],
-  "leben": { "max": 50, "huhn": 10, "wasser": 5, "herz": 10 },
+  "leben": { "max": 50, "huhn": 10, "wasser": 5, "hecht": 10, "herz": 10 },
   "herzen": [
     { "x": 0, "z": 6 },
     { "x": 9, "z": 15.5 },
@@ -53,7 +56,7 @@
   "tafeln": [
     { "x": -3.2, "z": 22.5, "text": "Springen: Sprungtaste. Käfig öffnen: Aktionstaste. Herzen weg? Besiegte Hühner lassen welche fallen." },
     { "x": 3.6, "z": 19.5, "text": "Blechhühner: von oben drauf. Von vorne lieber nicht, das kostet Herzen." },
-    { "x": 2.2, "z": -26.5, "text": "Ente: Sprungtaste gedrückt halten, dann flattert sie. Wer ins Wasser fällt, verliert Herzen." },
+    { "x": 2.2, "z": -26.5, "text": "Ente: Sprungtaste halten, dann flattert sie. Im Teich schwimmt sie, Aktionstaste halten zum Tauchen. Der Hase geht unter! Vorsicht, Blechhecht." },
     { "x": 13.5, "z": -2.2, "text": "Hase: springt höher als alle anderen." },
     { "x": -6.5, "z": 7.4, "text": "Hier gibt es NICHTS zu sehen. Gar nichts. Weitergehen.", "falsch": true }
   ],

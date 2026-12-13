@@ -58,6 +58,14 @@ angefasst haben, damit dich nichts überrascht:
   Sorry, dass ich in figuren.js war, obwohl deine Agenten dort arbeiten: Es sind nur neue Zeilen in
   den beiden merge-Listen plus drei Konstanten oben (GLANZ, WANGE, punkt). Am Stick nicht gemessen.
 - Die 3D-Modelle aus Paketen hat Michelle verworfen (gefielen ihr nicht), assets/ bleibt leer.
+## Emmi schwimmt und taucht, neuer Gegner Blechhecht (Michelles Wunsch)
+- Neu: src/game/schwimmen.js. Läuft direkt nach spieler.step() und hält die Ente an der Wasseroberfläche,
+  Aktionstaste halten = tauchen (3 s Luft). spieler.js ist unverändert; der Hase fällt wie bisher durch.
+- src/main.js: Import, `const schwimmen = createSchwimmen(...)`, je ein Aufruf nach spieler.step() (Spiel und Start/Ende)
+  und nach spieler.render(). onTreffer nimmt bei Fischen `leben.regeln.hecht`.
+- src/game/gegner.js: neue Art `blechhecht` (baueBlechhecht), Berührung entlang der Fischlänge, wer taucht, wird übersprungen.
+- leben.js: Herzen schwimmen auf dem Wasser. level1.json: "wasser", zwei Blechhechte, Tafel-Text am Steg.
+- Kosten: Hecht ein Draw Call plus Schlüssel; Ring und Blasen nur, wenn die Ente schwimmt (2 Draw Calls). Am Stick nicht gemessen.
 ## Bitte prüfen
 - Dreiecke: etwa 15.000 vorher, etwa 30.000 jetzt (Draw Calls 24 bis 36). Auf dem Laptop
   ohne Fehler, am Fire TV Stick noch nicht gemessen.

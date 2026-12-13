@@ -1,5 +1,5 @@
 // Herzen (Lebenspunkte) wie bei Luigi's Mansion 3, nur mit 50 statt 100.
-// - Wer von einem Gegner erwischt wird oder ins Wasser fällt, verliert Herzen.
+// - Wer von einem Gegner erwischt wird oder ins Wasser fällt (wer nicht schwimmen kann), verliert Herzen.
 // - Besiegte Gegner lassen ein Herz fallen, dazu liegen Herzen in der Welt. Einsammeln gibt Herzen zurück.
 // - Bei 0 Herzen: kurz "Uff!", die Figur steht wieder am Start und hat alle Herzen. Befreite Freunde bleiben frei.
 // Werte und Orte stehen in content/level1.json unter "leben" und "herzen" (siehe docs/datenformat.md).
@@ -9,6 +9,7 @@ import { groundHeightAt } from '../engine/collision.js';
 import { glatt } from './bauten.js';
 import { figurenMaterial } from './figuren.js';
 import { zahl } from './welt.js';
+import { wasserZone, imWasser } from './schwimmen.js';
 
 const MAX_HERZEN_IN_WELT = 24;
 const SAMMEL_ABSTAND = 1.0;
@@ -28,6 +29,7 @@ export function createLeben({ scene, welt, level, anzeigeEl }) {
   const regeln = {
     max: Math.max(1, Math.round(zahl(r.max, 50))),
     huhn: zahl(r.huhn, 10),
+    hecht: zahl(r.hecht, 10),
     wasser: zahl(r.wasser, 5),
     herz: zahl(r.herz, 10),
   };
@@ -43,6 +45,7 @@ export function createLeben({ scene, welt, level, anzeigeEl }) {
     const boden = typeof h.y === 'number' ? h.y : groundHeightAt(welt.solids, x, z);
     return { x, z, y: (boden === -Infinity ? 0 : boden) + 0.7 };
   });
+  const wasser = wasserZone(level); // Herzen im Teich schwimmen oben
   let herzen = []; // { x, y, z, vy, liegt, fest }
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1);
   const hoch = new THREE.Vector3(0, 1, 0);
@@ -122,7 +125,8 @@ export function createLeben({ scene, welt, level, anzeigeEl }) {
           h.y += h.vy * dt;
           h.x += (h.vx || 0) * dt;
           h.z += (h.vz || 0) * dt;
-          const boden = groundHeightAt(welt.solids, h.x, h.z, h.y + 0.5);
+          let boden = groundHeightAt(welt.solids, h.x, h.z, h.y + 0.5);
+          if (boden === -Infinity && imWasser(wasser, h.x, h.z)) boden = wasser.y - 0.2;
           if (boden === -Infinity && h.y < -10) { herzen.splice(i, 1); continue; } // ins Wasser geplumpst
           const ziel = boden + 0.6;
           if (h.vy < 0 && h.y <= ziel) { h.y = ziel; h.liegt = true; }

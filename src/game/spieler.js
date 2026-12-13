@@ -10,13 +10,21 @@ const FALL_FAKTOR = 1.6;     // beim Fallen zieht es so viel stärker: Sprünge 
 const SCHEITEL_FAKTOR = 0.6; // am höchsten Punkt hängt die Figur kurz in der Luft, solange die Taste gehalten wird ...
 const SCHEITEL_TEMPO = 1.5;  // ... und sie langsamer als so steigt oder fällt (m/s)
 const KURZ_FAKTOR = 3;       // Taste früh losgelassen: so viel stärker bremst der Aufstieg (kleiner Hüpfer)
-const BESCHL_BODEN = 50;     // wie schnell die Figur am Boden auf Tempo kommt
-const BESCHL_LUFT = 25;
+const ANLAUF = 0.27;         // Sekunden vom Stand bis zum vollen Tempo (am Boden)
+const BREMSEN = 0.2;         // Sekunden vom vollen Tempo bis zum Stand
+const ANLAUF_LUFT = 0.25;    // Sekunden bis zum vollen Tempo in der Luft
+const DREH_LAUF = 9;         // Drehtempo bei vollem Lauf (rad/s): enge Kurven werden ein Bogen
+const DREH_STAND = 40;       // Drehtempo kurz nach dem Loslaufen
+const DREH_LUFT = 12;        // Drehtempo in der Luft
+const DREH_ANZEIGE = 28;     // so schnell dreht sich das Aussehen nach einer Sofort-Drehung nach
+const SOFORT_BIS = 0.15;     // langsamer als dieser Anteil des vollen Tempos: sofort in Stickrichtung drehen
+const WENDE_WINKEL = 2.356;  // Stick mehr als 135 Grad gegen die Blickrichtung ...
+const WENDE_AB = 0.6;        // ... bei mehr als 60 % Tempo: Kehrtwende mit kurzem Rutschen
+const WENDE_DAUER = 0.15;    // so lange rutscht und bremst die Figur, bevor sie umdreht (Sekunden)
 const MAX_FALL = 20;
 const COYOTE = 0.12;         // so lange nach der Kante darf man noch abspringen (Sekunden)
 const SPRUNGPUFFER = 0.15;   // so früh vor der Landung darf man schon drücken
 const FLATTER_FALL = 1.5;    // Fallgeschwindigkeit beim Flattern (m/s)
-const DREHTEMPO = 14;        // Radiant pro Sekunde
 
 // Senkrechte Geschwindigkeit nach einem Schritt.
 // haelt: die Sprungtaste ist seit dem Absprung unten. kurz: sie wurde im Aufstieg losgelassen.
@@ -96,6 +104,8 @@ export class Spieler {
     p.x = x; p.y = y; p.z = z; p.bodenY = y; p.vx = 0; p.vz = 0;
     this.coyote = 0; this.puffer = 0; this.warSprungtaste = false; this.warAktion = false;
     this.imSprung = false; this.haelt = false;
+    this.lauf = 0; this.rutschX = 0; this.rutschZ = 0; this.liefAmBoden = false;
+    this.wende = 0; this.wendeBremse = 0; this.blickVersatz = 0;
     this.flatterAn = false; this.flattert = false; this.flatterRest = this.flatterMax;
     this.bodenZeit = 0; this.zaehler = 0; this.stauchung = 0; this.phase = 0; this.blinken = 0;
     this.aktionGedrueckt = false;
@@ -109,21 +119,70 @@ export class Spieler {
 
     // --- Laufen, relativ zur Kamera ---
     let mx = inp.moveX, my = inp.moveY;
-    const staerke = Math.hypot(mx, my);
-    if (staerke > 1) { mx /= staerke; my /= staerke; }
+    let staerke = Math.hypot(mx, my);
+    if (staerke > 1) { mx /= staerke; my /= staerke; staerke = 1; }
     const s = Math.sin(kameraYaw), c = Math.cos(kameraYaw);
     const wx = mx * c - my * s, wz = -mx * s - my * c;
-    const zielX = wx * this.tempo, zielZ = wz * this.tempo;
-    const a = (b.grounded ? BESCHL_BODEN : BESCHL_LUFT) * dt;
-    const dx = zielX - b.vx, dz = zielZ - b.vz, d = Math.hypot(dx, dz);
-    if (d <= a) { b.vx = zielX; b.vz = zielZ; } else { b.vx += (dx / d) * a; b.vz += (dz / d) * a; }
+    const lenkt = staerke > 0.15;
+    // So weit müsste sich die Figur drehen, um in Stickrichtung zu schauen (kürzester Weg)
+    let diff = lenkt ? Math.atan2(wx, wz) - this.blick : 0;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
 
-    if (staerke > 0.15) {
-      let diff = Math.atan2(wx, wz) - this.blick;
-      diff = Math.atan2(Math.sin(diff), Math.cos(diff)); // kürzester Weg
-      const maxDreh = DREHTEMPO * dt;
+    if (b.grounded) {
+      // Am Boden läuft die Figur immer dorthin, wohin sie schaut: Sie dreht sich zur Stickrichtung,
+      // "lauf" ist ihr Tempo in Blickrichtung. Enge Kurven bei vollem Tempo werden so zu einem Bogen.
+      if (!this.liefAmBoden) {
+        // Gerade gelandet: Tempo in Blickrichtung mitnehmen, der Rest (seitlich, Schubs) rutscht aus
+        const bx = Math.sin(this.blick), bz = Math.cos(this.blick);
+        this.lauf = Math.max(0, b.vx * bx + b.vz * bz);
+        this.rutschX = b.vx - bx * this.lauf; this.rutschZ = b.vz - bz * this.lauf;
+      }
+      const ist = Math.hypot(b.vx, b.vz) / this.tempo; // echtes Tempo nach dem letzten Schritt (an der Wand: 0)
+      const bremse = (this.tempo / BREMSEN) * dt;
+      if (this.wende > 0) {
+        // Kehrtwende: kurz in die alte Richtung rutschen und bremsen, dann umdrehen
+        this.wende -= dt;
+        this.lauf = Math.max(0, this.lauf - this.wendeBremse * dt);
+        if (this.wende <= 0) { this.lauf = 0; if (lenkt) this.dreheSofort(diff); }
+      } else if (lenkt) {
+        if (Math.abs(diff) > WENDE_WINKEL && ist > WENDE_AB) {
+          this.wende = WENDE_DAUER;
+          this.wendeBremse = this.lauf / WENDE_DAUER;
+          this.ereignisse.push('wende');
+        } else {
+          if (ist < SOFORT_BIS) {
+            this.dreheSofort(diff); // aus dem Stand: sofort in die neue Richtung
+          } else {
+            const frei = 1 - Math.min(1, ist);
+            const maxDreh = (DREH_LAUF + (DREH_STAND - DREH_LAUF) * frei * frei) * dt;
+            this.blick += diff > maxDreh ? maxDreh : diff < -maxDreh ? -maxDreh : diff;
+          }
+          const ziel = staerke * this.tempo;
+          if (this.lauf < ziel) this.lauf = Math.min(ziel, this.lauf + (this.tempo / ANLAUF) * dt);
+          else this.lauf = Math.max(ziel, this.lauf - bremse);
+        }
+      } else {
+        this.lauf = Math.max(0, this.lauf - bremse);
+      }
+      const rutsch = Math.hypot(this.rutschX, this.rutschZ);
+      if (rutsch <= bremse) { this.rutschX = 0; this.rutschZ = 0; }
+      else { this.rutschX *= 1 - bremse / rutsch; this.rutschZ *= 1 - bremse / rutsch; }
+      b.vx = Math.sin(this.blick) * this.lauf + this.rutschX;
+      b.vz = Math.cos(this.blick) * this.lauf + this.rutschZ;
+    } else {
+      // In der Luft: Geschwindigkeit weich zur Stickrichtung ziehen, die Figur dreht sich hinterher
+      this.wende = 0;
+      const zielX = wx * this.tempo, zielZ = wz * this.tempo;
+      const a = (this.tempo / ANLAUF_LUFT) * dt;
+      const dx = zielX - b.vx, dz = zielZ - b.vz, d = Math.hypot(dx, dz);
+      if (d <= a) { b.vx = zielX; b.vz = zielZ; } else { b.vx += (dx / d) * a; b.vz += (dz / d) * a; }
+      const maxDreh = DREH_LUFT * dt;
       this.blick += diff > maxDreh ? maxDreh : diff < -maxDreh ? -maxDreh : diff;
     }
+    this.liefAmBoden = b.grounded;
+    // Nach einer Sofort-Drehung zieht das Aussehen kurz nach (rund 0,1 s für eine halbe Drehung)
+    const nach = DREH_ANZEIGE * dt;
+    this.blickVersatz = this.blickVersatz > nach ? this.blickVersatz - nach : this.blickVersatz < -nach ? this.blickVersatz + nach : 0;
 
     // --- Springen mit Coyote-Time und Sprungpuffer ---
     const gedrueckt = inp.jump && !this.warSprungtaste;
@@ -193,6 +252,13 @@ export class Spieler {
     this.warAktion = inp.action;
   }
 
+  // Sofort um "winkel" drehen. Das Aussehen dreht sich weich hinterher (blickVersatz).
+  dreheSofort(winkel) {
+    this.blick += winkel;
+    const v = this.blickVersatz - winkel;
+    this.blickVersatz = Math.atan2(Math.sin(v), Math.cos(v));
+  }
+
   stehtSicher() {
     const b = this.body, rand = 0.7;
     const ok = (ox, oz) => groundHeightAt(this.solids, b.x + ox, b.z + oz, b.y + 0.3) >= b.y - 0.3;
@@ -206,7 +272,7 @@ export class Spieler {
     const y = this.py + (b.y - this.py) * alpha;
     const z = this.pz + (b.z - this.pz) * alpha;
     m.wurzel.position.set(x, y, z);
-    m.wurzel.rotation.y = this.blick;
+    m.wurzel.rotation.y = this.blick + this.blickVersatz;
     const p = this.punkt;
     p.x = x; p.y = y; p.z = z; p.vx = b.vx; p.vz = b.vz;
     if (b.grounded) p.bodenY = y;
@@ -224,7 +290,9 @@ export class Spieler {
     const wippen = b.grounded ? Math.abs(Math.sin(this.phase)) * (hase ? 0.14 : 0.06) * anteil : 0;
     m.pose.position.y = wippen;
     m.pose.rotation.z = hase ? 0 : Math.sin(this.phase) * 0.13 * anteil; // Ente watschelt
-    const neigung = b.grounded ? anteil * (hase ? 0.18 : 0.08) : Math.max(-0.3, Math.min(0.3, -b.vy * 0.02));
+    // Beim Laufen leicht nach vorn geneigt, bei der Kehrtwende stemmt sich die Figur nach hinten
+    const neigung = this.wende > 0 ? -0.3
+      : b.grounded ? anteil * (hase ? 0.18 : 0.08) : Math.max(-0.3, Math.min(0.3, -b.vy * 0.02));
     m.pose.rotation.x += (neigung - m.pose.rotation.x) * Math.min(1, dt * 12);
 
     if (m.fluegel) {

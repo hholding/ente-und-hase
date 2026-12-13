@@ -15,7 +15,7 @@ import { createLeben } from './game/leben.js';
 import { createTafeln } from './game/tafeln.js';
 import { createBoss } from './game/boss.js';
 import { KAEFIG_HOEHE } from './game/figuren.js';
-import { tauscheModell } from './game/modelle.js';
+import { tauscheModell, bewegeModelle } from './game/modelle.js';
 import { leseStory } from './game/story.js';
 import { createStart } from './game/start.js';
 import { createAnzeige, createDebug, createSplitAnzeige, zeigeMeldung } from './game/anzeige.js';
@@ -285,6 +285,7 @@ async function start() {
         if (spaeter[i].in <= 0) spaeter.splice(i, 1)[0].tu();
       }
       for (const s of alle) if (s.dabei) s.render(alpha, dt, zeit);
+      bewegeModelle(dt, alle); // Animationen der .glb-Modelle (nur mit ?modelle=1)
       const dreh = zustand === 'ende' ? 0.1 : 0; // in der Schluss-Szene kreist die Kamera langsam
       if (zustand === 'start') {
         kamera.update(dt, rundblick, 0.06);

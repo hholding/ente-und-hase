@@ -118,6 +118,8 @@ Es gibt zwei Formen: Kasten (Standard) und rund.
 | `radius` | nur rund: halber Durchmesser | `2.5` |
 | `dicke` | freiwillig: Wie dick die Platte ist. Mit `0.5` schwebt sie als dünne Platte in der Luft. Weglassen = der Block reicht bis zum Boden. | `0.5` |
 | `farbe` | freiwillig: Farbe, sonst hellgrau | `"#c9b48a"` |
+| `stil` | freiwillig, nur Kasten: `"heu"` (Heuballen) oder `"holz"` (Holzkiste mit Brettern) | `"heu"` |
+| `versteckt` | freiwillig: `true` = nur zum Draufstehen, wird nicht gezeichnet (für "bauten") | `true` |
 
 Faustregeln für faire Sprünge:
 
@@ -138,6 +140,30 @@ Eine Liste mit den Käfigen. In jedem sitzt ein Freund.
 
 Die Anzeige "Freunde 0 / 5" zählt die Käfige in dieser Liste. Mehr oder weniger als fünf
 gehen auch.
+
+### bauten (freiwillig)
+
+Fertige Gebäude und Schmuck mit mehr Details (Code: src/game/bauten.js). Sie sehen nur gut aus,
+stehen kann man auf ihnen nur, wenn an derselben Stelle eine Plattform liegt. Darum bekommt diese
+Plattform `"versteckt": true`: Sie zählt für Kollision und Sprünge, wird aber nicht gezeichnet.
+
+```json
+"bauten": [
+  { "art": "scheune", "x": 18, "z": 0, "breite": 7, "tiefe": 6, "hoehe": 2.3 },
+  { "art": "zaun", "x": 6, "z": 10.8, "bis": { "x": 12.2, "z": 10.8 } }
+]
+```
+
+| `art` | Was es ist | Felder |
+|---|---|---|
+| `"scheune"` | rote Scheune mit Tor, Dachterrasse und Giebelhäuschen (das Häuschen ist fest) | `x`, `z`, `breite`, `tiefe`, `hoehe` (= Höhe der Terrasse) |
+| `"muehle"` | Windmühle mit drehenden Flügeln, oben begehbar | `x`, `z`, `radius`, `hoehe` |
+| `"bruecke"` | Holzbrücke mit Geländer | `x`, `z`, `breite`, `tiefe`, `hoehe` |
+| `"steg"` | Holzsteg mit Pfählen ins Wasser | `x`, `z`, `breite`, `tiefe`, `hoehe` |
+| `"insel"` | Sandinsel mit Wiese und Schilf | `x`, `z`, `radius`, `hoehe` |
+| `"zaun"` | weißer Zaun von einem Punkt zum anderen (nur Deko, man läuft hindurch) | `x`, `z`, `bis` mit `x` und `z` |
+
+Die Zahlen sollten zu denen der versteckten Plattform passen, sonst steht man in der Luft.
 
 ### gegner (freiwillig)
 

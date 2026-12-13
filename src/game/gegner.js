@@ -3,7 +3,8 @@
 // Von der Seite berührt: Die Figur wird zurückgeschubst und blinkt kurz, sonst passiert nichts.
 // Positionen und Laufwege kommen aus content/level1.json ("gegner"), siehe docs/datenformat.md.
 import * as THREE from 'three';
-import { part, merge, toene } from '../engine/geo.js';
+import { merge, toene } from '../engine/geo.js';
+import { teil as part, kugel } from './bauten.js';
 import { groundHeightAt } from '../engine/collision.js';
 import { baueSchatten, figurenMaterial } from './figuren.js';
 import { zahl } from './welt.js';
@@ -16,7 +17,7 @@ const SCHUBS = 7;           // so stark wird die Figur von der Seite weggeschubs
 const SCHUTZ = 1.0;         // Sekunden, in denen die Figur nach einem Schubs nicht nochmal geschubst wird
 
 const BLECH = '#c9cdd2', KAMM = '#d64541', SCHNABEL = '#f2a541', AUGE = '#2b2b2b', GOLD = '#e2b33c';
-const ico = (r, detail = 1) => new THREE.IcosahedronGeometry(r, detail);
+const ico = kugel;
 
 // Vorne ist +z, Ursprung bei den Füßen.
 function baueBlechhuhn() {

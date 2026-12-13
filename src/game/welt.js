@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { part, merge, toene } from '../engine/geo.js';
 import { addBox, addCylinder, groundHeightAt } from '../engine/collision.js';
+import { baueBauten, stilPlattform, weicherBaum, weicherBusch } from './bauten.js';
 
 export const zahl = (v, standard) => (typeof v === 'number' && isFinite(v) ? v : standard);
 
@@ -12,19 +13,11 @@ const KACHEL = 4; // Kantenlänge des Karomusters auf dem Boden (Meter)
 // Formen der Deko. kollision: Radius und Höhe eines runden Hindernisses (bei groesse 1).
 const DEKO = {
   baum: {
-    bau: () => merge([
-      part(new THREE.CylinderGeometry(0.22, 0.32, 1.7, 6), '#8a5a3b', { pos: [0, 0.85, 0] }),
-      part(new THREE.IcosahedronGeometry(1.3, 0), '#5f9e4c', { pos: [0, 2.6, 0] }),
-      part(new THREE.IcosahedronGeometry(0.9, 0), '#78b35a', { pos: [0.35, 3.5, 0.2] }),
-    ]),
+    bau: weicherBaum, // runde Krone, siehe bauten.js
     kollision: { radius: 0.35, hoehe: 4.2 },
   },
   busch: {
-    bau: () => merge([
-      part(new THREE.IcosahedronGeometry(0.6, 0), '#5f9e4c', { pos: [0, 0.42, 0] }),
-      part(new THREE.IcosahedronGeometry(0.45, 0), '#78b35a', { pos: [0.5, 0.32, 0.1] }),
-      part(new THREE.IcosahedronGeometry(0.4, 0), '#6aa852', { pos: [-0.4, 0.28, 0.25] }),
-    ]),
+    bau: weicherBusch,
   },
   stein: {
     bau: () => merge([
@@ -102,11 +95,13 @@ export function baueWelt(level, scene) {
     const farbe = p.farbe || '#a8adb5';
     if (p.form === 'rund') {
       const r = zahl(p.radius, 2);
-      teile.push(part(new THREE.CylinderGeometry(r, r, dicke, 14), farbe, { pos: [x, top - dicke / 2, z] }));
+      if (!p.versteckt) teile.push(part(new THREE.CylinderGeometry(r, r, dicke, 14), farbe, { pos: [x, top - dicke / 2, z] }));
       addCylinder(solids, x, z, r, top, top - dicke);
     } else {
       const b = zahl(p.breite, 4), t = zahl(p.tiefe, 4);
-      teile.push(part(new THREE.BoxGeometry(b, dicke, t), farbe, { pos: [x, top - dicke / 2, z] }));
+      // "versteckt": nur Kollision, das Aussehen kommt aus "bauten". "stil": heu oder holz (bauten.js)
+      const stilTeile = p.stil ? stilPlattform(p.stil, x, z, b, t, top, dicke) : null;
+      if (!p.versteckt) teile.push(...(stilTeile || [part(new THREE.BoxGeometry(b, dicke, t), farbe, { pos: [x, top - dicke / 2, z] })]));
       addBox(solids, x, z, b, t, top, top - dicke);
     }
   }
@@ -129,6 +124,9 @@ export function baueWelt(level, scene) {
       : new THREE.PlaneGeometry(zahl(f.breite, 2), zahl(f.tiefe, 2));
     teile.push(part(geo, f.farbe || '#c9b48a', { pos: [x, y, z], rot: [-Math.PI / 2, 0, 0] }));
   }
+
+  // --- Bauten: Scheune, Mühle, Brücke, Steg, Insel, Zäune (bauten.js) ---
+  const bautenBild = baueBauten(level, teile, solids, scene);
 
   const welt = new THREE.Mesh(merge(teile), material);
   welt.name = 'welt';
@@ -233,6 +231,7 @@ export function baueWelt(level, scene) {
     // Einmal pro Bild: Gras wippen lassen, Himmel bei der Kamera halten
     bild(zeit, kameraPosition) {
       grasZeit.value = zeit;
+      bautenBild(zeit);
       himmelKugel.position.copy(kameraPosition);
     },
   };

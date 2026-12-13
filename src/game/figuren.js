@@ -1,11 +1,12 @@
 // Ente und Hase aus einfachen Formen. Jede Figur: ein zusammengefasster Körper (ein Draw Call)
 // plus zwei bewegliche Teile (Flügel oder Ohren). Vorne ist +z, der Ursprung liegt bei den Füßen.
 import * as THREE from 'three';
-import { part, merge, toene } from '../engine/geo.js';
+import { merge, toene } from '../engine/geo.js';
+import { teil as part, kugel } from './bauten.js'; // runde Formen weich schattiert
 
 const material = new THREE.MeshToonMaterial({ vertexColors: true });
 const AUGE = '#2b2b2b';
-const ico = (r, detail = 1) => new THREE.IcosahedronGeometry(r, detail);
+const ico = kugel;
 
 function rahmen() {
   const wurzel = new THREE.Group(); // Position und Blickrichtung

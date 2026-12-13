@@ -1,21 +1,33 @@
 {
   "name": "Mühlenhof",
   "himmel": "#9ad0e8",
-  "boden": { "breite": 60, "tiefe": 60, "farbe": "#8fbf6a", "karo": true },
+  "boden": { "breite": 60, "tiefe": 60, "farbe": "#8fbf6a", "karo": false },
   "start": {
     "ente": { "x": -1.5, "z": 24 },
     "hase": { "x": 1.5, "z": 24 }
   },
   "plattformen": [
-    { "x": 18, "z": 0, "breite": 7, "tiefe": 6, "hoehe": 2.3, "farbe": "#b5473a" },
-    { "x": -11.5, "z": -14, "breite": 2.5, "tiefe": 2.5, "hoehe": 1, "farbe": "#c9a66b" },
-    { "x": -14.5, "z": -14, "breite": 2.5, "tiefe": 2.5, "hoehe": 2, "farbe": "#c9a66b" },
-    { "form": "rund", "x": -18.5, "z": -14, "radius": 2.2, "hoehe": 3, "farbe": "#e9dcc3" },
-    { "x": -10, "z": 8, "breite": 2.4, "tiefe": 2.4, "hoehe": 0.9, "farbe": "#a0703f" },
-    { "x": -10, "z": 4, "breite": 2.4, "tiefe": 5, "hoehe": 1.9, "dicke": 0.3, "farbe": "#a0703f" },
-    { "x": -10, "z": 0, "breite": 2.4, "tiefe": 2.4, "hoehe": 0.9, "farbe": "#a0703f" },
-    { "x": 0, "z": -31, "breite": 2.2, "tiefe": 5, "hoehe": 0.3, "dicke": 0.3, "farbe": "#a0703f" },
-    { "form": "rund", "x": 0, "z": -42.5, "radius": 2.6, "hoehe": 0.3, "dicke": 1.3, "farbe": "#d9c98a" }
+    { "x": 18, "z": 0, "breite": 7, "tiefe": 6, "hoehe": 2.3, "farbe": "#b5473a", "versteckt": true },
+    { "x": -11.5, "z": -14, "breite": 2.5, "tiefe": 2.5, "hoehe": 1, "farbe": "#c9a66b", "stil": "heu" },
+    { "x": -14.5, "z": -14, "breite": 2.5, "tiefe": 2.5, "hoehe": 2, "farbe": "#c9a66b", "stil": "heu" },
+    { "form": "rund", "x": -18.5, "z": -14, "radius": 2.2, "hoehe": 3, "farbe": "#e9dcc3", "versteckt": true },
+    { "x": -10, "z": 8, "breite": 2.4, "tiefe": 2.4, "hoehe": 0.9, "farbe": "#a0703f", "stil": "holz" },
+    { "x": -10, "z": 4, "breite": 2.4, "tiefe": 5, "hoehe": 1.9, "dicke": 0.3, "farbe": "#a0703f", "versteckt": true },
+    { "x": -10, "z": 0, "breite": 2.4, "tiefe": 2.4, "hoehe": 0.9, "farbe": "#a0703f", "stil": "holz" },
+    { "x": 0, "z": -31, "breite": 2.2, "tiefe": 5, "hoehe": 0.3, "dicke": 0.3, "farbe": "#a0703f", "versteckt": true },
+    { "form": "rund", "x": 0, "z": -42.5, "radius": 2.6, "hoehe": 0.3, "dicke": 1.3, "farbe": "#d9c98a", "versteckt": true }
+  ],
+  "bauten": [
+    { "art": "scheune", "x": 18, "z": 0, "breite": 7, "tiefe": 6, "hoehe": 2.3 },
+    { "art": "muehle", "x": -18.5, "z": -14, "radius": 2.2, "hoehe": 3 },
+    { "art": "bruecke", "x": -10, "z": 4, "breite": 2.4, "tiefe": 5, "hoehe": 1.9 },
+    { "art": "steg", "x": 0, "z": -31, "breite": 2.2, "tiefe": 5, "hoehe": 0.3 },
+    { "art": "insel", "x": 0, "z": -42.5, "radius": 2.6, "hoehe": 0.3 },
+    { "art": "zaun", "x": 6, "z": 10.8, "bis": {"x": 12.2, "z": 10.8} },
+    { "art": "zaun", "x": 12.2, "z": 10.8, "bis": {"x": 12.2, "z": 20.2} },
+    { "art": "zaun", "x": 12.2, "z": 20.2, "bis": {"x": 6, "z": 20.2} },
+    { "art": "zaun", "x": -7, "z": 27, "bis": {"x": -7, "z": 19} },
+    { "art": "zaun", "x": 22, "z": 6, "bis": {"x": 22, "z": 14} }
   ],
   "kaefige": [
     { "x": 2.5, "z": 11, "freund": "freund1" },

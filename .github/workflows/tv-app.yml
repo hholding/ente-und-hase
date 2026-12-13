@@ -1,0 +1,31 @@
+name: TV-App bauen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tv-app/**'
+      - '.github/workflows/tv-app.yml'
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: APK bauen
+        working-directory: tv-app
+        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: APK umbenennen
+        run: cp tv-app/build/outputs/apk/debug/*.apk ente-und-hase-tv.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ente-und-hase-tv
+          path: ente-und-hase-tv.apk

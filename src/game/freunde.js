@@ -2,6 +2,7 @@
 // Steht eine Figur am Käfig und drückt Aktion, geht er auf und der Freund hüpft heraus.
 import * as THREE from 'three';
 import { addCylinder } from '../engine/collision.js';
+import { tauscheModell } from './modelle.js';
 import { baueFreund, baueKaefigGeometrie, baueSchatten, figurenMaterial, KAEFIG_RADIUS, KAEFIG_HOEHE } from './figuren.js';
 
 const REICHWEITE = KAEFIG_RADIUS + 1.3; // so nah muss die Figur an der Käfigmitte stehen
@@ -15,6 +16,7 @@ export function createFreunde({ scene, welt, figuren, onBefreit }) {
   const liste = welt.kaefige.map((k) => {
     const cfg = daten[k.freund] || {};
     const modell = baueFreund(cfg);
+    tauscheModell(modell, cfg, 1.1); // eigenes .glb aus figuren.json, falls eingetragen
     const schatten = baueSchatten();
     schatten.scale.setScalar(modell.groesse);
     scene.add(modell.wurzel, schatten);

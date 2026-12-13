@@ -6,11 +6,13 @@ import { createInput } from './engine/input.js';
 import { createFollowCamera, createSplitCamera } from './engine/camera.js';
 import { groundHeightAt } from './engine/collision.js';
 import { createHost } from './engine/net.js';
+import { createAudio } from './engine/audio.js';
 import { baueWelt } from './game/welt.js';
 import { Spieler } from './game/spieler.js';
 import { createFreunde } from './game/freunde.js';
 import { createGegner } from './game/gegner.js';
 import { KAEFIG_HOEHE } from './game/figuren.js';
+import { tauscheModell } from './game/modelle.js';
 import { leseStory } from './game/story.js';
 import { createStart } from './game/start.js';
 import { createAnzeige, createDebug, createSplitAnzeige, zeigeMeldung } from './game/anzeige.js';
@@ -66,11 +68,15 @@ async function start() {
   const teilung = createSplitCamera(kamera, camera);
   const teilAnzeige = createSplitAnzeige(document.getElementById('teilung'));
   const anzeige = createAnzeige(camera, THREE.Vector3);
+  const audio = createAudio(level.klang);
 
   const ente = new Spieler('ente', figurenDaten.ente, welt);
   const hase = new Spieler('hase', figurenDaten.hase, welt);
   const alle = [ente, hase];
   for (const s of alle) scene.add(s.modell.wurzel, s.schatten);
+  // Liegt in figuren.json ein "modell" (assets/ente.glb), ersetzt es die einfachen Formen
+  tauscheModell(ente.modell, figurenDaten.ente, 1.0);
+  tauscheModell(hase.modell, figurenDaten.hase, 1.5);
   const freunde = createFreunde({ scene, welt, figuren: figurenDaten, onBefreit });
   const gegner = createGegner({ scene, welt, level });
 
@@ -139,6 +145,7 @@ async function start() {
       setTimeout(() => hilfe.classList.add('weg'), 10000);
     }
     zustand = 'spiel';
+    audio.musikAn();
     if (window.__spiel) window.__spiel.aktive = aktive;
   }
 
@@ -165,6 +172,8 @@ async function start() {
   // Ein Käfig ist aufgegangen: Zähler, Sprechblase des Freundes, danach ein Satz der Figur.
   function onBefreit(kaefig, spieler) {
     anzeige.setzeZaehler(freunde.befreit, freunde.gesamt);
+    audio.spiele('kaefig');
+    spaeter.push({ in: 0.4, tu: () => audio.spiele('jubel') });
     anzeige.sage(kaefig.modell.wurzel.position, kaefig.modell.kopfHoehe + 0.5, kaefig.name, satzVon(kaefig.kennwort), 3);
     const saetze = dialoge[spieler.art];
     if (Array.isArray(saetze) && saetze.length) {
@@ -179,6 +188,7 @@ async function start() {
     warSprung = true;
     hilfe.hidden = true;
     ende.hidden = false;
+    audio.spiele('jubel');
   }
 
   function nochmal() {
@@ -186,7 +196,7 @@ async function start() {
   }
 
   const debug = DEBUG ? createDebug(document.getElementById('debug'), renderer) : null;
-  if (DEBUG) window.__spiel = { groundHeightAt, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
+  if (DEBUG) window.__spiel = { groundHeightAt, audio, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, renderer, scene, debug, starteSpiel, zeigeStart, zustand: () => zustand };
 
   let zeit = 0;
   let bild = 0;
@@ -211,7 +221,9 @@ async function start() {
         for (let i = 0; i < aktive.length; i++) {
           const a = aktive[i];
           a.spieler.step(dt, a.eingabe, eigene ? teilung.yawFuer(i) : kamera.yaw);
-          a.spieler.ereignisse.length = 0;
+          const e = a.spieler.ereignisse;
+          for (let k = 0; k < e.length; k++) audio.spiele(e[k]); // 'sprung', 'landen', 'flattern', 'zurueck'
+          e.length = 0;
         }
         freunde.step(dt, aktive);
         gegner.step(dt, aktive);

@@ -187,6 +187,38 @@ Bäume und Steine sind Hindernisse (um Bäume läuft man herum, auf Steine kann 
 Durch Büsche und Blumen läuft man hindurch. Bitte nicht mehr als etwa 200 Deko-Teile,
 damit es auf dem Fire TV Stick flüssig bleibt.
 
+### klang (freiwillig)
+
+Musik und Sounds. Die Dateien liegen in `assets/` (als .ogg oder .mp3), hier steht nur, welche
+Datei wofür ist. Was fehlt, bleibt still. Ohne `klang` ist das ganze Spiel stumm.
+
+```json
+"klang": {
+  "musik": "assets/musik.ogg",
+  "sprung": "assets/sprung.ogg",
+  "landen": "assets/landen.ogg",
+  "kaefig": "assets/kaefig.ogg",
+  "jubel": "assets/jubel.ogg"
+}
+```
+
+| Feld | Wann man es hört | Beispiel |
+|---|---|---|
+| `musik` | Läuft leise in Schleife, sobald das Spiel startet | `"assets/musik.ogg"` |
+| `sprung` | Eine Figur springt ab | `"assets/sprung.ogg"` |
+| `landen` | Eine Figur landet nach einem Sprung | `"assets/landen.ogg"` |
+| `kaefig` | Ein Käfig geht auf | `"assets/kaefig.ogg"` |
+| `jubel` | Ein Freund hüpft heraus, und noch einmal in der Schluss-Szene | `"assets/jubel.ogg"` |
+| `flattern` | freiwillig: die Ente beginnt zu flattern | `"assets/flattern.ogg"` |
+| `zurueck` | freiwillig: eine Figur ist heruntergefallen und taucht wieder auf | `"assets/plopp.ogg"` |
+| `stampfen` | freiwillig: eine Figur springt auf ein Blechhuhn | `"assets/stampfen.ogg"` |
+| `autsch` | freiwillig: ein Blechhuhn schubst eine Figur | `"assets/autsch.ogg"` |
+| `lautstaerke` | freiwillig: Zahl statt Datei. 1 = normal, 0.5 = halb so laut | `0.8` |
+
+Gut zu wissen: Browser spielen Ton erst, nachdem jemand am Gerät selbst etwas gedrückt oder
+angeklickt hat. Am Fernseher im Silk-Browser also einmal "Los geht's" mit der Fernbedienung
+anklicken, sonst bleibt es still. In der TV-App geht der Ton sofort.
+
 ---
 
 ## content/figuren.json
@@ -232,6 +264,27 @@ damit es auf dem Fire TV Stick flüssig bleibt.
 
 Achtung: Wer `tempo`, `sprunghoehe` oder die Besonderheit ändert, verändert auch, welche
 Plattformen erreichbar sind. Danach die Welt einmal durchlaufen.
+
+### Eigenes 3D-Modell statt einfacher Formen (freiwillig)
+
+Liegt in `assets/` ein Modell als .glb, kann es die einfache Figur ersetzen. Das geht bei
+`ente`, `hase` und bei jedem Freund mit denselben drei Feldern:
+
+```json
+"ente": { "name": "Emmi", "modell": "assets/ente.glb", "modellDrehung": 180, ... }
+```
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `modell` | Pfad zur .glb-Datei. Weglassen = einfache Formen. | `"assets/ente.glb"` |
+| `modellHoehe` | freiwillig: Wie groß das Modell im Spiel ist, in Metern. Weglassen = Ente 1 m, Hase 1,5 m, Freunde 1,1 m (mal `groesse`). | `1.2` |
+| `modellDrehung` | freiwillig: Schaut das Modell in die falsche Richtung, hier in Grad drehen (meist 180 oder 90). | `180` |
+
+Das Modell wird automatisch auf die Füße gestellt und auf die Höhe skaliert. Es bewegt sich als
+Ganzes (hüpfen, wippen, neigen), eigene Animationen aus der Datei werden nicht abgespielt.
+Bitte ohne Draco-Kompression exportieren, unter 500 KB, Texturen höchstens 512 Pixel.
+Lässt sich die Datei nicht laden, bleibt die einfache Figur. `farbe` und `akzentfarbe` gelten
+nur für die einfachen Formen. Käfig und Bäume lassen sich noch nicht durch Modelle ersetzen.
 
 ### freunde
 

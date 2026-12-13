@@ -1,9 +1,12 @@
-// Renderer: intern fest 1280x720, per CSS auf Vollbild skaliert (siehe AGENTS.md).
-// Mit ?q=high rendert der Laptop in voller Fenstergröße, mit ?q=540 intern 960x540 (Versuch für den Fernseher).
+// Renderer: intern fest 1280x720, am Fernseher 960x540, per CSS auf Vollbild skaliert (siehe AGENTS.md).
+// Mit ?q=high rendert der Laptop in voller Fenstergröße.
 import * as THREE from 'three';
 
 export const BREITE = 1280;
 export const HOEHE = 720;
+// Am Fernseher: 960x540 wird auf 1920x1080 genau verdoppelt (main.js wählt, ?q=720 schaltet zurück)
+export const TV_BREITE = 960;
+export const TV_HOEHE = 540;
 
 export function createRenderer(canvas, { high = false, breite = BREITE, hoehe = HOEHE } = {}) {
   const renderer = new THREE.WebGLRenderer({
@@ -39,7 +42,7 @@ export function createRenderer(canvas, { high = false, breite = BREITE, hoehe = 
   resize();
 
   // Ein Bild zeichnen. haelften: die zwei Kameras des geteilten Bildes (links, rechts), sonst leer.
-  // Geteilt sind es zwei Durchläufe im selben Canvas, jede Hälfte 640x720.
+  // Geteilt sind es zwei Durchläufe im selben Canvas, jede Hälfte halb so breit (640x720, am Fernseher 480x540).
   function zeichne(scene, camera, haelften) {
     renderer.info.reset();
     if (!haelften) {

@@ -1,6 +1,6 @@
 // Einstieg: lädt die Inhalte aus content/, baut Welt und Figuren und startet die Spielschleife.
 import * as THREE from 'three';
-import { createRenderer } from './engine/renderer.js';
+import { createRenderer, BREITE, HOEHE, TV_BREITE, TV_HOEHE } from './engine/renderer.js';
 import { createLoop } from './engine/loop.js';
 import { createInput } from './engine/input.js';
 import { createFollowCamera, createSplitCamera } from './engine/camera.js';
@@ -30,10 +30,6 @@ const DEBUG = params.get('debug') === '1';
 // ohne die 30er-Grenze, und zeigt nach knapp anderthalb Minuten eine Tabelle.
 const MESS = params.get('mess') === '1';
 const HIGH = params.get('q') === 'high';
-// Zwei Versuche für den Fernseher, beide noch kein Standard (der Messlauf schaltet sie selbst um):
-// ?q=540 rendert intern 960x540 statt 1280x720, ?anzeigen=sparsam nimmt die sparsamen HTML-Anzeigen.
-const KLEIN = params.get('q') === '540' && !MESS;
-const SPARSAM = params.get('anzeigen') === 'sparsam' && !MESS;
 // Zu zweit teilt sich das Bild, wenn die Figuren weit auseinander sind. ?split=0 schaltet das ab.
 const SPLIT = params.get('split') !== '0' || MESS;
 // ?start=ente, ?start=hase oder ?start=2 überspringt Startbildschirm und Figurenwahl.
@@ -43,6 +39,10 @@ const ALLES_FREI = params.get('alles') === '1';
 // Auf dem Fernseher fest 30 Bilder pro Sekunde (siehe AGENTS.md). ?fps=60 hebt die Grenze auf.
 const TV = /Silk|AFT/.test(navigator.userAgent) || params.get('tv') === '1';
 const MAX_FPS = TV && params.get('fps') !== '60' && !MESS ? 30 : 0;
+// Am Fernseher intern 960x540 und sparsame HTML-Anzeigen (Messlauf am Stick, 13.12.2026: 33,4 auf 23,5 ms).
+// Zum Vergleichen: ?q=720 oder ?q=540 und ?anzeigen=voll oder ?anzeigen=sparsam, auf jedem Gerät.
+const KLEIN = params.get('q') === '540' || (TV && params.get('q') !== '720' && !HIGH);
+const SPARSAM = params.get('anzeigen') === 'sparsam' || (TV && params.get('anzeigen') !== 'voll');
 // ?level=boss1 lädt content/boss1.json statt content/level1.json (zum Beispiel die Boss-Arena)
 const LEVEL = /^[a-z0-9-]+$/.test(params.get('level') || '') ? params.get('level') : 'level1';
 
@@ -77,7 +77,7 @@ async function start() {
   const story = leseStory(storyText);
 
   const canvas = document.getElementById('spiel');
-  const { renderer, size, onResize, zeichne, setzeAufloesung } = createRenderer(canvas, { high: HIGH, breite: KLEIN ? 960 : undefined, hoehe: KLEIN ? 540 : undefined });
+  const { renderer, size, onResize, zeichne, setzeAufloesung } = createRenderer(canvas, { high: HIGH, breite: KLEIN ? TV_BREITE : BREITE, hoehe: KLEIN ? TV_HOEHE : HOEHE });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(55, size.aspect, 0.1, 220);
   onResize((s) => { camera.aspect = s.aspect; camera.updateProjectionMatrix(); });
@@ -347,7 +347,7 @@ async function start() {
   if (DEBUG) window.__spiel = { groundHeightAt, audio, ente, hase, aktive, input, host, kamera, teilung, welt, freunde, gegner, leben, tafeln, boss, renderer, scene, debug, starteSpiel, zeigeStart, zeigeLobby, lobby, aussehen, zustand: () => zustand };
 
   const mess = MESS ? createMesslauf({
-    scene, camera, renderer, zeichne, size, setzeAufloesung, teilung, level, welt,
+    scene, camera, renderer, zeichne, size, setzeAufloesung, teilung, level, welt, sparsam: SPARSAM,
     buehne: document.getElementById('buehne'), fortschritt: raumecke,
   }) : null;
   const male = mess ? mess.zeichne : zeichne; // im Messlauf mit Stoppuhr um renderer.render

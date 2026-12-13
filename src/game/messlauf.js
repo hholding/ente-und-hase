@@ -1,4 +1,7 @@
 // Messlauf (?mess=1): sucht, was im geteilten Bild die Bildzeit kostet. Optimiert nichts.
+// Gemessen wird der Standard des Geräts: am Fernseher 960x540 mit sparsamen Anzeigen, sonst
+// 1280x720 mit vollen Anzeigen (?q= und ?anzeigen= wirken auch hier). Die Varianten (9) bis (11)
+// schalten Anzeigen und Auflösung jeweils auf die andere Einstellung um.
 // Beide Figuren stehen ohne Eingabe in zwei gegenüberliegenden Ecken, das Bild ist geteilt.
 // Nacheinander läuft jede Variante 5 Sekunden (davor 1 Sekunde Einschwingen, die nicht zählt),
 // zum Schluss noch einmal "alles an" als Kontrolle. Dann steht eine große Tabelle auf dem
@@ -14,6 +17,7 @@ import * as THREE from 'three';
 import { groundHeightAt } from '../engine/collision.js';
 import { figurenMaterial } from './figuren.js';
 import { setzeSparsam } from './anzeige.js';
+import { BREITE, HOEHE, TV_BREITE, TV_HOEHE } from '../engine/renderer.js';
 
 const ANLAUF = 5000;       // ms am Anfang: Bild teilt sich, Shader werden gebaut, der Browser läuft warm
 const EINSCHWINGEN = 1000; // ms nach jedem Umschalten, zählen nicht mit
@@ -33,8 +37,9 @@ function neu(art, klasse, text) {
 }
 
 // zeichne, size, setzeAufloesung: aus createRenderer. teilung: das geteilte Bild aus camera.js.
+// sparsam: ob die Anzeigen im Standard sparsam sind (anzeige.js).
 // fortschritt: ein Element, das im Spiel sowieso zu sehen ist und den Stand anzeigt.
-export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAufloesung, teilung, level, welt, buehne, fortschritt }) {
+export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAufloesung, teilung, level, welt, sparsam = false, buehne, fortschritt }) {
   const lambert = new THREE.MeshLambertMaterial({ vertexColors: true });
   const einzelKamera = camera.clone();
   const nebel = scene.fog;
@@ -42,8 +47,12 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
   let einzelbild = false;
   let getauscht = [];
 
-  // Drei Viertel der vollen Auflösung, am Fernseher 960x540
-  const kleinName = Math.round(volleGroesse.breite * 0.75) + 'x' + Math.round(volleGroesse.hoehe * 0.75);
+  // Die jeweils andere Einstellung für (9) bis (11)
+  const andere = volleGroesse.breite === TV_BREITE && volleGroesse.hoehe === TV_HOEHE
+    ? { breite: BREITE, hoehe: HOEHE } : { breite: TV_BREITE, hoehe: TV_HOEHE };
+  const andereName = andere.breite + 'x' + andere.hoehe;
+  const anzeigenName = sparsam ? 'Anzeigen voll' : 'Anzeigen sparsam';
+  const standardName = volleGroesse.breite + 'x' + volleGroesse.hoehe + ', Anzeigen ' + (sparsam ? 'sparsam' : 'voll');
 
   const zeige = (namen, an) => {
     for (const name of namen) {
@@ -90,17 +99,17 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
       an() { einzelKamera.aspect = size.aspect; einzelKamera.updateProjectionMatrix(); einzelbild = true; },
       aus() { einzelbild = false; },
     },
-    // Die Versuche nach dem ersten Lauf am Stick (13.12.2026): Pixel und HTML-Anzeigen bremsen
-    { nr: 9, name: 'Anzeigen sparsam', an() { setzeSparsam(true); }, aus() { setzeSparsam(false); } },
+    // Die andere Einstellung für Anzeigen und Auflösung (am Stick bremsen Pixel und HTML-Anzeigen)
+    { nr: 9, name: anzeigenName, an() { setzeSparsam(!sparsam); }, aus() { setzeSparsam(sparsam); } },
     {
-      nr: 10, name: kleinName,
-      an() { setzeAufloesung(volleGroesse.breite * 0.75, volleGroesse.hoehe * 0.75); },
+      nr: 10, name: andereName,
+      an() { setzeAufloesung(andere.breite, andere.hoehe); },
       aus() { setzeAufloesung(volleGroesse.breite, volleGroesse.hoehe); },
     },
     {
-      nr: 11, name: 'sparsam und ' + kleinName,
-      an() { setzeSparsam(true); setzeAufloesung(volleGroesse.breite * 0.75, volleGroesse.hoehe * 0.75); },
-      aus() { setzeSparsam(false); setzeAufloesung(volleGroesse.breite, volleGroesse.hoehe); },
+      nr: 11, name: (sparsam ? 'voll' : 'sparsam') + ' und ' + andereName,
+      an() { setzeSparsam(!sparsam); setzeAufloesung(andere.breite, andere.hoehe); },
+      aus() { setzeSparsam(sparsam); setzeAufloesung(volleGroesse.breite, volleGroesse.hoehe); },
     },
     // Zum Schluss noch einmal wie (1): zeigt, wie stark die Messung von selbst schwankt
     { nr: 0, name: 'alles an (Kontrolle)', an() {}, aus() {} },
@@ -154,7 +163,7 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
 
     const bericht = {
       ergebnisse, rauschen, warGeteilt, grafikchip,
-      aufloesung: volleGroesse.breite + 'x' + volleGroesse.hoehe,
+      aufloesung: volleGroesse.breite + 'x' + volleGroesse.hoehe, sparsam,
     };
     window.__mess = bericht;
     console.log('Messlauf fertig', JSON.stringify(bericht));
@@ -215,7 +224,7 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
     ];
     if (basis.fps > 55) zeilen.push('Dieses Gerät schafft (1) schon mit ' + Math.round(basis.fps) + ' FPS. Schneller als der Bildschirm geht es nicht, hier zählt nur die Skriptzeit.');
     if (!warGeteilt) zeilen.push('Achtung: Das Bild war nicht geteilt (Level zu klein?), die Messung gilt für ein Bild.');
-    zeilen.push([bericht.aufloesung, basis.drawCalls + ' Draw Calls', basis.dreiecke.toLocaleString('de-DE') + ' Dreiecke',
+    zeilen.push(['Standard ' + standardName, basis.drawCalls + ' Draw Calls', basis.dreiecke.toLocaleString('de-DE') + ' Dreiecke',
       grafikchip, new Date().toLocaleString('de-DE')].filter(Boolean).join(' · '));
     const fuss = neu('div', 'messfuss');
     for (const z of zeilen) fuss.append(neu('div', '', z));

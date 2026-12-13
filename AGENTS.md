@@ -47,18 +47,26 @@ Bild 5,6 ms, ein Bild statt geteilt 2,1 ms. Ohne Bäume, Büsche, Gras, Nebel od
 Toon ändert sich nichts. Am Stick bremsen also Pixel und HTML-Anzeigen, nicht Dreiecke. Das Bild
 rastet auf 33 oder 50 ms ein, deshalb kippt schon eine kleine Mehrlast von 30 auf 20 Bilder.
 
+Zweiter Messlauf am Stick (13.12.2026, 17:57 Uhr, 70 Draw Calls, 82.000 Dreiecke): 960x540 zusammen mit
+sparsamen HTML-Anzeigen schafft 23,5 statt 31,3 ms, und nur 1 statt 47 von rund 160 Bildern braucht länger
+als 40 ms. Jedes für sich reicht nicht (960x540: 27,8 ms, sparsam: 28,8 ms). Seitdem ist beides am
+Fernseher Standard. Für 30 stabile Bilder zählt die Zahl der Bilder über 40 ms, nicht der Mittelwert.
+
 - Auf dem Fernseher fest 30 Bilder pro Sekunde rendern (jedes zweite requestAnimationFrame),
   damit das Bild gleichmäßig läuft. Die Logik bleibt bei 60 Schritten. ?fps=60 hebt die Grenze auf,
   auf Laptops gilt sie nicht (Erkennung: "Silk" oder "AFT" im User-Agent, oder ?tv=1).
-- Interne Renderauflösung 1280x720, per CSS auf Vollbild skaliert. pixelRatio fest 1.
+- Interne Renderauflösung am Fernseher 960x540 (wird auf 1920x1080 genau verdoppelt), auf dem Laptop
+  1280x720, per CSS auf Vollbild skaliert. pixelRatio fest 1.
+- HTML-Anzeigen über dem Bild am Fernseher sparsam (body.sparsam, src/game/anzeige.js und anzeige.css):
+  keine box-shadow, text-shadow, filter oder backdrop-filter, keine halbtransparenten Flächen, Bewegung nur
+  per transform, ins DOM schreiben nur bei Änderung, nichts pro Bild anfassen, was sich nicht bewegt.
 - Keine Echtzeit-Schatten (runder Fake-Schatten unter Figuren), kein Post-Processing.
 - MeshToonMaterial oder MeshLambertMaterial, flat shading. Kein MeshStandardMaterial.
 - Höchstens 150 Draw Calls. Gleiche Objekte als InstancedMesh, statische Welt zusammenfassen.
 - Texturen höchstens 512 px, lieber Vertex-Farben. Alle Assets zusammen unter 20 MB.
 - URL-Parameter: ?debug=1 zeigt FPS und Draw Calls, ?q=high erlaubt volle Auflösung auf dem Laptop.
   ?mess=1 startet den Messlauf für das geteilte Bild (src/game/messlauf.js) und zeigt am Ende eine Tabelle.
-  Zwei Versuche, beide noch kein Standard: ?anzeigen=sparsam (HTML-Anzeigen ohne Schatten und halbtransparente
-  Flächen, bewegt nur per transform, siehe anzeige.js und body.sparsam in anzeige.css) und ?q=540 (intern 960x540).
+  Zum Vergleichen auf jedem Gerät: ?q=720 oder ?q=540, ?anzeigen=voll oder ?anzeigen=sparsam.
 
 ## Bedienung am Fernseher (gemessen)
 
@@ -112,7 +120,8 @@ Der Code dazu steht in src/engine/camera.js.
 - Der Übergang dauert 0,4 s und hat keinen harten Schnitt: Die Kameras gleiten von der gemeinsamen
   Position zu ihren eigenen, die Trennlinie (4 px, hell) blendet ein.
 - Technik: ein Renderer, ein Canvas, zwei Durchläufe mit setViewport und setScissor, jede Hälfte
-  640x720 mit passendem Seitenverhältnis. Kein zweites Canvas, keine Render-Targets.
+  halb so breit (am Fernseher 480x540, auf dem Laptop 640x720) mit passendem Seitenverhältnis.
+  Kein zweites Canvas, keine Render-Targets.
 - Anzeige: Der Zähler der befreiten Freunde bleibt oben in der Mitte über beiden Hälften.
   In jeder Hälfte steht oben klein der Name der Figur.
 - Sprechblasen und der Hinweis "Aktion drücken!" erscheinen in der Hälfte der Figur, zu der sie

@@ -336,7 +336,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
    Am Fire TV Stick kostet HTML über dem Spielbild Bildzeit (Messlauf vom 13.12.2026: 5,6 ms von 33,4).
    Deshalb gilt mit body.sparsam: keine box-shadow, kein text-shadow, kein filter, kein backdrop-filter,
    keine halbtransparenten Flächen, und jede Anzeige im Spiel liegt auf einer eigenen kleinen Ebene.
-   Noch nicht Standard: an mit ?anzeigen=sparsam, der Messlauf schaltet zum Vergleich um (anzeige.js).
+   Standard am Fernseher (main.js), ?anzeigen=voll schaltet zurück, ?anzeigen=sparsam schaltet es überall an.
    Die Figurenwahl (#lobby) ist hier ausgenommen, ihre Regeln stehen weiter oben. */
 .sparsam #buehne > :not(#lobby),
 .sparsam #buehne > :not(#lobby)::before,

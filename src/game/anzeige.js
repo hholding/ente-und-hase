@@ -9,7 +9,7 @@ const MAX_DRAW_CALLS = 150; // Budget aus AGENTS.md
 // - Geschrieben wird nur, wenn sich ein Wert wirklich ändert. Steht alles still, fasst kein Bild das DOM an.
 // - Das CSS (body.sparsam am Ende von anzeige.css) verzichtet auf Schatten, Filter und
 //   halbtransparente Flächen und gibt jeder Anzeige eine eigene kleine Ebene.
-// Noch nicht Standard: an mit ?anzeigen=sparsam, der Messlauf (?mess=1) schaltet zum Vergleich um.
+// Standard am Fernseher (main.js), ?anzeigen=voll schaltet zurück, ?anzeigen=sparsam schaltet es überall an.
 let sparsam = false;
 const beimUmschalten = [];
 export function setzeSparsam(an) {

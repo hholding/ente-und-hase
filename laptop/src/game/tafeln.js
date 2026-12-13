@@ -16,10 +16,12 @@ export function createTafeln({ scene, welt, level }) {
     modell.rotation.y = typeof t.drehung === 'number' ? (t.drehung * Math.PI) / 180 : Math.atan2(st.x - x, st.z - z);
     scene.add(modell);
     addCylinder(welt.solids, x, z, 0.14, y + 1.7, y - 1);
-    return { x, y, z, text: String(t.text || ''), falsch: !!t.falsch, punkt: new THREE.Vector3(x, y, z) };
+    return { x, y, z, modell, text: String(t.text || ''), falsch: !!t.falsch, punkt: new THREE.Vector3(x, y, z) };
   });
   return {
     liste,
+    // In der Figurenwahl stehen die Tafeln den Podesten im Weg
+    zeige(an) { for (const t of liste) t.modell.visible = an; },
     // Die Tafel, vor der diese Figur gerade steht (oder null)
     bei(spieler) {
       const b = spieler.body;

@@ -1,0 +1,767 @@
+<!doctype html>
+<!-- Kopie aus der TV-Version (pad.html, Stand 13.12.2026 abends) für die Laptop-Version. Liest laptop/content/figuren.json und aussehen.json. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Controller · Ente und Hase</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎮%3C/text%3E%3C/svg%3E">
+<style>
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: #2f3a2c; color: #fffbee;
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    touch-action: none; overscroll-behavior: none;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #pad { position: fixed; inset: 0; touch-action: none; --figur: #6a994e; }
+
+  #leiste {
+    position: absolute; left: 0; right: 0; top: 0; height: 15vh;
+    display: flex; align-items: center; justify-content: center; gap: 2vw;
+    font-size: 6.5vh; font-weight: 700; background: #0004; pointer-events: none;
+  }
+  #punkt { width: 5vh; height: 5vh; border-radius: 50%; background: #ffd166; flex: none; }
+  .verbunden #punkt { background: #9be28a; }
+  .getrennt #punkt { background: #ff8f7a; }
+  .verbunden #leiste { background: var(--figur); color: #2b2b2b; }
+
+  #stickfeld { position: absolute; left: 0; top: 15vh; bottom: 0; width: 50%; }
+  #basis {
+    position: absolute; width: 44vh; height: 44vh; margin: -22vh 0 0 -22vh; left: 50%; top: 52%;
+    border-radius: 50%; background: #ffffff14; border: 0.8vh solid #ffffff33; box-sizing: border-box;
+  }
+  #knauf {
+    position: absolute; width: 20vh; height: 20vh; margin: -10vh 0 0 -10vh; left: 50%; top: 50%;
+    border-radius: 50%; background: #fffbee; box-shadow: 0 1vh 0 #0005;
+  }
+
+  .knopf {
+    position: absolute; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #2b2b2b; box-shadow: 0 1.4vh 0 #0006; text-align: center; line-height: 1.1;
+  }
+  .knopf.an { transform: translateY(1vh); box-shadow: 0 0.4vh 0 #0006; filter: brightness(1.15); }
+  #springen { right: 5vw; bottom: 8vh; width: 40vh; height: 40vh; background: #f2c14e; font-size: 6.5vh; }
+  #aktion { right: calc(5vw + 43vh); bottom: 30vh; width: 28vh; height: 28vh; background: #e76f51; font-size: 5.5vh; }
+  #camL, #camR { top: 20vh; width: 15vh; height: 15vh; background: #8ecae6; font-size: 8vh; }
+  #camR { right: 5vw; }
+  #camL { right: calc(5vw + 19vh); }
+  #kameratext { position: absolute; right: calc(5vw + 37vh); top: 24vh; font-size: 4.5vh; opacity: 0.7; pointer-events: none; }
+
+  .schirm {
+    position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4vh; background: #2f3a2c; text-align: center; padding: 5vw; box-sizing: border-box; z-index: 5;
+  }
+  .schirm h1 { margin: 0; font-size: 9vh; }
+  .schirm p { margin: 0; font-size: 5vh; }
+  #code {
+    font: 700 14vh ui-monospace, Consolas, monospace; width: 5.2em; text-align: center; text-transform: uppercase;
+    letter-spacing: 0.15em; border: 0; border-radius: 3vh; padding: 2vh 0; background: #fffbee; color: #2b2b2b;
+  }
+  #los { font: 700 7vh system-ui, sans-serif; border: 0; border-radius: 3vh; padding: 3vh 8vw; background: #f2c14e; color: #2b2b2b; }
+  #raumwahl.offen { display: flex; z-index: 8; }
+
+  /* ---------- Figurenwahl (Lobby): im Hochformat bedienbar, quer geht auch ---------- */
+  #lobby {
+    justify-content: flex-start; gap: 3vmin; padding: 0 5vmin 5vmin; font-size: 4.4vmin;
+    overflow-y: auto; touch-action: pan-y; z-index: 6;
+  }
+  .im-lobby #lobby { display: flex; }
+  #lkopf {
+    align-self: stretch; margin: 0 -5vmin; padding: 2.5vmin 4vmin; display: flex; align-items: center; justify-content: center;
+    gap: 2.5vmin; font-size: 4.4vmin; font-weight: 700; background: #0004; flex: none;
+  }
+  #lpunkt { width: 3.4vmin; height: 3.4vmin; border-radius: 50%; background: #ffd166; flex: none; }
+  #lobby.verbunden #lpunkt { background: #9be28a; }
+  #lobby.getrennt #lpunkt { background: #ff8f7a; }
+  .lteil { display: none; flex-direction: column; align-items: center; gap: 3vmin; width: 100%; max-width: 130vmin; margin: auto 0; }
+  .lteil.offen { display: flex; }
+  #lobby h1 { margin: 0; font-size: 7vmin; line-height: 1.15; }
+  #lobby h2 { margin: 1vmin 0 -1.5vmin; font-size: 4.2vmin; align-self: flex-start; opacity: 0.85; }
+  #lobby p { margin: 0; font-size: 4.6vmin; line-height: 1.35; }
+  #lobby button { font-family: inherit; color: #2b2b2b; border: 0; }
+  #lwisch { display: flex; align-items: center; justify-content: center; gap: 2vmin; width: 100%; }
+  .pfeil { width: 13vmin; height: 22vmin; border-radius: 4vmin; background: #ffffff22; color: #fffbee !important; font-size: 12vmin; line-height: 1; flex: none; }
+  #lkarte {
+    flex: 1; max-width: 60vmin; display: flex; flex-direction: column; align-items: center; gap: 1vmin;
+    padding: 3vmin 2vmin 4vmin; border-radius: 6vmin; background: #fffbee; color: #2b2b2b;
+  }
+  #lkarte.weg { opacity: 0.6; }
+  .figurbild { width: 40vmin; height: 40vmin; }
+  .figurbild svg { width: 100%; height: 100%; display: block; }
+  #lname { font-size: 8vmin; line-height: 1; }
+  #lkann { font-size: 4.4vmin; opacity: 0.75; }
+  #lpunkte { font-size: 5vmin; letter-spacing: 1.5vmin; opacity: 0.8; margin: -1vmin 0; }
+  .lgross {
+    font-size: 7vmin; font-weight: 700; padding: 4vmin 10vmin; border-radius: 5vmin; background: #f2c14e;
+    box-shadow: 0 1.4vmin 0 #0006;
+  }
+  .lgross:active, .lklein:active, .chip:active { transform: translateY(0.6vmin); }
+  .lgross:disabled { background: #8a8f86; color: #2b2b2bb3 !important; box-shadow: none; font-size: 5.2vmin; }
+  .lklein { font-size: 4.6vmin; font-weight: 700; padding: 3.2vmin 5vmin; border-radius: 4vmin; background: #fffbee; box-shadow: 0 1vmin 0 #0006; }
+  #ldu { display: flex; align-items: center; justify-content: center; gap: 3vmin; }
+  #ldu .figurbild { width: 20vmin; height: 20vmin; background: #fffbee; border-radius: 50%; }
+  .chips { display: flex; flex-wrap: wrap; gap: 2vmin; width: 100%; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 1.6vmin; padding: 2.4vmin 3.4vmin; border-radius: 5vmin;
+    background: #fffbee; font-size: 4.4vmin; border: 0.9vmin solid transparent !important;
+  }
+  .chip i { width: 5vmin; height: 5vmin; border-radius: 50%; box-shadow: 0 0 0 0.4vmin #0003; flex: none; }
+  .chip.an { background: #ffe08a; border-color: #e76f51 !important; font-weight: 700; }
+  .chip.gesperrt { background: #9aa095; color: #2b2b2bb3 !important; }
+  .chip.gesperrt i { filter: grayscale(1); opacity: 0.6; }
+  #lhinweis { min-height: 1.4em; font-size: 4.2vmin; color: #ffd98a; }
+  .lreihe { display: flex; align-items: center; justify-content: center; gap: 4vmin; flex-wrap: wrap; }
+  #lbereitda .figurbild { width: 34vmin; height: 34vmin; background: #fffbee; border-radius: 50%; }
+  #lzahl { font-size: 30vmin; font-weight: 800; line-height: 1; color: #f2c14e; min-height: 30vmin; }
+
+  @media (orientation: portrait) {
+    .im-spiel #quer { display: flex; z-index: 9; }
+    #quer h1 { font-size: 9vw; } #quer p { font-size: 5vw; }
+    #quer .dreh { font-size: 30vw; }
+    #raumwahl h1 { font-size: 8vw; } #raumwahl p { font-size: 4.5vw; }
+    #code { font-size: 14vw; } #los { font-size: 7vw; }
+  }
+</style>
+</head>
+<body class="im-lobby">
+<div id="pad">
+  <div id="leiste"><span id="punkt"></span><span id="status">Verbinde…</span></div>
+  <div id="stickfeld"><div id="basis"><div id="knauf"></div></div></div>
+  <div id="kameratext">Kamera</div>
+  <div class="knopf" id="camL">◀</div>
+  <div class="knopf" id="camR">▶</div>
+  <div class="knopf" id="aktion">Aktion</div>
+  <div class="knopf" id="springen">Springen</div>
+</div>
+
+<div class="schirm" id="raumwahl">
+  <h1>Welcher Raum?</h1>
+  <p>Die vier Buchstaben stehen auf dem Bildschirm.</p>
+  <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+  <button id="los">Verbinden</button>
+</div>
+
+<div class="schirm" id="lobby">
+  <div id="lkopf"><span id="lpunkt"></span><span id="lstatus">Verbinde…</span></div>
+
+  <div class="lteil offen" id="lwarten"><p id="lwartetext">Einen Moment…</p></div>
+
+  <!-- Schritt 1: Figur aussuchen (wischen oder Pfeile), "Nehme ich" -->
+  <div class="lteil" id="lfigur">
+    <h1>Wer möchtest du sein?</h1>
+    <div id="lwisch">
+      <button class="pfeil" id="lzur">‹</button>
+      <div id="lkarte"><div class="figurbild" id="lbild"></div><b id="lname"></b><small id="lkann"></small></div>
+      <button class="pfeil" id="lvor">›</button>
+    </div>
+    <div id="lpunkte"></div>
+    <button class="lgross" id="lnimm">Nehme ich</button>
+  </div>
+
+  <!-- Schritt 2: Farbe und Accessoire, "Bereit" -->
+  <div class="lteil" id="llook">
+    <div id="ldu"><div class="figurbild" id="lbildklein"></div><h1 id="ldutext"></h1></div>
+    <h2>Farbe</h2>
+    <div class="chips" id="lskins"></div>
+    <h2>Accessoire</h2>
+    <div class="chips" id="laccs"></div>
+    <div id="lhinweis"></div>
+    <div class="lreihe">
+      <button class="lklein" id="lfrei">Andere Figur</button>
+      <button class="lgross" id="lbereit">Bereit</button>
+    </div>
+  </div>
+
+  <!-- Schritt 3: warten, bis alle bereit sind, dann zählt es herunter -->
+  <div class="lteil" id="lbereitda">
+    <div class="figurbild" id="lbildbereit"></div>
+    <h1 id="lbereittext">Bereit!</h1>
+    <p id="lgleich"></p>
+    <div id="lzahl"></div>
+    <button class="lklein" id="ldoch">Doch nicht</button>
+  </div>
+</div>
+
+<div class="schirm" id="quer">
+  <div class="dreh">↻</div>
+  <h1>Bitte das Handy quer halten</h1>
+  <p>Dann erscheinen Stick und Knöpfe.</p>
+</div>
+
+<script src="../vendor/peerjs.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PRAEFIX = 'entehase-';
+  var pad = document.getElementById('pad');
+  var lobbyEl = document.getElementById('lobby');
+  var statusEl = document.getElementById('status');
+  var basis = document.getElementById('basis');
+  var knauf = document.getElementById('knauf');
+  var stickfeld = document.getElementById('stickfeld');
+  var knoepfe = {
+    jump: document.getElementById('springen'),
+    action: document.getElementById('aktion'),
+    camL: document.getElementById('camL'),
+    camR: document.getElementById('camR')
+  };
+
+  // ---------- Raum ----------
+  var raum = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  var raumwahl = document.getElementById('raumwahl');
+  var codeFeld = document.getElementById('code');
+  function waehleRaum() {
+    var c = codeFeld.value.toUpperCase().replace(/[^A-Z]/g, '');
+    if (c.length !== 4) { codeFeld.focus(); return; }
+    raum = c;
+    try { history.replaceState(null, '', 'pad.html?room=' + raum); } catch (e) {}
+    raumwahl.classList.remove('offen');
+    verbinde();
+  }
+  document.getElementById('los').addEventListener('click', waehleRaum);
+  codeFeld.addEventListener('keydown', function (e) { if (e.key === 'Enter') waehleRaum(); });
+
+  // Jedes Handy merkt sich eine eigene Kennung, damit es nach einem Abbruch seine Figur behält.
+  var meineId;
+  try { meineId = sessionStorage.getItem('entehase-pad'); } catch (e) {}
+  if (!meineId) {
+    meineId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    try { sessionStorage.setItem('entehase-pad', meineId); } catch (e) {}
+  }
+
+  // ---------- Eingabezustand ----------
+  var zustand = { moveX: 0, moveY: 0, jump: false, action: false, camL: false, camR: false };
+  var stick = null;     // { id, ox, oy } solange ein Finger auf dem Stick liegt
+  var finger = {};      // übrige Finger: id -> { x, y }
+
+  function vibriere() { if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} } }
+
+  function stickRadius() { return basis.offsetWidth * 0.5; }
+
+  function zeigeStick(dx, dy) {
+    knauf.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  }
+
+  function setzeStick(x, y) {
+    var r = stickRadius();
+    var dx = x - stick.ox, dy = y - stick.oy;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d > r) { // Finger zieht weiter als der Rand: Basis wandert mit, Umkehren geht dann sofort
+      stick.ox += (dx / d) * (d - r); stick.oy += (dy / d) * (d - r);
+      dx = x - stick.ox; dy = y - stick.oy; d = r;
+      var feld = stickfeld.getBoundingClientRect();
+      basis.style.left = (stick.ox - feld.left) + 'px';
+      basis.style.top = (stick.oy - feld.top) + 'px';
+    }
+    var nx = dx / r, ny = dy / r, staerke = d / r;
+    if (staerke < 0.15) { nx = 0; ny = 0; }
+    zustand.moveX = nx; zustand.moveY = -ny;
+    zeigeStick(dx, dy);
+  }
+
+  function loeseStick() {
+    stick = null;
+    zustand.moveX = 0; zustand.moveY = 0;
+    basis.style.left = ''; basis.style.top = '';
+    zeigeStick(0, 0);
+  }
+
+  // Zählt jeden neuen Druck auf Springen und Aktion. Die Zahlen stehen in jedem Paket: So bemerkt das
+  // Spiel einen Druck auch dann, wenn ein Paket verloren geht (der Datenkanal wiederholt nichts).
+  var druecke = { jump: 0, action: 0 };
+
+  function werteKnoepfeAus() {
+    var geaendert = false;
+    for (var name in knoepfe) {
+      var rect = knoepfe[name].getBoundingClientRect();
+      var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2, r = rect.width / 2 * 1.2;
+      var an = false;
+      for (var id in finger) {
+        var f = finger[id];
+        if ((f.x - cx) * (f.x - cx) + (f.y - cy) * (f.y - cy) <= r * r) { an = true; break; }
+      }
+      if (an !== zustand[name]) geaendert = true;
+      if (an && !zustand[name]) {
+        vibriere();
+        if (name in druecke) druecke[name] = (druecke[name] + 1) % 1000;
+      }
+      zustand[name] = an;
+      knoepfe[name].classList.toggle('an', an);
+    }
+    if (geaendert) sendeZustand(); // sofort, nicht erst beim nächsten Takt
+  }
+
+  function runter(id, x, y) {
+    if (!stick && x < window.innerWidth * 0.5) {
+      var feld = stickfeld.getBoundingClientRect();
+      stick = { id: id, ox: x, oy: Math.max(y, feld.top + stickRadius() * 0.6) };
+      basis.style.left = (stick.ox - feld.left) + 'px';
+      basis.style.top = (stick.oy - feld.top) + 'px';
+      setzeStick(x, y);
+    } else {
+      finger[id] = { x: x, y: y };
+      werteKnoepfeAus();
+    }
+  }
+  function bewegt(id, x, y) {
+    if (stick && stick.id === id) setzeStick(x, y);
+    else if (finger[id]) { finger[id].x = x; finger[id].y = y; werteKnoepfeAus(); }
+  }
+  function hoch(id) {
+    if (stick && stick.id === id) loeseStick();
+    else if (finger[id]) { delete finger[id]; werteKnoepfeAus(); }
+  }
+
+  function beiTouch(fn) {
+    return function (e) {
+      e.preventDefault();
+      for (var i = 0; i < e.changedTouches.length; i++) {
+        var t = e.changedTouches[i];
+        fn('t' + t.identifier, t.clientX, t.clientY);
+      }
+      ersteBeruehrung();
+    };
+  }
+  var passivAus = { passive: false };
+  pad.addEventListener('touchstart', beiTouch(runter), passivAus);
+  pad.addEventListener('touchmove', beiTouch(bewegt), passivAus);
+  pad.addEventListener('touchend', beiTouch(hoch), passivAus);
+  pad.addEventListener('touchcancel', beiTouch(hoch), passivAus);
+  // Maus, damit man den Controller auch am Laptop ausprobieren kann
+  var mausUnten = false;
+  pad.addEventListener('mousedown', function (e) { mausUnten = true; runter('maus', e.clientX, e.clientY); e.preventDefault(); });
+  window.addEventListener('mousemove', function (e) { if (mausUnten) bewegt('maus', e.clientX, e.clientY); });
+  window.addEventListener('mouseup', function () { if (mausUnten) { mausUnten = false; hoch('maus'); } });
+  // kein Zoomen, kein Kontextmenü, kein Scrollen
+  ['gesturestart', 'gesturechange', 'gestureend', 'contextmenu', 'dblclick'].forEach(function (n) {
+    document.addEventListener(n, function (e) { e.preventDefault(); }, passivAus);
+  });
+  document.addEventListener('touchmove', function (e) {
+    if (e.target !== codeFeld && !lobbyEl.contains(e.target)) e.preventDefault(); // in der Figurenwahl darf man scrollen
+  }, passivAus);
+
+  // Beim ersten Tippen: Vollbild, Querformat sperren, Bildschirm wach halten (wo das Handy es erlaubt)
+  var wach = null, erstes = true;
+  function haltWach() {
+    if (navigator.wakeLock && document.visibilityState === 'visible') {
+      navigator.wakeLock.request('screen').then(function (w) { wach = w; }).catch(function () {});
+    }
+  }
+  function ersteBeruehrung() {
+    if (!erstes) return;
+    erstes = false;
+    var el = document.documentElement;
+    try {
+      var p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : null;
+      if (p && p.then) {
+        p.then(function () {
+          if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
+        }).catch(function () {});
+      }
+    } catch (e) {}
+    haltWach();
+  }
+
+  // ---------- Verbindung ----------
+  var peer = null, conn = null, nr = 0, zuletztGehoert = 0, wiederTimer = null, rolle = null, voll = false, versuche = 0, leitungen = 0, pause = 0;
+  var statusText = 'Verbinde…';
+
+  function zeige(klasse, text) {
+    pad.classList.remove('verbunden', 'getrennt');
+    lobbyEl.classList.remove('verbunden', 'getrennt');
+    if (klasse) { pad.classList.add(klasse); lobbyEl.classList.add(klasse); }
+    statusText = text;
+    statusEl.textContent = text;
+    zeichneLobby();
+  }
+
+  function zeigeRolle() {
+    rolle = stand && stand.rolle ? stand.rolle : null;
+    if (rolle) {
+      pad.style.setProperty('--figur', rolle.farbe || '#f2c14e');
+      zeige('verbunden', 'Verbunden · Du spielst: ' + (rolle.name || rolle.figur));
+    } else {
+      zeige('verbunden', 'Verbunden');
+    }
+  }
+
+  // ---------- Figurenwahl (Lobby) ----------
+  // Der Fernseher entscheidet (src/game/lobby.js). Das Handy schickt nur Wünsche ("wahl") und zeigt,
+  // was im "stand" zurückkommt. Solange ein Wunsch unterwegs ist, zeigt es ihn schon einmal an.
+  // Was es gibt, liest das Handy selbst aus content/figuren.json und content/aussehen.json.
+  var ARTEN = ['ente', 'hase'];
+  var KOENNEN = { flattern: 'kann flattern', hochsprung: 'springt extra hoch' };
+  var MERKER = 'entehase-wahl';
+  var inhalt = null;     // { figuren, skins: { ente: [], hase: [] }, accs: [] }
+  var stand = null;      // letzter Stand vom Fernseher
+  var gemeldet = false;  // hat der Fernseher auf dieser Verbindung schon geantwortet?
+  var standNr = 0;
+  var wunsch = { ansicht: 'ente', figur: null, look: { ente: {}, hase: {} }, bereit: false };
+  var wunschNr = 0;      // zählt bei jeder Änderung hoch, der Fernseher bestätigt mit stand.g
+  var hinweis = '';
+  var ansichtWar = '';
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function kopie(o) { return JSON.parse(JSON.stringify(o || {})); }
+
+  // Die letzte Wahl merkt sich das Handy und schlägt sie beim nächsten Mal vor
+  function gemerkt() {
+    try { return JSON.parse(localStorage.getItem(MERKER) || 'null'); } catch (e) { return null; }
+  }
+  function merke() {
+    if (!wunsch.figur) return;
+    try { localStorage.setItem(MERKER, JSON.stringify({ figur: wunsch.figur, look: wunsch.look })); } catch (e) {}
+  }
+
+  function ladeInhalt() {
+    function hole(pfad, pflicht) {
+      return fetch(pfad, { cache: 'no-cache' }).then(function (a) {
+        if (a.ok) return a.json();
+        if (pflicht) throw new Error(pfad);
+        return {};
+      });
+    }
+    Promise.all([hole('content/figuren.json', true), hole('content/aussehen.json', false)]).then(function (a) {
+      var figuren = a[0], roh = a[1] || {};
+      var skins = { ente: [], hase: [] };
+      (roh.skins || []).forEach(function (s) { if (s && s.kennung && skins[s.figur]) skins[s.figur].push(s); });
+      ARTEN.forEach(function (art) {
+        if (skins[art].some(function (s) { return s.start; })) return;
+        var f = figuren[art] || {};
+        skins[art].unshift({ kennung: 'standard-' + art, name: 'Standard', figur: art, farbe: f.farbe, akzentfarbe: f.akzentfarbe, start: true });
+      });
+      inhalt = { figuren: figuren, skins: skins, accs: (roh.accessoires || []).filter(function (x) { return x && x.kennung; }) };
+      zeichneLobby();
+    }).catch(function () {
+      setTimeout(ladeInhalt, 3000);
+    });
+  }
+
+  function istFrei(e) {
+    var frei = (stand && stand.frei) || [];
+    if (e.start || frei.indexOf('*') >= 0) return true;
+    if (e.freund !== 'alle') return frei.indexOf(e.freund) >= 0;
+    var alle = Object.keys(inhalt.figuren.freunde || {}); // "alle": erst wenn jeder Freund einmal befreit wurde
+    return alle.length > 0 && alle.every(function (k) { return frei.indexOf(k) >= 0; });
+  }
+  function wieBekommen(e) {
+    if (e.freund === 'alle') return '🔒 Befreie alle Freunde, dann gehört "' + e.name + '" dir.';
+    var f = inhalt.figuren.freunde && inhalt.figuren.freunde[e.freund];
+    return f ? '🔒 Befreie ' + (f.name || e.freund) + ', dann gehört "' + e.name + '" dir.' : '🔒 Noch gesperrt.';
+  }
+  function nameVon(art) { return (inhalt.figuren[art] && inhalt.figuren[art].name) || art; }
+  function skinVon(art) {
+    var liste = inhalt.skins[art], k = (wunsch.look[art] || {}).skin;
+    for (var i = 0; i < liste.length; i++) if (liste[i].kennung === k) return liste[i];
+    return liste[0];
+  }
+  function accsFuer(art) {
+    return inhalt.accs.filter(function (a) { return !a.figur || a.figur === 'beide' || a.figur === art; });
+  }
+
+  // Kleines Bild der Figur in den Farben des Skins (das echte Modell steht auf dem Fernseher)
+  function bildVon(art, s) {
+    var f = s.farbe || '#f2c14e', a = s.akzentfarbe || '#e8833a', k = s.kopffarbe || f, rand = ' stroke="#0003" stroke-width="1.5"';
+    var svg = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">';
+    if (art === 'hase') {
+      svg += '<ellipse cx="39" cy="24" rx="8" ry="21" fill="' + k + '"' + rand + '/><ellipse cx="61" cy="24" rx="8" ry="21" fill="' + k + '"' + rand + '/>' +
+        '<ellipse cx="39" cy="26" rx="3.5" ry="14" fill="' + a + '"/><ellipse cx="61" cy="26" rx="3.5" ry="14" fill="' + a + '"/>' +
+        '<ellipse cx="50" cy="78" rx="21" ry="18" fill="' + f + '"' + rand + '/>' +
+        '<circle cx="50" cy="52" r="20" fill="' + k + '"' + rand + '/>' +
+        '<circle cx="42" cy="48" r="3" fill="#2b2b2b"/><circle cx="58" cy="48" r="3" fill="#2b2b2b"/><ellipse cx="50" cy="57" rx="4" ry="3" fill="' + a + '"/>';
+    } else {
+      svg += '<ellipse cx="36" cy="92" rx="9" ry="4" fill="' + a + '"/><ellipse cx="56" cy="92" rx="9" ry="4" fill="' + a + '"/>' +
+        '<ellipse cx="44" cy="68" rx="29" ry="23" fill="' + f + '"' + rand + '/>' +
+        '<ellipse cx="38" cy="70" rx="15" ry="11" fill="#0000001f"/>' +
+        '<circle cx="58" cy="36" r="19" fill="' + k + '"' + rand + '/>' +
+        '<path d="M74 33 L94 39 L74 45 Z" fill="' + a + '"/><circle cx="63" cy="31" r="3" fill="#2b2b2b"/>';
+    }
+    return svg + '</svg>';
+  }
+
+  function chipHtml(art, k, text, an, gesperrt, farbe) {
+    return '<button class="chip' + (an ? ' an' : '') + (gesperrt ? ' gesperrt' : '') + '" data-art="' + art + '" data-k="' + esc(k) + '">' +
+      (farbe ? '<i style="background:' + esc(farbe) + '"></i>' : '') + esc(text) + (gesperrt ? ' 🔒' : '') + '</button>';
+  }
+
+  function zeigeTeil(id) {
+    ['lwarten', 'lfigur', 'llook', 'lbereitda'].forEach(function (t) { el(t).classList.toggle('offen', t === id); });
+  }
+
+  // Baut die Ansicht neu: Lobby oder Controller, in der Lobby der passende Schritt
+  function zeichneLobby() {
+    var imSpiel = !!stand && (stand.phase === 'spiel' || stand.phase === 'ende');
+    var ansicht = imSpiel ? 'im-spiel' : 'im-lobby';
+    if (ansicht !== ansichtWar) {
+      ansichtWar = ansicht;
+      document.body.className = ansicht;
+      // alles loslassen, beim nächsten Tippen im Spiel wieder Vollbild und Querformat
+      for (var id in finger) delete finger[id];
+      werteKnoepfeAus();
+      if (stick) loeseStick();
+      erstes = true;
+      if (!imSpiel && screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (e) {} }
+      if (imSpiel) merke();
+    }
+    if (imSpiel) return;
+    var da = !!(conn && conn.open && stand && gemeldet);
+    el('lstatus').textContent = da ? 'Spieler ' + stand.nr + ' · Raum ' + raum : statusText;
+    if (!da || !inhalt) {
+      el('lwartetext').textContent = !da ? statusText : 'Lade die Figuren…';
+      zeigeTeil('lwarten');
+      return;
+    }
+    var art = wunsch.figur || wunsch.ansicht;
+    if (ARTEN.indexOf(art) < 0) art = 'ente';
+    var skin = skinVon(art), bild = bildVon(art, skin);
+    if (wunsch.bereit && wunsch.figur) {
+      el('lbildbereit').innerHTML = bild;
+      el('lbereittext').textContent = nameVon(art) + ' ist bereit!';
+      el('lzahl').textContent = stand.countdown > 0 ? stand.countdown : '';
+      el('lgleich').textContent = stand.countdown > 0 ? 'Gleich geht es los. Halte das Handy quer!'
+        : stand.zuZweit ? 'Warte auf den anderen Spieler…' : 'Gleich geht es los…';
+      zeigeTeil('lbereitda');
+    } else if (wunsch.figur) {
+      el('lbildklein').innerHTML = bild;
+      el('ldutext').textContent = 'Du bist ' + nameVon(art);
+      var look = wunsch.look[art] || {};
+      el('lskins').innerHTML = inhalt.skins[art].map(function (s) {
+        return chipHtml('skin', s.kennung, s.name, s.kennung === skin.kennung, !istFrei(s), s.kopffarbe || s.farbe);
+      }).join('');
+      el('laccs').innerHTML = chipHtml('acc', '', 'Ohne', !look.acc, false, '') + accsFuer(art).map(function (a) {
+        return chipHtml('acc', a.kennung, a.name, look.acc === a.kennung, !istFrei(a), a.farbe);
+      }).join('');
+      el('lhinweis').textContent = hinweis;
+      zeigeTeil('llook');
+    } else {
+      var weg = stand.vergeben && stand.vergeben[art] >= 0;
+      el('lbild').innerHTML = bild;
+      el('lname').textContent = nameVon(art);
+      el('lkann').textContent = KOENNEN[(inhalt.figuren[art] || {}).besonderheit] || '';
+      el('lkarte').classList.toggle('weg', !!weg);
+      el('lpunkte').textContent = art === 'ente' ? '●○' : '○●';
+      el('lnimm').disabled = !!weg;
+      el('lnimm').textContent = weg ? 'Schon vergeben (Spieler ' + (stand.vergeben[art] + 1) + ')' : 'Nehme ich';
+      zeigeTeil('lfigur');
+    }
+  }
+
+  function sendeWahl() {
+    if (!conn || !conn.open) return;
+    try {
+      conn.send({ t: 'wahl', n: wunschNr, ansicht: wunsch.ansicht, figur: wunsch.figur, look: wunsch.look, bereit: wunsch.bereit });
+    } catch (e) {}
+  }
+  // Jede Änderung in der Figurenwahl läuft hier durch
+  function aendere(fn) {
+    if (!stand || !gemeldet || !inhalt) return;
+    hinweis = '';
+    fn();
+    wunschNr++;
+    sendeWahl();
+    vibriere();
+    zeichneLobby();
+  }
+  var wahl = {
+    blaettere: function () { if (!wunsch.figur) aendere(function () { wunsch.ansicht = wunsch.ansicht === 'ente' ? 'hase' : 'ente'; }); },
+    nimm: function () {
+      var art = wunsch.ansicht;
+      if (stand && stand.vergeben && stand.vergeben[art] >= 0) return;
+      aendere(function () { wunsch.figur = art; });
+    },
+    gibFrei: function () { aendere(function () { wunsch.figur = null; wunsch.bereit = false; }); },
+    kleide: function (was, k) {
+      var art = wunsch.figur;
+      if (!art || !inhalt) return;
+      var liste = was === 'skin' ? inhalt.skins[art] : accsFuer(art), e = null;
+      for (var i = 0; i < liste.length; i++) if (liste[i].kennung === k) e = liste[i];
+      if (e && !istFrei(e)) { hinweis = wieBekommen(e); vibriere(); zeichneLobby(); return; }
+      if (!e && !(was === 'acc' && k === '')) return;
+      aendere(function () { if (!wunsch.look[art]) wunsch.look[art] = {}; wunsch.look[art][was] = k; });
+    },
+    bereit: function (an) { aendere(function () { wunsch.bereit = !!an && !!wunsch.figur; }); if (an) merke(); }
+  };
+
+  el('lzur').addEventListener('click', wahl.blaettere);
+  el('lvor').addEventListener('click', wahl.blaettere);
+  el('lnimm').addEventListener('click', wahl.nimm);
+  el('lfrei').addEventListener('click', wahl.gibFrei);
+  el('lbereit').addEventListener('click', function () { wahl.bereit(true); });
+  el('ldoch').addEventListener('click', function () { wahl.bereit(false); });
+  ['lskins', 'laccs'].forEach(function (id) {
+    el(id).addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.chip') : null;
+      if (b) wahl.kleide(b.getAttribute('data-art'), b.getAttribute('data-k'));
+    });
+  });
+  // Wischen über die Karte blättert zwischen den Figuren
+  var wischX = null;
+  el('lkarte').addEventListener('touchstart', function (e) { wischX = e.changedTouches[0].clientX; }, { passive: true });
+  el('lkarte').addEventListener('touchend', function (e) {
+    if (wischX !== null && Math.abs(e.changedTouches[0].clientX - wischX) > 40) wahl.blaettere();
+    wischX = null;
+  }, { passive: true });
+
+  function nimmStand(d) {
+    if (stand && d.s < standNr && standNr - d.s < 1000) return; // älter als der letzte (der Kanal ist ungeordnet)
+    standNr = d.s;
+    stand = d;
+    gemeldet = true;
+    if (d.g >= wunschNr) {
+      // Der Fernseher hat alle Wünsche gesehen: Was er sagt, gilt (auch wenn eine Figur schon weg war)
+      if (wunsch.figur && !d.figur && !d.bereit && d.vergeben && d.vergeben[wunsch.figur] >= 0) hinweis = '';
+      wunsch.ansicht = d.ansicht;
+      wunsch.figur = d.figur;
+      wunsch.look = kopie(d.look);
+      wunsch.bereit = !!d.bereit;
+    }
+    zeigeRolle();
+  }
+
+  function spaeterNeu(ms) {
+    clearTimeout(wiederTimer);
+    wiederTimer = setTimeout(verbinde, ms);
+  }
+
+  function verbinde() {
+    clearTimeout(wiederTimer);
+    if (!raum) return;
+    if (!window.Peer) { zeige('getrennt', 'Kein Internet? Seite neu laden.'); return; }
+    if (conn) { try { conn.close(); } catch (e) {} conn = null; }
+    // Wartet das Handy auf einen freien Platz, bleibt der Hinweis stehen, während es wieder anklopft
+    if (!voll) zeige('', 'Verbinde mit Raum ' + raum + '…');
+    voll = false;
+
+    // Die Leitung zur Vermittlung (PeerJS) bleibt, solange sie steht, und wird für jeden neuen Versuch
+    // wieder benutzt. Jede neue Leitung ist eine Anfrage bei PeerJS, und zu viele in kurzer Zeit
+    // sperrt der Dienst für das ganze WLAN (Fehler 429), dann kommt auch der Fernseher nicht mehr rein.
+    if (peer && peer.open && !peer.destroyed && !peer.disconnected) { klopfeAn(peer); return; }
+    if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+    var meiner = new Peer({ debug: 0 });
+    leitungen++;
+    peer = meiner;
+    meiner.on('open', function () { pause = 0; klopfeAn(meiner); });
+    meiner.on('error', function (fehler) {
+      if (meiner !== peer) return;
+      if (fehler && fehler.type === 'peer-unavailable') {
+        // Die Vermittlung antwortet, aber das Spiel ist (noch) nicht da: über dieselbe Leitung wieder
+        // anklopfen, erst zügig, dann seltener, damit ein vergessenes Handy nicht endlos anklopft
+        zeige('getrennt', 'Raum ' + raum + ' nicht gefunden. Läuft das Spiel?');
+        versuche++;
+        spaeterNeu(versuche < 6 ? 2500 : versuche < 20 ? 6000 : 15000);
+      } else {
+        vermittlungWeg(meiner);
+      }
+    });
+    meiner.on('disconnected', function () {
+      // Vermittlung weg: solange der Datenkanal steht, ist das egal
+      if (!(conn && conn.open)) vermittlungWeg(meiner);
+    });
+  }
+
+  // Die Vermittlung ist nicht erreichbar oder weist uns ab: neu versuchen, aber mit jedem Fehlschlag
+  // doppelt so lange warten (2 s, 4 s ... höchstens 60 s). Wer im Sekundentakt weiter anklopft,
+  // wird von PeerJS nur länger ausgesperrt.
+  function vermittlungWeg(meiner) {
+    if (meiner !== peer || meiner.schonGemeldet) return;
+    meiner.schonGemeldet = true;
+    pause = pause ? Math.min(pause * 2, 60000) : 2000;
+    zeige('getrennt', 'Keine Verbindung. Neuer Versuch in ' + Math.round(pause / 1000) + ' s…');
+    spaeterNeu(pause);
+  }
+
+  // Beim Spiel anklopfen (über die bestehende Leitung zur Vermittlung)
+  function klopfeAn(meiner) {
+    if (meiner !== peer) return;
+    var c = meiner.connect(PRAEFIX + raum, { reliable: false, serialization: 'json' });
+    conn = c;
+    c.on('open', function () {
+      if (c !== conn) return;
+      zuletztGehoert = Date.now();
+      // neue Verbindung: Der Fernseher sagt, was gilt. "hallo" wird wiederholt, bis sein Stand da ist.
+      // Der alte Stand bleibt so lange stehen: Mitten im Spiel springt das Handy dann nicht kurz in
+      // die Figurenwahl (das würde Querformat und Vollbild lösen).
+      gemeldet = false; standNr = 0; wunschNr = 0;
+      sendeHallo();
+      zeigeRolle();
+    });
+    c.on('data', function (d) {
+      if (c !== conn || !d) return;
+      zuletztGehoert = Date.now();
+      versuche = 0;
+      if (d.t === 'stand') nimmStand(d);
+      else if (d.t === 'voll') { voll = true; stand = null; zeige('getrennt', 'Es spielen schon zwei Handys mit. Wird ein Platz frei, bist du dabei.'); }
+    });
+    c.on('close', function () {
+      if (c !== conn) return;
+      conn = null;
+      if (!voll) zeige('getrennt', 'Verbindung weg. Verbinde neu…');
+      spaeterNeu(voll ? 5000 : 1000);
+    });
+    c.on('error', function () { if (c === conn) { conn = null; spaeterNeu(1500); } });
+    // Kommt gar keine Antwort (das Spiel lädt gerade neu), nach ein paar Sekunden noch einmal anklopfen
+    setTimeout(function () { if (c === conn && !c.open) verbinde(); }, 8000);
+  }
+
+  function sendeHallo() {
+    if (conn && conn.open) { try { conn.send({ t: 'hallo', id: meineId, wahl: gemerkt() }); } catch (e) {} }
+  }
+  // Der Datenkanal wiederholt nichts von selbst: "hallo" und offene Wünsche schicken wir, bis sie ankommen
+  setInterval(function () {
+    if (!conn || !conn.open) return;
+    if (!gemeldet || !stand) sendeHallo();
+    else if (stand.g < wunschNr) sendeWahl();
+  }, 300);
+
+  // Den Zustand schicken: 30-mal pro Sekunde und sofort, wenn sich ein Knopf ändert
+  function sendeZustand() {
+    if (!conn || !conn.open) return;
+    var bits = (zustand.jump ? 1 : 0) | (zustand.action ? 2 : 0);
+    var camX = (zustand.camR ? 1 : 0) - (zustand.camL ? 1 : 0);
+    try {
+      conn.send([nr++, Math.round(zustand.moveX * 100) / 100, Math.round(zustand.moveY * 100) / 100, bits, camX,
+        druecke.jump, druecke.action]);
+    } catch (e) {}
+  }
+  setInterval(sendeZustand, 33);
+
+  // Wachhund: Das Spiel schickt jede Sekunde ein Ping. Bleibt es aus, neu verbinden.
+  setInterval(function () {
+    if (conn && conn.open && Date.now() - zuletztGehoert > 4000) {
+      zeige('getrennt', 'Verbindung weg. Verbinde neu…');
+      verbinde();
+    }
+  }, 1000);
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    haltWach();
+    if (raum && !(conn && conn.open)) verbinde();
+  });
+  window.addEventListener('blur', function () {
+    // Handy gesperrt oder App gewechselt: alles loslassen
+    for (var id in finger) delete finger[id];
+    werteKnoepfeAus();
+    if (stick) loeseStick();
+  });
+
+  ladeInhalt();
+  if (raum) verbinde();
+  else { raumwahl.classList.add('offen'); zeige('', 'Kein Raum gewählt'); }
+
+  // Nur fürs Testen am Laptop
+  window.__pad = {
+    zustand: zustand, wahl: wahl, wunsch: wunsch, verbinde: verbinde, leitungen: function () { return leitungen; },
+    status: function () { return statusEl.textContent; },
+    rolle: function () { return rolle; },
+    stand: function () { return stand; },
+    inhalt: function () { return inhalt; }
+  };
+})();
+</script>
+</body>
+</html>

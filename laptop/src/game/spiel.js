@@ -1,6 +1,7 @@
-// Das Spiel: Startauswahl, Anfangsszene, Spielen (Käfige, Gegner, Herzen, Tafeln, Opa Buddel),
-// Schluss-Szene und Schlussbild. Dieselbe Datei führt auch durch die Arena des Kikeriki-Kaisers:
-// Welches von beiden läuft, bestimmt das Level (Mühlenhof: "kaefige", Arena: "boss").
+// Das Spiel: Startbildschirm, Figurenwahl, Anfangsszene, Spielen (Käfige, Gegner, Herzen, Tafeln,
+// Opa Buddel), Schluss-Szene und Schlussbild. Dieselbe Datei führt auch durch die Arena des
+// Kikeriki-Kaisers: Welches von beiden läuft, bestimmt das Level (Mühlenhof: "kaefige", Arena: "boss").
+// Startbildschirm, Figurenwahl und Handy-Steuerung laufen wie in der TV-Version (start.js, lobby.js, netz.js).
 import * as THREE from 'three';
 import { Spieler } from './spieler.js';
 import { createFollowCamera, createSplitCamera } from '../engine/kamera.js';
@@ -12,14 +13,28 @@ import { createTafeln } from './tafeln.js';
 import { createBuddel, SAETZE } from './buddel.js';
 import { createSzenen } from './szenen.js';
 import { createBoss } from './boss.js';
+import { createStart } from './start.js';
+import { createLobby } from './lobby.js';
 import { KAEFIG_HOEHE } from './dinge.js';
 
 const blasenGeo = new THREE.SphereGeometry(0.085, 10, 8);
 const platschGeo = new THREE.RingGeometry(0.5, 0.64, 32).rotateX(-Math.PI / 2);
+const UEBERGABE = 'entehase-laptop-uebergabe';
+const WECHSEL_HALTEN = 0.8; // so lange Aktion halten wechselt allein die Figur (für das Handy, das kein X hat)
 
-// wahl: 'ente', 'hase' oder 'beide' aus der Adresse (nach einem Levelwechsel), sonst null.
-// gehe(level, wahl): lädt die Seite mit einem anderen Level neu.
-export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, licht, size, el, klang, wahl, gehe }) {
+// Nach einem Levelwechsel lädt die Seite neu. Wer mitspielt und wie die Figuren aussehen, steht so lange hier.
+export function leseUebergabe(level) {
+  let u = null;
+  try {
+    u = JSON.parse(sessionStorage.getItem(UEBERGABE) || 'null');
+    sessionStorage.removeItem(UEBERGABE);
+  } catch (e) { /* privates Fenster: dann eben mit Startbildschirm */ }
+  return u && u.level === level && Date.now() - u.zeit < 60000 && Array.isArray(u.zuordnung) ? u : null;
+}
+
+// wahl: 'ente', 'hase', 'beide' oder 'tausch' aus der Adresse (?spieler=..., überspringt Start und Figurenwahl).
+// uebergabe: aus leseUebergabe(). gehe(level): lädt die Seite mit einem anderen Level neu.
+export function createSpiel({ scene, camera, eingabe, host, aussehen, welt, figuren, dialoge, licht, size, el, klang, wahl, uebergabe, gehe, levelName }) {
   const g = welt.gelaende, level = welt.level;
   const istBoss = !!level.boss;
   const alle = {
@@ -27,17 +42,18 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
     hase: new Spieler('hase', figuren.hase, welt, scene),
   };
   const liste = [alle.ente, alle.hase];
+  for (const s of liste) aussehen.wendeAn(s, aussehen.standard(s.art));
   const kamera = createFollowCamera(camera);
   const teilung = createSplitCamera(kamera, camera);
   const blasen = createBlasen(el.blasen, size);
 
-  let zustand = 'start'; // 'start', 'intro', 'spiel', 'schluss', 'ende'
-  let modus = 'beide';
-  let getauscht = false; // zu zweit: false = Spieler 1 spielt Emmi, true = Spieler 1 spielt Hugo
-  let aktive = [];       // { spieler, eingabe }
+  let zustand = 'start'; // 'start', 'lobby', 'intro', 'spiel', 'schluss', 'ende'
+  let zuordnung = [];    // Ergebnis der Figurenwahl: je Mitspieler { platz, figur, look }
+  let aktive = [];       // wer mitspielt: { spieler, eingabe, platz }
   let punkte = [];       // wohin die Kamera schaut
-  let rundblick = 0, hinweisRest = 0, zeitJetzt = 0;
-  let introGesehen = false, warWeiter = true, warTausch = false, soloTipp = false;
+  let rundblick = 0, hinweisRest = 0, zeitJetzt = 0, bild = 0;
+  let introGesehen = !!uebergabe, warWeiter = true, soloTipp = false, aktionHalt = 0, wechselt = false;
+  let wartetBis = 0, erwartet = []; // nach einem Levelwechsel: kurz warten, bis die Handys wieder da sind
   let spaeter = [];      // { in, tu }: Dinge, die gleich passieren sollen
 
   const sage = (punkt, hoehe, name, text, sekunden, farbe) => { blasen.sage(punkt, hoehe, name, text, sekunden, farbe); klang.spiele('blase'); };
@@ -65,6 +81,12 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
       if (saetze.length) spaeter.push({ in: 1.7, tu: () => sage(spieler.modell.wurzel.position, spieler.modell.hoehe + 0.45, spieler.name, saetze[Math.floor(Math.random() * saetze.length)], 2.8, farbeVon(spieler)) });
       zeigeZaehler();
       if (buddel) buddel.fortschritt();
+      // Jeder Freund schaltet Aussehen für die Figurenwahl frei (aussehen.json), das Gerät merkt es sich
+      const neu = aussehen.schalteFrei(k.kennwort);
+      if (neu.length) {
+        host.standGeaendert();
+        spaeter.push({ in: 2.4, tu: () => { if (zustand === 'spiel') hinweis('🎁 Neu in der Figurenwahl: ' + neu.map((e) => e.name).join(', '), 5); } });
+      }
       if (freunde.befreit >= freunde.gesamt) spaeter.push({ in: 3.4, tu: starteSchluss });
       else if (freunde.befreit === freunde.gesamt - 1 && !freunde.liste.find((x) => x.kennwort === 'freund4').offen) spaeter.push({ in: 6, tu: () => { if (buddel && zustand === 'spiel' && freunde.befreit < freunde.gesamt) buddel.melde('nurTilda', punkte); } });
     },
@@ -81,6 +103,8 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
       zeigeEnde(level.boss.siegTitel || 'Gewonnen!', level.boss.siegText || '');
     },
   });
+  // Käfige, Gegner, Opa Buddel und Herzen zeigen oder verstecken (Szenen, Figurenwahl)
+  function weltSichtbar(an) { freunde.zeige(an); gegner.zeige(an); tafeln.zeige(an); if (buddel) buddel.zeige(an); leben.zeigeHerzen(an); }
   const szenen = istBoss ? null : createSzenen({
     scene, camera, welt, licht, alle, klang,
     text(name, satz) {
@@ -88,8 +112,52 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
       el.szenentext.querySelector('b').textContent = name ? name + ':' : '';
       el.szenentext.querySelector('span').textContent = satz;
     },
-    weltSichtbar(an) { freunde.zeige(an); gegner.zeige(an); buddel.zeige(an); leben.zeigeHerzen(an); },
+    weltSichtbar,
   });
+
+  // --- Startbildschirm und Figurenwahl ---
+  const startschirm = createStart({
+    anfangstext: istBoss
+      ? 'Der Kikeriki-Kaiser bewacht das erste goldene Ei. Spring über seine Kräh-Wellen. Steckt sein Schnabel im Boden, spring ihm auf den Kopf.'
+      : (dialoge.story && dialoge.story.anfang) || '',
+    host, input: eingabe, istTv: false, onStart: zeigeLobby,
+  });
+  const lobby = createLobby({
+    el: el.lobby, figuren, aussehen, host, input: eingabe, scene, camera, welt, spieler: alle,
+    onStart: starteSpiel, onZurueck: zeigeStart,
+  });
+
+  // --- Handys ---
+  // Was das Handy zeigt: Auf dem Startbild und in der Figurenwahl die Auswahl, sonst Stick und Knöpfe.
+  const phase = () => (zustand === 'start' || zustand === 'lobby' || zustand === 'ende' ? zustand : 'spiel');
+  // Welche Figur steuert das Handy auf Platz i? Allein hören alle Handys auf dieselbe Figur.
+  function rolleFuer(i) {
+    if (!aktive.length) return null;
+    const a = aktive.find((x) => x.platz === i) || aktive[0];
+    return { figur: a.spieler.art, name: a.spieler.name, farbe: a.spieler.farbe };
+  }
+  host.standFuer = (i) => Object.assign(lobby.standFuer(i), {
+    phase: phase(),
+    rolle: phase() === 'spiel' || phase() === 'ende' ? rolleFuer(i) : null,
+  });
+  host.onHallo = (i, w, neuesGeraet) => lobby.hallo(i, w, neuesGeraet);
+  host.onWahl = (i, d) => {
+    if (zustand === 'start') zeigeLobby(startschirm.anzahl());
+    if (zustand === 'lobby') lobby.wunsch(i, d);
+    else lobby.bestaetige(i, d.n);
+  };
+  let handysBisher = 0;
+  host.onChange = () => {
+    const handys = host.plaetze.filter((p) => p.conn).length;
+    el.raumecke.textContent = 'Handy dazu? Raum ' + host.code;
+    lobby.geraeteGeaendert();
+    // Ein Handy kommt dazu, während der Startbildschirm steht: gleich weiter in die Figurenwahl
+    if (zustand === 'start' && handys > handysBisher) zeigeLobby(startschirm.anzahl());
+    else startschirm.auffrischen();
+    handysBisher = handys;
+  };
+  // Spielt diese Figur mit dem Handy? Nach einem Levelwechsel zählen auch die Handys, die sich gerade wieder verbinden.
+  const hatHandy = (a) => (aktive.length === 2 ? host.verbunden(a.platz) || erwartet.includes(a.platz) : host.verbunden(0) || host.verbunden(1) || erwartet.length > 0);
 
   // --- Luftblasen über der Figur, solange sie taucht oder wieder Luft holt ---
   const blasenMat = new THREE.MeshBasicMaterial({ color: '#eefaff', transparent: true, opacity: 0.92, depthTest: false });
@@ -128,7 +196,10 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
     el.zaehler.hidden = !an || istBoss;
     if (boss) boss.zeigeBalken(an);
     el.szene.hidden = !(zustand === 'intro' || zustand === 'schluss');
+    el.raumecke.hidden = !an;
+    if (an) el.raumecke.textContent = 'Handy dazu? Raum ' + host.code;
   }
+  function zeigeMeldung(text) { el.meldung.textContent = text; el.meldung.hidden = !text; }
 
   function ohnmacht(s) {
     klang.spiele('ohnmacht');
@@ -145,52 +216,77 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
     for (const s of liste) { s.ring.visible = false; s.huhnSchutz = 0; s.ereignisse.length = 0; }
   }
 
-  function zurStartauswahl() {
+  // Alles wegräumen, was nur im Spiel zu sehen ist (für Startbildschirm und Figurenwahl)
+  function raeumeAuf() {
     if (szenen && szenen.aktiv) szenen.beende(true);
-    zustand = 'start';
     aktive = [];
+    host.reservierung = 0; // in der Figurenwahl rückt ein wartendes Handy sofort nach
     setzeWelt();
     for (const s of liste) { s.zuruecksetzen(); s.dabei = true; s.modell.wurzel.visible = true; s.blick = 0; }
     leben.zuruecksetzen([], liste);
     teilung.reset();
-    el.start.hidden = false; el.ende.hidden = true;
+    el.ende.hidden = true;
     zeigeHud(false);
+    el.szene.hidden = true;
     hinweis('', 0);
+    wartetBis = 0; zeigeMeldung('');
     klang.musik(istBoss ? 'boss' : 'hof');
   }
 
-  // wahl: 'ente', 'hase' oder 'beide'
-  // Zu zweit: wer spielt wen? Steht auf dem Startbild und in der Tastenübersicht.
-  function zeigeWer() {
-    const a = getauscht ? alle.hase.name : alle.ente.name, b = getauscht ? alle.ente.name : alle.hase.name;
-    el.wer.textContent = 'Zu zweit: Spieler 1 spielt ' + a + ', Spieler 2 spielt ' + b + '.';
-    el.zeile1.textContent = 'Allein, zu zweit ' + a;
-    el.zeile2.textContent = 'Zu zweit ' + b;
+  function zeigeStart() {
+    zustand = 'start';
+    raeumeAuf();
+    weltSichtbar(true);
+    lobby.schliesse();
+    startschirm.zeige(true);
+    host.standGeaendert();
   }
-  function tauscheWer() { getauscht = !getauscht; zeigeWer(); klang.spiele('wechsel'); }
 
-  // w: 'ente', 'hase', 'beide' oder 'tausch' (beide, aber Spieler 1 spielt Hugo)
-  function starte(w) {
-    if (w === 'tausch') { getauscht = true; w = 'beide'; zeigeWer(); }
-    modus = w;
-    const zuZweit = w === 'beide';
-    const erste = getauscht ? alle.hase : alle.ente, zweite = getauscht ? alle.ente : alle.hase;
-    aktive = zuZweit
-      ? [{ spieler: erste, eingabe: eingabe.players[0] }, { spieler: zweite, eingabe: eingabe.players[1] }]
-      : [{ spieler: alle[w], eingabe: eingabe.all }];
+  // Figurenwahl. anzahl: 1 oder 2 Spieler (vom Startbildschirm), weglassen = wie zuletzt.
+  function zeigeLobby(anzahl) {
+    zustand = 'lobby';
+    raeumeAuf();
+    weltSichtbar(false); // freie Bühne für die beiden Podeste
+    startschirm.zeige(false);
+    lobby.oeffne(anzahl);
+    klang.entsperre();
+  }
+
+  // Figurenwahl ohne Lobby (für ?spieler=...): Spieler 1 die Ente, Spieler 2 der Hase, erstes Aussehen
+  function standardZuordnung(wer) {
+    const eintrag = (platz, art) => ({ platz, figur: art, look: aussehen.standard(art) });
+    if (wer === 'ente' || wer === 'hase') return [eintrag(0, wer)];
+    return wer === 'tausch' ? [eintrag(0, 'hase'), eintrag(1, 'ente')] : [eintrag(0, 'ente'), eintrag(1, 'hase')];
+  }
+
+  // neueZuordnung: je Mitspieler { platz, figur, look }, kommt aus der Figurenwahl.
+  // Die Fähigkeit hängt an der Figur: Wer den Hasen wählt, springt hoch, egal auf welchem Platz.
+  function starteSpiel(neueZuordnung) {
+    zuordnung = neueZuordnung;
+    // Allein hört die eine Figur auf alle Eingabegeräte, zu zweit jede auf die ihres Platzes.
+    aktive = zuordnung.map((z) => ({
+      spieler: alle[z.figur],
+      eingabe: zuordnung.length === 1 ? eingabe.all : eingabe.players[z.platz],
+      platz: z.platz,
+    }));
+    for (const z of zuordnung) aussehen.wendeAn(alle[z.figur], z.look);
+    lobby.schliesse();
+    startschirm.zeige(false);
     setzeWelt();
+    weltSichtbar(true);
     leben.zuruecksetzen(aktive, liste);
-    el.start.hidden = true; el.ende.hidden = true;
-    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    el.ende.hidden = true;
+    host.reservierung = 20000; // im Spiel behält jedes Handy seinen Platz, auch wenn es kurz weg ist
     warWeiter = true;
     if (szenen && !introGesehen) {
       introGesehen = true;
       zustand = 'intro';
       zeigeHud(false);
-      hinweis('Weiter: Leertaste oder E', 5);
+      hinweis(hatHandy(aktive[0]) ? 'Weiter: Springen' : 'Weiter: Leertaste oder E', 5);
       klang.musik(null);
       szenen.spiele('anfang', beginne);
     } else beginne();
+    host.standGeaendert();
   }
 
   function beginne() {
@@ -216,11 +312,16 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
     zeigeHud(true);
     zeigeZaehler();
     klang.musik(istBoss ? 'boss' : 'hof');
-    hinweis(zuZweit
-      ? aktive[0].spieler.name + ': W A S D, Leertaste, E, Kamera Q und R · ' + aktive[1].spieler.name + ': Pfeiltasten, Enter, Umschalt, Kamera Komma und Punkt'
-      : 'Laufen: W A S D oder Pfeiltasten · Springen: Leertaste · Aktion: E · Kamera: Q und R · Figur wechseln: X', 10);
+    // Tasten nur zeigen, wenn jemand ohne Handy spielt
+    const tasten = ['W A S D, Leertaste, E, Kamera Q und R', 'Pfeiltasten, Enter, Umschalt, Kamera Komma und Punkt'];
+    if (zuZweit) {
+      const ohne = aktive.filter((a) => !hatHandy(a));
+      hinweis(ohne.map((a) => a.spieler.name + ': ' + tasten[a.platz]).join(' · '), ohne.length ? 10 : 0);
+    } else if (hatHandy(aktive[0])) hinweis('Figur wechseln: Aktion lange halten', 8);
+    else hinweis('Laufen: W A S D oder Pfeiltasten · Springen: Leertaste · Aktion: E · Kamera: Q und R · Figur wechseln: X', 10);
     if (buddel) spaeter.push({ in: 1.0, tu: () => buddel.sprich(SAETZE.hallo) });
-    soloTipp = false;
+    soloTipp = false; aktionHalt = 0;
+    host.standGeaendert();
   }
 
   // Allein unterwegs: zwischen Emmi und Hugo wechseln (Mila erreicht nur Hugo, Quentin nur Emmi)
@@ -236,11 +337,11 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
     alt.dabei = false; alt.modell.wurzel.visible = false; alt.ring.visible = false;
     neu.dabei = true; neu.modell.wurzel.visible = true;
     a.spieler = neu;
-    modus = neu.art;
     neu.render(1, 0, zeitJetzt);
     punkte = [neu.modell.wurzel.position];
     leben.auffrischen();
     klang.spiele('wechsel');
+    host.standGeaendert(); // das Handy zeigt, wen es jetzt spielt
   }
 
   function starteSchluss() {
@@ -255,6 +356,10 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
     szenen.spiele('schluss', () => zeigeEnde('Geschafft!', (dialoge.story && dialoge.story.schluss) || ''));
   }
 
+  // --- Schlussbild: mit Maus, Tasten, Gamepad oder Handy bedienbar ---
+  // Stick oder Pfeiltasten wandern durch die Knöpfe, Springen drückt den gewählten, Aktion = Figuren wechseln.
+  let endKnoepfe = [], endFokus = 0, endeSeit = 0, warStick = true, warJa = true, warZur = true;
+  function zeigeFokus() { endKnoepfe.forEach((b, i) => b.classList.toggle('fokus', i === endFokus)); }
   function zeigeEnde(titel, text) {
     zustand = 'ende';
     zeigeHud(false);
@@ -265,27 +370,59 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
     el.weiter.hidden = istBoss;
     el.zurueck.hidden = !istBoss;
     el.nochmal.textContent = istBoss ? 'Nochmal gegen den Kaiser' : 'Nochmal spielen';
+    endKnoepfe = [el.weiter, el.nochmal, el.zurueck, el.wechseln].filter((b) => !b.hidden);
+    endFokus = 0; endeSeit = performance.now();
+    warStick = true; warJa = true; warZur = true;
+    zeigeFokus();
     el.ende.hidden = false;
     if (!istBoss) { klang.spiele('sieg'); klang.musik('hof'); }
-    // Den ersten Knopf erst nach einem Moment anwählen, damit ein Tastendruck aus dem Spiel ihn nicht gleich auslöst
-    setTimeout(() => { if (zustand === 'ende') (istBoss ? el.nochmal : el.weiter).focus(); }, 1500);
+    host.standGeaendert();
+  }
+  function nochmal() { if (zustand === 'ende') starteSpiel(zuordnung); } // dieselben Figuren noch einmal
+  function wechsleFiguren() { if (zustand === 'ende') zeigeLobby(zuordnung.length === 2 ? 2 : 1); }
+
+  // In das andere Level wechseln: Die Seite lädt neu, der Raumcode bleibt, die Handys verbinden sich
+  // von selbst wieder und bekommen ihren Platz zurück (netz.js).
+  function wechsleLevel(ziel, text) {
+    if (zustand !== 'ende' || wechselt) return;
+    wechselt = true;
+    try {
+      sessionStorage.setItem(UEBERGABE, JSON.stringify({
+        level: ziel || 'level1', von: levelName, zuordnung,
+        handys: [0, 1].map((i) => host.verbunden(i)), zeit: Date.now(),
+      }));
+    } catch (e) { /* ohne Speicher beginnt das Level mit dem Startbildschirm */ }
+    el.ende.hidden = true;
+    zeigeMeldung(text + ' …');
+    gehe(ziel);
   }
 
-  for (const knopf of el.start.querySelectorAll('button[data-wahl]')) knopf.addEventListener('click', () => starte(knopf.dataset.wahl));
-  el.nochmal.addEventListener('click', () => starte(modus === 'beide' ? 'beide' : aktive.length === 1 ? aktive[0].spieler.art : modus));
-  el.weiter.addEventListener('click', () => gehe('boss1', aktive.length === 2 ? (getauscht ? 'tausch' : 'beide') : aktive[0].spieler.art));
-  el.wertausch.addEventListener('click', () => { tauscheWer(); el.wertausch.blur(); });
-  el.zurueck.addEventListener('click', () => gehe(null, null));
+  // Nach einem Levelwechsel: dieselben Figuren mit demselben Aussehen, ohne Startbildschirm und Figurenwahl.
+  // Waren Handys dabei, wartet das Spiel kurz, bis sie wieder verbunden sind.
+  function starteNachUebergabe() {
+    const z = uebergabe.zuordnung
+      .filter((e) => e && (e.platz === 0 || e.platz === 1) && alle[e.figur])
+      .slice(0, 2)
+      .map((e) => ({ platz: e.platz, figur: e.figur, look: aussehen.pruefe(e.figur, e.look) }));
+    if (!z.length || (z.length === 2 && (z[0].figur === z[1].figur || z[0].platz === z[1].platz))) return false;
+    lobby.uebernimm(z, uebergabe.handys);
+    erwartet = [0, 1].filter((i) => uebergabe.handys && uebergabe.handys[i]);
+    starteSpiel(z);
+    if (erwartet.length) {
+      wartetBis = performance.now() + 10000;
+      zeigeMeldung('Gleich geht es weiter.\nDie Handys verbinden sich wieder …');
+    }
+    return true;
+  }
+
+  el.nochmal.addEventListener('click', (e) => { e.currentTarget.blur(); nochmal(); });
+  el.wechseln.addEventListener('click', (e) => { e.currentTarget.blur(); wechsleFiguren(); });
+  el.weiter.addEventListener('click', (e) => { e.currentTarget.blur(); wechsleLevel('boss1', 'Zum Kikeriki-Kaiser'); });
+  el.zurueck.addEventListener('click', (e) => { e.currentTarget.blur(); wechsleLevel(null, 'Zurück zum Mühlenhof'); });
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     if (e.code === 'KeyM') { hinweis(klang.umschalten() ? 'Ton an' : 'Ton aus', 1.5); return; }
-    if (zustand === 'start') {
-      if (e.code === 'Digit1' || e.code === 'Numpad1') starte('ente');
-      else if (e.code === 'Digit2' || e.code === 'Numpad2') starte('hase');
-      else if (e.code === 'Digit3' || e.code === 'Numpad3') starte('beide');
-      else if (e.code === 'KeyT') tauscheWer();
-    } else if (e.code === 'Escape') zurStartauswahl();
-    else if (e.code === 'KeyX') tausche();
+    if (e.code === 'Escape') { if (zustand !== 'start') zeigeStart(); } else if (e.code === 'KeyX') tausche();
   });
 
   const zuZweit = () => zustand === 'spiel' && aktive.length === 2;
@@ -296,44 +433,81 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
     if (cam.position.y < boden) cam.position.y = boden;
   }
 
+  // Einmal pro Bild vor der Logik: Handys, Menüs (Start, Figurenwahl, Schlussbild)
+  function vorher(jetzt) {
+    host.update(jetzt);
+    if (zustand === 'start') {
+      startschirm.update();
+      if ((bild++ & 31) === 0) startschirm.auffrischen();
+    } else if (zustand === 'lobby') {
+      lobby.update(jetzt);
+    } else if (zustand === 'ende') {
+      // Die erste Sekunde zählt noch nichts, damit niemand den Schluss versehentlich wegdrückt.
+      const a = eingabe.all;
+      const stick = Math.abs(a.moveX) > 0.5 ? Math.sign(a.moveX) : Math.abs(a.moveY) > 0.5 ? -Math.sign(a.moveY) : 0;
+      const offen = jetzt - endeSeit > 1000;
+      if (stick && !warStick) { endFokus = (endFokus + stick + endKnoepfe.length) % endKnoepfe.length; zeigeFokus(); }
+      if (offen && (a.jumpDruck || (a.jump && !warJa))) endKnoepfe[endFokus].click();
+      else if (offen && (a.actionDruck || (a.action && !warZur))) wechsleFiguren();
+      warStick = stick !== 0; warJa = a.jump; warZur = a.action;
+    }
+    if (wartetBis && (jetzt > wartetBis || erwartet.every((i) => host.verbunden(i)))) { wartetBis = 0; erwartet = []; zeigeMeldung(''); }
+    // Menüs lesen die Eingabe einmal pro Bild: Die gemerkten Drücke sind damit verbraucht,
+    // auch der, der das Spiel gerade gestartet hat.
+    if (zustand === 'start' || zustand === 'lobby' || zustand === 'ende') eingabe.verbraucht();
+  }
+
   function step(dt) {
-    const weiterJetzt = eingabe.all.jump || eingabe.all.action;
-    const weiter = weiterJetzt && !warWeiter;
+    const a = eingabe.all;
+    const weiterJetzt = a.jump || a.action;
+    const weiter = a.jumpDruck || a.actionDruck || (weiterJetzt && !warWeiter);
     warWeiter = weiterJetzt;
     for (let i = spaeter.length - 1; i >= 0; i--) {
       const s = spaeter[i];
       if ((s.in -= dt) <= 0) { spaeter.splice(i, 1); s.tu(); }
     }
-    if (zustand === 'start') return;
+    if (zustand === 'start' || zustand === 'lobby') return;
     if (zustand === 'intro') { szenen.step(dt, weiter); return; }
+    if (wartetBis) return; // die Handys verbinden sich gerade wieder
 
     const spielt = zustand === 'spiel';
     const eigene = zuZweit();
     for (let i = 0; i < aktive.length; i++) {
-      const a = aktive[i];
-      a.spieler.step(dt, spielt ? a.eingabe : null, eigene ? teilung.yawFuer(i) : kamera.yaw);
+      const sp = aktive[i];
+      sp.spieler.step(dt, spielt ? sp.eingabe : null, eigene ? teilung.yawFuer(i) : kamera.yaw);
     }
     if (zustand === 'schluss') szenen.step(dt, weiter);
     if (!spielt) return;
-
-    // Gamepad: Y wechselt allein die Figur
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    const tauschJetzt = !!(pads[0] && pads[0].buttons[3] && pads[0].buttons[3].pressed);
-    if (tauschJetzt && !warTausch) tausche();
-    warTausch = tauschJetzt;
 
     freunde.step(dt, aktive);
     gegner.step(dt, aktive);
     if (boss) boss.step(dt, aktive);
     if (leben.step(dt, aktive).length) klang.spiele('herz');
+
+    // Allein: Gamepad Y oder Aktion lange halten wechselt die Figur (am Handy gibt es kein X)
+    if (aktive.length === 1) {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      let y = false;
+      for (const p of pads) if (p && p.connected && p.buttons[3] && p.buttons[3].pressed) y = true;
+      const s = aktive[0].spieler;
+      if (y && aktionHalt >= 0) { aktionHalt = -1; tausche(); }
+      else if (a.action && aktionHalt >= 0 && s.body.grounded && !s.schwimmt && !freunde.hinweise[0]) {
+        aktionHalt += dt;
+        if (aktionHalt >= WECHSEL_HALTEN) { aktionHalt = -1; tausche(); }
+      } else if (!a.action && !y) aktionHalt = 0;
+    }
+
     if (buddel) {
       buddel.step(dt);
       for (const h of gegner.liste) {
         if (h.fisch || h.platt) continue;
-        for (const a of aktive) if (Math.hypot(a.spieler.body.x - h.x, a.spieler.body.z - h.z) < 8) buddel.melde('huhnGesehen', punkte);
+        for (const sp of aktive) if (Math.hypot(sp.spieler.body.x - h.x, sp.spieler.body.z - h.z) < 8) buddel.melde('huhnGesehen', punkte);
       }
       if (buddel.sekundenOhneFortschritt > 60 && freunde.befreit < freunde.gesamt && buddel.melde('festgehangen', punkte) && aktive.length === 1) soloTipp = true;
-      if (soloTipp && buddel.sekundenOhneFortschritt > 70 && hinweisRest <= 0) { soloTipp = false; hinweis('Allein unterwegs? Mit X wechselst du zwischen Emmi und Hugo.', 6); }
+      if (soloTipp && buddel.sekundenOhneFortschritt > 70 && hinweisRest <= 0) {
+        soloTipp = false;
+        hinweis(hatHandy(aktive[0]) ? 'Allein unterwegs? Halte Aktion lange, dann wechselst du zwischen Emmi und Hugo.' : 'Allein unterwegs? Mit X wechselst du zwischen Emmi und Hugo.', 6);
+      }
     }
   }
 
@@ -341,7 +515,9 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
     zeitJetzt = zeit;
     welt.update(dt, zeit);
     const szene = zustand === 'intro';
-    if (!szene) for (const s of liste) if (s.dabei) s.render(zustand === 'start' ? 1 : alpha, dt, zeit);
+    const menue = zustand === 'start' || zustand === 'lobby';
+    if (zustand === 'lobby') lobby.stelle(dt);
+    if (!szene) for (const s of liste) if (s.dabei) s.render(menue ? 1 : alpha, dt, zeit);
 
     // Ereignisse der Figuren: Klang, Wasserringe, Herzen
     for (const s of liste) {
@@ -378,14 +554,18 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
       camera.position.set(Math.sin(rundblick) * r, istBoss ? 7 : 9.5, (istBoss ? 0 : 3) + Math.cos(rundblick) * r);
       hebe(camera);
       camera.lookAt(0, istBoss ? 1.5 : 0.6, 0);
+    } else if (zustand === 'lobby') {
+      lobby.kamera(zeit);
     } else if (zuZweit()) {
       for (const k of teilung.kameras) k.aspect = camera.aspect;
       teilung.update(dt, punkte, aktive[0].eingabe.camX, aktive[1].eingabe.camX, size.width, size.height, true);
       hebe(camera);
       if (teilung.anteil > 0) for (const k of teilung.kameras) hebe(k);
     } else if (zustand === 'spiel' || zustand === 'ende') {
-      const dreh = zustand === 'ende' ? (istBoss ? 0 : 0.09) : aktive[0].eingabe.camX; // im Schlussbild des Hofs kreist die Kamera langsam
-      kamera.update(dt, punkte, dreh);
+      // im Schlussbild des Hofs kreist die Kamera langsam; zu zweit drehen beide an derselben Kamera
+      let dreh = zustand === 'ende' ? (istBoss ? 0 : 0.09) : 0;
+      if (zustand === 'spiel') for (const sp of aktive) dreh += sp.eingabe.camX;
+      kamera.update(dt, punkte, Math.max(-1, Math.min(1, dreh)));
       hebe(camera);
     }
 
@@ -412,9 +592,12 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
     // Tastenhinweis am Käfig und Text der Tafel, vor der jemand steht
     if (zustand === 'spiel') {
       for (let i = 0; i < aktive.length; i++) {
-        const k = freunde.hinweise[i];
-        if (k) blasen.taste(k.punkt, KAEFIG_HOEHE + 0.85, eingabe.hatGamepad(aktive.length === 2 ? i : 0) ? 'B' : aktive.length === 2 && i === 1 ? 'Umschalt' : 'E');
-        const t = tafeln.bei(aktive[i].spieler);
+        const sp = aktive[i], k = freunde.hinweise[i];
+        if (k) {
+          const platz = aktive.length === 2 ? sp.platz : 0;
+          blasen.taste(k.punkt, KAEFIG_HOEHE + 0.85, hatHandy(sp) ? 'Aktion' : eingabe.hatGamepad(platz) ? 'B' : platz === 1 ? 'Umschalt' : 'E');
+        }
+        const t = tafeln.bei(sp.spieler);
         if (t) blasen.sage(t.punkt, 2.05, t.falsch ? 'Tafel (übermalt)' : 'Opa Buddels Tafel', t.text, 0.35, t.falsch ? '#e8833a' : '#8a5f38');
       }
     }
@@ -434,17 +617,20 @@ export function createSpiel({ scene, camera, eingabe, welt, figuren, dialoge, li
     halb.camera = teilung.kameras[h]; halb.x0 = h ? links : 0; halb.breite = h ? size.width - links : links;
     return halb;
   }
-  function nachBild(dt) { blasen.update(dt, ansicht); }
+  function nachBild(dt) {
+    blasen.update(dt, ansicht);
+    if (zustand === 'lobby') lobby.schilder();
+  }
 
-  zeigeWer();
-  zurStartauswahl();
-  if (wahl === 'ente' || wahl === 'hase' || wahl === 'beide' || wahl === 'tausch') starte(wahl);
+  zeigeStart();
+  if (!(uebergabe && starteNachUebergabe()) && ['ente', 'hase', 'beide', 'tausch'].includes(wahl)) starteSpiel(standardZuordnung(wahl));
 
   return {
-    step, render, nachBild, starte, zurStartauswahl, tausche, starteSchluss,
+    vorher, step, render, nachBild, starteSpiel, standardZuordnung, zeigeStart, zeigeLobby, tausche, starteSchluss,
     haelften() { return zuZweit() && teilung.anteil > 0 ? teilung.kameras : null; },
-    alle, kamera, teilung, freunde, gegner, leben, boss, buddel, szenen,
+    alle, kamera, teilung, freunde, gegner, leben, boss, buddel, szenen, lobby, host, aussehen,
     get zustand() { return zustand; },
     get aktive() { return aktive; },
+    get wartet() { return wartetBis > 0; },
   };
 }

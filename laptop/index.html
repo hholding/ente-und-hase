@@ -23,26 +23,40 @@
   <div id="bossbalken" hidden></div>
   <div id="szene" hidden><div class="streifen oben"></div><div class="streifen unten"></div><div id="szenentext" hidden><b></b> <span></span></div></div>
   <div id="hinweis"></div>
+  <!-- Startbild: 1 oder 2 Spieler, QR-Code für die Handys (src/game/start.js) -->
   <div id="start" hidden>
     <div id="startkarte">
       <h1>Ente und Hase</h1>
-      <p id="startstory"></p>
-      <p id="startfrage">Wer zieht los über den Mühlenhof?</p>
-      <div id="startknoepfe">
-        <button type="button" data-wahl="ente"><b>Emmi</b><span>allein · Taste 1</span></button>
-        <button type="button" data-wahl="hase"><b>Hugo</b><span>allein · Taste 2</span></button>
-        <button type="button" data-wahl="beide"><b>Beide</b><span>zu zweit · Taste 3</span></button>
+      <p id="anfangstext"></p>
+      <div id="wahlreihe">
+        <button type="button" class="wahl" data-anzahl="1"><small>Allein</small><b>1 Spieler</b></button>
+        <button type="button" class="wahl" data-anzahl="2"><small>Zusammen</small><b>2 Spieler</b></button>
       </div>
-      <p id="startwer"><span id="wertext"></span> <button type="button" id="wertausch">Tauschen · Taste T</button></p>
+      <div id="handys">
+        <canvas id="qr" width="10" height="10"></canvas>
+        <div id="handytext">
+          <div><b>Handy als Controller:</b> QR-Code scannen und Figur wählen</div>
+          <div class="klein">oder <span id="padadresse"></span> öffnen und Raum <b id="raumcode">····</b> eingeben</div>
+          <div id="geraet0" class="geraet"></div>
+          <div id="geraet1" class="geraet"></div>
+          <div id="netzstatus" class="klein"></div>
+        </div>
+        <button type="button" id="los">Los geht's</button>
+      </div>
+      <p class="klein" id="tastaturtipp">Ohne Handy: Anzahl anklicken, dann "Los geht's" (oder Pfeiltasten und Enter). Danach sucht sich jeder eine Figur aus.</p>
       <table id="tasten">
-        <tr><th></th><th>Laufen</th><th>Springen</th><th>Aktion</th><th>Kamera</th></tr>
-        <tr><td id="zeile1">Allein, zu zweit Emmi</td><td>W A S D</td><td>Leertaste</td><td>E</td><td>Q und R</td></tr>
-        <tr><td id="zeile2">Zu zweit Hugo</td><td>Pfeiltasten</td><td>Enter</td><td>Umschalt</td><td>Komma und Punkt</td></tr>
+        <tr><th>Tastatur</th><th>Laufen</th><th>Springen</th><th>Aktion</th><th>Kamera</th></tr>
+        <tr><td>Spieler 1 (und allein)</td><td>W A S D</td><td>Leertaste</td><td>E</td><td>Q und R</td></tr>
+        <tr><td>Spieler 2</td><td>Pfeiltasten</td><td>Enter</td><td>Umschalt</td><td>Komma und Punkt</td></tr>
       </table>
-      <p id="starttipp">Emmi flattert, wenn du die Sprungtaste hältst, schwimmt und taucht mit der Aktionstaste. Hugo springt höher, aber schwimmen kann er nicht. Allein wechselst du mit X zwischen den beiden. M schaltet den Ton aus, Esc führt hierher zurück. Gamepads gehen auch.</p>
+      <p id="starttipp">Emmi flattert, wenn du Springen hältst, schwimmt und taucht mit Aktion. Hugo springt höher, aber schwimmen kann er nicht. Allein wechselst du mit X zwischen den beiden (am Handy: Aktion lange halten). M schaltet den Ton aus, Esc führt hierher zurück. Gamepads gehen auch.</p>
       <p id="startstand"><button type="button" id="startlink">Direkt zum Kikeriki-Kaiser</button></p>
     </div>
   </div>
+
+  <!-- Figurenwahl, Inhalt baut src/game/lobby.js -->
+  <div id="lobby" hidden></div>
+
   <div id="ende" hidden>
     <div id="endekarte">
       <h1></h1>
@@ -51,10 +65,16 @@
         <button type="button" id="weiter">Zum Kikeriki-Kaiser</button>
         <button type="button" id="nochmal">Nochmal spielen</button>
         <button type="button" id="zurueck">Zurück: Mühlenhof</button>
+        <button type="button" id="wechseln">Figuren wechseln</button>
       </div>
+      <p id="endetipp">Maus, oder: Pfeiltasten wählen aus, Springen bestätigt · Aktion = Figuren wechseln</p>
     </div>
   </div>
+  <div id="raumecke" hidden></div>
+  <div id="meldung" hidden></div>
 </div>
+<script src="../vendor/peerjs.min.js"></script>
+<script src="../vendor/qrcode.js"></script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

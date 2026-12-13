@@ -1,0 +1,19 @@
+{
+  "skins": [
+    { "kennung": "sonnengelb", "name": "Sonnengelb", "figur": "ente", "farbe": "#ffd64f", "bauch": "#fff1c4", "akzentfarbe": "#f6962a", "start": true },
+    { "kennung": "schneeweiss", "name": "Schneeweiß", "figur": "ente", "farbe": "#f7f3ea", "bauch": "#ffffff", "akzentfarbe": "#f2a541", "start": true },
+    { "kennung": "stockente", "name": "Stockente", "figur": "ente", "farbe": "#a08a6c", "kopffarbe": "#2e6b3a", "bauch": "#e4d6bb", "akzentfarbe": "#e8a33a", "tuch": "#f4f1ea", "freund": "alle" },
+    { "kennung": "creme", "name": "Creme", "figur": "hase", "farbe": "#f6eedf", "akzentfarbe": "#f7aaa2", "start": true },
+    { "kennung": "grau", "name": "Grau", "figur": "hase", "farbe": "#bdb8b0", "akzentfarbe": "#f4a7b9", "start": true },
+    { "kennung": "schokobraun", "name": "Schokobraun", "figur": "hase", "farbe": "#7a5236", "akzentfarbe": "#e9b8a0", "freund": "alle" }
+  ],
+  "accessoires": [
+    { "kennung": "strohhut", "name": "Strohhut", "figur": "beide", "farbe": "#ecc96b", "start": true },
+    { "kennung": "schleife", "name": "Schleife", "figur": "beide", "farbe": "#ee6a96", "start": true },
+    { "kennung": "zylinder", "name": "Zylinder", "figur": "beide", "farbe": "#2b2b2f", "freund": "freund1" },
+    { "kennung": "sonnenbrille", "name": "Sonnenbrille", "figur": "beide", "farbe": "#18222e", "freund": "freund2" },
+    { "kennung": "krone", "name": "Krone", "figur": "beide", "farbe": "#f0c64a", "freund": "freund3" },
+    { "kennung": "blumenkranz", "name": "Blumenkranz", "figur": "beide", "farbe": "#5f9e4a", "freund": "freund4" },
+    { "kennung": "propeller", "name": "Propellermütze", "figur": "beide", "farbe": "#3f8fd6", "freund": "freund5" }
+  ]
+}

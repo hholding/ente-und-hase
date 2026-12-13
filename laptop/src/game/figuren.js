@@ -22,11 +22,11 @@ function baueRucksack(b, x, y, z, g = 1) {
 }
 
 // ---------------------------------------------------------------- Emmi
-export function baueEmmi({ farbe = '#ffd64f', bauch = '#fff1c4', schnabel = '#f6962a', tuch = '#4f9be0' } = {}) {
+export function baueEmmi({ farbe = '#ffd64f', kopf: kopfFarbe = farbe, bauch = '#fff1c4', schnabel = '#f6962a', tuch = '#4f9be0' } = {}) {
   const wurzel = new THREE.Group();
   const pose = gelenk(wurzel);
   const rumpf = gelenk(pose, 0, 0.2, 0);
-  const federn = fell(farbe), hell = fell(bauch), orange = stoff(schnabel, 0.55), blau = stoff(tuch, 0.75);
+  const federn = fell(farbe), kopfFedern = fell(kopfFarbe), hell = fell(bauch), orange = stoff(schnabel, 0.55), blau = stoff(tuch, 0.75);
 
   // Rumpf: rund und birnenförmig, heller Bauch, kleines Schwänzchen
   const r = new Bau(rumpf);
@@ -53,7 +53,7 @@ export function baueEmmi({ farbe = '#ffd64f', bauch = '#fff1c4', schnabel = '#f6
   const kopf = gelenk(rumpf, 0, 0.5, 0.02);
   const km = [0, 0.25, 0.02]; // Mittelpunkt des Kopfes im Kopf-Gelenk
   const k = new Bau(kopf);
-  k.teil(kugel(0.3, 40), federn, { pos: km, scale: [1.08, 0.96, 1.0] });
+  k.teil(kugel(0.3, 40), kopfFedern, { pos: km, scale: [1.08, 0.96, 1.0] });
   const rosa = stoff('#ff9f8f', 0.9);
   k.teil(kugel(0.05, 14), rosa, { pos: [0.222, 0.175, 0.215], rot: [0, 0.8, 0], scale: [1, 0.65, 0.3] });
   k.teil(kugel(0.05, 14), rosa, { pos: [-0.222, 0.175, 0.215], rot: [0, -0.8, 0], scale: [1, 0.65, 0.3] });
@@ -63,9 +63,9 @@ export function baueEmmi({ farbe = '#ffd64f', bauch = '#fff1c4', schnabel = '#f6
   k.teil(kugel(0.022, 10), orange, { pos: [0.105, 0.196, 0.29], scale: [1, 0.9, 1] });
   k.teil(kugel(0.022, 10), orange, { pos: [-0.105, 0.196, 0.29], scale: [1, 0.9, 1] });
   // Federtolle
-  k.teil(kapsel(0.035, 0.1), federn, { pos: [0, 0.575, 0.03], rot: [-0.55, 0, 0] });
-  k.teil(kapsel(0.03, 0.08), federn, { pos: [0.055, 0.56, 0.0], rot: [-0.3, 0, -0.75] });
-  k.teil(kapsel(0.03, 0.08), federn, { pos: [-0.055, 0.56, 0.0], rot: [-0.3, 0, 0.75] });
+  k.teil(kapsel(0.035, 0.1), kopfFedern, { pos: [0, 0.575, 0.03], rot: [-0.55, 0, 0] });
+  k.teil(kapsel(0.03, 0.08), kopfFedern, { pos: [0.055, 0.56, 0.0], rot: [-0.3, 0, -0.75] });
+  k.teil(kapsel(0.03, 0.08), kopfFedern, { pos: [-0.055, 0.56, 0.0], rot: [-0.3, 0, 0.75] });
   k.fertig();
   const augen = [
     baueAuge(kopf, km, [0.138, 0.295, 0.272], { groesse: 0.074 }),
@@ -77,7 +77,7 @@ export function baueEmmi({ farbe = '#ffd64f', bauch = '#fff1c4', schnabel = '#f6
   for (const s of [1, -1]) {
     const g = gelenk(rumpf, s * 0.28, 0.42, 0);
     new Bau(g)
-      .teil(kugel(0.2, 24), fell(farbe), { pos: [s * 0.05, -0.13, 0], scale: [0.34, 0.82, 0.78] })
+      .teil(kugel(0.2, 24), federn, { pos: [s * 0.05, -0.13, 0], scale: [0.34, 0.82, 0.78] })
       .teil(kugel(0.07, 14), federn, { pos: [s * 0.055, -0.27, -0.06], scale: [0.4, 1, 0.75] })
       .teil(kugel(0.07, 14), federn, { pos: [s * 0.055, -0.285, 0.02], scale: [0.4, 1, 0.75] })
       .fertig();

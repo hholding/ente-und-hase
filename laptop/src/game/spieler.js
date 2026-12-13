@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { moveBody, groundHeightAt } from '../engine/collision.js';
 import { baueFigur } from './figuren.js';
+import { baueAccessoire } from './accessoires.js';
 import { animiere } from './animation.js';
 
 const SCHWERKRAFT = 30;      // m/s²
@@ -30,6 +31,7 @@ export class Spieler {
     this.art = art;
     this.cfg = cfg || {};
     this.name = this.cfg.name || art;
+    this.farbe = this.cfg.farbe || '#f2c14e'; // Farbe des Skins, für das Handy und die Anzeige
     this.solids = welt.solids;
     this.gelaende = welt.gelaende;
     this.startpunkt = welt.start[art];
@@ -56,6 +58,24 @@ export class Spieler {
     this.eingabeAus = { moveX: 0, moveY: 0, jump: false, action: false, camX: 0 };
     this.dabei = true;
     this.zuruecksetzen();
+  }
+
+  // Zieht der Figur einen Skin (Farben aus content/aussehen.json) und ein Accessoire an: Sie baut sich neu.
+  // Das Modell-Objekt und seine Wurzel bleiben dieselben, nur die Gelenke darunter sind neu.
+  kleide(skin, accessoire) {
+    const m = this.modell, s = skin || {};
+    const farben = this.art === 'hase'
+      ? { farbe: s.farbe, innen: s.akzentfarbe }
+      : { farbe: s.farbe, kopf: s.kopffarbe, bauch: s.bauch, schnabel: s.akzentfarbe, tuch: s.tuch };
+    for (const k of Object.keys(farben)) if (!farben[k]) delete farben[k];
+    const neu = baueFigur(this.art, farben);
+    m.wurzel.remove(m.pose);
+    m.pose.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    m.wurzel.add(neu.pose);
+    Object.assign(m, neu, { wurzel: m.wurzel, dreht: null });
+    const a = accessoire ? baueAccessoire(accessoire, this.art) : null;
+    if (a) { m.kopf.add(a.gruppe); m.dreht = a.dreht || null; }
+    if (s.farbe) this.farbe = s.farbe;
   }
 
   zuruecksetzen() {
@@ -104,7 +124,8 @@ export class Spieler {
     }
 
     // --- Springen mit Coyote-Time und Sprungpuffer ---
-    const gedrueckt = inp.jump && !this.warSprungtaste;
+    // jumpDruck: ein neuer Druck, den die Eingabe schon beim Ereignis gemerkt hat (kurzer Tipp am Handy)
+    const gedrueckt = inp.jumpDruck || (inp.jump && !this.warSprungtaste);
     this.warSprungtaste = inp.jump;
     this.puffer = gedrueckt ? SPRUNGPUFFER : this.puffer - dt;
     this.coyote = b.grounded ? COYOTE : this.coyote - dt;
@@ -192,7 +213,7 @@ export class Spieler {
       this.ereignisse.push('zurueck');
     }
 
-    this.aktionGedrueckt = inp.action && !this.warAktion;
+    this.aktionGedrueckt = !!inp.actionDruck || (inp.action && !this.warAktion);
     this.warAktion = inp.action;
   }
 
@@ -221,6 +242,7 @@ export class Spieler {
     this.stauchung *= Math.exp(-dt * 9);
     const sy = 1 + this.stauchung, sxz = 1 - this.stauchung * 0.5;
     m.pose.scale.set(sxz, sy, sxz);
+    if (m.dreht) m.dreht.rotation.y += dt * (5 + tempo * 4); // Propellermütze
 
     // Nach dem Zurücksetzen kurz blinken
     if (this.blinken > 0) {

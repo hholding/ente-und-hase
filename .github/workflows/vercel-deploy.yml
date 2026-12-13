@@ -10,7 +10,8 @@ on:
 
 jobs:
   deploy:
-    if: github.actor != 'hholding'
+    # Entscheidend ist, wer den neuesten Commit geschrieben hat, nicht wer gepusht hat.
+    if: github.event.head_commit.author.username != 'hholding'
     runs-on: ubuntu-latest
     steps:
       - name: Deploy Hook auslösen

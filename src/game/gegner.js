@@ -119,6 +119,7 @@ export function createGegner({ scene, welt, level, onBesiegt, onTreffer }) {
       schluesselHinten: fisch ? 0.15 : 0.32,
       modell, schatten,
       x: ax, y: 0, z: az, t: 0, richtung: 1, blick: 0, phase: 0,
+      px: ax, py: 0, pz: az, pPhase: 0, // Stand vor dem letzten Logikschritt, zum Einpassen beim Zeichnen
       platt: false, plattZeit: 0, sx: 0, sy: 0, sz: 0, svy: 0,
     });
   }
@@ -133,6 +134,7 @@ export function createGegner({ scene, welt, level, onBesiegt, onTreffer }) {
         h.t = 0; h.richtung = 1; h.platt = false; h.plattZeit = 0; h.phase = 0;
         h.x = h.ax; h.z = h.az;
         h.y = hoehe(h);
+        h.px = h.x; h.py = h.y; h.pz = h.z; h.pPhase = 0;
         h.blick = Math.atan2(h.bx - h.ax, h.bz - h.az);
         h.modell.wurzel.visible = true;
         h.modell.schluessel.visible = true;
@@ -145,6 +147,7 @@ export function createGegner({ scene, welt, level, onBesiegt, onTreffer }) {
     // Ein Logikschritt. aktive: [{ spieler }]
     step(dt, aktive) {
       for (const h of liste) {
+        h.px = h.x; h.py = h.y; h.pz = h.z; h.pPhase = h.phase;
         if (h.platt) { h.plattZeit += dt; continue; }
         // hin und her laufen
         if (h.weg > 0.01) {
@@ -202,11 +205,14 @@ export function createGegner({ scene, welt, level, onBesiegt, onTreffer }) {
       for (const a of aktive) if (a.spieler.huhnSchutz > 0) a.spieler.huhnSchutz -= dt;
     },
 
-    // Einmal pro Bild
-    render(dt, zeit) {
+    // Einmal pro Bild. alpha: wie weit das Bild zwischen dem letzten und dem nächsten Logikschritt liegt.
+    // Huhn, Hecht und Schlüssel werden dazwischen eingepasst wie die Figuren, sonst ruckeln sie bei 120 Bildern.
+    render(alpha, dt, zeit) {
       for (const h of liste) {
         const m = h.modell, w = m.wurzel;
-        w.position.set(h.x, h.y, h.z);
+        const x = h.px + (h.x - h.px) * alpha, y = h.py + (h.y - h.py) * alpha, z = h.pz + (h.z - h.pz) * alpha;
+        const phase = h.pPhase + (h.phase - h.pPhase) * alpha;
+        w.position.set(x, y, z);
         let diff = h.blick - w.rotation.y;
         diff = Math.atan2(Math.sin(diff), Math.cos(diff));
         w.rotation.y += diff * Math.min(1, dt * 10);
@@ -215,19 +221,19 @@ export function createGegner({ scene, welt, level, onBesiegt, onTreffer }) {
           // watscheln und den Schlüssel drehen
           if (h.fisch) {
             // schwimmen: Schwanz schlägt, leichtes Auf und Ab
-            m.pose.rotation.y = Math.sin(h.phase) * 0.15;
+            m.pose.rotation.y = Math.sin(phase) * 0.15;
             m.pose.rotation.z = 0;
             m.pose.position.y = Math.sin(zeit * 2.3 + h.ax) * 0.04;
           } else {
-            m.pose.rotation.z = Math.sin(h.phase) * 0.12;
-            m.pose.position.y = Math.abs(Math.sin(h.phase)) * 0.05;
+            m.pose.rotation.z = Math.sin(phase) * 0.12;
+            m.pose.position.y = Math.abs(Math.sin(phase)) * 0.05;
           }
-          k.position.set(h.x, h.y + h.schluesselY, h.z);
+          k.position.set(x, y + h.schluesselY, z);
           k.rotation.set(0, w.rotation.y, 0);
           k.rotateZ(zeit * 6);
           k.position.x -= Math.sin(w.rotation.y) * h.schluesselHinten;
           k.position.z -= Math.cos(w.rotation.y) * h.schluesselHinten;
-          h.schatten.position.set(h.x, h.y + 0.03, h.z);
+          h.schatten.position.set(x, y + 0.03, z);
         } else {
           // umkippen, Schlüssel fliegt im Bogen weg und verschwindet
           const t = Math.min(1, h.plattZeit / 0.25);

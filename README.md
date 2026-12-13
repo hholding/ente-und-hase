@@ -53,7 +53,8 @@ Wer beim Sprung auf ein Blechhuhn die Sprungtaste hält, federt höher ab.
 ## Adress-Zusätze zum Testen
 
 - `?debug=1` zeigt FPS und Draw Calls
-- `?q=high` rendert in voller Auflösung (nur Laptop)
+- Auf dem Laptop läuft das Spiel in voller Auflösung mit Kantenglättung (sie sinkt von selbst, wenn es ruckelt).
+  `?q=720` stellt auf feste 1280x720, `?q=high` erzwingt die volle Auflösung überall.
 - `?tv=1` verhält sich wie auf dem Fernseher (30 Bilder pro Sekunde), `?fps=60` hebt die Grenze dort auf
 - `?start=ente` oder `?start=hase` überspringt Startbildschirm und Figurenwahl und startet allein mit dieser Figur, `?start=2` zu zweit (Spieler 1 die Ente), `?start=lobby` springt direkt in die Figurenwahl
 - `?alles=1` schaltet in der Figurenwahl alle Farben und Accessoires frei (zum Anschauen, wird nicht gespeichert)

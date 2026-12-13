@@ -55,8 +55,10 @@ Fernseher Standard. Für 30 stabile Bilder zählt die Zahl der Bilder über 40 m
 - Auf dem Fernseher fest 30 Bilder pro Sekunde rendern (jedes zweite requestAnimationFrame),
   damit das Bild gleichmäßig läuft. Die Logik bleibt bei 60 Schritten. ?fps=60 hebt die Grenze auf,
   auf Laptops gilt sie nicht (Erkennung: "Silk" oder "AFT" im User-Agent, oder ?tv=1).
-- Interne Renderauflösung am Fernseher 960x540 (wird auf 1920x1080 genau verdoppelt), auf dem Laptop
-  1280x720, per CSS auf Vollbild skaliert. pixelRatio fest 1.
+- Interne Renderauflösung am Fernseher 960x540 (wird auf 1920x1080 genau verdoppelt), per CSS auf Vollbild
+  skaliert, pixelRatio fest 1. Auf dem Laptop volle Fenstergröße mit Kantenglättung: Fällt es dabei unter
+  rund 52 Bilder pro Sekunde, senkt der Renderer die Auflösung von selbst (renderer.js). ?q=720 stellt den
+  Laptop auf feste 1280x720.
 - HTML-Anzeigen über dem Bild am Fernseher sparsam (body.sparsam, src/game/anzeige.js und anzeige.css):
   keine box-shadow, text-shadow, filter oder backdrop-filter, keine halbtransparenten Flächen, Bewegung nur
   per transform, ins DOM schreiben nur bei Änderung, nichts pro Bild anfassen, was sich nicht bewegt.
@@ -64,7 +66,7 @@ Fernseher Standard. Für 30 stabile Bilder zählt die Zahl der Bilder über 40 m
 - MeshToonMaterial oder MeshLambertMaterial, flat shading. Kein MeshStandardMaterial.
 - Höchstens 150 Draw Calls. Gleiche Objekte als InstancedMesh, statische Welt zusammenfassen.
 - Texturen höchstens 512 px, lieber Vertex-Farben. Alle Assets zusammen unter 20 MB.
-- URL-Parameter: ?debug=1 zeigt FPS und Draw Calls, ?q=high erlaubt volle Auflösung auf dem Laptop.
+- URL-Parameter: ?debug=1 zeigt FPS und Draw Calls, ?q=high erzwingt volle Auflösung (ohne das automatische Absenken).
   ?mess=1 startet den Messlauf für das geteilte Bild (src/game/messlauf.js) und zeigt am Ende eine Tabelle.
   Zum Vergleichen auf jedem Gerät: ?q=720 oder ?q=540, ?anzeigen=voll oder ?anzeigen=sparsam.
 

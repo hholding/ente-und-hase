@@ -153,6 +153,7 @@ export function createLeben({ scene, welt, level, anzeigeEl }) {
       for (const a of aktive) if (a.spieler.ohnmacht > 0) a.spieler.ohnmacht -= dt;
       for (let i = herzen.length - 1; i >= 0; i--) {
         const h = herzen[i];
+        h.px = h.x; h.py = h.y; h.pz = h.z; // Stand vor dem Schritt, zum Einpassen beim Zeichnen
         if (h.warte > 0) h.warte -= dt;
         if (!h.liegt) {
           h.vy -= 18 * dt;
@@ -180,13 +181,17 @@ export function createLeben({ scene, welt, level, anzeigeEl }) {
       return gesammelt;
     },
 
-    // Einmal pro Bild: Herzen drehen sich und schweben
-    render(zeit) {
+    // Einmal pro Bild: Herzen drehen sich und schweben. Fallende Herzen werden zwischen zwei
+    // Logikschritten eingepasst (alpha), wie die Figuren.
+    render(alpha, zeit) {
       herzMesh.count = herzen.length;
       for (let i = 0; i < herzen.length; i++) {
         const h = herzen[i];
-        const y = h.y + (h.liegt ? Math.sin(zeit * 2.5 + i) * 0.08 : 0);
-        m.compose(p.set(h.x, y, h.z), q.setFromAxisAngle(hoch, zeit * 2 + i), s);
+        const neu = h.px === undefined; // gerade erst entstanden, noch kein Schritt gerechnet
+        const x = neu ? h.x : h.px + (h.x - h.px) * alpha;
+        const z = neu ? h.z : h.pz + (h.z - h.pz) * alpha;
+        const y = (neu ? h.y : h.py + (h.y - h.py) * alpha) + (h.liegt ? Math.sin(zeit * 2.5 + i) * 0.08 : 0);
+        m.compose(p.set(x, y, z), q.setFromAxisAngle(hoch, zeit * 2 + i), s);
         herzMesh.setMatrixAt(i, m);
       }
       herzMesh.instanceMatrix.needsUpdate = true;

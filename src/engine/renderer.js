@@ -1,14 +1,24 @@
-// Renderer: intern fest 1280x720, am Fernseher 960x540, per CSS auf Vollbild skaliert (siehe AGENTS.md).
-// Mit ?q=high rendert der Laptop in voller Fenstergröße.
+// Renderer: mit fester Auflösung intern 1280x720, am Fernseher 960x540, per CSS auf Vollbild skaliert
+// (siehe AGENTS.md). Mit high (außerhalb des Fernsehers der Normalfall, main.js) rendert er in voller
+// Fenstergröße mit Kantenglättung. Schafft der Grafikchip das nicht flüssig, sinkt die Auflösung von selbst.
 import * as THREE from 'three';
 
 export const BREITE = 1280;
 export const HOEHE = 720;
+
+// Schutz für schwache Grafikchips bei voller Auflösung: Dauert ein Bild im Mittel länger als
+// LANGSAM_MS (weniger als rund 52 Bilder pro Sekunde), sinkt die Auflösung um eine Stufe,
+// höchstens bis zur Pixelzahl von 1280x720. Hoch geht sie erst wieder, wenn das Fenster seine Größe ändert.
+const LANGSAM_MS = 19;
+const MESSFENSTER_MS = 2000;  // so lange wird gemittelt
+const RUHE_MS = 3000;         // nach dem Start und nach jeder Änderung erst einmal abwarten (Laden, Shader)
+const STUFE = 0.8;            // Faktor je Kante pro Stufe
 // Am Fernseher: 960x540 wird auf 1920x1080 genau verdoppelt (main.js wählt, ?q=720 schaltet zurück)
 export const TV_BREITE = 960;
 export const TV_HOEHE = 540;
 
-export function createRenderer(canvas, { high = false, breite = BREITE, hoehe = HOEHE } = {}) {
+// high: volle Fenstergröße mit Kantenglättung. schutz: Auflösung senken, wenn es ruckelt (nur mit high).
+export function createRenderer(canvas, { high = false, schutz = false, breite = BREITE, hoehe = HOEHE } = {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: high,
@@ -28,10 +38,38 @@ export function createRenderer(canvas, { high = false, breite = BREITE, hoehe = 
     for (const fn of listeners) fn(size);
   }
 
+  let anteil = 1;      // Anteil der vollen Auflösung je Kante (1 = voll)
+  let ruheBis = 0, summe = 0, bilder = 0, letztesBild = 0;
+
+  function stelleEin() {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * anteil);
+    setze(Math.max(1, canvas.clientWidth), Math.max(1, canvas.clientHeight));
+    ruheBis = performance.now() + RUHE_MS;
+    summe = 0; bilder = 0;
+  }
+
+  // Einmal pro Bild (nur mit schutz): Bildzeit mitteln und notfalls eine Stufe heruntergehen.
+  function pruefeTempo(jetzt) {
+    const ms = jetzt - letztesBild;
+    letztesBild = jetzt;
+    // Pausen (Tab im Hintergrund, Laden) zählen nicht
+    if (jetzt < ruheBis || ms > 100 || document.visibilityState !== 'visible') { summe = 0; bilder = 0; return; }
+    summe += ms; bilder++;
+    if (summe < MESSFENSTER_MS) return;
+    const mittel = summe / bilder;
+    summe = 0; bilder = 0;
+    if (mittel <= LANGSAM_MS) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const kleinster = Math.min(1, Math.sqrt((BREITE * HOEHE) / (size.width * dpr * size.height * dpr)));
+    if (anteil <= kleinster) return;
+    anteil = Math.max(kleinster, anteil * STUFE);
+    stelleEin();
+  }
+
   function resize() {
     if (high) {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      setze(Math.max(1, canvas.clientWidth), Math.max(1, canvas.clientHeight));
+      anteil = 1;
+      stelleEin();
     } else {
       renderer.setPixelRatio(1);
       setze(breite, hoehe);
@@ -44,6 +82,7 @@ export function createRenderer(canvas, { high = false, breite = BREITE, hoehe = 
   // Ein Bild zeichnen. haelften: die zwei Kameras des geteilten Bildes (links, rechts), sonst leer.
   // Geteilt sind es zwei Durchläufe im selben Canvas, jede Hälfte halb so breit (640x720, am Fernseher 480x540).
   function zeichne(scene, camera, haelften) {
+    if (high && schutz) pruefeTempo(performance.now());
     renderer.info.reset();
     if (!haelften) {
       renderer.render(scene, camera);

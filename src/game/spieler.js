@@ -112,6 +112,7 @@ export class Spieler {
     this.imSprung = false; this.haelt = false;
     this.lauf = 0; this.rutschX = 0; this.rutschZ = 0; this.liefAmBoden = false;
     this.wende = 0; this.wendeBremse = 0; this.blickVersatz = 0; this.stufenVersatz = 0;
+    this.blickSchritt = 0; // um so viel hat sich die gezeigte Blickrichtung im letzten Logikschritt gedreht
     this.flatterAn = false; this.flattert = false; this.flatterRest = this.flatterMax;
     this.bodenZeit = 0; this.zaehler = 0; this.stauchung = 0; this.phase = 0; this.blinken = 0;
     this.aktionGedrueckt = false;
@@ -122,6 +123,7 @@ export class Spieler {
     const b = this.body;
     const inp = eingabe || this.eingabeAus;
     this.px = b.x; this.py = b.y + this.stufenVersatz; this.pz = b.z;
+    const blickVorher = this.blick + this.blickVersatz;
 
     // --- Laufen, relativ zur Kamera ---
     let mx = inp.moveX, my = inp.moveY;
@@ -272,6 +274,8 @@ export class Spieler {
 
     this.aktionGedrueckt = !!inp.actionDruck || (inp.action && !this.warAktion);
     this.warAktion = inp.action;
+    const gedreht = this.blick + this.blickVersatz - blickVorher;
+    this.blickSchritt = Math.atan2(Math.sin(gedreht), Math.cos(gedreht));
   }
 
   // Sofort um "winkel" drehen. Das Aussehen dreht sich weich hinterher (blickVersatz).
@@ -294,7 +298,8 @@ export class Spieler {
     const y = this.py + (b.y + this.stufenVersatz - this.py) * alpha;
     const z = this.pz + (b.z - this.pz) * alpha;
     m.wurzel.position.set(x, y, z);
-    m.wurzel.rotation.y = this.blick + this.blickVersatz;
+    // Auch die Blickrichtung liegt zwischen zwei Logikschritten: den letzten Dreh nur anteilig zeigen
+    m.wurzel.rotation.y = this.blick + this.blickVersatz - this.blickSchritt * (1 - alpha);
     const p = this.punkt;
     p.x = x; p.y = y; p.z = z; p.vx = b.vx; p.vz = b.vz;
     if (b.grounded) p.bodenY = y;

@@ -235,6 +235,35 @@ function eingabe(spiel) {
   return an ? 'kommt an' : 'verloren';
 }
 
+// ---------- Bild ----------
+// Zeichnet mitten zwischen zwei Logikschritten (alpha 0,5) und schaut, ob Huhn und Blickrichtung
+// dort auch auf halbem Weg stehen ("gleitet") oder schon am Ende des Schritts ("springt").
+function bild(spiel) {
+  const aus = { huhn: 'kein Huhn', blick: '' };
+  const c = spiel.renderer.domElement;
+  aus.aufloesung = c.width + 'x' + c.height;
+  const halb = (anteil) => (Math.abs(anteil - 0.5) < 0.05 ? 'gleitet' : 'springt');
+  const g = spiel.gegner, h = g.liste.find((k) => !k.platt && k.weg > 0.01);
+  if (h) {
+    const vorX = h.x, vorZ = h.z;
+    g.step(DT, []);
+    if (g.render.length >= 3) g.render(0.5, 0, 0); else g.render(0, 0);
+    const w = h.modell.wurzel.position, weg = Math.hypot(h.x - vorX, h.z - vorZ);
+    aus.huhn = weg > 0 ? halb(Math.hypot(w.x - vorX, w.z - vorZ) / weg) : 'steht';
+  }
+  const s = spiel.ente;
+  stelle(s, 5, 6);
+  laufe(s, 60, VOR);
+  const zeigt = () => s.blick + (s.blickVersatz || 0);
+  const vorher = zeigt();
+  laufe(s, 1, { ...AUS, moveX: 1 });
+  s.render(0.5, 0, 0);
+  const kurz = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const dreh = kurz(zeigt() - vorher);
+  aus.blick = Math.abs(dreh) > 0.001 ? halb(kurz(s.modell.wurzel.rotation.y - vorher) / dreh) : 'dreht nicht';
+  return aus;
+}
+
 export function messe(spiel) {
   const zeilen = [];
   const zeile = (was, einheit, ente, hase) => zeilen.push({ was, ente: rund(ente), hase: rund(hase), einheit });
@@ -283,6 +312,11 @@ export function messe(spiel) {
     zeile('Kamera: Zeit bis volles Drehtempo', 's', c[0].drehAnlauf, '');
 
     zeile('Eingabe: Tastendruck zwischen zwei Bildern', '', eingabe(spiel), '');
+
+    const b = bild(spiel);
+    zeile('Bild: Renderauflösung', '', b.aufloesung, '');
+    zeile('Bild: Huhn zwischen zwei Logikschritten', '', b.huhn, '');
+    zeile('Bild: Blickrichtung zwischen zwei Logikschritten', '', b.blick, '');
   } finally {
     stelleWiederHer(spiel.ente, alt[0]);
     stelleWiederHer(spiel.hase, alt[1]);

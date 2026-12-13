@@ -29,7 +29,6 @@ const DEBUG = params.get('debug') === '1';
 // ?mess=1: Messlauf für das geteilte Bild (game/messlauf.js). Startet zu zweit, ohne Eingabe,
 // ohne die 30er-Grenze, und zeigt nach knapp anderthalb Minuten eine Tabelle.
 const MESS = params.get('mess') === '1';
-const HIGH = params.get('q') === 'high';
 // Zu zweit teilt sich das Bild, wenn die Figuren weit auseinander sind. ?split=0 schaltet das ab.
 const SPLIT = params.get('split') !== '0' || MESS;
 // ?start=ente, ?start=hase oder ?start=2 überspringt Startbildschirm und Figurenwahl.
@@ -39,6 +38,11 @@ const ALLES_FREI = params.get('alles') === '1';
 // Auf dem Fernseher fest 30 Bilder pro Sekunde (siehe AGENTS.md). ?fps=60 hebt die Grenze auf.
 const TV = /Silk|AFT/.test(navigator.userAgent) || params.get('tv') === '1';
 const MAX_FPS = TV && params.get('fps') !== '60' && !MESS ? 30 : 0;
+// Außerhalb des Fernsehers: volle Fenstergröße mit Kantenglättung, solange der Grafikchip mitkommt (renderer.js).
+// ?q=720 und ?q=540 stellen auch dort auf die feste Auflösung, ?q=high erzwingt die volle überall, auch wenn
+// es ruckelt. Der Messlauf misst immer mit fester Auflösung.
+const Q = params.get('q');
+const HIGH = Q === 'high' || (!TV && !MESS && Q !== '720' && Q !== '540');
 // Am Fernseher intern 960x540 und sparsame HTML-Anzeigen (Messlauf am Stick, 13.12.2026: 33,4 auf 23,5 ms).
 // Zum Vergleichen: ?q=720 oder ?q=540 und ?anzeigen=voll oder ?anzeigen=sparsam, auf jedem Gerät.
 const KLEIN = params.get('q') === '540' || (TV && params.get('q') !== '720' && !HIGH);
@@ -91,7 +95,7 @@ async function start() {
   const uebergabe = leseUebergabe();
 
   const canvas = document.getElementById('spiel');
-  const { renderer, size, onResize, zeichne, setzeAufloesung } = createRenderer(canvas, { high: HIGH, breite: KLEIN ? TV_BREITE : BREITE, hoehe: KLEIN ? TV_HOEHE : HOEHE });
+  const { renderer, size, onResize, zeichne, setzeAufloesung } = createRenderer(canvas, { high: HIGH, schutz: Q !== 'high', breite: KLEIN ? TV_BREITE : BREITE, hoehe: KLEIN ? TV_HOEHE : HOEHE });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(55, size.aspect, 0.1, 220);
   onResize((s) => { camera.aspect = s.aspect; camera.updateProjectionMatrix(); });
@@ -541,8 +545,8 @@ async function start() {
       }
       welt.bild(zeit, camera.position);
       freunde.render(dt, zeit, kameraPunkte);
-      gegner.render(dt, zeit);
-      leben.render(zeit);
+      gegner.render(alpha, dt, zeit);
+      leben.render(alpha, zeit);
       if (boss) boss.render(dt, zeit);
       const geteilt = zuZweit() && teilung.anteil > 0;
       male(scene, camera, geteilt ? teilung.kameras : null);

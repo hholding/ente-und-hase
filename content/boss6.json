@@ -1,0 +1,49 @@
+{
+  "name": "Lichtung des Uhu-Wächters", "thema": "wald", "musik": "boss", "speicher": "w6", "zurueck": "w6", "szenen": [ { "name": "b6" } ], "nachSzene": "nach6",
+  "gras": 900, "sicht": 80, "kamera": { "abstand": 14, "neigung": 21 },
+  "stimmung": { "himmel": { "oben": "#3c4f8c", "unten": "#f0b684" }, "nebel": ["#9a94a0", 32, 120], "licht": { "sonne": "#ffdcae", "staerke": 1.2, "himmel": "#b9c4e8", "boden": "#4f6448", "rund": 1.45, "richtung": [-0.4, 0.9, 0.35] } },
+  "start": { "x": 0, "z": 13, "blick": 180 },
+  "boss": {
+    "art": "uhu", "x": 0, "z": 0, "schaden": 10, "siegTitel": "Ausgeschraubt!", "siegNach": 3, "drehungen": 4, "weit": 11.5, "misstraut": 3.5, "leise": 3.6, "pause": 3,
+    "phasen": [
+      { "dreht": 0.72, "halb": 0.29, "luft": 0.55, "guckt": 4 },
+      { "dreht": 0.98, "halb": 0.31, "luft": 0.5, "guckt": 3.6, "wechsel": 5 },
+      { "dreht": 0.6, "halb": 0.27, "luft": 0.5, "guckt": 3.6, "wechsel": 7 }
+    ],
+    "schrauben": [180, 60, 300],
+    "verstecke": [
+      { "art": "pilz", "x": 3.6, "z": 6.4, "r": 0.95, "h": 2.1 }, { "art": "fels", "x": -3.9, "z": 6.2, "r": 1.35, "h": 1.8 },
+      { "art": "stumpf", "x": 7.6, "z": -0.4, "r": 1.25, "h": 1.9 }, { "art": "pilz", "x": -7.6, "z": -0.6, "r": 1, "h": 2.2 },
+      { "art": "fels", "x": 4.2, "z": -6.2, "r": 1.35, "h": 1.8 }, { "art": "pilz", "x": -4, "z": -6.4, "r": 0.95, "h": 2.1 },
+      { "art": "stumpf", "x": -9.6, "z": 6.6, "r": 1.1, "h": 1.7 }, { "art": "fels", "x": 9.8, "z": 6.4, "r": 1.2, "h": 1.7 }
+    ],
+    "laub": [ [60, 5.3, 1.6], [180, 5.3, 1.6], [300, 5.3, 1.6], [0, 5.6, 1.4], [120, 5.8, 1.3], [240, 5.8, 1.3] ],
+    "baumhaus": { "x": 1, "z": -33, "y": 3, "gr": 1.1 }
+  },
+  "gelaende": {
+    "breite": 110, "tiefe": 110, "raster": 1, "basis": 0, "wasserY": -1.1,
+    "formen": [
+      { "typ": "rand", "ab": 16.5, "weite": 5, "h": 3, "zack": 1.2, "rund": true }, { "typ": "rand", "ab": 32, "weite": 16, "h": 9, "zack": 5, "rund": true },
+      { "typ": "graben", "punkte": [[-19, -34], [-18, -20], [-22, -8], [-21, 4], [-26, 14], [-34, 22]], "breite": 3.4, "kante": 1.6, "tiefe": 5 },
+      { "typ": "wellen", "h": 0.12, "laenge": 6 }, { "typ": "plateau", "x": 0, "z": 0, "r": 15.4, "h": 0, "kante": 1 }
+    ],
+    "farben": [ { "x": 0, "z": 0, "r": 4.4 }, { "punkte": [[0, 4], [0, 15]], "breite": 2.4 } ]
+  },
+  "wasser": [ { "x": -24, "z": -4, "breite": 28, "tiefe": 74, "y": -1.1 } ],
+  "faelle": [ { "x": -18.6, "z": -30, "oben": 5, "unten": -1.1, "breite": 4, "dreh": 8, "vor": 1.6 } ],
+  "deko": [
+    { "art": "holzlaterne", "orte": [[5.6, 13.4, 1.1], [-5.6, 13.4, 1.1], [13.6, 1, 1.1], [-13.6, 1.4, 1.1], [7, -12.4, 1.1], [-7, -12.4, 1.1]] },
+    { "art": "leuchtpilz", "orte": [[2.2, 7.6, 1], [-6, 5.6, 1.1], [9.2, -1.6, 1], [-9, 0.8, 1.1], [5.6, -7.4, 1], [-5.4, -7.4, 1], [11.4, 7.4, 1.1], [-11, 7.8, 1]] },
+    { "art": "farn", "orte": [[12.6, -6.6, 1.3], [-12.8, -6, 1.3], [12.4, 8.6, 1.2], [-13, 5, 1.4], [3, -14, 1.3], [-3.4, -14, 1.2]] }
+  ],
+  "streu": [
+    { "art": ["waldbaum"], "n": 42, "b": 100, "t": 100, "innen": 29, "saat": 3, "abstand": 4.4, "gr": [1.1, 1.8], "steil": 1.3 },
+    { "art": ["farn", "busch", "leuchtpilz", "pilz"], "n": 64, "b": 74, "t": 74, "innen": 17, "saat": 7, "abstand": 2, "gr": [1, 1.8], "steil": 1.3 }
+  ],
+  "dinge": [
+    { "typ": "tafel", "x": 3.9, "z": 12.2, "dreh": -20, "text": "@uhu.tafel" },
+    { "typ": "portal", "ziel": "w6", "x": -3.6, "z": 13.8, "r": 1.2, "dreh": 180, "name": "Zurück in den Flüsterwald", "raus": [0, -30], "wenn": "ei12" }
+  ],
+  "herzen": [ { "x": -11.6, "z": 7.6 }, { "x": 11.8, "z": 7.2 }, { "x": 0, "z": -13 } ],
+  "eier": [ { "nr": 12, "name": "Uhu-Wächter", "mission": "Schraub den Uhu-Wächter los", "x": 0, "z": 6, "auf": 0.3, "wenn": "sieg" } ]
+}

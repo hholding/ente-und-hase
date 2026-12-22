@@ -1,0 +1,36 @@
+{
+  "name": "Schiff von Kapitän Pelikan", "thema": "pirat", "musik": "boss", "speicher": "w5", "zurueck": "w5", "szenen": [ { "name": "b5" } ], "nachSzene": "nach5",
+  "gras": 0, "sicht": 90, "fallHoehe": -12, "kamera": { "abstand": 14.5, "neigung": 14 },
+  "start": { "x": 0, "z": 9, "y": 0, "blick": 180 },
+  "boss": {
+    "art": "pelikan", "x": 0, "z": -9.1, "y": 2.9, "schaden": 10, "siegTitel": "Klar Schiff!", "siegNach": 3.4, "zuege": 3, "nass": 9, "rutsch": 14, "netz": [0.4, 3.4],
+    "phasen": [
+      { "salven": 3, "bahnen": 2, "warnung": 1.25, "pause": 0.85, "tempo": 12, "guesse": 1, "kellen": 2, "kelle": 1.5, "laden": 9 },
+      { "salven": 3, "bahnen": 3, "warnung": 1.1, "pause": 0.75, "tempo": 13.5, "faesser": 2, "rollt": 6.5, "guesse": 1, "kellen": 3, "kelle": 1.4, "laden": 10 },
+      { "salven": 3, "bahnen": 3, "warnung": 1.0, "pause": 0.7, "tempo": 15, "faecher": true, "faesser": 3, "rollt": 7.5, "guesse": 2, "kellen": 3, "kelle": 1.3, "laden": 10 }
+    ],
+    "taue": [ { "x": 6.6, "z": -4.9, "h": 0 }, { "x": -4.5, "z": -3.3, "h": 3.4 }, { "x": 11, "z": -0.6, "h": -3, "wasser": true } ],
+    "leuchtturm": { "x": -34, "y": 5.6, "z": -48, "gr": 1.25 }
+  },
+  "gelaende": {
+    "breite": 180, "tiefe": 180, "raster": 2, "basis": -9, "wasserY": -3,
+    "formen": [
+      { "typ": "huegel", "x": -34, "z": -48, "r": 15, "kern": 0.35, "h": 14.6 }, { "typ": "huegel", "x": -20, "z": -56, "r": 11, "kern": 0.3, "h": 9 },
+      { "typ": "huegel", "x": 34, "z": -46, "r": 17, "kern": 0.3, "h": 16 }, { "typ": "huegel", "x": 21, "z": -58, "r": 12, "kern": 0.3, "h": 10 },
+      { "typ": "huegel", "x": -48, "z": -8, "r": 15, "kern": 0.3, "h": 13 }, { "typ": "huegel", "x": 47, "z": 0, "r": 13, "kern": 0.3, "h": 10.5 }, { "typ": "huegel", "x": 40, "z": 42, "r": 14, "kern": 0.3, "h": 12 }, { "typ": "huegel", "x": -40, "z": 40, "r": 14, "kern": 0.3, "h": 11 },
+      { "typ": "wellen", "h": 0.7, "laenge": 6 }
+    ]
+  },
+  "wasser": [ { "x": 0, "z": 0, "breite": 240, "tiefe": 240, "y": -3 } ],
+  "faelle": [ { "x": 33, "z": -32.4, "oben": 6, "unten": -3, "breite": 4, "dreh": 0, "vor": 2.4 } ],
+  "streu": [
+    { "art": ["palme"], "n": 44, "b": 130, "t": 150, "innen": 26, "saat": 5, "abstand": 3.6, "gr": [1.2, 1.9], "steil": 1.2, "hoehe": [-2.2, 12] },
+    { "art": ["farn", "hibiskus", "busch"], "n": 40, "b": 130, "t": 150, "innen": 26, "saat": 8, "abstand": 2.6, "gr": [1.2, 2.2], "steil": 1.2, "hoehe": [-2.2, 12] }
+  ],
+  "dinge": [
+    { "typ": "tafel", "x": -5.4, "z": 11, "y": 0, "dreh": 25, "text": "@pelikan.tafel" },
+    { "typ": "portal", "ziel": "w5", "x": 0, "z": 14, "y": 0, "r": 1.2, "dreh": 180, "name": "Zurück in die Piratenbucht", "raus": [0, -30], "wenn": "ei12" }
+  ],
+  "herzen": [ { "x": -2.4, "z": 16, "y": 0 }, { "x": 2.4, "z": 16, "y": 0 } ],
+  "eier": [ { "nr": 12, "name": "Kapitän Pelikan", "mission": "Mach Kapitän Pelikan die Segel los", "x": 0, "z": 3, "y": 0, "auf": 0.3, "wenn": "sieg" } ]
+}

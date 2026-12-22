@@ -1,0 +1,45 @@
+{
+  "name": "Thron des Affenkönigs", "thema": "dschungel", "musik": "boss", "speicher": "w4", "zurueck": "w4", "szenen": [ { "name": "b4" } ], "nachSzene": "nach4",
+  "gras": 500, "sicht": 70, "fallHoehe": -6, "kamera": { "abstand": 13, "neigung": 20 },
+  "stimmung": { "himmel": { "oben": "#3f9fb8", "unten": "#eaf8cc" }, "nebel": ["#cfe9bc", 40, 150] },
+  "start": { "x": 0, "z": 11.6, "blick": 180 },
+  "boss": {
+    "art": "affe", "x": 0, "z": -14, "schaden": 10, "siegTitel": "Ausgetrommelt!", "steg": 7.6, "fall": 1.35, "liegt": 14, "gekippt": 4.6, "thron": { "b": 6.4, "h": 2.4 },
+    "phasen": [
+      { "wuerfe": 3, "takt": 1.7, "schwuenge": 1, "warnung": 1.7, "schwung": 1.5, "trommeln": 8 },
+      { "wuerfe": 4, "takt": 1.6, "prallt": true, "schwuenge": 2, "warnung": 1.4, "schwung": 1.35, "trommeln": 7 },
+      { "wuerfe": 4, "takt": 1.45, "prallt": true, "treiben": true, "schwuenge": 2, "warnung": 1.25, "schwung": 1.25, "trommeln": 6.4 }
+    ],
+    "plattformen": [
+      { "x": -7, "z": 3, "h": 0, "r": 2.3 }, { "x": 0, "z": 2.5, "h": 0, "r": 2.3 }, { "x": 7, "z": 3, "h": 0, "r": 2.3 },
+      { "x": -4, "z": -4.4, "h": 0.2, "r": 2.3 }, { "x": 4, "z": -4.4, "h": 0.2, "r": 2.3 },
+      { "x": -10.6, "z": -3.2, "h": 3.3, "r": 2.1, "hoch": true }, { "x": 10.6, "z": -3.2, "h": 3.3, "r": 2.1, "hoch": true }
+    ]
+  },
+  "gelaende": {
+    "breite": 92, "tiefe": 92, "raster": 1, "basis": -13, "wasserY": -11.6,
+    "formen": [
+      { "typ": "wellen", "h": 0.6, "laenge": 9 },
+      { "typ": "rand", "ab": 21, "weite": 5, "h": 15, "zack": 2.4, "rund": true }, { "typ": "rand", "ab": 30, "weite": 14, "h": 9, "zack": 5, "rund": true },
+      { "typ": "plateau", "x": 0, "z": 15.4, "b": 19, "t": 15.6, "h": 0, "kante": 0.9, "ecke": 3 }
+    ],
+    "farben": [ { "x": 0, "z": 11.4, "r": 3.4 }, { "punkte": [[0, 11], [0, 21]], "breite": 3 } ]
+  },
+  "wasser": [ { "x": 0, "z": -2, "breite": 60, "tiefe": 60, "y": -11.6 } ],
+  "faelle": [ { "x": -11, "z": -21.5, "oben": 2.4, "unten": -11.6, "breite": 5, "dreh": 26, "vor": 1.2 }, { "x": 11.5, "z": -21.3, "oben": 2.4, "unten": -11.6, "breite": 4, "dreh": -28, "vor": 1.2 } ],
+  "bloecke": [
+    { "stil": "tempel", "x": 0, "z": -33, "b": 20, "t": 10, "h": 7 }, { "stil": "tempel", "x": 0, "z": -34, "b": 14, "t": 8, "h": 11, "d": 4 }, { "stil": "tempel", "x": 0, "z": -35, "b": 9, "t": 6, "h": 15, "d": 4 }, { "stil": "tempel", "x": 0, "z": -35, "b": 5, "t": 4, "h": 18.4, "d": 3.4 },
+    { "stil": "tempel", "x": -8, "z": 14.6, "b": 1.8, "h": 1.5 }, { "stil": "tempel", "x": 8, "z": 14.6, "b": 1.8, "h": 1.5 }
+  ],
+  "deko": [ { "art": "hibiskus", "orte": [[-5.6, 9.6, 1.2], [6.2, 10.2, 1.3], [-7.4, 11.8, 1]] }, { "art": "farn", "orte": [[-6.8, 9.8, 1.3], [7.4, 9.4, 1.4], [6.6, 17, 1.4], [-6, 17, 1.5]] } ],
+  "streu": [
+    { "art": ["palme", "mangobaum", "waldbaum"], "n": 60, "b": 88, "t": 88, "innen": 26, "saat": 4, "abstand": 4.2, "gr": [1.2, 1.9], "steil": 1.3, "hoehe": [-4, 40] },
+    { "art": ["farn", "hibiskus", "busch"], "n": 70, "b": 80, "t": 80, "innen": 24, "saat": 9, "abstand": 2.4, "gr": [1.2, 2.2], "steil": 1.3, "hoehe": [-4, 40] }
+  ],
+  "dinge": [
+    { "typ": "tafel", "x": 3.4, "z": 12, "dreh": -20, "text": "@affe.tafel" },
+    { "typ": "portal", "ziel": "w4", "x": 0, "z": 17.6, "r": 1.2, "dreh": 180, "name": "Zurück in den Dschungel", "raus": [0, -30], "wenn": "ei12" }
+  ],
+  "herzen": [ { "x": -8, "z": 14.6 }, { "x": 8, "z": 14.6 } ],
+  "eier": [ { "nr": 12, "name": "Affenkönig-Automat", "mission": "Besiege den Affenkönig-Automaten", "x": 0, "z": 10, "auf": 0.3, "wenn": "sieg" } ]
+}

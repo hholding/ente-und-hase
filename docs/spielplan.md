@@ -8,12 +8,12 @@ Neue Sitzung: erst diese Datei, dann `git log`, dann beim ersten offenen Meilens
 | Meilenstein | Stand |
 |---|---|
 | Phase 0: Bestandsaufnahme, Branch, beide Versionen gestartet (0 Konsolenfehler) | fertig |
-| Phase A: Fundament (Bewegung, Kamera, Wechsel, Werkzeugkasten, Hub, Welt 1, Kikeriki-Kaiser) | in Arbeit |
-| Phase B: Welten 2 bis 8, Finale, Abspann | offen |
+| Phase A: Fundament (Bewegung, Kamera, Wechsel, Werkzeugkasten, Hub, Welt 1, Kikeriki-Kaiser) | fertig |
+| Phase B: Welten 2 bis 8, Finale, Abspann | in Arbeit: Welt 2 fertig (12 Eier, Boss, Szenen) |
 | Phase C: 12 Eier je Welt, 24 Hof-Eier, Hund und Katze | offen |
 | Phase D: Laptop-Glow-up, Feinschliff, Messungen | offen |
 
-Nächster Schritt: neues main.js mit Hub und Welt 1 zum Laufen bringen.
+Nächster Schritt: Welt 3 (Korallenriff) mit Mecha-Krake.
 
 ## Entscheidungen
 

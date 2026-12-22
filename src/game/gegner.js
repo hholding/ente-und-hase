@@ -135,7 +135,7 @@ export function createGegner(k) {
     // Panzerschnecke: Draufspringen, dann rutscht das Haus los (in Laufrichtung der Figur) und räumt ab
     panzerschnecke(d) {
       const g = basis(d, 0.5, 0.95), a = teil('schnecke', g.node), h = teil('haus', g.node, 0, 0.08, -0.12); g.haus = false; let vx = 0, vz = 0, dreh = 0, kreis = 0;
-      g.stampf = (f) => { if (!g.haus) { g.haus = true; a.visible = false; h.position.set(0, 0, 0); vx = vz = 0; g.ruht = 8; k.klang('stampfen', g.x, g.z); k.partikel.puff('stern', g.x, g.y + 0.6, g.z); k.besiegt(g, f); } else if (Math.hypot(vx, vz) > 1) { vx = vz = 0; g.ruht = 6; } else kick(f); return true; };
+      g.stampf = (f) => { if (!g.haus) { g.haus = true; if (g.d.setzt && !g.gezaehlt) { g.gezaehlt = true; k.gegnerWeg(g.d.setzt); } a.visible = false; h.position.set(0, 0, 0); vx = vz = 0; g.ruht = 8; k.klang('stampfen', g.x, g.z); k.partikel.puff('stern', g.x, g.y + 0.6, g.z); k.besiegt(g, f); } else if (Math.hypot(vx, vz) > 1) { vx = vz = 0; g.ruht = 6; } else kick(f); return true; };
       const kick = (f) => { let dx = g.x - f.body.x, dz = g.z - f.body.z; const l = Math.hypot(dx, dz); if (l < 0.2) { dx = Math.sin(f.blick); dz = Math.cos(f.blick); } else { dx /= l; dz /= l; } vx = dx * 11; vz = dz * 11; g.ruht = 6; f.kickSchutz = 0.4; k.klang('wirbel', g.x, g.z); };
       g.beruehrt = (f) => { if (!g.haus) return false; if (Math.hypot(vx, vz) < 1) { kick(f); return true; } return f.kickSchutz > 0; };
       g.step = (dt) => {

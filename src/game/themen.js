@@ -16,7 +16,7 @@ export const THEMEN = {
   garten: {
     himmel: { oben: '#55b4e8', unten: '#eefadf' }, nebel: ['#dff2d4', 50, 160], wolken: '#ffffff',
     licht: { sonne: '#fff4cf', staerke: 1.5, himmel: '#f3ffe4', boden: '#6f8a4c', rund: 1.25, richtung: [0.4, 1, 0.5] },
-    boden: { felsArt: 'schicht', wiese: ['#8a5f3d', '#99693f', '#7b5436'], fels: ['#7a5335', '#6b472d', '#8b6040'], weg: '#c99f6b', kante: '#9c7046' },
+    boden: { felsArt: 'mauer', wiese: ['#74ad48', '#82bd52', '#669d40'], fels: ['#9a7350', '#8a6443', '#ab845c'], weg: '#a97b50', kante: '#a6d463' },
     gras: '#6fae46', wasser: { flach: '#8ce6df', tief: '#2f9fb8', schaum: '#f2fffd' }, wetter: 'blaetter',
   },
   riff: {

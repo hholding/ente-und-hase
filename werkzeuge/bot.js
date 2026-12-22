@@ -209,6 +209,10 @@ export async function schritt(s) {
   else if (was === 'halt') { still(); Object.assign(e(), a); if (a.jump) e().jumpDruck = true; if (a.action) e().actionDruck = true; if (a.duck) e().duckDruck = true; for (let t = 0; t < b; t += DT) { tick(); await lang(); } still(); }
   else if (was === 'stampf') { still(); e().jump = true; e().jumpDruck = true; for (let i = 0; i < 16; i++) { if (a !== undefined) stick(a - B().x, b - B().z, Math.min(1, Math.hypot(a - B().x, b - B().z))); tick(); } e().jump = false; e().duck = true; e().duckDruck = true; e().moveX = e().moveY = 0; for (let i = 0; i < 90; i++) { tick(); if (B().grounded && i > 6) break; } still(); for (let i = 0; i < 25; i++) tick(); }
   else if (was === 'triff') { for (let v = 0; v < 6 && !k().wenn(c); v++) { await dreh(a, b); await aktion(); for (let i = 0; i < 75; i++) tick(); } if (!k().wenn(c)) fehlt('Nicht getroffen: ' + c); }
+  else if (was === 'draufspringen') { // auf alle Gegner mit diesem Signal springen
+    for (let v = 0; v < 40 && !k().wenn(a); v++) { const l = k().gegner.liste.filter((g) => g.d.setzt === a && g.an && !g.gezaehlt); if (!l.length) break; const q = B(); l.sort((p, r) => Math.hypot(p.x - q.x, p.z - q.z) - Math.hypot(r.x - q.x, r.z - q.z)); const g = l[0]; if (Math.hypot(g.x - q.x, g.z - q.z) > 3) await geh(g.x, g.z, undefined, { nah: 2.4 }).catch(() => {}); await springe(0, 0, 0, { ziel: () => [g.x, g.y + 0.7, g.z], sek: 1.6 }); for (let i = 0; i < 30; i++) tick(); }
+    if (!k().wenn(a)) fehlt('Nicht alle getroffen: ' + a);
+  }
   else if (was === 'boss') await boss(a || 240);
   else if (was === 'kampf') await kampf(a, b, c, d);
   else if (was === 'huckepack') await huckepack();

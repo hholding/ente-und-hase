@@ -70,7 +70,7 @@ export function createLevel(app, name, level) {
     dingTreffer(art, x, y, z, wer) { for (const o of k.dinge) if (o.treffer && o.treffer(art, x, y, z, wer)) return true; return false; },
     besiegt(g) { k.erledigt = (k.erledigt || 0) + 1; void g; },
     gegnerWeg(s) { // Signal erst, wenn alle mit demselben "setzt" weg sind
-      if (!gegner.liste.some((g) => g.d.setzt === s && g.an)) k.setze(s, true);
+      if (!gegner.liste.some((g) => g.d.setzt === s && g.an && !g.gezaehlt)) k.setze(s, true);
     },
     wackle(st, x, z) { if (x === undefined || k.figuren.some((f) => Math.hypot(f.body.x - x, f.body.z - z) < 18)) app.wackle(st); },
     zufall: () => { saat = (saat * 16807) % 2147483647; return saat / 2147483647; },

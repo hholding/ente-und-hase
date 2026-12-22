@@ -8,7 +8,7 @@ try {
   const q = ['debug=1', 'test=1', 'start=' + (an('2') ? '2' : an('hase') ? 'hase' : 'ente'), 'level=' + level]; if (an('frei')) q.push('frei=1'); if (an('eier')) q.push('eier=' + an('eier')); if (an('tv')) q.push('tv=1'); if (an('stufe')) q.push('stufe=' + an('stufe'));
   await t.oeffne('/?' + q.join('&'));
   await t.bis('window.__spiel && window.__spiel.L && window.__spiel.zustand() === "spiel"', 40000); await warte(900); await t.js(`document.head.insertAdjacentHTML('beforeend','<style>#banner{display:none!important}</style>');1`);
-  if (an('szene')) { await t.js(`__spiel.app.ohneSzenen=false; __spiel.spieleSzene(${JSON.stringify(an('szene'))})`); const n = await t.js('__spiel.app.szenen[' + JSON.stringify(an('szene')) + '].schritte.length'); for (let i = 0; i < n; i++) { await warte(1100); if (!(await t.js('!!__spiel.k.szene'))) break; await t.bild(`${ordner}/${an('szene')}-${i + 1}.jpg`); await t.js('__spiel.k.szene.weiter && __spiel.k.szene.weiter()'); } }
+  if (an('szene')) { await t.js(`__spiel.app.ohneSzenen=false; __spiel.spieleSzene(${JSON.stringify(an('szene'))})`); const n = await t.js('__spiel.app.szenen[' + JSON.stringify(an('szene')) + '].schritte.length'); for (let i = 0; i < n; i++) { await warte(1100); if (!(await t.js('!!__spiel.k.szene'))) break; await t.bild(`${ordner}/${an('szene')}-${i + 1}.jpg`); await t.js('__spiel.k.szene.weiter()'); } }
   for (const o of orte) {
     const [name, wo] = o.split(/:(.*)/s);
     if (wo && wo !== 'spiel') await t.js(`__spiel.app.freieKamera=[${wo}]`); else await t.js('__spiel.app.freieKamera=null');

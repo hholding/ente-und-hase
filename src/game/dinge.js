@@ -88,7 +88,7 @@ export const DINGE = {
     const fu = st.neu('hebelfuss'), he = st.neu('hebel', fu); fu.position.set(x, y, z); fu.rotation.y = (d.dreh || 0) * PI / 180; he.position.y = 0.25; let lage = -0.6;
     return {
       x, y, z, d,
-      nutzbar(g) { return (!an || d.beide) && drin(g.body, x, z, 1.5, y - 1, y + 1.4) ? d.hinweis || 'Hebel ziehen' : null; },
+      nutzbar(g) { return (!an || d.beide) && drin(g.body, x, z, 1.95, y - 1, y + 1.4) ? d.hinweis || 'Hebel ziehen' : null; },
       nutze(g) { an = !an; rest = d.zeit || 0; k.setze(d.setzt, an); k.klang('schalter', x, z); g.zeige('benutzen', 0.3); },
       step(dt) { if (an && d.zeit && (rest -= dt) <= 0) { an = false; k.setze(d.setzt, false); k.klang('schalteraus', x, z); } },
       bild(zeit, dt) { lage += ((an ? 0.6 : -0.6) - lage) * Math.min(1, dt * 12); he.rotation.z = -lage; },
@@ -431,6 +431,7 @@ export const DINGE = {
       else if (form === 'zahnrad') { m.rund(0.42, 0.42, 0.22, '#e8b84a', [0, 0.42, 0], [PI / 2, 0, 0]); for (let i = 0; i < 8; i++) { const w = i / 8 * PI * 2; m.kasten(0.2, 0.2, 0.2, '#e8b84a', [Math.sin(w) * 0.46, 0.42 + Math.cos(w) * 0.46, 0], [0, 0, -w]); } m.rund(0.14, 0.14, 0.26, '#8a6a2a', [0, 0.42, 0], [PI / 2, 0, 0]); }
       else if (form === 'hut') { m.rund(0.3, 0.34, 0.36, '#3b3a44', [0, 0.26, 0]); m.rund(0.5, 0.5, 0.06, '#3b3a44', [0, 0.06, 0]); m.rund(0.35, 0.35, 0.1, '#d8435a', [0, 0.14, 0]); }
       else if (form === 'nuss') { m.kugel(0.45, '#b8773f', [0, 0.45, 0]); m.teil(new THREE.SphereGeometry(0.48, 14, 7, 0, PI * 2, 0, PI / 2), '#8a5a34', { pos: [0, 0.55, 0], scale: [1, 0.8, 1] }); }
+      else if (form === 'tomate') { m.kugel(0.5, '#e2402f', [0, 0.48, 0], [1.05, 0.92, 1.05], 0.75); for (let i = 0; i < 5; i++) { const w = i / 5 * PI * 2; m.teil(new THREE.SphereGeometry(0.18, 6, 4), '#5c9a3c', { pos: [Math.sin(w) * 0.18, 0.92, Math.cos(w) * 0.18], rot: [0, w, 0], scale: [0.4, 0.2, 1] }); } }
       else if (form === 'bombe') { m.kugel(0.42, '#3b3f55', [0, 0.42, 0]); m.rund(0.1, 0.12, 0.16, '#8a90a8', [0, 0.86, 0]); m.kugel(0.08, '#ffb03a', [0, 1.0, 0]); }
       else { m.kugel(0.4, '#c98a4a', [0, 0.45, 0], [0.8, 1.1, 0.8], 0.8); m.teil(new THREE.SphereGeometry(0.22, 8, 5), '#7dc85a', { pos: [0.12, 0.98, 0], rot: [0, 0, 0.5], scale: [1, 0.3, 0.6] }); }
     }));
@@ -527,6 +528,11 @@ export const DINGE = {
     const y = k.y(d), m = k.welt.maler; m.ab(d.x, y, d.z); m.rund(0.95, 0.75, 0.4, '#c99a5e', [0, 0.2, 0], undefined, 0.8); m.ring(0.95, 0.13, '#b3824a', [0, 0.4, 0], [PI / 2, 0, 0]); m.rund(0.82, 0.82, 0.1, d.wer === 'katze' ? '#f4a7b9' : '#e2574a', [0, 0.36, 0]); m.rund(0.05, 0.06, 1.7, HOLZ_DUNKEL, [0.95, 0.85, 0]); m.rundkasten(0.7, 0.44, 0.08, 0.04, '#fff4d8', [0.95, 1.6, 0.02]);
     if (d.wer === 'katze') { m.kugel(0.12, '#9aa5b1', [0.95, 1.58, 0.06], [1, 0.8, 0.3]); for (const s of [-1, 1]) m.kegel(0.05, 0.1, '#9aa5b1', [0.95 + s * 0.08, 1.7, 0.06]); } else { m.kugel(0.06, '#b5733f', [0.86, 1.55, 0.07]); m.kasten(0.18, 0.05, 0.03, '#b5733f', [0.95, 1.6, 0.07]); m.kugel(0.06, '#b5733f', [1.04, 1.65, 0.07]); } m.ab(); addCylinder(k.solids, d.x, d.z, 0.8, y + 0.42, y - 0.2).luftig = true;
     return { x: d.x, y, z: d.z, d, nutzbar(g) { return drin(g.body, d.x, d.z, 1.7, y - 0.8, y + 1.5) && !g.traegt && !g.getragenVon ? k.korbText(g, d.wer) : null; }, nutze(g) { k.tausche(g, d.wer, d); } };
+  },
+  // Unsichtbarer Kreis: Wer hineinläuft, setzt ein Signal ("setzt") und startet einmal eine Szene ("szene")
+  zone(d, k) {
+    const y = d.y === undefined ? null : d.y; let fertig = false;
+    return { x: d.x, y: 0, z: d.z, d, step() { if (fertig || (d.wenn !== undefined && !k.wenn(d.wenn)) || k.inSzene()) return; for (const a of k.aktive) { const b = a.spieler.body; if (Math.hypot(b.x - d.x, b.z - d.z) > (d.r || 3) || (y !== null && Math.abs(b.y - y) > 3) || (d.boden && !b.grounded)) continue; fertig = true; if (d.setzt) k.setze(d.setzt, true); if (d.szene && !k.app.ohneSzenen) k.app.szene(d.szene); return; } }, fertig() { fertig = !!(d.setzt && k.ist(d.setzt)); } };
   },
   // Kaputte Brücke, Blume usw.: ein Block, der erst erscheint, wenn das Signal gilt (wächst aus dem Boden)
   waechst(d, k) {

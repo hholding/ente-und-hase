@@ -6,68 +6,229 @@
     "freund4": "Danke! Ich wäre auch gekommen. Irgendwann.",
     "freund5": "Der Fuchs hat meine Nüsse eingefroren! Das gibt Rache!"
   },
-  "ente": ["Quak! Geschafft!", "Der Fuchs kann was erleben!", "Weiter, da warten noch mehr!", "Pssst. Ist noch ganz warm.", "Hab ich dich wieder!"],
-  "hase": ["Hopp, hopp, gut gemacht!", "Zu leicht! Nicht mal geschwitzt.", "Der Fuchs muss früher aufstehen!", "Eins mehr. Ich zähl mit!", "Hast du das gesehen? Sag, dass du das gesehen hast!"],
-  "hund": ["Wuff! Riecht nach Gold!", "Gefunden! Krieg ich ein Leckerli?", "Meine Nase irrt sich nie!"],
-  "katze": ["War ja klar, dass ich das finde.", "Miau. Schon erledigt.", "Und das ganz ohne nasse Pfoten."],
+  "ente": [
+    "Quak! Geschafft!",
+    "Der Fuchs kann was erleben!",
+    "Weiter, da warten noch mehr!",
+    "Pssst. Ist noch ganz warm.",
+    "Hab ich dich wieder!"
+  ],
+  "hase": [
+    "Hopp, hopp, gut gemacht!",
+    "Zu leicht! Nicht mal geschwitzt.",
+    "Der Fuchs muss früher aufstehen!",
+    "Eins mehr. Ich zähl mit!",
+    "Hast du das gesehen? Sag, dass du das gesehen hast!"
+  ],
+  "hund": [
+    "Wuff! Riecht nach Gold!",
+    "Gefunden! Krieg ich ein Leckerli?",
+    "Meine Nase irrt sich nie!"
+  ],
+  "katze": [
+    "War ja klar, dass ich das finde.",
+    "Miau. Schon erledigt.",
+    "Und das ganz ohne nasse Pfoten."
+  ],
   "namen": {
-    "rotpelz": "Professor Rotpelz", "buddel": "Opa Buddel", "pelikan": "Kapitän Pelikan", "bruno": "Bruno", "mila": "Mila", "quentin": "Quentin", "tilda": "Tilda", "flitz": "Flitz",
-    "ente": "Emmi", "hase": "Hugo", "maschine": "Professor Rotpelz", "durchsage": "Lautsprecher", "yeti": "Frost-Yeti"
+    "rotpelz": "Professor Rotpelz",
+    "buddel": "Opa Buddel",
+    "pelikan": "Kapitän Pelikan",
+    "bruno": "Bruno",
+    "mila": "Mila",
+    "quentin": "Quentin",
+    "tilda": "Tilda",
+    "flitz": "Flitz",
+    "ente": "Emmi",
+    "hase": "Hugo",
+    "maschine": "Professor Rotpelz",
+    "durchsage": "Lautsprecher",
+    "yeti": "Frost-Yeti"
   },
-  "farben": { "rotpelz": "#d8642b", "maschine": "#d8642b", "durchsage": "#c0428f", "buddel": "#7a5a48", "pelikan": "#2f7fa8", "bruno": "#a5662f", "mila": "#70808f", "quentin": "#5e962c", "tilda": "#6f7f3e", "flitz": "#b8541f", "ente": "#c98a10", "hase": "#b98a58" },
+  "farben": {
+    "rotpelz": "#d8642b",
+    "maschine": "#d8642b",
+    "durchsage": "#c0428f",
+    "buddel": "#7a5a48",
+    "pelikan": "#2f7fa8",
+    "bruno": "#a5662f",
+    "mila": "#70808f",
+    "quentin": "#5e962c",
+    "tilda": "#6f7f3e",
+    "flitz": "#b8541f",
+    "ente": "#c98a10",
+    "hase": "#b98a58"
+  },
   "sprueche": {
     "freund1": [
-      { "text": "Ich pass auf den Zaun auf. Der ist noch nie weggelaufen!" },
-      { "wenn": "boss:w1", "text": "Aus der Gießkanne riecht es nach ... Riesensalat?" },
-      { "wenn": "gesehen:w2:nase", "text": "Meine Nase ist wieder da! Am Hundekorb kannst du mit mir tauschen." },
-      { "wenn": "eier>=100", "text": "Ich riech noch ein paar Eier. Ganz, ganz schwach." }
+      {
+        "text": "Ich pass auf den Zaun auf. Der ist noch nie weggelaufen!"
+      },
+      {
+        "wenn": "boss:w1",
+        "text": "Aus der Gießkanne riecht es nach ... Riesensalat?"
+      },
+      {
+        "wenn": "gesehen:w2:nase",
+        "text": "Meine Nase ist wieder da! Am Hundekorb kannst du mit mir tauschen."
+      },
+      {
+        "wenn": "eier>=100",
+        "text": "Ich riech noch ein paar Eier. Ganz, ganz schwach."
+      }
     ],
     "freund2": [
-      { "text": "Ich lieg hier nicht rum. Ich bewache die Sonne." },
-      { "wenn": "boss:w3", "text": "Dieses Gemälde im Flur ... es riecht nach Mango. Ich geh da nicht rein. Niemals." },
-      { "wenn": "boss:w4", "text": "Wände sind auch nur Böden. Am Katzenkorb zeig ich's dir." }
+      {
+        "text": "Ich lieg hier nicht rum. Ich bewache die Sonne."
+      },
+      {
+        "wenn": "boss:w3",
+        "text": "Dieses Gemälde im Flur ... es riecht nach Mango. Ich geh da nicht rein. Niemals."
+      },
+      {
+        "wenn": "boss:w4",
+        "text": "Wände sind auch nur Böden. Am Katzenkorb zeig ich's dir."
+      }
     ],
     "freund3": [
-      { "text": "Der Teich ist zu kalt für Kopfsprünge. Noch!" },
-      { "wenn": "boss:w2", "text": "Eine blaue Seerose! Da drunter blubbert was." },
-      { "wenn": "boss:w4", "text": "Das Ruderboot schwimmt wieder! Kommt ihr mit ans Meer?" }
+      {
+        "text": "Der Teich ist zu kalt für Kopfsprünge. Noch!"
+      },
+      {
+        "wenn": "boss:w2",
+        "text": "Eine blaue Seerose! Da drunter blubbert was."
+      },
+      {
+        "wenn": "boss:w4",
+        "text": "Das Ruderboot schwimmt wieder! Kommt ihr mit ans Meer?"
+      }
     ],
     "freund4": [
-      { "text": "Lauft ruhig vor. Ich komm nach. Ungefähr Dienstag." },
-      { "wenn": "boss:w3", "text": "Im Riff war ich schnell, oder? Oder?" }
+      {
+        "text": "Lauft ruhig vor. Ich komm nach. Ungefähr Dienstag."
+      },
+      {
+        "wenn": "boss:w3",
+        "text": "Im Riff war ich schnell, oder? Oder?"
+      }
     ],
     "freund5": [
-      { "text": "Nüsse zählen beruhigt. Eins, zwei ... wo ist drei?" },
-      { "wenn": "boss:w5", "text": "Die alte Eiche ist aufgetaut! Da drin ist ein ganzer Wald!" },
-      { "wenn": "boss:w7", "text": "Der Fernseher ist angegangen. Von selbst! Ich war's nicht." }
+      {
+        "text": "Nüsse zählen beruhigt. Eins, zwei ... wo ist drei?"
+      },
+      {
+        "wenn": "boss:w5",
+        "text": "Die alte Eiche ist aufgetaut! Da drin ist ein ganzer Wald!"
+      },
+      {
+        "wenn": "boss:w7",
+        "text": "Der Fernseher ist angegangen. Von selbst! Ich war's nicht."
+      }
     ]
   },
   "tipps": {
     "hof": [
-      { "text": "Hoppla, wer buddelt denn da? Ach, ich selbst. Der Fuchs hat eure Freunde eingesperrt. Fünf Käfige! Aktionstaste macht sie auf." },
-      { "wenn": "freunde>=3", "text": "Manche Käfige erreicht nur einer von euch. Mit der Wechseltaste ist der andere dran. Gedrückt halten holt ihn her." },
-      { "wenn": ["freunde>=4", "!freund:freund4"], "text": "Schilder lügen nicht. Außer die orangen. Und unter Brücken ist es gemütlich." },
-      { "wenn": "freunde>=5", "text": "Die große Sonnenblume leuchtet! Springt ruhig hinein. Riecht nach Abenteuer." },
-      { "wenn": "w1>=1", "text": "Fünf Eier braucht ihr, dann geht der Frostturm auf. Ich hab das nachgezählt. Mit den Pfoten." },
-      { "wenn": "boss:w1", "text": "Im Gemüsegarten taut es! Klettert mal in die Gießkanne. Ich passe da nicht durch, wegen der Schultern." },
-      { "wenn": "boss:w2", "text": "Auf dem Teich ist eine blaue Seerose aufgegangen. Unter Wasser sehe ich noch schlechter. Ich verlass mich auf euch." },
-      { "wenn": "boss:w3", "text": "Geht mal ins Haus. Das Gemälde im Flur ist warm geworden. Gemälde werden sonst selten warm." },
-      { "wenn": "boss:w4", "text": "Der Steg ist frei, das Ruderboot schwimmt wieder. Mir wird schon beim Zugucken schlecht." },
-      { "wenn": "boss:w5", "text": "Die alte Eiche ist aufgetaut. Wenn ihr da drin zur alten Werkstatt kommt ... erschreckt nicht." },
-      { "wenn": "boss:w6", "text": "Auf dem Kaminsims glüht die Schneekugel. Zieht euch warm an. Dort oben ist er zu Hause." },
-      { "wenn": "boss:w7", "text": "Der Fernseher! Rotpelz sendet live. Das ist der letzte Turm. Und denkt dran: Die Wärmeklappe ist oben!" },
-      { "wenn": "boss:w8", "text": "Sommer! Richtiger Sommer! Jetzt fehlen nur noch die letzten Eier. Im Hof sind auch welche versteckt, sagt meine Nase." },
-      { "wenn": "eier>=120", "text": "Alle 120! Ich hab mitgezählt. Zweimal. Ich bin sehr stolz auf euch, ihr Quatschköpfe." }
+      {
+        "text": "Hoppla, wer buddelt denn da? Ach, ich selbst. Der Fuchs hat eure Freunde eingesperrt. Fünf Käfige! Aktionstaste macht sie auf."
+      },
+      {
+        "wenn": "freunde>=3",
+        "text": "Manche Käfige erreicht nur einer von euch. Mit der Wechseltaste ist der andere dran. Gedrückt halten holt ihn her."
+      },
+      {
+        "wenn": [
+          "freunde>=4",
+          "!freund:freund4"
+        ],
+        "text": "Schilder lügen nicht. Außer die orangen. Und unter Brücken ist es gemütlich."
+      },
+      {
+        "wenn": "freunde>=5",
+        "text": "Die große Sonnenblume leuchtet! Springt ruhig hinein. Riecht nach Abenteuer."
+      },
+      {
+        "wenn": "w1>=1",
+        "text": "Fünf Eier braucht ihr, dann geht der Frostturm auf. Ich hab das nachgezählt. Mit den Pfoten."
+      },
+      {
+        "wenn": "boss:w1",
+        "text": "Im Gemüsegarten taut es! Klettert mal in die Gießkanne. Ich passe da nicht durch, wegen der Schultern."
+      },
+      {
+        "wenn": "boss:w2",
+        "text": "Auf dem Teich ist eine blaue Seerose aufgegangen. Unter Wasser sehe ich noch schlechter. Ich verlass mich auf euch."
+      },
+      {
+        "wenn": "boss:w3",
+        "text": "Geht mal ins Haus. Das Gemälde im Flur ist warm geworden. Gemälde werden sonst selten warm."
+      },
+      {
+        "wenn": "boss:w4",
+        "text": "Der Steg ist frei, das Ruderboot schwimmt wieder. Mir wird schon beim Zugucken schlecht."
+      },
+      {
+        "wenn": "boss:w5",
+        "text": "Die alte Eiche ist aufgetaut. Wenn ihr da drin zur alten Werkstatt kommt ... erschreckt nicht."
+      },
+      {
+        "wenn": "boss:w6",
+        "text": "Auf dem Kaminsims glüht die Schneekugel. Zieht euch warm an. Dort oben ist er zu Hause."
+      },
+      {
+        "wenn": "boss:w7",
+        "text": "Der Fernseher! Rotpelz sendet live. Das ist der letzte Turm. Und denkt dran: Die Wärmeklappe ist oben!"
+      },
+      {
+        "wenn": "boss:w8",
+        "text": "Sommer! Richtiger Sommer! Jetzt fehlen nur noch die letzten Eier. Im Hof sind auch welche versteckt, sagt meine Nase."
+      },
+      {
+        "wenn": "eier>=120",
+        "text": "Alle 120! Ich hab mitgezählt. Zweimal. Ich bin sehr stolz auf euch, ihr Quatschköpfe."
+      }
     ],
     "w1": [
-      { "text": "Eier werfen: Aktionstaste. Die Ente hat genug davon, keine Sorge. Trefft damit die Zielscheiben!" },
-      { "wenn": "w1>=2", "text": "Zu hoch? Stell dich neben den anderen und drück Aktion: Huckepack! Der Getragene springt oben nochmal ab." },
-      { "wenn": "w1>=5", "text": "Der Frostturm ist offen! Da drin kräht was. Etwas Großes. Drüberspringen hilft." },
-      { "wenn": "boss:w1", "text": "Der Kaiser ist umgekippt! Jetzt schmeckt mir das Frühstücksei wieder. Äh. Ich meine: das Müsli." }
+      {
+        "text": "Eier werfen: Aktionstaste. Die Ente hat genug davon, keine Sorge. Trefft damit die Zielscheiben!"
+      },
+      {
+        "wenn": "w1>=2",
+        "text": "Zu hoch? Stell dich neben den anderen und drück Aktion: Huckepack! Der Getragene springt oben nochmal ab."
+      },
+      {
+        "wenn": "w1>=5",
+        "text": "Der Frostturm ist offen! Da drin kräht was. Etwas Großes. Drüberspringen hilft."
+      },
+      {
+        "wenn": "boss:w1",
+        "text": "Der Kaiser ist umgekippt! Jetzt schmeckt mir das Frühstücksei wieder. Äh. Ich meine: das Müsli."
+      }
+    ],
+    "w2": [
+      {
+        "text": "Alles riesig hier. Außer mir, ich war schon immer eine Persönlichkeit. Klettert mal an der Tomatenstange!"
+      },
+      {
+        "wenn": "w2:nase",
+        "text": "Der Hund hat die beste Nase im Tal. Jetzt wieder! Holt ihn am Korb und sucht das Kreuz im Salat."
+      },
+      {
+        "wenn": "w2>=5",
+        "text": "Im Frostturm brummt ein Käfer. Stellt euch hinter einen Kürbis, wenn er rast. Rumms!"
+      },
+      {
+        "wenn": "boss:w2",
+        "text": "Kartoffelkäfer besiegt! Heute Abend gibt es Bratkartoffeln. Ich lade euch ein. Ihr bringt die Kartoffeln."
+      }
     ]
   },
   "texte": {
-    "uff": ["Uff! Nochmal!", "Alles dreht sich ...", "Hab ich gewonnen?", "Kurze Pause. Weiter!"],
+    "uff": [
+      "Uff! Nochmal!",
+      "Alles dreht sich ...",
+      "Hab ich gewonnen?",
+      "Kurze Pause. Weiter!"
+    ],
     "koennen": {
       "hund": "Aktion: buddeln, wo die Erde locker ist. Schwimmen kann er auch.",
       "katze": "An Wänden hochklettern: einfach dagegenlaufen. Aktion: Wirbel."
@@ -77,6 +238,13 @@
       "eins": "Meine Krone wackelt! Das ist verboten!",
       "zwei": "Jetzt werde ich LAUT!",
       "besiegt": "Kiki ... riki ... püh."
+    },
+    "kaefer": {
+      "intro": "Brumm! Mein Beet! Meine Kartoffeln! MEIN ROHR!",
+      "liegt": "Hilfe! Ich lieg auf dem Rücken!",
+      "eins": "Aua, mein Bauch! Mehr Kartoffeln!",
+      "zwei": "Jetzt gibt es Püree!",
+      "besiegt": "Brumm ... ich werd ... Kompost."
     }
   }
 }

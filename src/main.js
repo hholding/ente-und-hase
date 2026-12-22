@@ -105,7 +105,7 @@ async function start() {
     kino(an) { document.body.classList.toggle('kino', an); },
     // Kurzer Blick auf etwas, das gerade aufgeht oder erscheint. Im geteilten Bild nicht.
     zeigeOrt(x, y, z, von) { if (blick || geteilt() || !L || L.k.zustand === 'szene' || zustand !== 'spiel') return; const nah = Math.min(...aktive.map((a) => Math.hypot(a.spieler.body.x - x, a.spieler.body.z - z))); if (nah < 7 && !von) return; blick = { t: 0, z: new THREE.Vector3(x, y + 0.5, z), von: von ? new THREE.Vector3(...von) : null }; },
-    reise: (ziel, d) => reise(ziel, d),
+    reise: (ziel, d) => reise(ziel, d), szene: (name, dann) => spieleSzene(name, dann),
     wechsle() {
       const a = aktive[0], alt = a.spieler, neu = L.k.figuren.find((f) => f !== alt); if (!neu || alt.modus === 'griff' || alt.festSeit > 0) return;
       if (alt.getragenVon === neu || neu.getragenVon === alt) { if (alt.traegt === neu) neu.springeAb(); }

@@ -34,3 +34,11 @@ export const TAKTIK = {
     if (d < 6) o.zu(b.x + dx, b.z + dz); else if (d > 8) o.zu(boss.x + dx / d * 7, boss.z + dz / d * 7);
   },
 };
+// Kürbis zwischen sich und den Käfer bringen, dann auf den Bauch springen
+TAKTIK.kaefer = (o) => {
+  const { b, boss } = o, z = boss.zustand; if (z === 'liegt') return draufspringen(o, boss.x, boss.z, 1.7); if (b.vy < 0) o.E.jump = false;
+  if (weiche(o, 1.4)) return; const da = boss.kuerbisse.filter((q) => q.da); if (!da.length || z === 'getroffen') return;
+  const q = da.reduce((a, c) => (Math.hypot(c.x - b.x, c.z - b.z) + Math.max(0, 5 - Math.hypot(c.x - boss.x, c.z - boss.z)) * 3 < Math.hypot(a.x - b.x, a.z - b.z) + Math.max(0, 5 - Math.hypot(a.x - boss.x, a.z - boss.z)) * 3 ? c : a)), l = Math.hypot(q.x - boss.x, q.z - boss.z) || 1, zx = q.x + (q.x - boss.x) / l * 3.4, zz = q.z + (q.z - boss.z) / l * 3.4;
+  const dx = zx - b.x, dz = zz - b.z, dq = Math.hypot(q.x - b.x, q.z - b.z), vor = (dx * (q.x - b.x) + dz * (q.z - b.z)); // um den Kürbis herum laufen
+  if (vor > 0 && dq < 3.2) { const s = Math.sign(dx * (q.z - b.z) - dz * (q.x - b.x)) || 1; return o.zu(b.x - (q.z - b.z) * s * -2, b.z + (q.x - b.x) * s * -2); } o.zu(zx, zz);
+};

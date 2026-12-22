@@ -1,0 +1,25 @@
+{
+  "name": "Beet des Kartoffelkäfers", "thema": "garten", "musik": "boss", "speicher": "w2", "zurueck": "w2", "szenen": [ { "name": "b2" } ], "nachSzene": "nach2",
+  "gras": 800, "sicht": 60,
+  "stimmung": { "himmel": { "oben": "#3f9ad8", "unten": "#f3f7d0" }, "nebel": ["#dbe8c0", 42, 150] },
+  "start": { "x": 0, "z": 12.4, "blick": 180 },
+  "boss": { "art": "kaefer", "x": 0, "z": -3, "radius": 14, "schaden": 10, "siegTitel": "Ausgekäfert!", "kuerbisse": [[-8, 3], [8, 3], [-7, -10], [7, -10], [0, 6.4]] },
+  "gelaende": {
+    "breite": 84, "tiefe": 84, "raster": 1,
+    "formen": [ { "typ": "rand", "ab": 18.4, "weite": 2, "h": 3.2, "zack": 0.4, "rund": true }, { "typ": "rand", "ab": 26, "weite": 16, "h": 8, "zack": 3, "rund": true } ],
+    "farben": [ { "x": 0, "z": 0, "r": 15 }, { "x": 0, "z": 16, "b": 4, "t": 8 }, { "x": -8, "z": 3, "r": 2.8, "farbe": "#7a5233" }, { "x": 8, "z": 3, "r": 2.8, "farbe": "#7a5233" }, { "x": -7, "z": -10, "r": 2.8, "farbe": "#7a5233" }, { "x": 7, "z": -10, "r": 2.8, "farbe": "#7a5233" }, { "x": 0, "z": 6.4, "r": 2.8, "farbe": "#7a5233" } ]
+  },
+  "bloecke": [ { "stil": "topf", "x": -14.4, "z": -6, "r": 1.6, "h": 2.6 }, { "stil": "topf", "x": 14.6, "z": -5, "r": 1.8, "h": 3 }, { "stil": "topf", "x": 13, "z": 8.6, "r": 1.3, "h": 1.6 } ],
+  "bauten": [
+    { "art": "riesenkohl", "x": -21, "z": -14, "gr": 1.5 }, { "art": "riesenkohl", "x": 22, "z": -13, "gr": 1.7 }, { "art": "riesenkohl", "x": 23, "z": 8, "gr": 1.3 }, { "art": "riesenkohl", "x": -23, "z": 9, "gr": 1.4 },
+    { "art": "tomatenturm", "x": -9, "z": -25, "h": 12, "etagen": [] }, { "art": "tomatenturm", "x": 12, "z": -26, "h": 10, "etagen": [] }, { "art": "frostturm", "x": 1, "z": -36, "h": 9, "farbe": "#8fa3a8" },
+    { "art": "tomatenstange", "x": -13, "z": -14, "h": 4.6 }, { "art": "tomatenstange", "x": 13, "z": -14, "h": 4.2 }, { "art": "tomatenstange", "x": -15.4, "z": 4, "h": 4.4 }, { "art": "tomatenstange", "x": 16, "z": 2, "h": 4.6 }
+  ],
+  "streu": [
+    { "art": ["kohlkopf", "tomatenbusch"], "n": 80, "b": 76, "t": 76, "innen": 20.6, "saat": 3, "abstand": 2.6, "frei": 1.2, "gr": [1, 2], "steil": 1 },
+    { "art": ["margerite", "tulpe"], "n": 60, "b": 38, "t": 38, "innen": 15.4, "saat": 5, "abstand": 0.9, "gr": [0.9, 1.5] }, { "art": "busch", "n": 24, "b": 74, "t": 74, "innen": 21, "saat": 9, "abstand": 4, "gr": [1, 1.6], "steil": 1 }
+  ],
+  "dinge": [ { "typ": "portal", "ziel": "w2", "x": 0, "z": 16.8, "r": 1.2, "dreh": 180, "name": "Zurück in den Garten", "raus": [0, -29], "wenn": "sieg" } ],
+  "herzen": [ { "x": -14.4, "z": -6 }, { "x": 14.6, "z": -5 }, { "x": 13, "z": 8.6 } ],
+  "eier": [ { "nr": 12, "name": "Kartoffelkäfer-Panzer", "mission": "Besiege den Kartoffelkäfer-Panzer", "x": 0, "z": 1.5, "auf": 0.3, "wenn": "sieg" } ]
+}

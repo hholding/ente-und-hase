@@ -1,0 +1,117 @@
+{
+  "name": "Riesen-Gemüsegarten", "kurz": "Welt 2", "motto": "Hier ist der Salat größer als ihr", "thema": "garten", "musik": "w2", "zurueck": "hof",
+  "gras": 2200, "sicht": 62, "szenen": [ { "name": "w2" } ],
+  "merke": ["nase", "tor5", "loch", "schnecken", "wasser", "ringe", "suppe", "v1", "v2", "v3"],
+  "start": { "x": 0, "z": 40, "blick": 180 },
+  "gelaende": {
+    "breite": 120, "tiefe": 124, "raster": 1, "wasserY": -0.8,
+    "formen": [
+      { "typ": "wellen", "h": 0.4, "laenge": 11 },
+      { "typ": "rand", "ab": 45, "dz": 5, "weite": 24, "h": 14, "zack": 4 },
+      { "typ": "plateau", "x": 0, "z": -34, "b": 30, "t": 24, "h": 2, "ecke": 4, "kante": 0.8, "wellig": 1 },
+      { "typ": "rampe", "von": [0, 0, -13], "nach": [0, 2, -21], "breite": 4.4 },
+      { "typ": "plateau", "x": 41, "z": -33, "b": 22, "t": 22, "h": 9, "ecke": 4, "kante": 0.8, "wellig": 1 },
+      { "typ": "plateau", "x": 38, "z": -11, "b": 13, "t": 11, "h": 4.6, "ecke": 3, "kante": 0.8, "wellig": 0.8 },
+      { "typ": "huegel", "x": -39, "z": -14, "r": 11, "kern": 0.3, "h": 4.2 },
+      { "typ": "plateau", "x": -26, "z": -36, "b": 13, "t": 12, "h": 3.4, "ecke": 3, "kante": 0.8, "wellig": 0.8 },
+      { "typ": "see", "x": 25.4, "z": -29, "rx": 6.4, "rz": 6.6, "tiefe": 4.4, "kern": 0.5, "wellig": 0.1 },
+      { "typ": "graben", "punkte": [[25, -24], [22, -14], [14, -5], [0, 1], [-14, 2], [-26, -3], [-60, -4]], "breite": 4.2, "kante": 1.7, "tiefe": 2.4 }
+    ],
+    "farben": [
+      { "punkte": [[0, 48], [0.4, 36], [-0.4, 24], [0, 10], [0, 5]], "breite": 2.8 }, { "punkte": [[0, -3], [0, -13], [0, -24]], "breite": 2.8 },
+      { "punkte": [[0, 22], [-10, 21], [-20, 20], [-24, 20]], "breite": 2.2 }, { "punkte": [[0, 28], [10, 29], [18, 31]], "breite": 2.2 },
+      { "punkte": [[0, -9], [-10, -10], [-20, -11], [-28, -9]], "breite": 2.2 }, { "punkte": [[0, 14], [8, 15], [13, 20]], "breite": 2.2 },
+      { "x": 0, "z": 40, "r": 3.8 },
+      { "x": -18, "z": 34, "b": 15, "t": 9, "farbe": "#8a5f3d", "franse": 0.3 }, { "x": 14, "z": 9, "b": 12, "t": 6, "farbe": "#8a5f3d", "franse": 0.3 }, { "x": -11, "z": 11, "b": 9, "t": 7, "farbe": "#8a5f3d", "franse": 0.3 }, { "x": 30, "z": 22, "b": 14, "t": 12, "farbe": "#8a5f3d", "franse": 0.3 }, { "x": 12, "z": -16, "b": 9, "t": 6, "farbe": "#8a5f3d", "franse": 0.3 },
+      { "x": 0, "z": -36, "r": 6.4, "farbe": "#cfe6ff", "franse": 1.4 }
+    ]
+  },
+  "wasser": [ { "x": 0, "z": -12, "breite": 120, "tiefe": 50, "y": -0.8 } ],
+  "faelle": [ { "x": 27.6, "z": -29.4, "oben": 15.4, "unten": -0.8, "breite": 2.2, "vor": 0.4 } ],
+  "bauten": [
+    { "art": "gewaechshaus", "x": 0, "z": -35, "b": 20, "t": 17, "h": 6, "first": 4.4, "tor": 6 },
+    { "art": "frostturm", "x": 0, "z": -38, "h": 7.6, "farbe": "#8fa3a8" },
+    { "art": "grossekanne", "x": 36, "z": -30, "dreh": 176 },
+    { "art": "tomatenturm", "x": -28, "z": 20, "h": 15.4, "etagen": [[2.2, 60, 1.7], [4.5, 170, 1.6], [6.8, 285, 1.6], [9.1, 35, 1.6], [11.4, 150, 1.6], [13.7, 260, 1.9]] },
+    { "art": "riesenkohl", "x": 13, "z": 23.4, "gr": 0.62 }, { "art": "riesenkohl", "x": 16.4, "z": 19.8, "gr": 1.12 },
+    { "art": "schlauch", "x": 24, "z": 8, "punkte": [[19, 16.6, 3.2], [22, 12, 3.9], [25, 6, 4.6], [31, 1, 5.2], [35, -3.6, 5.2], [37, -7, 4.9]], "stuetzen": [0.26, 0.55, 0.8] },
+    { "art": "maulwurfsgang", "x": -37, "z": -22.4, "l": 7 },
+    { "art": "riesenkohl", "x": -34, "z": 38, "gr": 1.5 }, { "art": "riesenkohl", "x": -40, "z": 30, "gr": 1.2 }, { "art": "riesenkohl", "x": 42, "z": 34, "gr": 1.4 }, { "art": "riesenkohl", "x": 40, "z": 12, "gr": 1.2 }, { "art": "riesenkohl", "x": -20, "z": -20, "gr": 0.8 }, { "art": "riesenkohl", "x": -44, "z": 8, "gr": 1.5 },
+    { "art": "tomatenstange", "x": -7, "z": 26, "h": 5 }, { "art": "tomatenstange", "x": 6.4, "z": 34.6, "h": 4.4 }, { "art": "tomatenstange", "x": 7, "z": 20, "h": 5 }, { "art": "tomatenstange", "x": -6, "z": 38, "h": 4.6 },
+    { "art": "wegweiser", "x": 2.8, "z": 25, "arme": [270, 90, 180] },
+    { "art": "zaun", "x": -26, "z": 45, "bis": [20, 0] }, { "art": "zaun", "x": 6, "z": 46, "bis": [20, 0] }, { "art": "zaun", "x": 22, "z": 15.6, "bis": [0, 13] }, { "art": "zaun", "x": 38, "z": 15.6, "bis": [0, 13] },
+    { "art": "geruest", "x": -35, "z": -36, "b": 2.4, "h": 3.4 }
+  ],
+  "bruecken": [ { "von": [0, 0.3, 5], "nach": [0, 0.3, -3.4], "breite": 3, "durchhang": -0.4, "gelaender": true } ],
+  "bloecke": [
+    { "stil": "kuerbis", "x": 21, "z": 34, "r": 3.2, "auf": 5.3, "glatt": true },
+    { "stil": "kuerbis", "x": 29, "z": 25, "r": 1.6, "auf": 1.5 }, { "stil": "kuerbis", "x": 33, "z": 20, "r": 2, "auf": 2.4 },
+    { "stil": "topf", "x": -9, "z": -20, "r": 1.4, "auf": 2.4 }, { "stil": "topf", "x": 7.4, "z": -40.6, "r": 1.2, "h": 4 }, { "stil": "topf", "x": -7.4, "z": -41, "r": 1.3, "h": 3.8 },
+    { "stil": "stein", "x": -13, "z": -17.8, "b": 7, "t": 0.6, "auf": 4.4, "glatt": true }, { "stil": "stein", "x": -16.2, "z": -15, "b": 0.6, "t": 5.4, "auf": 4.4, "glatt": true }, { "stil": "stein", "x": -9.8, "z": -15, "b": 0.6, "t": 5.4, "auf": 4.4, "glatt": true }, { "stil": "stein", "x": -15.2, "z": -12.2, "b": 2.2, "t": 0.6, "auf": 4.4, "glatt": true }, { "stil": "stein", "x": -10.8, "z": -12.2, "b": 2.2, "t": 0.6, "auf": 4.4, "glatt": true },
+    { "stil": "topf", "x": 43.4, "z": -35, "r": 1.6, "h": 11.2 }, { "stil": "topf", "x": 41.2, "z": -38.4, "r": 1.5, "h": 13.2 },
+    { "stil": "fels", "x": -40, "z": -27.4, "b": 2.6, "t": 5.6, "auf": 4.6, "glatt": true }, { "stil": "fels", "x": -34, "z": -27.4, "b": 2.6, "t": 5.6, "auf": 4.6, "glatt": true }, { "stil": "fels", "x": -37, "z": -30.4, "b": 7, "t": 1.6, "auf": 4.6, "glatt": true }, { "stil": "fels", "x": -40.6, "z": -23.4, "b": 4, "t": 3, "auf": 4.6, "glatt": true }, { "stil": "fels", "x": -33.4, "z": -23.4, "b": 4, "t": 3, "auf": 4.6, "glatt": true },
+    { "stil": "stamm", "x": -21, "z": 16.4, "r": 1, "auf": 0.9 },
+    { "stil": "holz", "x": -30, "z": -30.4, "b": 2, "auf": 1.5 }
+  ],
+  "deko": [
+    { "art": "kohlkopf", "orte": [[-23, 32, 1], [-20, 32, 1.1], [-17, 32, 1], [-14, 32, 1.1], [-23, 36.4, 1.1], [-20, 36.4, 1], [-14, 36.4, 1]] },
+    { "art": "radieschen", "orte": [[-14, 9.4], [-12, 9.4, 1.1], [-10, 9.4], [-8, 9.4, 1.2], [-14, 12.6, 1.1], [-12, 12.6], [-10, 12.6, 1.1], [-8, 12.6]] },
+    { "art": "moehre", "orte": [[9.6, 7.4], [12, 7.4, 1.1], [14.4, 7.4], [16.8, 7.4, 1.1], [9.6, 10.6, 1.1], [12, 10.6], [14.4, 10.6, 1.1], [16.8, 10.6]] },
+    { "art": "tomatenbusch", "orte": [[-8, -30.4], [-8, -33.4, 1.1], [-8, -36.4], [8, -30.4, 1.1], [8, -33.4], [8, -36.4, 1.1]] },
+    { "art": "salat", "orte": [[9, -18, 1.4], [11.4, -18, 1.3], [14.6, -18, 1.4], [9, -14.4, 1.3], [14.6, -14.4, 1.4]] },
+    { "art": "kristall", "orte": [[3.6, -35, 1.2], [-3.8, -35.4, 1.3], [5, -38.4, 1.4], [-5, -39.4, 1.3]] }
+  ],
+  "streu": [
+    { "art": "kohlkopf", "n": 60, "b": 108, "t": 114, "saat": 2, "abstand": 3.4, "frei": 1.6, "gr": [0.8, 2.2], "hoehe": [2.2, 14], "steil": 0.9 },
+    { "art": "tomatenbusch", "n": 44, "b": 108, "t": 112, "saat": 7, "abstand": 2.6, "frei": 1.2, "gr": [1, 1.9], "steil": 0.8 },
+    { "art": ["salat", "salat", "radieschen", "moehre"], "n": 60, "b": 96, "t": 106, "saat": 5, "abstand": 2.6, "frei": 1, "gr": [0.7, 1.3], "steil": 0.7 },
+    { "art": ["busch", "farn"], "n": 40, "b": 100, "t": 108, "saat": 8, "abstand": 4, "frei": 1.2, "gr": [0.8, 1.4], "steil": 0.9 },
+    { "art": ["margerite", "margerite", "glockenblume", "tulpe"], "n": 170, "b": 94, "t": 104, "saat": 12, "abstand": 0.9, "frei": 0.2, "gr": [0.9, 1.7] },
+    { "art": "schilf", "n": 26, "b": 90, "t": 60, "z": -10, "nass": true, "hoehe": [-1.2, -0.4], "saat": 4, "abstand": 1 },
+    { "art": ["stein", "brocken"], "n": 24, "b": 100, "t": 108, "saat": 21, "abstand": 6, "frei": 1.6, "gr": [0.6, 1.2], "steil": 0.9 }
+  ],
+  "dinge": [
+    { "typ": "portal", "ziel": "hof", "x": 0, "z": 49.6, "r": 1.3, "dreh": 180, "name": "Mühlenhof", "raus": [0, 44] },
+    { "typ": "portal", "ziel": "b2", "x": 0, "z": -34.2, "r": 1.3, "form": "tuer", "eier": 5, "name": "Frostturm", "raus": [0, -29] },
+    { "typ": "opabuddel", "x": -4.4, "z": 35, "dreh": 40, "tipps": "w2" },
+    { "typ": "laterne", "x": 3.2, "z": 16 }, { "typ": "laterne", "x": -23.6, "z": 24.6 }, { "typ": "laterne", "x": 3.4, "z": -8 }, { "typ": "laterne", "x": 4.4, "z": -23.6 }, { "typ": "laterne", "x": 39, "z": -14 },
+    { "typ": "tafel", "x": 3.4, "z": 36, "dreh": -20, "text": "Tomatenstangen kann man hochklettern. Der Gärtner macht es ja auch." },
+    { "typ": "tafel", "x": -7, "z": -7.4, "dreh": 15, "text": "Zwei Platten, ein Tor. Beide müssen gleichzeitig gedrückt sein. Danach bleibt es offen." },
+    { "typ": "tafel", "x": 16.4, "z": 28, "dreh": -15, "text": "Rekordkürbis! Allein kommt da keiner hoch. Huckepack schon." },
+    { "typ": "tafel", "x": 4.4, "z": -25, "dreh": -20, "falsch": true, "text": "Sommer ist für Angeber. Gezeichnet: ein Fuchs mit Geschmack." },
+    { "typ": "tafel", "x": -31.6, "z": -14.6, "dreh": 30, "text": "Maulwurfsgang. Bitte bücken. Opa Buddel haftet nicht für Beulen." },
+    { "typ": "tafel", "x": 34.4, "z": -8.4, "dreh": 10, "text": "Drei Hähne, und die große Kanne läuft wieder. Dann wachsen hier Blätter wie Treppen." },
+    { "typ": "tafel", "x": -13.6, "z": 28.4, "dreh": 10, "text": "Schneckenplage! Draufspringen hilft. Der Panzer rutscht danach prima." },
+    { "typ": "ranke", "art": "tomate", "x": -20.4, "z": 26.4, "h": 7.2 },
+    { "typ": "schalter", "art": "hebel", "x": 14, "z": 14.4, "setzt": "v1", "hinweis": "Wasser aufdrehen" }, { "typ": "schalter", "art": "hebel", "x": -34, "z": 4.4, "setzt": "v2", "hinweis": "Wasser aufdrehen" }, { "typ": "schalter", "art": "hebel", "x": 41, "z": -9, "setzt": "v3", "hinweis": "Wasser aufdrehen" },
+    { "typ": "waechst", "stil": "blatt", "x": 38.6, "z": -17.6, "r": 1.6, "h": 6.2, "d": 2.4, "tief": 6, "wenn": ["v1", "v2", "v3"] }, { "typ": "waechst", "stil": "blatt", "x": 42, "z": -19.6, "r": 1.6, "h": 8, "d": 4, "tief": 8, "wenn": ["v1", "v2", "v3"] },
+    { "typ": "schalter", "art": "platte", "x": -21.4, "z": -14, "halten": true, "setzt": "p1" }, { "typ": "schalter", "art": "platte", "x": -4.6, "z": -14, "halten": true, "setzt": "p2" },
+    { "typ": "tor", "x": -13, "z": -12.2, "b": 2.4, "hoch": 3.8, "wenn": ["p1", "p2"], "bleibt": true },
+    { "typ": "zone", "x": 0, "z": -28, "r": 3.4, "setzt": "nase", "szene": "bruno" }, { "typ": "korb", "wer": "hund", "x": 6, "z": -23 },
+    { "typ": "figur", "wer": "bruno", "x": 4.4, "z": -29, "dreh": -30, "wenn": "nase", "text": "Meine Nase ist wieder da! Nimm meinen Korb, dann schnüffeln wir im Salatbeet." },
+    { "typ": "buddel", "x": 12, "z": -16.2, "setzt": "loch" }, { "typ": "buddel", "x": 30, "z": 36, "herz": 1 },
+    { "typ": "rennen", "x": 5, "z": 26.4, "sek": 17, "setzt": "ringe", "ringe": [[12, 30], [16.6, 38], [7, 41], [-7, 41], [-15, 40], [-26, 37], [-25.6, 28], [-13, 22], [-4, 18]] },
+    { "typ": "tragling", "form": "tomate", "x": -26, "z": -37, "ziel": [-4.6, -30.2], "zielR": 1.8, "setzt": "suppe", "hinweis": "Tomate aufheben" },
+    { "typ": "kiste", "x": -7.6, "z": 5.6, "herz": 1 }, { "typ": "kiste", "art": "fass", "x": 24, "z": 30.6, "herz": 1, "gr": 1.3 }, { "typ": "kiste", "x": -30.4, "z": -36.6, "herz": 1 }, { "typ": "kiste", "x": 45.4, "z": -29.4, "herz": 1 }
+  ],
+  "gegner": [
+    { "art": "panzerschnecke", "x": -21, "z": 34.2, "bis": [-15, 34.2], "setzt": "schnecken" }, { "art": "panzerschnecke", "x": -14, "z": 38, "bis": [-22, 38.4], "setzt": "schnecken" }, { "art": "panzerschnecke", "x": -24.8, "z": 30, "bis": [-24.8, 37], "setzt": "schnecken" }, { "art": "panzerschnecke", "x": -12, "z": 30.6, "bis": [-12, 36], "setzt": "schnecken" },
+    { "art": "panzerschnecke", "x": 24, "z": 8, "y": 5, "bis": [29, 2.6] }, { "art": "panzerschnecke", "x": 9, "z": 2.6, "bis": [16, 2.8] },
+    { "art": "schnapptulpe", "x": 5, "z": 12 }, { "art": "schnapptulpe", "x": -4.4, "z": -11.6 }, { "art": "schnapptulpe", "x": -24, "z": -10.4, "gr": 1.2 }, { "art": "schnapptulpe", "x": -23, "z": -33 }, { "art": "schnapptulpe", "x": 26, "z": 20 }, { "art": "schnapptulpe", "x": 34, "z": 25.6 }, { "art": "schnapptulpe", "x": 40.6, "z": -26.4, "gr": 1.3 }, { "art": "schnapptulpe", "x": -16, "z": 17.6 },
+    { "art": "blechhuhn", "x": 14, "z": 40, "r": 4 }
+  ],
+  "herzen": [ { "x": -28, "z": 12 }, { "x": 24, "z": 26 }, { "x": 0, "z": -28.6 }, { "x": 35, "z": -13.6 } ],
+  "eier": [
+    { "nr": 1, "name": "Tomatenturm", "mission": "Klettere auf den Tomatenturm", "x": -30.6, "z": 19.5, "y": 14.2 },
+    { "nr": 2, "name": "Über den Schlauch", "mission": "Balanciere über den Gartenschlauch", "x": 42.4, "z": -13.4, "auf": 0.4 },
+    { "nr": 3, "name": "Kannenrand", "mission": "Hoch auf die große Gießkanne", "x": 36.4, "z": -30, "y": 15 },
+    { "nr": 4, "name": "Beetrennen", "mission": "Lauf durch alle Ringe", "x": 0, "z": 14, "auf": 0.4, "wenn": "ringe" },
+    { "nr": 5, "name": "Zwei Platten", "mission": "Zu zweit: ins Frühbeet", "x": -13, "z": -15.4, "auf": 0.3 },
+    { "nr": 6, "name": "Rekordkürbis", "mission": "Zu zweit: auf den Riesenkürbis", "x": 21, "z": 34, "auf": 0.3 },
+    { "nr": 7, "name": "Brunos Nase", "mission": "Brunos Nase findet etwas im Salatbeet", "x": 12, "z": -16.2, "auf": 0.4, "wenn": "loch" },
+    { "nr": 8, "name": "Schneckenplage", "mission": "Spring auf alle Schnecken im Kohlbeet", "x": -17.6, "z": 36.4, "auf": 0.4, "wenn": "schnecken" },
+    { "nr": 9, "name": "Wasser marsch", "mission": "Dreh alle drei Hähne auf", "x": 44.6, "z": -24.6, "auf": 0.4, "wenn": ["v1", "v2", "v3"] },
+    { "nr": 10, "name": "Maulwurfsgang", "mission": "Kriech durch den Gang", "x": -37, "z": -27.6, "auf": 0.3 },
+    { "nr": 11, "name": "Tomatensuppe", "mission": "Bring die Tomate ins Gewächshaus", "x": -4.6, "z": -28.6, "auf": 0.4, "wenn": "suppe" }
+  ]
+}

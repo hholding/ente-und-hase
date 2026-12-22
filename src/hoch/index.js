@@ -18,6 +18,7 @@ import { createSchwung } from './schwung.js';
 import { createSpuren } from './spuren.js';
 import { baueKleinkram } from './kleinkram.js';
 import { baueWiese } from './wiese.js';
+import { baueSchwarm } from './schwarm.js';
 import { setzeKunst, setzeFigurenMaterial } from '../game/bau.js';
 
 const NAH = 12, FERN = 62; // halbe Kantenlänge der zwei Schattenflächen (Meter)
@@ -65,7 +66,7 @@ export function createSchoen({ renderer, ultra = false }) {
       scene.fog = new THREE.Fog(th.nebel[0], th.nebel[1], th.nebel[2] * S.sicht);
       const halb = new THREE.HemisphereLight(L.himmel, L.boden, L.rund * S.rund), schattig = th.schatten !== false || S.himmel.art === 'innen';
       const licht = [0, 1].map((i) => { const s = new THREE.DirectionalLight(L.sonne, i ? 0 : L.staerke * S.sonne), k = s.shadow.camera, w = i ? FERN : NAH; s.castShadow = schattig; s.shadow.mapSize.setScalar(i ? 2048 : ultra ? 4096 : 2048); k.left = k.bottom = -w; k.right = k.top = w; k.near = 1; k.far = i ? 260 : 130; s.shadow.bias = i ? -0.0006 : -0.0004; s.shadow.normalBias = i ? 0.09 : 0.022; s.shadow.autoUpdate = false; s.shadow.needsUpdate = true; s.shadow.intensity = 1; scene.add(s, s.target); return s; }); scene.add(halb);
-      const E = nachbild.einstellung, N = S.nachbild, werte = { ao: 1, strahlen: 0.05, schein: 0.5, schwelle: 1.45, unschaerfe: 0.55, unscharfAb: 70, belichtung: 1, saettigung: 1.06, kontrast: 1.06, rand: 0.16, strahlenweit: 45, spiegel: S.nass || (level.wasser || []).some((w) => !w.unsichtbar) ? 1 : 0, ...N }; delete werte.tief; delete werte.hell; delete werte.strahlenfarbe;
+      const E = nachbild.einstellung, N = S.nachbild, werte = { ao: 1, strahlen: 0.05, schein: 0.5, schwelle: 1.45, unschaerfe: 0.55, unscharfAb: 70, belichtung: 1, saettigung: 1.06, kontrast: 1.06, rand: 0.16, strahlenweit: 45, strahlenmuster: 0, spiegel: S.nass || (level.wasser || []).some((w) => !w.unsichtbar) ? 1 : 0, ...N }; delete werte.tief; delete werte.hell; delete werte.strahlenfarbe;
       if (S.fern.length) { const f = baueFerne(S, th.nebel[0]); scene.add(f); }
       let gel = null, boden = null, bodenbild = null, gelBild = null, gras = null, maske = null, wasser = null, faelle = null, zeit = 0, bildNr = 0; const spiel = [], blockflaechen = [], kronennetze = [], bereich = new THREE.Vector4(0, 0, 0, 0), punkte = [], sonnenfarbe = new THREE.Color(L.sonne).multiplyScalar(L.staerke * S.sonne), eigene = [];
       let nass = -999; for (const w of level.wasser || []) if (!w.unsichtbar) nass = Math.max(nass, w.y); if (level.unterwasser) nass = -999;
@@ -74,7 +75,7 @@ export function createSchoen({ renderer, ultra = false }) {
         const s = licht[i], w = i ? FERN : NAH, r = w * 2 / s.shadow.mapSize.x; _p.set(x, y, z); const a = Math.round(_p.dot(rechts) / r) * r, b = Math.round(_p.dot(auf) / r) * r, c = _p.dot(richtung); _p.set(0, 0, 0).addScaledVector(rechts, a).addScaledVector(auf, b).addScaledVector(richtung, c);
         s.target.position.copy(_p); s.position.copy(_p).addScaledVector(richtung, i ? 130 : 65); s.target.updateMatrixWorld(); s.updateMatrixWorld(); s.shadow.needsUpdate = true;
       }
-      const spurArt = S.boden === 'schnee' || S.boden === 'sand' ? S.boden : 'gras'; let klein = null, wiese = null, felle = [];
+      const spurArt = S.boden === 'schnee' || S.boden === 'sand' ? S.boden : 'gras'; let klein = null, wiese = null, schwarm = null, felle = [];
       function streue(offen) { // lose Blätter und Kleinkram: in Häufchen, nie auf Eiern, Türen oder Figuren
         const g = gel, wichtig = []; for (const v of Object.values(level)) if (Array.isArray(v)) for (const o of v) if (o && typeof o.x === 'number' && typeof o.z === 'number') wichtig.push(o); const haufen = [];
         const punkt = (r, rand, x, z) => { const h = offen(x, z); if (h === -Infinity) return null; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (Math.abs(offen(x + a * Math.max(rand, 0.15), z + b * Math.max(rand, 0.15)) - h) > 0.3) return null; if (rand > 0.1) for (const o of wichtig) if (Math.hypot(o.x - x, o.z - z) < 1.5) return null; return { x, y: h, z }; };
@@ -99,17 +100,18 @@ export function createSchoen({ renderer, ultra = false }) {
         faelle(teile, farben) { faelle = baueFaelle(teile, farben); return faelle; },
         // Nach allem Festen: Karten für Gras und Rücklicht. frei(x, z): wächst hier etwas?
         schliesse(mesh, frei, offen) {
-          umfeld = null; if (!gel) return; streue(offen); wiese = baueWiese(S, { gelaende: gel, frei: frei || ((x, z) => gel.istFrei(x, z, 0.05) && offen(x, z) !== -Infinity), offen, ultra, scene, bloecke: blockflaechen }); const g = gel, w = Math.round((g.x1 - g.x0) / (level.gelaende.raster || 1)) + 1, h = g.hoehen.length / w, d = new Float32Array(w * h * 4); for (let i = 0; i < w * h; i++) { d[i * 4] = g.hoehen[i]; d[i * 4 + 3] = 1; }
+          umfeld = null; if (S.himmel.art !== 'innen') { const g = gel; let b = g ? [g.x0, g.z0, g.x1, g.z1] : null; if (!b) { const k = new THREE.Box3().setFromObject(scene); b = [Math.max(-90, k.min.x), Math.max(-90, k.min.z), Math.min(90, k.max.x), Math.min(90, k.max.z)]; } schwarm = baueSchwarm(thema, { scene, bereich: b, boden: (x, z) => (g ? g.hoehe(x, z) : 0), ultra }); }
+          if (!gel) return; streue(offen); wiese = baueWiese(S, { gelaende: gel, frei: frei || ((x, z) => gel.istFrei(x, z, 0.05) && offen(x, z) !== -Infinity), offen, ultra, scene, bloecke: blockflaechen }); const g = gel, w = Math.round((g.x1 - g.x0) / (level.gelaende.raster || 1)) + 1, h = g.hoehen.length / w, d = new Float32Array(w * h * 4); for (let i = 0; i < w * h; i++) { d[i * 4] = g.hoehen[i]; d[i * 4 + 3] = 1; }
           gelBild = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.FloatType); gelBild.minFilter = gelBild.magFilter = THREE.LinearFilter; gelBild.needsUpdate = true; bodenbild = boden.backe(renderer, mesh);
           if (frei) { maske = baueMaske(g, frei); gras = baueGras(g, S, maske, { ultra }); gras.aufBloecken(blockflaechen); scene.add(gras.mesh); } else if (blockflaechen.length) { maske = baueMaske(g, () => false, 4); gras = baueGras(g, S, maske, { ultra }); gras.aufBloecken(blockflaechen); scene.add(gras.mesh); }
         },
         dazu(fn) { spiel.push(fn); },
         bild(t, dt, pkt, tau) {
           zeit = t; bildNr++; G.hZeit.value = t; G.hWind.value.z = S.wind; G.hSonne.value.copy(richtung); G.hSonnenfarbe.value.copy(licht[0].color).multiplyScalar(licht[0].intensity); G.hRueck.value = gel ? S.rueck : 0; if (bodenbild) { G.hBodenbild.value = bodenbild.texture; G.hGelaende.value = gelBild; } G.hBereich.value.copy(bereich); G.hWolken.value.set(S.wolkenschatten, 0.011, 0.5, 0); G.hDunst.value.fromArray(S.dunst); G.hNass.value = nass; if (tau) G.hTau.value.copy(tau); else G.hTau.value.w = 0;
-          STOFF_U.uGlut.value = S.glut; STOFF_U.uMoos.value = S.moos; STOFF_U.uMoosfarbe.value.set(S.moosfarbe); Object.assign(E, werte); E.tief.set(N.tief || '#ffffff'); E.hell.set(N.hell || '#ffffff'); E.strahlenfarbe.set(N.strahlenfarbe || L.sonne);
+          STOFF_U.uGlut.value = S.glut; STOFF_U.uMoos.value = S.moos; STOFF_U.uNetz.value = level.unterwasser ? 1 : 0; STOFF_U.uMoosfarbe.value.set(S.moosfarbe); Object.assign(E, werte); E.tief.set(N.tief || '#ffffff'); E.hell.set(N.hell || '#ffffff'); E.strahlenfarbe.set(N.strahlenfarbe || L.sonne);
           punkte.length = 0; for (const p of pkt) punkte.push(p); const F = G.hFigur.value; for (let i = 0; i < FIGUREN; i++) { const p = punkte[i]; if (p) F[i].set(p.x, p.y, p.z, p.r || 0.42); else F[i].set(0, -999, 0, 0.4); }
           if (W.koerper && punkte.length) { const p = punkte[0]; let n = punkte.length; for (const g of W.koerper) { if (n >= FIGUREN) break; if (!g.an || Math.abs(g.x - p.x) > 16 || Math.abs(g.z - p.z) > 16) continue; F[n++].set(g.x, g.y, g.z, 0.5); } }
-          himmel.bild(t); for (const f of spiel) f(t, dt); if (klein) klein.bild(t, dt, punkte); if (gel) spuren.bild(dt, punkte, spurArt); else G.hSpurOrt.value.w = 0; if (bildNr % 30 === 1) { felle = []; scene.traverse((o) => { if (o.userData.fell) felle.push(o); }); }
+          himmel.bild(t); for (const f of spiel) f(t, dt); if (klein) klein.bild(t, dt, punkte); if (schwarm) schwarm.bild(t, dt, punkte); if (gel) spuren.bild(dt, punkte, spurArt); else G.hSpurOrt.value.w = 0; if (bildNr % 30 === 1) { felle = []; scene.traverse((o) => { if (o.userData.fell) felle.push(o); }); }
         },
         // Vor jedem Durchlauf (beim geteilten Bild je Hälfte): Schatten um die Figur dieser Hälfte, Gras und Laub für diese Kamera
         vorKamera(k, i) {

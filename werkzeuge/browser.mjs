@@ -4,7 +4,7 @@
 //   const t = await starte({ breite: 1280, hoehe: 720 });
 //   await t.oeffne('/?debug=1'); await t.js('1 + 1'); await t.bild('datei.png'); await t.ende();
 import http from 'node:http';
-import { readFile, writeFile, mkdir, rm, readdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rm, readdir, stat } from 'node:fs/promises';
 import { existsSync, rmSync, readFileSync } from 'node:fs';
 import { spawn, execFile } from 'node:child_process';
 import path from 'node:path';
@@ -54,7 +54,8 @@ async function melde(messung) {
     if (pid) await rm(MESSUNG, { force: true });
     try { await writeFile(MESSUNG, String(process.pid), { flag: 'wx' }); break; } catch (e) { await warte(500); }
   }
-  if (messung) for (;;) { const da = (await readdir(LAEUFT)).filter((n) => +n && +n !== process.pid && lebt(+n)); if (!da.length) break; await warte(1000); }
+  if (messung) for (;;) { const da = []; for (const n of await readdir(LAEUFT)) if (+n && +n !== process.pid && lebt(+n)) try { if (Date.now() - (await stat(path.join(LAEUFT, n))).mtimeMs < 7200000) da.push(n); } catch (e) { /* gerade weg */ } // älter als 2 Stunden: Rest eines alten Laufs, die Nummer gehört längst einem anderen Programm
+    if (!da.length) break; await warte(1000); }
   await writeFile(path.join(LAEUFT, String(process.pid)), '');
 }
 process.on('exit', () => { for (const f of [path.join(LAEUFT, String(process.pid))]) try { rmSync(f, { force: true }); } catch (e) { /* egal */ } try { if (+readFileSync(MESSUNG, 'utf8') === process.pid) rmSync(MESSUNG, { force: true }); } catch (e) { /* keine Messung */ } });

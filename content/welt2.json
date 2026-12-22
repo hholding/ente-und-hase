@@ -73,7 +73,7 @@
     { "art": ["stein", "brocken"], "n": 24, "b": 100, "t": 108, "saat": 21, "abstand": 6, "frei": 1.6, "gr": [0.6, 1.2], "steil": 0.9 }
   ],
   "dinge": [
-    { "typ": "portal", "ziel": "hof", "x": 0, "z": 49.6, "r": 1.3, "dreh": 180, "name": "Mühlenhof", "raus": [0, 44] },
+    { "typ": "portal", "ziel": "hof", "einseitig": true, "x": 0, "z": 49.6, "r": 1.3, "dreh": 180, "name": "Mühlenhof", "raus": [0, 44] },
     { "typ": "portal", "ziel": "b2", "x": 0, "z": -34.2, "r": 1.3, "form": "tuer", "eier": 5, "name": "Frostturm", "raus": [0, -29] },
     { "typ": "opabuddel", "x": -4.4, "z": 35, "dreh": 40, "tipps": "w2" },
     { "typ": "laterne", "x": 3.2, "z": 16 }, { "typ": "laterne", "x": -23.6, "z": 24.6 }, { "typ": "laterne", "x": 3.4, "z": -8 }, { "typ": "laterne", "x": 4.4, "z": -23.6 }, { "typ": "laterne", "x": 39, "z": -14 },

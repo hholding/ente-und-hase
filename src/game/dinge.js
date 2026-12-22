@@ -335,6 +335,7 @@ export const DINGE = {
         const frei = (px, pz) => { for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2, qx = px + Math.sin(a) * r, qz = pz + Math.cos(a) * r; if (!k.welt.wasserAn(qx, qz) || k.welt.gelaendeHoehe(qx, qz) > y - 0.35) return false; } return true; };
         if (nx !== x && !frei(nx, z)) nx = x; if (nz !== z && !frei(nx, nz)) nz = z;
         x = nx; z = nz; versetze(s, x, z, y); st.setze(n, x, y, z, wi);
+        if (d.setzt && zieher && Math.hypot(x - d.ziel[0], z - d.ziel[1]) < d.ziel[2] && k.figuren.some((g) => g !== zieher && g.dabei && g.body.grounded && g.body.auf === s)) k.setze(d.setzt, true);
       },
       bild(zeit) { n.position.y += Math.sin(zeit * 1.7 + d.x) * 0.03; n.rotation.z = Math.sin(zeit * 1.3) * 0.02; se.visible = !!zieher; if (zieher) { const a = n.position, p = zieher.modell.wurzel.position, sx = a.x + Math.sin(n.rotation.y) * 1.15, sz = a.z + Math.cos(n.rotation.y) * 1.15, dx = p.x - sx, dy = p.y + 0.5 - (a.y + 0.45), dz = p.z - sz, l = Math.hypot(dx, dy, dz); se.position.set(sx, a.y + 0.45, sz); se.rotation.order = 'YXZ'; se.rotation.set(-Math.asin(dy / l), Math.atan2(dx, dz), 0); se.scale.z = l; } },
       neu() { x = d.x; z = d.z; zieher = null; },
@@ -517,8 +518,9 @@ export const DINGE = {
   // Portal in eine andere Welt oder zum Boss. eier: so viele Eier dieser Welt (oder gesamt: true) öffnen es.
   portal(d, k) {
     const y = k.y(d) + (d.hoch || 0), st = k.stapel, r = d.r || 1.2, w = (d.dreh || 0) * PI / 180, unsichtbar = d.form === 'tuer';
-    st.form('portalwirbel', () => male((m) => { m.teil(new THREE.CircleGeometry(1, 28), '#fff3b0', { pos: [0, 0, 0] }); for (let i = 0; i < 3; i++) for (let j = 0; j < 7; j++) { const a = i * 2.1 + j * 0.42, q = 0.15 + j * 0.12; m.teil(new THREE.CircleGeometry(0.13 - j * 0.008, 10), j % 2 ? '#ffcf3a' : '#ff9ad0', { pos: [Math.sin(a) * q, Math.cos(a) * q, 0.01 + j * 0.001] }); } }), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
-    const n = st.neu('portalwirbel'); n.position.set(d.x, y + (d.liegt ? 0.08 : 1.3), d.z); n.rotation.order = 'YXZ'; n.rotation.y = w; if (d.liegt) n.rotation.x = -PI / 2; let an = false, sperre = 1.2, gesagt = 0;
+    const art = d.einseitig ? 'portalwirbelvorn' : 'portalwirbel'; // einseitig: von hinten unsichtbar (steht hinter dem Start vor der Kamera)
+    st.form(art, () => male((m) => { m.teil(new THREE.CircleGeometry(1, 28), '#fff3b0', { pos: [0, 0, 0] }); for (let i = 0; i < 3; i++) for (let j = 0; j < 7; j++) { const a = i * 2.1 + j * 0.42, q = 0.15 + j * 0.12; m.teil(new THREE.CircleGeometry(0.13 - j * 0.008, 10), j % 2 ? '#ffcf3a' : '#ff9ad0', { pos: [Math.sin(a) * q, Math.cos(a) * q, 0.01 + j * 0.001] }); } }), new THREE.MeshBasicMaterial({ vertexColors: true, side: d.einseitig ? THREE.FrontSide : THREE.DoubleSide }));
+    const n = st.neu(art); n.position.set(d.x, y + (d.liegt ? 0.08 : 1.3), d.z); n.rotation.order = 'YXZ'; n.rotation.y = w; if (d.liegt) n.rotation.x = -PI / 2; let an = false, sperre = 1.2, gesagt = 0;
     return {
       x: d.x, y, z: d.z, d, portal: true, get offen() { return an; },
       step(dt) {

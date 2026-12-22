@@ -45,6 +45,7 @@ function mitBoden(material, g, lichtnetz) {
   const vorher = material.onBeforeCompile;
   material.defines = { MIT_WEG: 1 };
   if (g.felsArt === 'mauer') material.defines.MAUER = 1;
+  if (g.felsSchnee) material.defines.FELSSCHNEE = 1; // Schnee auf den Absätzen der Felswände, nach oben immer mehr
   if (lichtnetz) material.defines.LICHTNETZ = 1;
   const F = g.felsFarben;
   material.onBeforeCompile = (sh) => {
@@ -74,6 +75,10 @@ function mitBoden(material, g, lichtnetz) {
           float z = zuf(lage);
           vec3 stein = mix(mix(uF1, uF2, step(0.4, z)), uF3, step(0.75, z)) * (0.92 + 0.14 * fract(s));
           stein *= 1.0 - 0.14 * step(0.965, fract(u * 0.31 + zuf(lage + 2.0)));
+          #ifdef FELSSCHNEE
+            float sa = fract(s) + sin(u * 0.9 + lage * 2.0) * 0.16 + sin(u * 2.7 + lage) * 0.07, grenze = 0.74 - clamp((vWo.y - 9.0) / 26.0, 0.0, 0.62);
+            stein = mix(stein, vec3(0.9, 0.94, 1.0), smoothstep(grenze, grenze + 0.05, sa));
+          #endif
         #endif
         float k = smoothstep(uFelsAb - 0.04, uFelsAb + 0.04, rand) * smoothstep(uNass - 0.2, uNass + 0.2, vWo.y);
         diffuseColor.rgb = mix(diffuseColor.rgb, stein, k);
@@ -84,7 +89,7 @@ function mitBoden(material, g, lichtnetz) {
         float n = 1.0 - abs(a * b); n *= n; n *= n; diffuseColor.rgb *= 0.95 + n * n * 0.42 * smoothstep(0.0, 0.7, vWn.y); }
       #endif`);
   };
-  const s = material.customProgramCacheKey(); material.customProgramCacheKey = () => 'boden' + (lichtnetz ? 'L' : '') + g.felsArt + (s.length < 20 ? s : '');
+  const s = material.customProgramCacheKey(); material.customProgramCacheKey = () => 'boden' + (lichtnetz ? 'L' : '') + (g.felsSchnee ? 'S' : '') + g.felsArt + (s.length < 20 ? s : '');
   return material;
 }
 
@@ -262,9 +267,9 @@ export function baueWelt(level, { hoch = false } = {}) {
   const KLEIN = new Set(['margerite', 'mohn', 'glockenblume', 'tulpe', 'seestern', 'muschel', 'salat', 'moehre', 'weizen']), start0 = level.start || {}, sb = zahl(start0.blick, 180) * Math.PI / 180;
   const kamX = start0.x === undefined ? null : start0.x - Math.sin(sb) * 6.5, kamZ = start0.x === undefined ? null : start0.z - Math.cos(sb) * 6.5;
   // Sichtschneise: keine hohen Bäume auf der Kameraseite (Süden) von Eiern und wichtigen Dingen
-  const WICHTIG = new Set(['portal', 'laterne', 'hebel', 'kiste', 'platte', 'figur', 'tafel', 'katzenkorb', 'hundehuette']);
+  const WICHTIG = new Set(['echoglocke', 'drehlampe', 'tor', 'portal', 'laterne', 'hebel', 'kiste', 'platte', 'figur', 'tafel', 'korb', 'opabuddel', 'schalter', 'buddel']);
   const schneisen = [...(level.eier || []), ...(level.dinge || []).filter((d) => WICHTIG.has(d.typ))].filter((d) => typeof d.x === 'number' && typeof d.z === 'number');
-  const imBild = (a, x, z, g) => { const c = DEKO[a].kollision; return c && c.h * g > 2 && schneisen.some((e) => z > e.z + 0.4 && z < e.z + 8.5 && Math.abs(x - e.x) < 1.6 + g * 0.5); };
+  const imBild = (a, x, z, g) => { const c = DEKO[a].kollision; return c && c.h * g > 0.6 && schneisen.some((e) => z > e.z + 0.4 && z < e.z + (c.h * g > 2 ? 8.5 : 3.6) && Math.abs(x - e.x) < 1.6 + g * 0.5); };
   // Streuen: { art, n, x, z, b, t (oder r), gr: [von, bis], saat, abstand, steil, frei (Abstand zu Wegen), hoehe: [von, bis] }
   for (const d of level.streu || []) {
     const arten = Array.isArray(d.art) ? d.art : [d.art], z0 = zufall((d.saat || 1) * 7907 + 3), orte = [];
@@ -288,13 +293,15 @@ export function baueWelt(level, { hoch = false } = {}) {
     }
   }
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), HOCH = new THREE.Vector3(0, 1, 0);
+  let blickPunkte = [], duckZeit = 0; // für die Bäume, die sich ducken
   const sparen = []; // Fernseher: je Kamera nur die Deko zeichnen, die im Bild und vor dem Nebel liegt
   for (const [art, liste] of jeArt) {
     const m = new Maler(); DEKO[art].bau(m);
     const mesh = new THREE.InstancedMesh(m.geometrie(), material, liste.length);
     mesh.name = 'deko-' + art; mesh.castShadow = hoch; mesh.receiveShadow = false;
     liste.forEach(([x, y, z, g, w], i) => mesh.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(HOCH, w), _s.set(g, g, g))));
-    if (!hoch) { mesh.frustumCulled = false; mesh.geometry.computeBoundingSphere(); const bs = mesh.geometry.boundingSphere; sparen.push({ mesh, n: liste.length, alle: mesh.instanceMatrix.array.slice(), r: liste.map((o) => (bs.radius + bs.center.length()) * o[3]) }); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); }
+    mesh.geometry.computeBoundingBox(); const bb = mesh.geometry.boundingBox, hoehe = bb.max.y, breit = Math.min(bb.max.x, bb.max.z), ducken = hoehe > 0.9 && breit > 0.6, form = /tanne/.test(art) ? 'kegel' : hoehe > 3.2 ? 'krone' : 'busch'; // Bäume und große Blätter, die eine Figur verdecken, ducken sich weg
+    if (!hoch || ducken) { mesh.frustumCulled = false; mesh.geometry.computeBoundingSphere(); const bs = mesh.geometry.boundingSphere; sparen.push({ mesh, n: liste.length, alle: mesh.instanceMatrix.array.slice(), r: liste.map((o) => (bs.radius + bs.center.length()) * o[3]), ducken: ducken ? { hoehe, breit, form, g: liste.map((o) => o[3]), je: new Map() } : null }); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); }
     scene.add(mesh);
   }
 
@@ -355,6 +362,18 @@ export function baueWelt(level, { hoch = false } = {}) {
   const orteStart = S.ente ? S : { ente: { x: (S.x || 0) - 1, z: S.z || 0, y: S.y, blick: S.blick }, hase: { x: (S.x || 0) + 1, z: S.z || 0, y: S.y, blick: S.blick } };
   for (const art of ['ente', 'hase']) { const s = orteStart[art]; start[art] = { x: s.x, y: hoeheBei(s.x, s.z, s.y), z: s.z, blick: s.blick === undefined ? undefined : s.blick * Math.PI / 180 }; }
 
+  // Steht ein Baum (Krone breit b, hoch h) zwischen Kamera und einer Figur?
+  function verdeckt(c, x, y, z, b, h, form) {
+    for (const p of blickPunkte) {
+      const dx = p.x - c.x, dz = p.z - c.z, l = Math.hypot(dx, dz); if (l > 24 || l < 1) continue;
+      const t = ((x - c.x) * dx + (z - c.z) * dz) / l; if (t < -b || t > l - 0.4) continue; // Abstand auf der Blicklinie
+      const quer = Math.abs((x - c.x) * dz - (z - c.z) * dx) / l; if (quer > b + 0.35) continue;
+      const hy = c.y + (p.y + 0.8 - c.y) * Math.max(0, t) / l; const e = (hy - y) / h; if (e < -0.1 || e > 1) continue;
+      if (quer < 0.35 + (form === 'kegel' ? b * (1 - e * 0.85) : form === 'krone' ? (e > 0.32 ? b * 0.85 : 0.5) : b * 0.8)) return true;
+    }
+    return false;
+  }
+
   const flaechen = level.belaege || []; // [{ belag: 'eis', x, z, b, t | r }]: Belag auf dem Gelände
   let faelleBild = null;
   const welt = {
@@ -387,21 +406,24 @@ export function baueWelt(level, { hoch = false } = {}) {
     setzeTau(x, z, radius, an = 1) { tau.value.set(x, z, radius, an); },
     // Einmal je Kamera: der Himmel sitzt immer um die Kamera
     fuerKamera(kamera) { himmel.position.copy(kamera.position); himmel.updateMatrixWorld(); if (wolken) { wolken.position.set(kamera.position.x, 0, kamera.position.z); wolken.updateMatrixWorld(); }
-      if (hoch) return;
-      kamera.updateMatrixWorld(); _pv.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse); _fr.setFromProjectionMatrix(_pv); const P = _fr.planes, c = kamera.position, weit = scene.fog.far;
-      stapel.fuerKamera(P);
+      kamera.updateMatrixWorld(); _pv.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse); _fr.setFromProjectionMatrix(_pv); const P = _fr.planes, c = kamera.position, weit = scene.fog ? scene.fog.far : 400;
+      if (!hoch) stapel.fuerKamera(P);
       for (const s of sparen) {
-        const a = s.alle, z = s.mesh.instanceMatrix.array; let n = 0;
+        const a = s.alle, z = s.mesh.instanceMatrix.array, D = s.ducken; let n = 0, lage = null, schritt = 0;
+        if (D) { lage = D.je.get(kamera); if (!lage) D.je.set(kamera, lage = { h: new Float32Array(s.n), zeit: duckZeit }); schritt = Math.min(0.1, Math.max(0, duckZeit - lage.zeit)); lage.zeit = duckZeit; }
         for (let i = 0; i < s.n; i++) {
-          const o = i * 16, x = a[o + 12], y = a[o + 13], q = a[o + 14], r = s.r[i], dx = x - c.x, dy = y - c.y, dz = q - c.z; if (dx * dx + dy * dy + dz * dz > (weit + r) * (weit + r)) continue;
-          let da = true; for (let j = 0; j < 4; j++) { const p = P[j]; if (p.normal.x * x + p.normal.y * y + p.normal.z * q + p.constant < -r) { da = false; break; } } if (!da) continue;
-          for (let j = 0; j < 16; j++) z[n * 16 + j] = a[o + j]; n++;
+          const o = i * 16, x = a[o + 12], y = a[o + 13], q = a[o + 14], r = s.r[i], dx = x - c.x, dy = y - c.y, dz = q - c.z;
+          let k = 1;
+          if (D) { const h = lage.h[i] += ((verdeckt(c, x, y, q, D.breit * D.g[i], D.hoehe * D.g[i], D.form) ? 1 : 0) - lage.h[i]) * Math.min(1, schritt * 9); k = 1 - h; if (k < 0.06) continue; }
+          if (!hoch) { if (dx * dx + dy * dy + dz * dz > (weit + r) * (weit + r)) continue;
+          let da = true; for (let j = 0; j < 4; j++) { const p = P[j]; if (p.normal.x * x + p.normal.y * y + p.normal.z * q + p.constant < -r) { da = false; break; } } if (!da) continue; }
+          for (let j = 0; j < 16; j++) z[n * 16 + j] = j < 12 ? a[o + j] * k : a[o + j]; n++;
         }
         s.mesh.count = n; s.mesh.visible = n > 0; s.mesh.instanceMatrix.needsUpdate = true;
       }
     },
     bild(zeit, dt, punkte, hoehePixel) {
-      windZeit.value = zeit;
+      windZeit.value = zeit; blickPunkte = punkte; duckZeit = zeit;
       if (wolken) wolken.rotation.y = zeit * 0.004;
       if (wasser) wasser.render(zeit);
       if (faelleBild) faelleBild.render(zeit);

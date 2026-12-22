@@ -22,7 +22,7 @@ Object.assign(DINGE, {
         if (wer && wer.griff !== griff) { wer = null; sx = sz = 0; } const drauf = k.figuren.some((g) => g.dabei && g.body.grounded && g.body.auf === s); leer = drauf || wer ? 0 : leer + dt; let zx = sx * T, zz = sz * T;
         if (leer > 4) { const dx = d.x - P.x, dz = d.z - P.z, l = Math.hypot(dx, dz); zx = l > 0.1 ? dx / l * Math.min(T, l * 2) : 0; zz = l > 0.1 ? dz / l * Math.min(T, l * 2) : 0; }
         P.vx += (zx - P.vx) * Math.min(1, dt * 3.2); P.vz += (zz - P.vz) * Math.min(1, dt * 3.2); let nx = Math.max(x0, Math.min(x1, P.x + P.vx * dt)), nz = Math.max(z0, Math.min(z1, P.z + P.vz * dt)); for (const [ax, az, ar] of d.saeulen || []) { const dx = nx - ax, dz = nz - az, l = Math.hypot(dx, dz), q = ar + R; if (l < q) { nx = ax + dx / l * q; nz = az + dz / l * q; } }
-        P.x = nx; P.z = nz; if (Math.hypot(P.vx, P.vz) > 0.8 && (tick += dt) > 0.7) { tick = 0; k.klang('surren', P.x, P.z); } versetze(s, P.x, P.z, h); st.setze(n, P.x, h, P.z, 0);
+        P.x = nx; P.z = nz; if (Math.hypot(P.vx, P.vz) > 0.8 && (tick += dt) > 0.7) { tick = 0; k.klang('surren', P.x, P.z); } versetze(s, P.x, P.z, h); st.setze(n, P.x, h, P.z, 0); if (d.setzt && wer && drauf && Math.hypot(P.x - d.ziel[0], P.z - d.ziel[1]) < d.ziel[2]) k.setze(d.setzt, true);
       },
       bild(zeit) { n.rotation.x = P.vz * 0.03; n.rotation.z = -P.vx * 0.03; void zeit; },
     };

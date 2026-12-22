@@ -9,7 +9,7 @@ export default {
     3: [['figur', 'hase'], ['zu', -21, 26.6], ['zu', -36, 20, 3], ['zu', -38, 2, 9], ['zu', -28, -16, 9], ['zu', -5, -16], ['zu', 17, -16, 10]],
     4: [['figur', 'hase'], ...HANG, ['zu', 40, -37.8, 15], ['kletter', 40, -41, 24], ['zu', 41, -41.6, 24]],
     5: [['figur', 'hase'], ['zu', 17.6, 35.4, 1.9], ['lauf', 20.2, 35.6], ['figur', 'ente'], ['zu', 12, 38.6], ['figur', 'hase'], ['bisJs', "k.dinge.find((d) => d.seilbahn).fahrt >= 1"], ['auf', 46.6, 29.4, 14]],
-    6: [['figur', 'hase'], ['zu', 21, -35.6], ['figur', 'ente'], ['zu', -9.4, -33.4], ['aktion'], ['figur', 'hase'], ['aktion'], ['warte', 1.4], ['figur', 'ente'], ['zu', -9, -42]],
+    6: [['figur', 'hase'], ['zu', 21, -35.6], ['figur', 'ente'], ['zu', -9, -32.6], ['lauf', -9.3, -33.8, { nah: 0.15 }], ['aktion'], ['figur', 'hase'], ['aktion'], ['warte', 1.4], ['figur', 'ente'], ['zu', -9, -42]],
     7: [TAUSCH('hund'), ['zu', 47.6, -8.4], ['aktion'], ['warte', 1.4]],
     8: [TAUSCH('katze'), ['zu', -9.8, 43], ['kletter', -13, 43, 8.5]],
     9: [['figur', 'hase'], ['zu', -13, 21], ['zu', -22.6, 25.4], ['zu', 26, 24], ['zu', 24, -2], ['zu', 3, -34], ['zu', 24, -2], ...HANG, ['zu', -21, 26.6], ['zu', -36, 20, 3], ['zu', -31, -1], ['zu', 0, -16, 9]],

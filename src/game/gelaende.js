@@ -125,7 +125,7 @@ export function baueGelaende(cfg, thema) {
   const zuTief = cfg.abgrund === undefined ? -Infinity : cfg.abgrund;
   const abstand = (f, x, z) => (f.punkte ? abstandLinie(x, z, f.punkte) - f.breite / 2 : f.b ? abstandKasten(x - f.x, z - f.z, f.b, f.t, f.ecke || 0.5) : Math.hypot(x - f.x, z - f.z) - f.r);
   const wege = farben.filter((f) => !f.farbe), bunt = farben.filter((f) => f.farbe);
-  g.wegFarbe = pal.weg || '#dcc592'; g.felsFarben = pal.fels || ['#a58a66', '#94795a', '#b59b76']; g.felsArt = pal.felsArt || 'mauer'; g.felsAb = pal.felsAb || 0.9; g.wasserY = wasserY;
+  g.wegFarbe = pal.weg || '#dcc592'; g.felsFarben = pal.fels || ['#a58a66', '#94795a', '#b59b76']; g.felsArt = pal.felsArt || 'mauer'; g.felsAb = pal.felsAb || 0.9; g.wasserY = wasserY; g.felsSchnee = !!pal.felsSchnee;
   const anzahl = w * (nz + 1), pos = new Float32Array(anzahl * 3), nor = new Float32Array(anzahl * 3), col = new Float32Array(anzahl * 3), wegD = new Float32Array(anzahl), felsD = new Float32Array(anzahl), index = [];
   const c = new THREE.Color();
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {

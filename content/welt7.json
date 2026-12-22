@@ -80,7 +80,7 @@
     { "stil": "holz", "x": 17.6, "z": 35.5, "b": 2.6, "t": 2.8, "h": 1.9, "d": 1.4 }
   ],
   "deko": [
-    { "art": "schneetanne", "orte": [[-6,47,1.5],[6.6,47.4,1.3],[-22,19,1.4],[-38.6,27,1.5],[-24.6,29.4,1.2],[-46,2,1.4],[-30,1,1.2],[36,3.4,1.4],[50,-10,1.5],[22,28,1.6],[-14,26,1.3],[16,6,1.2],[-8,-24,1.5],[10,-26,1.4],[24,-10,1.3],[-19,-8,1.4]] },
+    { "art": "schneetanne", "orte": [[-9.6,47.6,1.4],[9.8,48.4,1.3],[-22,19,1.4],[-38.6,27,1.5],[-24.6,29.4,1.2],[-46,2,1.4],[-30,1,1.2],[36,3.4,1.4],[50,-10,1.5],[22,28,1.6],[-14,26,1.3],[16,6,1.2],[-8,-24,1.5],[10,-26,1.4],[24,-10,1.3],[-19,-8,1.4]] },
     { "art": "schneemann", "orte": [[-33.6,27.4,1.2,null],[12,-20,1.1],[35,0,1.1]] },
     { "art": "schneefels", "orte": [[-17,14,1.6],[16.8,16,1.5],[-8,1.4,1.3],[7,23.4,1.2],[24,12,1.5],[-14,-28,1.7],[18,-30,1.6],[28,-22,1.8]] },
     { "art": "kristall", "orte": [[-15,-40.4,1.1],[-15,-43.8,1.2],[-1,-45,1.4],[9,-45.4,1.3],[-46,-9,1.2]] },
@@ -88,22 +88,27 @@
     { "art": "kiste", "orte": [[-24.4,23,1],[-24.2,22,0.8],[15.8,38,0.9]] },
     { "art": "fass", "orte": [[20.6,33,1]] }
   ],
+  "friede": [
+    [-9.4,-34.4,3.4],
+    [21,-36,3.4],
+    [12,38.6,3]
+  ],
   "streu": [
     { "art": "schneetanne", "n": 90, "b": 120, "t": 120, "saat": 6, "abstand": 4.4, "frei": 2, "gr": [1.1,2.2], "hoehe": [0.6,26], "steil": 1.4 },
     { "art": ["schneefels", "schneehaufen", "schneehaufen"], "n": 70, "b": 112, "t": 112, "saat": 9, "abstand": 3.4, "frei": 1, "gr": [0.7,1.7], "hoehe": [0.6,16] },
     { "art": "kristall", "n": 16, "b": 100, "t": 100, "saat": 13, "abstand": 8, "frei": 0.7, "gr": [0.7,1.1], "hoehe": [0.6,16] }
   ],
   "dinge": [
-    { "typ": "portal", "ziel": "haus", "x": 0, "z": 50, "r": 1.2, "dreh": 180, "name": "Haus", "raus": [0,46] },
+    { "typ": "portal", "ziel": "haus", "einseitig": true, "x": 0, "z": 50, "r": 1.2, "dreh": 180, "name": "Haus", "raus": [0,46] },
     { "typ": "portal", "ziel": "b7", "x": 4, "z": -43.6, "r": 1.3, "form": "tuer", "eier": 5, "name": "Frostturm", "raus": [4,-38.4] },
     { "typ": "opabuddel", "x": -4.4, "z": 41, "dreh": 40, "tipps": "w7" },
     { "typ": "zone", "x": -31, "z": 27, "r": 2.8, "setzt": "foto", "szene": "foto" },
     { "typ": "rutsche", "breite": 2.7, "tempo": 9, "ab": 7.2, "punkte": [[-43,15.1,-8.6],[-43.4,14.6,-5],[-44,13,4],[-42,11.8,11.6],[-35,10.8,14.4],[-26,9.8,13],[-18,9,11.8],[-11,8.4,12]] },
-    { "typ": "seilbahn", "von": [20.2,1.9,35.6], "nach": [42.5,14.1,30.2], "tempo": 3.6, "wenn": "strom" },
-    { "typ": "schalter", "art": "platte", "x": 12, "z": 38.6, "halten": true, "setzt": "strom", "farbe": "#ffcf3a" },
+    { "typ": "seilbahn", "von": [20.2,1.9,35.6], "nach": [42.5,14.1,30.2], "tempo": 3.6, "wenn": "strom", "setzt": "gondel" },
+    { "typ": "schalter", "art": "platte", "x": 12, "z": 38.6, "halten": true, "setzt": "strom", "nurFiguren": true, "farbe": "#ffcf3a" },
     { "typ": "echoglocke", "x": -9.4, "z": -35, "dreh": 30, "setzt": "g1", "zeit": 2.8, "fertig": "grotte" },
     { "typ": "echoglocke", "x": 21, "z": -37, "dreh": -30, "setzt": "g2", "zeit": 2.8, "fertig": "grotte" },
-    { "typ": "tor", "art": "eis", "x": -10.6, "z": -42, "dreh": 90, "b": 5.2, "hoch": 3.8, "wenn": ["g1|grotte", "g2|grotte"], "bleibt": true, "setzt": "grotte" },
+    { "typ": "tor", "art": "eis", "x": -10.6, "z": -42, "y": 0.4, "dreh": 90, "b": 5.2, "hoch": 3.8, "wenn": ["g1|grotte", "g2|grotte"], "bleibt": true, "setzt": "grotte" },
     { "typ": "korb", "wer": "hund", "x": 27, "z": 14.6 },
     { "typ": "figur", "wer": "bruno", "x": 28.4, "z": 16, "dreh": 210, "text": "Ich bin jetzt Lawinenhund. Ich such, ihr klatscht. Oben auf der Terrasse riecht der Schnee nach Ei." },
     { "typ": "buddel", "x": 47.6, "z": -8.4, "setzt": "lawine" },
@@ -164,7 +169,7 @@
     { "nr": 2, "name": "Eisrutsche", "mission": "Rutsch vom Westgipfel bis auf die Säule im See", "x": -3.8, "z": 12, "y": 6.5 },
     { "nr": 3, "name": "Über den Steinbogen", "mission": "Geh über die Brücken bis zum Ausguck", "x": 18, "z": -16, "y": 10.5 },
     { "nr": 4, "name": "Funkmast", "mission": "Kletter auf den Funkmast", "x": 41.4, "z": -42, "y": 24.4 },
-    { "nr": 5, "name": "Seilbahn mit Strom", "mission": "Zu zweit: Einer macht Strom, einer fährt", "x": 47.6, "z": 29.4, "y": 14.5 },
+    { "nr": 5, "name": "Seilbahn mit Strom", "mission": "Zu zweit: Einer macht Strom, einer fährt", "x": 47.6, "z": 29.4, "y": 14.5, "frost": "gondel", "frostText": "Das taut nur, wenn einer Strom macht und einer mit der Seilbahn kommt." },
     { "nr": 6, "name": "Echo-Glocken", "mission": "Zu zweit: beide Glocken zugleich läuten", "x": -13.8, "z": -42, "boden": 0.4 },
     { "nr": 7, "name": "Lawinenhund", "mission": "Bruno buddelt auf der Terrasse", "x": 45, "z": -5.6, "auf": 0.4, "wenn": "lawine" },
     { "nr": 8, "name": "Krallen im Eis", "mission": "Mila klettert die Eiswand hoch", "x": -14.4, "z": 43, "y": 9 },

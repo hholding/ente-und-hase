@@ -48,7 +48,7 @@ Object.assign(DINGE, {
       nutze(g) { wer = g; g.modus = 'griff'; g.griff = griff; k.klang('greifen', px, pz); k.sage({ x: px, y: py, z: pz }, 2.4, 'Ladekran', 'Stick: Ausleger schwenken. Springen: loslassen.', 3); },
       step(dt) {
         if (wer && wer.griff !== griff) { wer = null; soll = 0; } const drauf = k.figuren.some((g) => g.dabei && g.body.grounded && g.body.auf === s); ruhe = wer || drauf || t <= 0 ? 0 : ruhe + dt; const z = wer ? soll * 0.2 : ruhe > 5 ? -0.2 : 0; // ohne Kranführer und leer: zurück zum Anfang
-        v += (z - v) * Math.min(1, dt * 4); const alt = t; t = Math.max(0, Math.min(1, t + v * dt)); if (t === alt) v = 0; else if ((tick += Math.abs(t - alt)) > 0.045) { tick = 0; k.klang('tick', P[0], P[2]); } if (alt < 1 && t >= 1) k.klang('schalter', P[0], P[2]);
+        v += (z - v) * Math.min(1, dt * 4); const alt = t; t = Math.max(0, Math.min(1, t + v * dt)); if (t === alt) v = 0; else if ((tick += Math.abs(t - alt)) > 0.045) { tick = 0; k.klang('tick', P[0], P[2]); } if (alt < 1 && t >= 1) k.klang('schalter', P[0], P[2]); if (d.setzt && wer && drauf && t >= 1) k.setze(d.setzt, true);
         P = lage(t); versetze(s, P[0], P[2], P[1]); st.setze(pl, P[0], P[1], P[2], P[3]);
       },
       bild(zeit) { arm.rotation.y = pl.rotation.y; const h = pl.position.y + 2.4, o = y + H - 0.4; seil.position.set(pl.position.x, h, pl.position.z); seil.scale.set(1, Math.max(0.1, o - h), 1); hebel.rotation.z = -v * 3 + Math.sin(zeit * 20) * (Math.abs(v) > 0.02 ? 0.03 : 0); },

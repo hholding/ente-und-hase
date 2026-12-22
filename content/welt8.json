@@ -100,6 +100,9 @@
     { "art": "kiste", "orte": [[-10.6,16.6,1,0],[-10.6,17.7,0.8,0],[21.6,40.4,1,0]] },
     { "art": "fass", "orte": [[10.6,20,1,0],[-32.4,1.6,1,4]] }
   ],
+  "friede": [
+    [0,-41,3]
+  ],
   "streu": [
     { "art": ["margerite", "farn"], "n": 40, "b": 26, "t": 22, "z": 16, "saat": 5, "abstand": 1.6, "frei": 0.6, "gr": [0.7,1.1] }
   ],
@@ -133,7 +136,7 @@
     { "typ": "tor", "art": "laser", "x": 34, "z": -23.4, "b": 7, "hoch": 5, "wenn": "a2", "bleibt": false, "gelesen": false },
     { "typ": "schalter", "art": "platte", "x": 34, "z": -5, "halten": true, "setzt": "b1", "farbe": "#ff62c8" },
     { "typ": "schalter", "art": "platte", "x": 34, "z": -16, "halten": true, "setzt": "b2", "farbe": "#ff62c8" },
-    { "typ": "drohne", "x": 26, "z": 44, "h": 0, "pult": [21,41.4], "dreh": 180, "gebiet": [25.6,32,47,54], "saeulen": [[33.4,44,0.8],[42.4,41,0.8]] },
+    { "typ": "drohne", "x": 26, "z": 44, "h": 0, "pult": [21,41.4], "dreh": 180, "gebiet": [25.6,32,47,54], "saeulen": [[33.4,44,0.8],[42.4,41,0.8]], "ziel": [45.4,50,6], "setzt": "geflogen" },
     { "typ": "laser", "x": 33.4, "z": 44, "y": 0.1, "l": 5.4, "hoch": 0.55, "arme": 1, "dreht": 55 },
     { "typ": "laser", "x": 42.4, "z": 41, "y": 0.1, "l": 5, "hoch": 0.55, "arme": 1, "dreht": -60 },
     { "typ": "korb", "wer": "hund", "x": -13.6, "z": 40.4 },
@@ -179,7 +182,7 @@
     { "art": "frostling", "x": 7, "z": 12 },
     { "art": "frostling", "x": 30, "z": 5.2 },
     { "art": "frostling", "x": 0, "z": -48 },
-    { "art": "frostling", "x": 0, "z": 3 },
+    { "art": "frostling", "x": 4, "z": 9 },
     { "art": "hagelkraehe", "x": 0, "z": 14 },
     { "art": "panzerschnecke", "x": 5, "z": 20, "bis": [-5,20] },
     { "art": "stachelkastanie", "x": 6, "z": -19, "r": 4 },
@@ -203,8 +206,8 @@
     { "nr": 2, "name": "Lasergasse", "mission": "Hüpf über die Laser nach Norden", "x": -4, "z": -46, "auf": 0.4 },
     { "nr": 3, "name": "Über die Untertassen", "mission": "Flieg hoch zur Reklame", "x": 25, "z": -46.6, "y": 11.4 },
     { "nr": 4, "name": "Kühlbecken", "mission": "Tauch auf den Grund des Beckens", "x": 34, "z": 17, "y": -4.1 },
-    { "nr": 5, "name": "Laserschleuse", "mission": "Zu zweit: Öffnet euch abwechselnd die Tore", "x": 30, "z": -31.4, "auf": 0.4 },
-    { "nr": 6, "name": "Drohnentaxi", "mission": "Zu zweit: Einer fliegt, einer fährt mit", "x": 50.6, "z": 50.6, "auf": 0.4 },
+    { "nr": 5, "name": "Laserschleuse", "mission": "Zu zweit: Öffnet euch abwechselnd die Tore", "x": 30, "z": -31.4, "auf": 0.4, "frost": "a2|b2", "frostLos": true, "frostText": "Das taut nur, solange einer auf einer der hinteren Platten steht." },
+    { "nr": 6, "name": "Drohnentaxi", "mission": "Zu zweit: Einer fliegt, einer fährt mit", "x": 50.6, "z": 50.6, "auf": 0.4, "frost": "geflogen", "frostText": "Das taut nur, wenn einer die Drohne fliegt und einer mitfährt." },
     { "nr": 7, "name": "Kein geheimer Weg", "mission": "Bruno findet den geheimen Weg", "x": -44.4, "z": 33, "auf": 0.4 },
     { "nr": 8, "name": "Kabelschacht", "mission": "Mila klettert durch den Kabelschacht", "x": -37, "z": -19.4, "y": 17.8 },
     { "nr": 9, "name": "Computerchips", "mission": "Sammle alle Chips", "x": 0, "z": 21, "auf": 0.4, "wenn": "chips" },

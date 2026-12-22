@@ -25,6 +25,7 @@ export const G = {
   hTau: { value: new THREE.Vector4(0, 0, 9999, 0) },          // Schnee ab diesem Abstand von (x, z): x, z, Radius, an
   hNass: { value: -999 },                                     // Wasserhöhe (für Lichtnetze und nasse Ufer)
   hBildmass: { value: new THREE.Vector2(1920, 1080) },
+  hBild: { value: leer }, hBildPV: { value: new THREE.Matrix4() }, hBildAn: { value: 0 }, // das letzte Bild (halbe Auflösung, Alpha = Entfernung) für Spiegelungen in Wasser und nassen Straßen
 };
 
 // ---------- Rauschen im Raum ----------
@@ -69,7 +70,7 @@ export const KOPF = `
 #ifndef HOCH_KOPF
 #define HOCH_KOPF
 uniform highp sampler3D hRauschA, hRauschB;
-uniform float hZeit, hRueck, hNass; uniform vec4 hTau, hWind, hBereich, hWolken, hDunst, hSpurOrt; uniform vec3 hSonne, hSonnenfarbe; uniform sampler2D hBodenbild, hSpur; uniform highp sampler2D hGelaende; uniform vec4 hFigur[${FIGUREN}]; uniform vec2 hBildmass;
+uniform float hZeit, hRueck, hNass; uniform vec4 hTau, hWind, hBereich, hWolken, hDunst, hSpurOrt; uniform vec3 hSonne, hSonnenfarbe; uniform sampler2D hBodenbild, hSpur; uniform highp sampler2D hGelaende; uniform vec4 hFigur[${FIGUREN}]; uniform vec2 hBildmass; uniform highp sampler2D hBild; uniform mat4 hBildPV; uniform float hBildAn;
 float gSchatten = 1.0;
 float wolkenschatten(vec3 p) { if (hWolken.x <= 0.0) return 1.0; vec2 q = (p.xz - hSonne.xz / max(0.2, hSonne.y) * p.y) * hWolken.y + hZeit * vec2(0.006, 0.0035); float n = texture(hRauschA, vec3(q, 0.37)).r; return 1.0 - hWolken.x * smoothstep(hWolken.z, hWolken.z + 0.16, n); }
 // Wind: breite Böen laufen über das Land, überall dieselben
@@ -86,6 +87,14 @@ float tauSchnee(vec3 p, vec3 n) {
 float freieSicht(vec3 p, float breit) { vec3 zu = p - cameraPosition; float s = smoothstep(1.0, 3.0, length(zu)); for (int i = 0; i < 2; i++) { vec3 zf = hFigur[i].xyz + vec3(0.0, 0.7, 0.0) - cameraPosition; float w = length(zf); if (w > 30.0) continue; vec3 r = zf / w; float t = dot(zu, r); if (t < w - 0.8) s = min(s, smoothstep(breit * 0.45, breit, length(zu - r * t) + max(0.0, t - w + 2.0) * 0.5)); } return s; }
 // Spurenkarte: xy = Richtung, z = Tiefe, w = innerhalb der Karte
 vec4 spurBei(vec3 p) { if (hSpurOrt.w <= 0.0) return vec4(0.5, 0.5, 0.0, 0.0); vec2 u = (p.xz - hSpurOrt.xy) * hSpurOrt.z + 0.5; vec2 r = abs(u - 0.5); float an = smoothstep(0.5, 0.46, max(r.x, r.y)); if (an <= 0.0) return vec4(0.5, 0.5, 0.0, 0.0); vec4 s = textureLod(hSpur, fract(p.xz * hSpurOrt.z), 0.0); return vec4(s.rg, s.b, an); }
+// Spiegelung: dem Strahl im letzten Bild folgen, bis er hinter etwas verschwindet. rgb = Farbe, a = wie sicher
+vec4 spiegelung(vec3 p, vec3 r, float k) {
+  if (hBildAn <= 0.0) return vec4(0.0); float s = 0.22 * (1.0 + 0.35 * k), vor = 0.0;
+  for (int i = 0; i < 15; i++) { vec4 c = hBildPV * vec4(p + r * s, 1.0); if (c.w <= 0.1) break; vec2 u = c.xy / c.w * 0.5 + 0.5; if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) break; float d = c.w - textureLod(hBild, u, 0.0).a;
+    if (d > 0.0) { if (d > (s - vor) * 1.6 + 0.25) { vor = s; s *= 1.38; continue; } float a = vor, b = s; for (int j = 0; j < 4; j++) { float m = (a + b) * 0.5; c = hBildPV * vec4(p + r * m, 1.0); u = c.xy / c.w * 0.5 + 0.5; if (c.w > textureLod(hBild, u, 0.0).a) b = m; else a = m; } vec2 e = smoothstep(vec2(0.0), vec2(0.12, 0.1), u) * smoothstep(vec2(1.0), vec2(0.88, 0.9), u); return vec4(textureLod(hBild, u, 0.0).rgb, e.x * e.y); }
+    vor = s; s *= 1.38; }
+  return vec4(0.0);
+}
 // Lichtnetze unter Wasser: zwei Zellmuster, die durch die Zeit wandern
 float lichtnetz(vec3 p) { vec3 a = vec3(p.x * 0.11 + p.y * 0.03, hZeit * 0.021, p.z * 0.11), b = vec3(p.z * 0.083 - 0.3, 0.5 - hZeit * 0.017, p.x * 0.083 + p.y * 0.03); a.xz += (texture(hRauschA, a * 0.8).rg - 0.5) * 0.09; float x = 1.0 - smoothstep(0.0, 0.3, textureLod(hRauschB, a, 0.0).g), y = 1.0 - smoothstep(0.0, 0.36, textureLod(hRauschB, b, 0.0).g); return x * x * 0.7 + y * y * 0.45 + x * y * 1.6; }
 #endif

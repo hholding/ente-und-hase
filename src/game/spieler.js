@@ -687,7 +687,7 @@ export class Spieler {
     u.geste = this.geste; u.gesteT = this.geste ? 1 - this.gesteZeit / this.gesteDauer : 0;
     if (kunst) kunst.schwung.zurueck(m); // Stufe "hoch": Ohren und Halstuch schwingen nach
     animiere(m, u, zeit, dt);
-    if (kunst) kunst.schwung.bild(m, dt, zeit);
+    if (kunst) kunst.schwung.bild(m, dt, zeit, u);
 
     // Nach einem Treffer oder dem Zurücksetzen kurz blinken
     if (this.blinken > 0) this.blinken -= dt;

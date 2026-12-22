@@ -22,12 +22,13 @@ import { setzeKunst, setzeFigurenMaterial } from '../game/bau.js';
 
 const NAH = 12, FERN = 62; // halbe Kantenlänge der zwei Schattenflächen (Meter)
 const KRONEN = new Set(['baum', 'apfelbaum', 'herbstbaum', 'waldbaum', 'waldriese', 'mangobaum', 'urwaldriese', 'hibiskus', 'busch', 'beerenbusch']), TANNEN = new Set(['tanne', 'schneetanne']);
+const WEICH = new Set(['sonnenblume', 'weizen', 'schilf', 'margerite', 'mohn', 'glockenblume', 'farn', 'grossblatt', 'helikonie', 'bananenstaude', 'kelp', 'anemone', 'faecher', 'tomatenbusch']), PALMEN = new Set(['palme', 'bambus']);
 const UMFELD = { wiese: 'fels', sand: 'fels', schnee: 'fels', fels: 'fels', stein: 'fels', tempel: 'fels', erde: 'erde', ziegel: 'ziegel', heu: 'stroh', blech: 'blech', neon: 'neon' };
 
 export function createSchoen({ renderer, ultra = false }) {
   richteEin(); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   if (!renderer.extensions.has('OES_texture_float_linear')) console.warn('Grafikchip ohne weiche Höhenkarten');
-  const nachbild = createNachbild(renderer, { ultra }), figuren = allstoff({ name: 'figur', defines: { OHNE_SCHNEE: 1 } }), welt = allstoff({ name: 'welt' }); const deko = allstoff({ name: 'deko', defines: { DURCHSICHT: 1 }, alphaToCoverage: true }); deko.userData.bleibt = figuren.userData.bleibt = welt.userData.bleibt = true; setzeFigurenMaterial(figuren);
+  const nachbild = createNachbild(renderer, { ultra }), figuren = allstoff({ name: 'figur', defines: { OHNE_SCHNEE: 1 } }), welt = allstoff({ name: 'welt' }); const deko = allstoff({ name: 'deko', defines: { DURCHSICHT: 1 }, alphaToCoverage: true }); const weich = allstoff({ name: 'dekoweich', defines: { DURCHSICHT: 1, WIEGT: '0.035' }, alphaToCoverage: true }), palme = allstoff({ name: 'dekopalme', defines: { DURCHSICHT: 1, WIEGT: '0.013' }, alphaToCoverage: true }), strasse = allstoff({ name: 'strasse', defines: { NASS: 1 } }); weich.userData.bleibt = palme.userData.bleibt = strasse.userData.bleibt = deko.userData.bleibt = figuren.userData.bleibt = welt.userData.bleibt = true; setzeFigurenMaterial(figuren);
   const laub = { rund: [laubMaterial('rund'), laubTiefe('rund')], nadel: [laubMaterial('nadel'), laubTiefe('nadel')] };
 
   // ---------- Woraus besteht ein Teil? (von Bau und Maler gerufen) ----------
@@ -64,7 +65,7 @@ export function createSchoen({ renderer, ultra = false }) {
       scene.fog = new THREE.Fog(th.nebel[0], th.nebel[1], th.nebel[2] * S.sicht);
       const halb = new THREE.HemisphereLight(L.himmel, L.boden, L.rund * S.rund), schattig = th.schatten !== false || S.himmel.art === 'innen';
       const licht = [0, 1].map((i) => { const s = new THREE.DirectionalLight(L.sonne, i ? 0 : L.staerke * S.sonne), k = s.shadow.camera, w = i ? FERN : NAH; s.castShadow = schattig; s.shadow.mapSize.setScalar(i ? 2048 : ultra ? 4096 : 2048); k.left = k.bottom = -w; k.right = k.top = w; k.near = 1; k.far = i ? 260 : 130; s.shadow.bias = i ? -0.0006 : -0.0004; s.shadow.normalBias = i ? 0.09 : 0.022; s.shadow.autoUpdate = false; s.shadow.needsUpdate = true; s.shadow.intensity = 1; scene.add(s, s.target); return s; }); scene.add(halb);
-      const E = nachbild.einstellung, N = S.nachbild, werte = { ao: 1, strahlen: 0.05, schein: 0.5, schwelle: 1.45, unschaerfe: 0.55, unscharfAb: 70, belichtung: 1, saettigung: 1.06, kontrast: 1.06, rand: 0.16, strahlenweit: 45, ...N };
+      const E = nachbild.einstellung, N = S.nachbild, werte = { ao: 1, strahlen: 0.05, schein: 0.5, schwelle: 1.45, unschaerfe: 0.55, unscharfAb: 70, belichtung: 1, saettigung: 1.06, kontrast: 1.06, rand: 0.16, strahlenweit: 45, spiegel: S.nass || (level.wasser || []).some((w) => !w.unsichtbar) ? 1 : 0, ...N };
       if (S.fern.length) { const f = baueFerne(S, th.nebel[0]); scene.add(f); }
       let gel = null, boden = null, bodenbild = null, gelBild = null, gras = null, maske = null, wasser = null, faelle = null, zeit = 0, bildNr = 0; const spiel = [], blockflaechen = [], kronennetze = [], bereich = new THREE.Vector4(0, 0, 0, 0), punkte = [], sonnenfarbe = new THREE.Color(L.sonne).multiplyScalar(L.staerke * S.sonne), eigene = [];
       let nass = -999; for (const w of level.wasser || []) if (!w.unsichtbar) nass = Math.max(nass, w.y); if (level.unterwasser) nass = -999;
@@ -81,7 +82,7 @@ export function createSchoen({ renderer, ultra = false }) {
       }
       spuren.neu();
       const W = jetzt = {
-        S, licht, himmel, material: welt, sonne: licht[0], halb, umfeldFuer(stil) { umfeld = UMFELD[stil] || null; }, umfeldBau() { umfeld = null; },
+        S, licht, himmel, material: S.nass ? strasse : welt, sonne: licht[0], halb, umfeldFuer(stil) { umfeld = UMFELD[stil] || null; }, umfeldBau() { umfeld = null; },
         boden(g, tau) { gel = g; boden = baueBoden(g, S, { unterwasser: !!level.unterwasser }); bereich.set(g.x0, g.z0, 1 / (g.x1 - g.x0), 1 / (g.z1 - g.z0)); void tau; return boden.material; },
         blockGras(f) { if (S.boden === 'gras' || thema === 'pirat' || thema === 'stadt') blockflaechen.push(f); },
         vorDeko(art) { sammeln = KRONEN.has(art) ? 'kugel' : TANNEN.has(art) ? 'kegel' : null; umfeld = null; },
@@ -90,7 +91,7 @@ export function createSchoen({ renderer, ultra = false }) {
           sammeln = null; const kronen = m.kronen, geo = m.geometrie(), dreiecke = geo.attributes.position.count / 3 * liste.length, felder = new Map(), F = dreiecke > 50000 || kronen ? 30 : 1000; for (const o of liste) { const k = Math.floor(o[0] / F) + ',' + Math.floor(o[2] / F); if (!felder.has(k)) felder.set(k, []); felder.get(k).push(o); }
           const nadel = TANNEN.has(art), L1 = kronen && zweige(kronen, { dicht: ultra ? 1.35 : 1, wind: 0.014 }), L2 = kronen && zweige(kronen, { dicht: 0.42, gross: 1.5, wind: 0.014 }); if (kronen) eigene.push(L1, L2);
           for (const l of felder.values()) {
-            const mesh = new THREE.InstancedMesh(geo, deko, l.length); l.forEach((o, i) => mesh.setMatrixAt(i, matrix(o))); mesh.name = 'deko-' + art; mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); scene.add(mesh);
+            const mesh = new THREE.InstancedMesh(geo, WEICH.has(art) ? weich : PALMEN.has(art) ? palme : deko, l.length); l.forEach((o, i) => mesh.setMatrixAt(i, matrix(o))); mesh.name = 'deko-' + art; mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); scene.add(mesh);
             if (kronen) { const b = new THREE.InstancedMesh(L1, laub[nadel ? 'nadel' : 'rund'][0], l.length); b.instanceMatrix.array.set(mesh.instanceMatrix.array); b.customDepthMaterial = laub[nadel ? 'nadel' : 'rund'][1]; b.name = 'laub'; b.castShadow = b.receiveShadow = true; b.computeBoundingSphere(); b.userData.stufen = [L1, L2]; scene.add(b); kronennetze.push(b); }
           }
         },

@@ -2,7 +2,7 @@
 // "ort" (x, y, z im Maß des Teils, w = Art + 1; fehlt es, setzt WebGL w = 1, also "matt"). Holz hat Maserung längs, Stein Körnung und Risse, Fell einen weichen Rand.
 // So bleibt es bei einem Draw Call je Form, obwohl jede Fläche ihre eigene Oberfläche hat.
 import * as THREE from 'three';
-import { umbau, setze } from './gemeinsam.js';
+import { umbau, setze, FIGUREN } from './gemeinsam.js';
 
 export const ART = { matt: 0, holz: 1, stein: 2, metall: 3, laub: 4, fell: 5, stoff: 6, licht: 7, glanz: 8, eis: 9, schnee: 10, stroh: 11, erde: 12, gold: 13, bluete: 14, haut: 15, ziegel: 16 };
 //            Rauheit, Metall, Buckel, Randschimmer
@@ -106,14 +106,27 @@ const FENDE = `
     outgoingLight += (material.diffuseColor * 0.75 + 0.12) * himmel * rand * W.w * 1.4;
     if (gArt == 4 || gArt == 14) { vec3 l = directionalLights[0].direction; float durch = pow(saturate(dot(-l, geometryViewDir) * 0.6 + 0.4), 2.0) * saturate(0.55 - dot(normal, l) * 0.7); outgoingLight += material.diffuseColor * vec3(1.1, 1.05, 0.5) * hSonnenfarbe * RECIPROCAL_PI * durch * gSchatten * 0.8; }
     else if (gArt == 10) outgoingLight += hSonnenfarbe * glitzer(vWelt, vWelt - cameraPosition, 0.5) * gSchatten * 3.0;
-    else if (gArt == 9) outgoingLight += mix(vec3(0.1, 0.32, 0.5), vec3(0.6, 0.85, 1.0), rand) * 0.32; }`;
+    else if (gArt == 9) outgoingLight += mix(vec3(0.1, 0.32, 0.5), vec3(0.6, 0.85, 1.0), rand) * 0.32;
+    #ifdef NASS
+    if (gArt != 7 && vNormalW.y > 0.9) { // nasse Straße: Pfützen spiegeln klar, der Rest glänzt verwischt
+      float p1 = texture(hRauschA, vec3(vWelt.x * 0.045, 0.2, vWelt.z * 0.045)).r, pf = smoothstep(0.5, 0.6, p1 + (texture(hRauschA, vWelt.xzy * 0.21).r - 0.5) * 0.18); vec3 v = normalize(vWelt - cameraPosition); vec2 w = (texture(hRauschA, vec3(vWelt.xz * 0.5, hZeit * 0.06)).ga - 0.5) * mix(0.16, 0.03, pf); for (int i = 0; i < 2; i++) { vec2 q = vWelt.xz - hFigur[i].xz; float d = length(q), da = smoothstep(2.6, 0.2, d) * step(abs(vWelt.y - hFigur[i].y), 0.6) * pf; w += q / max(d, 0.05) * cos(d * 11.0 - hZeit * 8.0) * da * 0.09; }
+      vec3 n = normalize(vec3(w.x, 1.0, w.y)), r = reflect(v, n); r.y = abs(r.y); float fr = mix(0.05, 1.0, pow(1.0 - max(0.0, dot(n, -v)), 4.0)); vec4 s = spiegelung(vWelt + vec3(0.0, 0.03, 0.0), r, fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))))); vec3 h = mix(hemisphereLights[0].skyColor * 0.3, s.rgb, s.a); outgoingLight = mix(outgoingLight * mix(0.94, 0.66, pf), h, clamp(fr * mix(0.4, 1.0, pf) + pf * 0.2, 0.0, 0.85)); }
+    #endif
+  }`;
 const VKOPF = 'attribute vec4 ort; varying vec3 vOrt, vWelt, vRueck, vNormalW; flat varying float vArt;\n';
 // Rücklicht: Wer nah über dem Boden ist, bekommt von unten die Farbe der Wiese, des Schnees, des Sands ab
 export const RUECK = `
   { vec2 u = (wP.xz - hBereich.xy) * hBereich.zw; float ab = max(0.0, wP.y - textureLod(hGelaende, u, 0.0).r), nah = exp(-ab * 0.55) * step(0.0, min(min(u.x, u.y), min(1.0 - u.x, 1.0 - u.y)));
     float unten = 0.5 - 0.5 * wN.y; vRueck = textureLod(hBodenbild, u, 2.0).rgb * hSonnenfarbe * hRueck * nah * unten * unten; }`;
+// Weiche Pflanzen wiegen sich im Wind und weichen den Figuren aus (nur mit WIEGT, Wert = wie sehr)
+const WIEGEN = `
+#if defined( WIEGT ) && defined( USE_INSTANCING )
+  { vec3 wo = instanceMatrix[3].xyz; float gr = length(instanceMatrix[0].xyz), h = max(0.0, transformed.y * gr); vec2 b = windBei(wo.xz) * WIEGT * h * min(h, 2.5) + vec2(sin(hZeit * 3.3 + wo.x * 3.0 + transformed.y * 2.0), cos(hZeit * 2.9 + wo.z * 3.0)) * 0.012 * min(h, 2.0);
+    for (int i = 0; i < ${FIGUREN}; i++) { vec2 w = wo.xz - hFigur[i].xz; float d = length(w), n = (1.0 - smoothstep(hFigur[i].w * 0.4, hFigur[i].w * 2.4, d)) * step(abs(wo.y - hFigur[i].y), 1.2); b += w / max(d, 0.1) * n * min(h, 1.6) * 0.42; }
+    vec3 q = vec3(b.x, -dot(b, b) / max(h, 0.3) * 0.5, b.y); transformed += (transpose(mat3(instanceMatrix)) * q) / (gr * gr); }
+#endif`;
 export function schatteVert(s) {
-  s = VKOPF + s;
+  s = VKOPF + s; s = setze(s, '#include <begin_vertex>', '#include <begin_vertex>' + WIEGEN);
   s = setze(s, '#include <worldpos_vertex>', '#include <worldpos_vertex>\n  vOrt = ort.xyz; vArt = ort.w - 1.0; { vec3 wP = worldPosition.xyz, wN = inverseTransformDirection(transformedNormal, viewMatrix); vWelt = wP; vNormalW = wN;' + RUECK + ' }');
   return s;
 }

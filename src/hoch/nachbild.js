@@ -19,7 +19,7 @@ export function createNachbild(renderer, { ultra = false } = {}) {
   const material = (uniforms, fragmentShader, defines) => new THREE.ShaderMaterial({ uniforms, defines, vertexShader: VERTEX, fragmentShader, depthTest: false, depthWrite: false });
   function male(mat, ziel) { flaeche.material = mat; renderer.setRenderTarget(ziel); renderer.render(szene, kamera); }
   const L = { nah: { value: 0.1 }, fern: { value: 600 } }, u = (v) => ({ value: v });
-  const einstellung = { ao: 1, strahlen: 0, schein: 0.5, schwelle: 1.35, unschaerfe: 0.7, unscharfAb: 60, belichtung: 1, saettigung: 1.06, kontrast: 1.05, tief: new THREE.Color('#ffffff'), hell: new THREE.Color('#ffffff'), rand: 0.16, strahlenfarbe: new THREE.Color('#fff2cf'), strahlenweit: 45 };
+  const einstellung = { ao: 1, strahlen: 0, schein: 0.5, schwelle: 1.35, unschaerfe: 0.7, unscharfAb: 60, belichtung: 1, saettigung: 1.06, kontrast: 1.05, tief: new THREE.Color('#ffffff'), hell: new THREE.Color('#ffffff'), rand: 0.16, strahlenfarbe: new THREE.Color('#fff2cf'), strahlenweit: 45, spiegel: 0 };
 
   const ao = material({ tiefe: u(null), P: u(new THREE.Vector4()), punkt: u(new THREE.Vector2()), radius: u(1.15), ...L }, `uniform sampler2D tiefe; uniform vec4 P; uniform vec2 punkt; uniform float radius; varying vec2 vUv; ${LINSE} ${RAUSCH}
     vec3 ort(vec2 uv) { float z = weite(texture2D(tiefe, uv).r); return vec3((uv * 2.0 - 1.0) * P.xy * z, -z); }
@@ -65,6 +65,9 @@ export function createNachbild(renderer, { ultra = false } = {}) {
   const wische = material({ bild: u(null), punkt: u(new THREE.Vector2()) }, `uniform sampler2D bild; uniform vec2 punkt; varying vec2 vUv; vec4 hol(float x, float y) { return texture2D(bild, vUv + vec2(x, y) * punkt); }
     void main() { vec4 c = hol(0.0, 0.0) * 0.2; c += (hol(1.2, 0.5) + hol(-1.2, -0.5) + hol(0.5, -1.2) + hol(-0.5, 1.2)) * 0.13; c += (hol(2.2, -1.6) + hol(-2.2, 1.6) + hol(1.6, 2.2) + hol(-1.6, -2.2)) * 0.07; gl_FragColor = c; }`);
 
+  // Das Bild für die Spiegelungen im nächsten Bild: Farbe und Entfernung
+  const merke = material({ bild: u(null), tiefe: u(null), ...L }, `uniform sampler2D bild, tiefe; varying vec2 vUv; ${LINSE} void main() { gl_FragColor = vec4(min(texture2D(bild, vUv).rgb, vec3(6.0)), weite(texture2D(tiefe, vUv).r)); }`);
+
   const E = einstellung;
   const fertig = material({ bild: u(null), tiefe: u(null), dunkel: u(null), licht: u(null), schein: u(null), ferne: u(null), punkt2: u(new THREE.Vector2()), punkt4: u(new THREE.Vector2()), A: u(new THREE.Vector4()), B: u(new THREE.Vector4()), C: u(new THREE.Vector4()), tief: u(E.tief), hell: u(E.hell), strahl: u(E.strahlenfarbe), ...L }, `
     uniform sampler2D bild, tiefe, dunkel, licht, schein, ferne; uniform vec2 punkt2, punkt4; uniform vec4 A, B, C; uniform vec3 tief, hell, strahl; varying vec2 vUv; ${LINSE} ${RAUSCH}
@@ -91,9 +94,9 @@ export function createNachbild(renderer, { ultra = false } = {}) {
   function neuerBlick() {
     const b = new THREE.WebGLRenderTarget(4, 4, { ...HDR, depthBuffer: true, samples: 4, stencilBuffer: false }); b.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
     const z = (o, f = THREE.LinearFilter) => new THREE.WebGLRenderTarget(4, 4, { ...o, minFilter: f, magFilter: f }), N = THREE.NearestFilter;
-    return { b, ao: [z(RG, N), z(RG, N)], licht: [z(RG, N), z(RG, N)], stufen: Array.from({ length: STUFEN + 1 }, () => z(HDR)), ferne: [z({ type: THREE.HalfFloatType, depthBuffer: false }), z({ type: THREE.HalfFloatType, depthBuffer: false })], w: 0, h: 0,
-      groesse(w, h) { if (w === this.w && h === this.h) return; this.w = w; this.h = h; const s = (t, k) => t.setSize(Math.max(1, Math.ceil(w / k)), Math.max(1, Math.ceil(h / k))); b.setSize(w, h); this.ao.forEach((t) => s(t, 2)); this.licht.forEach((t) => s(t, 4)); this.ferne.forEach((t) => s(t, 4)); this.stufen.forEach((t, i) => s(t, 2 << i)); },
-      weg() { for (const t of [b, ...this.ao, ...this.licht, ...this.stufen, ...this.ferne]) t.dispose(); } };
+    return { b, letzt: null, pv: new THREE.Matrix4(), ao: [z(RG, N), z(RG, N)], licht: [z(RG, N), z(RG, N)], stufen: Array.from({ length: STUFEN + 1 }, () => z(HDR)), ferne: [z({ type: THREE.HalfFloatType, depthBuffer: false }), z({ type: THREE.HalfFloatType, depthBuffer: false })], w: 0, h: 0,
+      groesse(w, h) { if (w === this.w && h === this.h) return; this.w = w; this.h = h; const s = (t, k) => t.setSize(Math.max(1, Math.ceil(w / k)), Math.max(1, Math.ceil(h / k))); b.setSize(w, h); this.ao.forEach((t) => s(t, 2)); this.licht.forEach((t) => s(t, 4)); this.ferne.forEach((t) => s(t, 4)); this.stufen.forEach((t, i) => s(t, 2 << i)); if (this.letzt) { this.letzt.dispose(); this.letzt = null; } },
+      weg() { for (const t of [b, ...this.ao, ...this.licht, ...this.stufen, ...this.ferne]) t.dispose(); if (this.letzt) this.letzt.dispose(); } };
   }
   const blicke = [null, null, null], blick = (i) => blicke[i] || (blicke[i] = neuerBlick()), voll = new THREE.Vector2();
   const punkt = (m, t, k = 1) => m.uniforms.punkt.value.set(k / t.width, k / t.height);
@@ -117,8 +120,9 @@ export function createNachbild(renderer, { ultra = false } = {}) {
       renderer.getDrawingBufferSize(voll); const B = voll.x, H = voll.y, pr = renderer.getPixelRatio(), n = haelften ? 2 : 1;
       for (let i = 0; i < n; i++) {
         const kam = haelften ? haelften[i] : camera, x0 = i ? B >> 1 : 0, w = haelften ? (i ? B - x0 : B >> 1) : B, v = blick(haelften ? 1 + i : 0); v.groesse(w, H);
-        if (vorKamera) vorKamera(kam, i); G.hBildmass.value.set(w, H); renderer.setRenderTarget(v.b); renderer.render(scene, kam);
+        if (vorKamera) vorKamera(kam, i); G.hBildmass.value.set(w, H); G.hBildAn.value = E.spiegel > 0 && v.letzt ? 1 : 0; if (v.letzt) { G.hBild.value = v.letzt.texture; G.hBildPV.value.copy(v.pv); } renderer.setRenderTarget(v.b); renderer.render(scene, kam);
         const auto = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; rechne(v, kam, licht);
+        if (E.spiegel > 0) { if (!v.letzt) v.letzt = new THREE.WebGLRenderTarget(Math.ceil(w / 2), Math.ceil(H / 2), { type: THREE.HalfFloatType, depthBuffer: false }); merke.uniforms.bild.value = v.b.texture; merke.uniforms.tiefe.value = v.b.depthTexture; male(merke, v.letzt); v.pv.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse); }
         renderer.setRenderTarget(null); renderer.setViewport(x0 / pr, 0, w / pr, H / pr); const cl = renderer.autoClear; renderer.autoClear = false; male(fertig, null); renderer.autoClear = cl; renderer.shadowMap.autoUpdate = auto;
       }
       renderer.setViewport(0, 0, B / pr, H / pr);

@@ -22,7 +22,7 @@ export function baueWasser(zonen, gelaende, farben, { umgebung, spiegel = {} } =
       ${WELLEN}
       void main() { vec3 zu = vP - cameraPosition; float fern = length(zu); vec3 v = zu / fern; vec3 w = welle(vP.xz, fern); float sr; vec2 rg = ringe(vP, sr); float ruhig = mix(1.0, 0.12, eis), stark = mix(0.62, 0.3, smoothstep(20.0, 110.0, fern)) * ruhig;
         vec3 n = normalize(vec3(-(w.x * stark + rg.x * ruhig), 1.0, -(w.y * stark + rg.y * ruhig))); float nv = max(0.02, dot(n, -v)), fr = 0.03 + 0.97 * pow(1.0 - nv, 5.0); fr = mix(fr, fr * 0.75, smoothstep(30.0, 120.0, fern));
-        vec3 r = reflect(v, n); r.y = abs(r.y) + 0.02; vec3 sp = textureLod(himmel, r, 1.5).rgb;
+        vec3 r = reflect(v, n); r.y = abs(r.y) + 0.02; vec3 sp = textureLod(himmel, r, 1.5).rgb; { vec4 s = spiegelung(vP, r, fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))))); sp = mix(sp, s.rgb, s.a); }
         float t = smoothstep(0.0, 3.4, vT + (w.z - 0.5) * 0.7); vec3 c = mix(flach, tiefF, t); c *= 0.42 + 0.3 * hSonnenfarbe * (0.75 + 0.5 * w.z); // das Wasser selbst, von der Sonne durchleuchtet
         c += flach * hSonnenfarbe * 0.12 * smoothstep(0.52, 0.8, w.z) * t; // Kämme scheinen durch
         float bl = pow(max(0.0, dot(r, hSonne)), 260.0) * 9.0 + pow(max(0.0, dot(r, hSonne)), 40.0) * 0.35; vec3 h = normalize(hSonne - v); float fk = texture(hRauschB, vec3(vP.xz * 0.9, hZeit * 0.35)).r; bl += smoothstep(0.13, 0.03, fk) * pow(max(0.0, dot(n, h)), 24.0) * 5.0 * (1.0 - smoothstep(30.0, 90.0, fern));

@@ -17,7 +17,7 @@ Alles Spielbare steht als JSON in content/. x zeigt nach Osten, z nach Süden (p
 `zurueck` (Level dahinter), `start {x, z, blick}`, `gras` (Halme am Fernseher), `sicht` (so weit zeichnen bewegte Dinge),
 `merke` (Signale, die der Spielstand behält), `speicher` (Schlüssel für Eier, wenn anders als der Levelname),
 `szenen [{name, wenn, immer}]` (beim Betreten), `nachSzene` (nach dem Boss-Ei, spielt draußen in der Welt), `danach: "abspann"`,
-`kamera {abstand, neigung, zonen [{x, z, b, t, y, blick}] (dort schaut sie von selbst in Richtung blick), fokus (false: hält den Boss nicht im Bild)}`, `stimmung` (überschreibt das Thema: himmel, nebel, licht, schatten), `fallHoehe`, `zaunRand`,
+`kamera {abstand, neigung, zonen [{x, z, b, t, y, blick}] (dort schaut sie von selbst in Richtung blick), fokus (false: hält den Boss nicht im Bild)}`, `stimmung` (überschreibt das Thema: himmel, nebel, licht, schatten), `hoch` (nur Laptop-Stufe "hoch": einzelne Werte aus src/hoch/stimmungen.js überschreiben, z. B. `{"sonne": 2.8, "gras": {"hoehe": 0.4}}`), `fallHoehe`, `zaunRand`,
 `unterwasser`, `luft` (Sekunden), `decke` (höher schwimmt niemand), `tau` (nur Hof: Schneeradius), `friede [[x, z, r]]` (dort greifen Gegner nicht an, gilt von selbst am Start, vor Türen und bei Tafeln, Freunden, Körben), `belaege [{belag, x, z, b, t | r}]`.
 
 ## Gelände

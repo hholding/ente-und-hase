@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { G, richteEin, FIGUREN } from './gemeinsam.js';
 import { portalStoff } from './portal.js';
-import { fels } from './felsen.js';
+import { fels, felsturm } from './felsen.js';
 import { schweisse } from './schweissen.js';
 import { ART, artAus, ortVorher, ortNachher, allstoff, STOFF_U } from './stoffe.js';
 import { createNachbild } from './nachbild.js';
@@ -61,15 +61,16 @@ export function createSchoen({ renderer, ultra = false }) {
   }
   const spuren = createSpuren(renderer);
   setzeKunst({
-    schwung: createSchwung(), portal: portalStoff, fels, scheibe: scheibe(),
+    schwung: createSchwung(), portal: portalStoff, fels, felsturm, scheibe: scheibe(),
     schweisse,
     fertig(mesh, wurzel) { schweisse(mesh.geometry, mesh.userData.rollen || []); const f = baueFell(mesh, { schalen: ultra ? 22 : 14 }); if (f) wurzel.add(f); },
     figur(geo, g, art, sk) { const a = art.stoff !== undefined ? ART[art.stoff] : artFuer(art.farbe, geo); return ortVorher(g, a, sk) || a; },
     figurDanach(g, o) { return typeof o === 'number' ? ortNachher(g, o) : o; },
     vorher(m, geo, g, farbe, opt, sk) { const a = artFuer(farbe, geo, opt.art); let krone = null; if (sammeln) { const P = geo.parameters || {}; if (sammeln === 'kugel' && geo.type === 'SphereGeometry' && P.radius * Math.max(sk[0], sk[2]) > 0.4 && sk[1] > 0.45 && P.thetaLength > 3 && a !== ART.holz) krone = { art: 'kugel', r: P.radius * Math.max(sk[0], sk[2]), h: P.radius * sk[1] }; if (sammeln === 'kegel' && geo.type === 'ConeGeometry' && P.radius > 0.3) krone = { art: 'kegel', r: P.radius, h: P.height, schnee: _c.set(farbe).getHSL({}).l > 0.8 }; }
-      return { o: ortVorher(g, krone ? ART.laub : a, sk, m.f), a: krone ? ART.laub : a, krone }; },
+      const P = geo.parameters || {}, flach = rasen && a === ART.laub && !krone ? (geo.type === 'BoxGeometry' && P.height < 0.12 ? 'kasten' : geo.type === 'CylinderGeometry' && P.height < 0.36 && P.radiusTop > 1 && sk[0] === sk[2] ? 'scheibe' : null) : null;
+      return { flach, o: ortVorher(g, krone ? ART.laub : a, sk, m.f), a: krone ? ART.laub : a, krone }; },
     nachher(m, g, e, farbe) {
-      g.setAttribute('ort', new THREE.BufferAttribute(e.o || ortNachher(g, e.a), 4)); const k = e.krone; if (!k) { if (rasen && e.a === ART.laub && g.attributes.position.count === 36) { g.computeBoundingBox(); const b = g.boundingBox; if (b.max.y - b.min.y < 0.12 && b.max.x - b.min.x > 1.5 && b.max.z - b.min.z > 1.5) rasen.push({ x: (b.min.x + b.max.x) / 2, y: b.max.y, z: (b.min.z + b.max.z) / 2, b: b.max.x - b.min.x, t: b.max.z - b.min.z, r: 0, farbe }); g.boundingBox = null; } return; } if (m.f !== 1) { k.r *= m.f; k.h *= m.f; } g.computeBoundingBox(); g.boundingBox.getCenter(_p); k.x = _p.x; k.y = _p.y; k.z = _p.z; k.farbe = new THREE.Color(farbe); (m.kronen = m.kronen || []).push(k);
+      g.setAttribute('ort', new THREE.BufferAttribute(e.o || ortNachher(g, e.a), 4)); const k = e.krone; if (!k) { if (rasen && e.flach) { g.computeBoundingBox(); const b = g.boundingBox; if (b.max.x - b.min.x > 1.5 && b.max.z - b.min.z > 1.5) rasen.push({ x: (b.min.x + b.max.x) / 2, y: b.max.y, z: (b.min.z + b.max.z) / 2, b: b.max.x - b.min.x, t: b.max.z - b.min.z, r: e.flach === 'scheibe' ? (b.max.x - b.min.x) / 2 : 0, farbe }); g.boundingBox = null; } return; } if (m.f !== 1) { k.r *= m.f; k.h *= m.f; } g.computeBoundingBox(); g.boundingBox.getCenter(_p); k.x = _p.x; k.y = _p.y; k.z = _p.z; k.farbe = new THREE.Color(farbe); (m.kronen = m.kronen || []).push(k);
       const p = g.attributes.position.array, c = g.attributes.color.array; for (let i = 0; i < p.length; i += 3) { for (let j = 0; j < 3; j++) { const q = j ? (j === 1 ? k.y : k.z) : k.x; p[i + j] = q + (p[i + j] - q) * 0.86; } c[i] *= 0.74; c[i + 1] *= 0.8; c[i + 2] *= 0.7; } // Innenkugel: kleiner und dunkler, davor sitzen die Zweige
     },
     fuege(teile, n) { const o = new Float32Array(n * 4); let i = 0; for (const t of teile) { const a = t.attributes.ort, z = t.attributes.position.count; if (a) o.set(a.array, i * 4); else for (let j = 0; j < z; j++) o[(i + j) * 4 + 3] = 1; i += z; } return new THREE.BufferAttribute(o, 4); },
@@ -80,7 +81,7 @@ export function createSchoen({ renderer, ultra = false }) {
     nachbild, figuren, ultra, ART,
     zeichne(scene, camera, haelften, vorKamera) { nachbild.zeichne(scene, camera, haelften, (k, i) => { k.updateMatrixWorld(); if (jetzt) jetzt.vorKamera(k, i); if (vorKamera) vorKamera(k); }, jetzt && jetzt.licht); if (!haelften) nachbild.raeume(); },
     welt(level, th, scene) {
-      const S = stimmungFuer(level), C = (f) => new THREE.Color(f), L = th.licht; thema = level.thema || 'hof'; umfeld = null; sammeln = null;
+      const S = stimmungFuer(level), C = (f) => new THREE.Color(f); if (S.nebel) th = { ...th, nebel: [S.nebel, ...th.nebel.slice(1)] }; const L = th.licht; thema = level.thema || 'hof'; umfeld = null; sammeln = null;
       const himmel = baueHimmel(renderer, S, th, { ultra }), richtung = himmel.richtung; scene.add(himmel.mesh); scene.environment = himmel.umgebung.texture; scene.environmentIntensity = S.umgebung;
       scene.fog = new THREE.Fog(th.nebel[0], th.nebel[1], th.nebel[2] * S.sicht);
       const halb = new THREE.HemisphereLight(L.himmel, L.boden, L.rund * S.rund), schattig = th.schatten !== false || S.himmel.art === 'innen';
@@ -138,7 +139,7 @@ export function createSchoen({ renderer, ultra = false }) {
         },
         dazu(fn) { spiel.push(fn); },
         bild(t, dt, pkt, tau) {
-          zeit = t; bildNr++; G.hZeit.value = t; G.hWind.value.z = S.wind; G.hSonne.value.copy(richtung); G.hSonnenfarbe.value.copy(licht[0].color).multiplyScalar(licht[0].intensity); G.hRueck.value = gel ? S.rueck : 0; if (bodenbild) { G.hBodenbild.value = bodenbild.texture; G.hGelaende.value = gelBild; } G.hBereich.value.copy(bereich); G.hWolken.value.set(S.wolkenschatten, 0.011, 0.5, 0); G.hDunst.value.fromArray(S.dunst); G.hNass.value = nass; if (tau) G.hTau.value.copy(tau); else G.hTau.value.w = 0;
+          zeit = t; bildNr++; G.hZeit.value = t; G.hWind.value.z = S.wind; G.hSonne.value.copy(richtung); G.hSonnenfarbe.value.copy(licht[0].color).multiplyScalar(licht[0].intensity); G.hRueck.value = gel ? S.rueck : 0; if (bodenbild) { G.hBodenbild.value = bodenbild.texture; G.hGelaende.value = gelBild; } G.hBereich.value.copy(bereich); G.hWolken.value.set(S.wolkenschatten, 0.011, 0.5, 0); G.hDunst.value.fromArray(S.dunst); G.hNass.value = nass; G.hFleck.value = S.flecken; if (tau) G.hTau.value.copy(tau); else G.hTau.value.w = 0;
           STOFF_U.uGlut.value = S.glut; STOFF_U.uMoos.value = S.moos; STOFF_U.uNetz.value = level.unterwasser ? 1 : 0; STOFF_U.uMoosfarbe.value.set(S.moosfarbe); Object.assign(E, werte); E.tief.set(N.tief || '#ffffff'); E.hell.set(N.hell || '#ffffff'); E.strahlenfarbe.set(N.strahlenfarbe || L.sonne);
           punkte.length = 0; for (const p of pkt) punkte.push(p); const F = G.hFigur.value; for (let i = 0; i < FIGUREN; i++) { const p = punkte[i]; if (p) F[i].set(p.x, p.y, p.z, p.r || 0.42); else F[i].set(0, -999, 0, 0.4); }
           if (W.koerper && punkte.length) { const p = punkte[0]; let n = punkte.length; for (const g of W.koerper) { if (n >= FIGUREN) break; if (!g.an || Math.abs(g.x - p.x) > 16 || Math.abs(g.z - p.z) > 16) continue; F[n++].set(g.x, g.y, g.z, 0.5); } }

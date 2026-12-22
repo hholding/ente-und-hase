@@ -24,7 +24,7 @@ const MALEN = `varying vec3 vD; uniform vec3 oben, unten, boden, sonne, glanz, w
   void main() { vec3 d = normalize(vD), c;
     if (art == 1) { float t = pow(clamp(d.y * 0.5 + 0.5, 0.0, 1.0), 1.6); c = mix(unten * 0.6, oben * 1.1, t); float k = texture(hRauschB, vec3(d.xz / max(0.12, d.y) * 0.35, 0.2)).g; c += vec3(0.35, 0.62, 0.7) * smoothstep(0.25, 0.95, d.y) * (0.35 + 0.65 * smoothstep(0.14, 0.0, k)); }
     else if (art == 2) { c = mix(boden, unten, smoothstep(-0.5, 0.6, d.y)); c += glanz * 1.6 * smoothstep(0.93, 0.98, max(dot(d, normalize(vec3(0.7, 0.35, 0.6))), dot(d, normalize(vec3(-0.7, 0.35, 0.5))))); }
-    else { float y = clamp(d.y, 0.0, 1.0), t = 1.0 - pow(1.0 - y, 3.2); c = mix(unten, oben, t); float s = max(0.0, dot(d, sonne)); c += glanz * (pow(s, 7.0) * 0.16 + pow(s, 40.0) * 0.2); vec4 w = wolken(d); w.rgb = mix(w.rgb, unten * w.a, smoothstep(0.24, 0.03, d.y) * 0.6); c = c * (1.0 - w.a) + w.rgb; c = mix(c, boden, smoothstep(0.0, -0.12, d.y)); }
+    else { float y = clamp(d.y, 0.0, 1.0), t = 1.0 - pow(1.0 - y, 5.6); c = mix(unten, oben, t); float s = max(0.0, dot(d, sonne)); c += glanz * (pow(s, 7.0) * 0.16 + pow(s, 40.0) * 0.2); vec4 w = wolken(d); w.rgb = mix(w.rgb, unten * w.a, smoothstep(0.24, 0.03, d.y) * 0.6); c = c * (1.0 - w.a) + w.rgb; c = mix(c, boden, smoothstep(0.0, -0.12, d.y)); }
     gl_FragColor = vec4(c, 1.0); }`;
 
 export function baueHimmel(renderer, S, thema, { ultra = false } = {}) {

@@ -23,6 +23,7 @@ export const G = {
   hFigur: { value: Array.from({ length: FIGUREN }, () => new THREE.Vector4(0, -99, 0, 0.5)) }, // x, y, z, Radius
   hSpur: { value: leer }, hSpurOrt: { value: new THREE.Vector4(0, 0, 1 / 48, 0) }, // Spurenkarte: Mitte x, z, 1/Kantenlänge, an
   hTau: { value: new THREE.Vector4(0, 0, 9999, 0) },          // Schnee ab diesem Abstand von (x, z): x, z, Radius, an
+  hFleck: { value: 0 },                                       // Lichtflecken im Schatten (Wald, Dschungel)
   hNass: { value: -999 },                                     // Wasserhöhe (für Lichtnetze und nasse Ufer)
   hBildmass: { value: new THREE.Vector2(1920, 1080) },
   hBild: { value: leer }, hBildPV: { value: new THREE.Matrix4() }, hBildAn: { value: 0 }, // das letzte Bild (halbe Auflösung, Alpha = Entfernung) für Spiegelungen in Wasser und nassen Straßen
@@ -70,9 +71,11 @@ export const KOPF = `
 #ifndef HOCH_KOPF
 #define HOCH_KOPF
 uniform highp sampler3D hRauschA, hRauschB;
-uniform float hZeit, hRueck, hNass; uniform vec4 hTau, hWind, hBereich, hWolken, hDunst, hSpurOrt; uniform vec3 hSonne, hSonnenfarbe; uniform sampler2D hBodenbild, hSpur; uniform highp sampler2D hGelaende; uniform vec4 hFigur[${FIGUREN}]; uniform vec2 hBildmass; uniform highp sampler2D hBild; uniform mat4 hBildPV; uniform float hBildAn;
+uniform float hZeit, hRueck, hNass, hFleck; uniform vec4 hTau, hWind, hBereich, hWolken, hDunst, hSpurOrt; uniform vec3 hSonne, hSonnenfarbe; uniform sampler2D hBodenbild, hSpur; uniform highp sampler2D hGelaende; uniform vec4 hFigur[${FIGUREN}]; uniform vec2 hBildmass; uniform highp sampler2D hBild; uniform mat4 hBildPV; uniform float hBildAn;
 float gSchatten = 1.0;
 float wolkenschatten(vec3 p) { if (hWolken.x <= 0.0) return 1.0; vec2 q = (p.xz - hSonne.xz / max(0.2, hSonne.y) * p.y) * hWolken.y + hZeit * vec2(0.006, 0.0035); float n = texture(hRauschA, vec3(q, 0.37)).r; return 1.0 - hWolken.x * smoothstep(hWolken.z, hWolken.z + 0.16, n); }
+// Sonne, die durch ein Blätterdach fällt: weiche runde Flecken, die langsam wandern
+float lichtfleck(vec3 p) { vec2 q = (p.xz - hSonne.xz / max(0.25, hSonne.y) * p.y) * 0.15; float n = texture(hRauschA, vec3(q, 0.3 + hZeit * 0.004)).g * 0.62 + texture(hRauschA, vec3(q * 2.3, 0.7 - hZeit * 0.007)).r * 0.38; return smoothstep(0.5, 0.63, n); }
 // Wind: breite Böen laufen über das Land, überall dieselben
 vec2 windBei(vec2 p) {
   float b = 0.5 + 0.5 * sin(dot(p, vec2(0.13, 0.08)) - hZeit * 0.85); b = 0.25 + b * b * 0.9 + 0.22 * sin(dot(p, vec2(-0.29, 0.21)) - hZeit * 1.6);
@@ -122,6 +125,7 @@ export function richteEin() {
 #if ( NUM_DIR_LIGHTS == 2 ) && ( NUM_DIR_LIGHT_SHADOWS == 2 ) && defined( RE_Direct ) && defined( USE_SHADOWMAP )
   { getDirectionalLightInfo(directionalLights[0], directLight); gSchatten = receiveShadow ? sonnenschatten() : 1.0;
     #ifdef HOCH_ORT
+    if (hFleck > 0.0 && gSchatten < 0.99) gSchatten = max(gSchatten, hFleck * lichtfleck(HOCH_ORT));
     gSchatten *= wolkenschatten(HOCH_ORT);
     #endif
     directLight.color *= gSchatten; RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); }

@@ -37,7 +37,7 @@ const RECHNE = `
     #endif
     vec3 fuss = vec3(w.x, y0 - 0.02, w.y); float weit = distance(fuss, cameraPosition);
     float rang = mix(1.0, uGras2.x, smoothstep(7.0, 15.0, weit)); rang = mix(rang, uGras2.y, smoothstep(18.0, 36.0, weit)); rang *= smoothstep(uGras2.w, uGras2.w * 0.72, weit); // so viele Halme stehen hier noch
-    float da = smoothstep(0.0, 0.12 * rang + 0.01, rang * dichte - r1) * step(0.02, dichte); float breit = uGras.y * (0.7 + 0.6 * r2) * mix(1.0, 1.0 / sqrt(max(rang, 0.05)), 0.85);
+    float da = smoothstep(0.0, 0.12 * rang + 0.01, rang * dichte - r1) * step(0.02, dichte) * (1.0 - 0.92 * smoothstep(0.35, 0.85, tauSchnee(fuss, vec3(0.0, 1.0, 0.0)) + (r2 - 0.5) * 0.25)); float breit = uGras.y * (0.7 + 0.6 * r2) * mix(1.0, 1.0 / sqrt(max(rang, 0.05)), 0.85);
     float h = uGras.x * gr * (0.6 + 0.8 * fract(r2 * 7.31)) * da, wi = r2 * 6.2832 * 5.0; vec2 blickQ = normalize(vec2(-(cameraPosition.z - w.y), cameraPosition.x - w.x) + 1e-4), seite = normalize(mix(vec2(cos(wi), sin(wi)), blickQ * (dot(blickQ, vec2(cos(wi), sin(wi))) < 0.0 ? -1.0 : 1.0), 0.55));
     vec2 lehn = vec2(sin(wi), -cos(wi)) * (0.12 + 0.34 * fract(r2 * 3.7)) + windBei(w) * 0.42; float druck; vec2 bg = bieg(fuss, h, druck); lehn = lehn * (1.0 - druck * 0.7) + bg * 1.15; float ll = length(lehn); lehn *= min(1.0, 1.25 / max(ll, 0.001));
     float yy = gY * h, q = gY * gY; gP = fuss + vec3(lehn.x * h * q, yy * (1.0 - 0.32 * dot(lehn, lehn) * gY) * (1.0 - 0.35 * druck), lehn.y * h * q); gP.xz += seite * position.x * breit * (1.0 - 0.72 * q) * min(1.0, da * 3.0);

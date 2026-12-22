@@ -2,6 +2,7 @@
 // der Oberseite und s = { b, t, d (Breite, Tiefe, Dicke), rund (Radius r statt b, t), z() (Zufall 0..1), pal (Farben), farbe }.
 import * as THREE from 'three';
 import { ton, misch } from './maler.js';
+import { kunst } from './bau.js';
 
 const PI = Math.PI;
 export const HOLZ = '#a0703f', HOLZ_HELL = '#c89459', HOLZ_DUNKEL = '#76502f', STEIN = '#b9b2a3', WEISS = '#f6f0e2';
@@ -58,7 +59,8 @@ export const STILE = {
   erde(m, s) { erdblock(m, s, s.farbe || '#9c7046', ['#7a5335', '#6b472d']); },
   fels(m, s) {
     const f = s.farbe || s.pal.fels[Math.floor(s.z() * s.pal.fels.length)];
-    if (s.rund) m.teil(new THREE.CylinderGeometry(s.r, s.r * (s.schwebt ? 0.5 : 1.12), s.d, Math.max(7, Math.round(s.r * 5)), Math.max(1, Math.round(s.d / 2))), f, { pos: [0, -s.d / 2, 0], unten: 0.7, flach: true });
+    if (s.rund && kunst) m.teil(kunst.felsturm(s.r, s.r * (s.schwebt ? 0.5 : 1.12), s.d), f, { pos: [0, -s.d / 2, 0], unten: 0.7, art: 'stein' });
+    else if (s.rund) m.teil(new THREE.CylinderGeometry(s.r, s.r * (s.schwebt ? 0.5 : 1.12), s.d, Math.max(7, Math.round(s.r * 5)), Math.max(1, Math.round(s.d / 2))), f, { pos: [0, -s.d / 2, 0], unten: 0.7, flach: true });
     else m.rundkasten(s.b, s.d, s.t, 0.16, f, [0, -s.d / 2, 0], undefined, 0.68);
     const k = Math.min(10, Math.round(seiten(s) * Math.min(3, s.d) / 8));
     for (let i = 0; i < k; i++) { const [x, z] = rand(s, s.z()); m.brocken(0.25 + s.z() * 0.3, ton(f, 0.9 + s.z() * 0.25), [x * 0.98, -0.45 - s.z() * Math.max(0.1, s.d - 0.8), z * 0.98], [1.1, 0.8, 1.1], [s.z() * 3, s.z() * 3, 0]); }

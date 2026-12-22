@@ -56,7 +56,8 @@ float glitzer(vec3 p, vec3 blick, float dichte) {
 export const BUCKEL = `
 vec3 buckel(vec3 p, vec3 n, float h, float st, float fd) {
   vec2 d = vec2(dFdx(h), dFdy(h)) * st; vec3 sx = dFdx(p), sy = dFdy(p), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1) * fd;
-  return normalize(abs(det) * n - sign(det) * (d.x * r1 + d.y * r2));
+  vec3 g = sign(det) * (d.x * r1 + d.y * r2) / max(abs(det), 1e-9); float l = length(g); g *= 1.0 / (1.0 + l * 0.7); // harte Kanten im Muster werden zu weichen Rundungen
+  return normalize(n - g);
 }`;
 const FKOPF = `
 varying vec3 vOrt, vWelt, vRueck, vNormalW; flat varying float vArt; float gTauA = 0.0;

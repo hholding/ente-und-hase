@@ -274,6 +274,25 @@ const SOUNDS = {
   psst: (w, t) => { w.rausch(t, 0.05, { laut: 0.1, filter: 'highpass', f0: 1800 }); w.rausch(t + 0.05, 0.5, { laut: 0.09, filter: 'highpass', f0: 5200 }); },
   lawine: (w, t) => { w.rausch(t, 2.4, { laut: 0.34, filter: 'lowpass', f0: 160, f1: 620 }); for (let i = 0; i < 9; i++) w.ton(62 + ((i * 17) % 20), t + i * 0.23, 0.26, { f1: 38, laut: 0.22 }); },
   knacken: (w, t) => { for (let i = 0; i < 6; i++) { w.rausch(t + i * i * 0.014, 0.03, { laut: 0.14, filter: 'highpass', f0: 2200 + i * 350 }); w.ton(1900 + ((i * 577) % 1300), t + i * i * 0.014, 0.05, { art: 'triangle', laut: 0.06 }); } },
+  // Nordlicht: alles leise und weich
+  decke: (w, t) => { w.rausch(t, 0.32, { laut: 0.09, filter: 'lowpass', f0: 1400, f1: 500 }); w.rausch(t + 0.22, 0.26, { laut: 0.06, filter: 'lowpass', f0: 900, f1: 380 }); },
+  polster: (w, t) => { w.rausch(t, 0.22, { laut: 0.12, filter: 'lowpass', f0: 520, f1: 200 }); w.ton(105, t, 0.14, { f1: 70, laut: 0.1 }); w.ton(210, t + 0.1, 0.16, { f1: 175, art: 'sawtooth', laut: 0.012, filter: 900 }); },
+  kluntje: (w, t) => { for (const [d, f, l] of [[0, 3150, 0.08], [0.09, 2780, 0.045], [0.16, 3420, 0.028]]) { w.ton(f, t + d, 0.24, { laut: l, anschlag: 0.002 }); w.ton(f * 1.52, t + d, 0.1, { laut: l * 0.4, anschlag: 0.002 }); } },
+  teeguss: (w, t) => { w.rausch(t, 1.9, { laut: 0.055, f0: 900, f1: 1900, q: 1.6 }); for (let i = 0; i < 22; i++) w.ton(420 + i * 21 + ((i * 137) % 90), t + 0.06 + i * 0.08, 0.07, { f1: 560 + i * 26, laut: 0.03 }); },
+  kandis: (w, t) => { for (const d of [0.05, 0.31, 0.42, 0.9, 1.38, 1.46, 2.2]) { w.rausch(t + d, 0.018, { laut: 0.17, filter: 'highpass', f0: 3000 }); w.ton(2300 + ((d * 7919) % 1500), t + d, 0.045, { art: 'triangle', laut: 0.055, anschlag: 0.002 }); } },
+  sahne: (w, t) => { w.ton(520, t, 0.1, { f1: 760, laut: 0.045 }); [76, 83, 88].forEach((m, i) => w.ton(hz(m), t + 0.2 + i * 0.22, 1.1, { laut: 0.03, anschlag: 0.12 })); },
+  schluck: (w, t) => { w.rausch(t, 0.2, { laut: 0.05, f0: 1500, f1: 2600, q: 2 }); w.ton(190, t + 0.26, 0.12, { f1: 320, laut: 0.1 }); w.rausch(t + 0.62, 0.7, { laut: 0.04, filter: 'lowpass', f0: 1300, f1: 420 }); },
+  kessel: (w, t) => { w.ton(1180, t, 1.7, { f1: 1530, laut: 0.022, anschlag: 0.6, halten: 0.5 }); w.rausch(t, 1.7, { laut: 0.02, filter: 'highpass', f0: 3600 }); },
+  bojenglocke: (w, t) => { for (const [d, l] of [[0, 0.11], [1.15, 0.055], [2.5, 0.075]]) { w.ton(392, t + d, 2.6, { laut: l, anschlag: 0.004 }); w.ton(1081, t + d, 1.3, { laut: l * 0.4, anschlag: 0.003 }); w.ton(196, t + d, 1.8, { laut: l * 0.5, anschlag: 0.02 }); } },
+  robbe: (w, t) => { w.ton(205, t, 0.5, { f1: 265, art: 'sawtooth', laut: 0.06, anschlag: 0.08, filter: 620 }); w.ton(262, t + 0.44, 0.75, { f1: 165, art: 'sawtooth', laut: 0.06, anschlag: 0.06, filter: 560 }); },
+  schnarchen: (w, t) => { w.rausch(t, 1.1, { laut: 0.05, filter: 'lowpass', f0: 210, f1: 420 }); w.rausch(t + 1.35, 1.0, { laut: 0.035, filter: 'lowpass', f0: 620, f1: 240 }); },
+  maeh: (w, t) => { for (let i = 0; i < 6; i++) w.ton(395 - i * 9, t + i * 0.075, 0.075, { f1: 372 - i * 9, art: 'sawtooth', laut: 0.03, filter: 1100 }); },
+  moewe: (w, t) => { for (const [d, f] of [[0, 1240], [0.42, 1330], [0.8, 1210]]) w.ton(f, t + d, 0.34, { f1: f * 0.68, art: 'triangle', laut: 0.022, anschlag: 0.05 }); },
+  moewenkueken: (w, t) => { for (const [d, f] of [[0, 1500], [0.16, 1720], [0.4, 1580]]) w.ton(f, t + d, 0.13, { f1: f * 1.35, art: 'triangle', laut: 0.07, anschlag: 0.012 }); },
+  windfahne: (w, t) => { for (let i = 0; i < 7; i++) w.ton(640 + i * 34, t + i * 0.07, 0.07, { f1: 610 + i * 34, art: 'sawtooth', laut: 0.02, filter: 1600 }); w.rausch(t + 0.2, 1.1, { laut: 0.07, f0: 380, f1: 900, q: 1.4 }); },
+  aufreissen: (w, t) => { [48, 55, 60, 67, 72, 79].forEach((m, i) => { for (const v of [-6, 6]) w.ton(hz(m), t + i * 0.7, 6.4 - i * 0.5, { art: 'triangle', laut: 0.034, anschlag: 1.6, halten: 2.2, verstimmt: v }); }); },
+  nordlicht1: (w, t) => { for (const v of [-5, 5]) { w.ton(hz(74), t, 4.6, { laut: 0.024, anschlag: 1.2, halten: 1.6, verstimmt: v }); w.ton(hz(81), t + 0.8, 4.2, { laut: 0.018, anschlag: 1.3, halten: 1.6, verstimmt: v }); } },
+  nordlicht2: (w, t) => { for (const v of [-5, 5]) { w.ton(hz(72), t, 4.6, { laut: 0.024, anschlag: 1.2, halten: 1.6, verstimmt: v }); w.ton(hz(79), t + 0.9, 4.2, { laut: 0.018, anschlag: 1.3, halten: 1.6, verstimmt: v }); w.ton(hz(88), t + 1.8, 3, { laut: 0.008, anschlag: 1, halten: 1, verstimmt: v }); } },
   menue: (w, t) => w.ton(660, t, 0.05, { art: 'triangle', laut: 0.1 }),
   menueja: (w, t) => { w.ton(660, t, 0.07, { art: 'triangle', laut: 0.12 }); w.ton(990, t + 0.06, 0.12, { art: 'triangle', laut: 0.12 }); },
   menuezu: (w, t) => { w.ton(700, t, 0.07, { art: 'triangle', laut: 0.1 }); w.ton(470, t + 0.06, 0.1, { art: 'triangle', laut: 0.1 }); },
@@ -281,7 +300,7 @@ const SOUNDS = {
 
 export function createKlang({ musik = 0.7, sound = 0.9 } = {}) {
   const Kontext = window.AudioContext || window.webkitAudioContext;
-  let ctx = null, w = null, sounds = null, musikRegler = null;
+  let ctx = null, w = null, sounds = null, musikRegler = null, umgebung = null;
   let lautMusik = musik, lautSound = sound, gedaempft = false;
   let stueck = null, laeuft = null; // gewünschtes Stück, gerade klingende Quelle { name, quelle, regler }
   const fertig = new Map();   // name -> AudioBuffer (nur die letzten drei, wegen des Speichers)
@@ -295,6 +314,7 @@ export function createKlang({ musik = 0.7, sound = 0.9 } = {}) {
     presse.connect(ctx.destination);
     sounds = ctx.createGain(); sounds.gain.value = lautSound; sounds.connect(presse);
     musikRegler = ctx.createGain(); musikRegler.gain.value = lautMusik * 0.75; musikRegler.connect(presse);
+    umgebung = ctx.createGain(); umgebung.gain.value = lautSound; umgebung.connect(ctx.destination); // Dauergeräusche (geraeusche.js) gehen an der Presse vorbei, sonst pumpt sie
     w = werkzeug(ctx, sounds);
   }
 
@@ -328,7 +348,7 @@ export function createKlang({ musik = 0.7, sound = 0.9 } = {}) {
   }
   function setzeLaut() {
     if (!ctx) return;
-    sounds.gain.setTargetAtTime(lautSound, ctx.currentTime, 0.03);
+    sounds.gain.setTargetAtTime(lautSound, ctx.currentTime, 0.03); umgebung.gain.setTargetAtTime(lautSound * (gedaempft ? 0.4 : 1), ctx.currentTime, 0.2);
     musikRegler.gain.setTargetAtTime(lautMusik * 0.75 * (gedaempft ? 0.35 : 1), ctx.currentTime, 0.1);
   }
 
@@ -336,6 +356,7 @@ export function createKlang({ musik = 0.7, sound = 0.9 } = {}) {
     gespielt, SOUNDS, rechneStueck,
     get laeuft() { return laeuft ? laeuft.name : null; },
     get stueck() { return stueck; },
+    get leitung() { return ctx && ctx.state === 'running' ? { ctx, ziel: umgebung } : null; }, // für Dauergeräusche
     // Derselbe Sound spielt nicht zweimal im selben Moment. laut: Anteil, zum Beispiel für ferne Dinge
     spiele(name) {
       gespielt.add(name);

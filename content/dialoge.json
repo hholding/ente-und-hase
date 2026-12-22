@@ -31,6 +31,8 @@
     "Und das ganz ohne nasse Pfoten."
   ],
   "namen": {
+    "robbe": "Robbe",
+    "moewenkueken": "Möwenküken",
     "rotpelz": "Professor Rotpelz",
     "buddel": "Opa Buddel",
     "pelikan": "Kapitän Pelikan",
@@ -275,6 +277,19 @@
     ]
   },
   "texte": {
+    "nordlicht": {
+      "licht": "Manchmal reißt der Himmel auf",
+      "korb": ["Hach. Nur gucken. (Springen: aufstehen)", "Rutsch mal. (Springen: aufstehen)"],
+      "sessel": ["Draußen pustet es. Drinnen nicht. (Springen: aufstehen)", "Hier bleib ich sitzen. (Springen: aufstehen)"],
+      "kandis": ["Hör mal. Es knackt!", "Knick, knack."],
+      "sahne": ["Nicht umrühren!", "Guck, ein Wölkchen."],
+      "tee": ["Dreimal ist Nordseerecht.", "Das wärmt bis in den Bürzel."],
+      "robbe": ["Mmmh. Da. Weiter links.", "Hrrmmm.", "Schön warme Pfoten hast du."],
+      "moin": ["Moin!"],
+      "rahmen": "Ein Bild vom großen Haus. Die Farbe ist noch feucht.",
+      "tafel": "Rad drehen, Wind drehen. Bei Sturm Tee kochen. Dann einfach warten.",
+      "riffboje": "Glocke läuten: auftauchen"
+    },
     "uff": [
       "Uff! Nochmal!",
       "Alles dreht sich ...",

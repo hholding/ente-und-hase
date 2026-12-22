@@ -49,6 +49,12 @@ export const THEMEN = {
     boden: { felsArt: 'schicht', felsSchnee: true, wiese: ['#f3f8fd', '#ffffff', '#e6eff8'], fels: ['#8f98a8', '#7e8798', '#a2abb9'], weg: '#cfd9e6', kante: '#ffffff', felsAb: 1.05 },
     gras: null, wasser: { flach: '#bfeaf6', tief: '#6fb4d8', schaum: '#ffffff' }, wetter: 'schnee',
   },
+  nordsee: { // Himmel, Nebel und Licht stellt dort das Ding "nordsee" mit dem Wind nach (dinge_nordsee.js)
+    himmel: { oben: '#8fa6b4', unten: '#c3cdd0' }, nebel: ['#c3cdd0', 26, 150], wolken: null,
+    licht: { sonne: '#fff4e2', staerke: 0.9, himmel: '#dfe9ee', boden: '#9a927c', rund: 1.75, richtung: [0.35, 1, 0.3] },
+    boden: { felsArt: 'schicht', wiese: ['#cfc19c', '#dacda9', '#c2b48e'], fels: ['#7d8489', '#6c7378', '#8f969a'], weg: '#b9a680', kante: '#b9b487', ufer: '#a3967a', grund: '#6d7b7b' },
+    gras: null, wasser: { flach: '#8fa9a8', tief: '#4d6a76', schaum: '#f2f6f6' }, wetter: null,
+  },
   stadt: {
     himmel: { oben: '#4a7cf0', unten: '#f0c4f4' }, nebel: ['#d3b4ee', 50, 190], wolken: '#ffe6f6',
     licht: { sonne: '#fff0dc', staerke: 1.5, himmel: '#e8dcff', boden: '#a87fd0', rund: 1.55, richtung: [0.5, 0.85, 0.5] },

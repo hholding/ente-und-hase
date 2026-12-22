@@ -99,7 +99,7 @@ export function baueWelt(level, { hoch = false } = {}) {
   const scene = new THREE.Scene();
   scene.matrixWorldAutoUpdate = false; // level.js rechnet die Lagen einmal pro Bild, nicht einmal je Bildhälfte
   const solids = [];
-  const jedesBild = [];
+  const jedesBild = [], jeKamera = []; // jeKamera: Funktionen (kamera), kurz bevor ihr Bild gezeichnet wird
   const windZeit = { value: 0 };
   const tau = { value: new THREE.Vector4(0, 0, 9999, 0) };
   const mitTau = !!level.tau;
@@ -377,7 +377,7 @@ export function baueWelt(level, { hoch = false } = {}) {
   const flaechen = level.belaege || []; // [{ belag: 'eis', x, z, b, t | r }]: Belag auf dem Gelände
   let faelleBild = null;
   const welt = {
-    level, thema, scene, solids, gelaende, material, dingMaterial, figurenMaterial, stapel, partikel, statisch, maler, start, hoch, sonne, faelle, tau: tau.value, pal, jedesBild, wasser,
+    level, thema, scene, solids, gelaende, material, dingMaterial, figurenMaterial, stapel, partikel, statisch, maler, start, hoch, sonne, halb, himmel, faelle, tau: tau.value, pal, jedesBild, jeKamera, wasser,
     fallHoehe: zahl(level.fallHoehe, gelaende && level.gelaende.abgrund === undefined ? -30 : -12),
     unterwasser: !!level.unterwasser, luft: zahl(level.luft, 8), decke: level.decke,
     hoeheBei, block, gelaendeHoehe,
@@ -405,7 +405,8 @@ export function baueWelt(level, { hoch = false } = {}) {
     },
     setzeTau(x, z, radius, an = 1) { tau.value.set(x, z, radius, an); },
     // Einmal je Kamera: der Himmel sitzt immer um die Kamera
-    fuerKamera(kamera) { himmel.position.copy(kamera.position); himmel.updateMatrixWorld(); if (wolken) { wolken.position.set(kamera.position.x, 0, kamera.position.z); wolken.updateMatrixWorld(); }
+    fuerKamera(kamera) { for (const f of jeKamera) f(kamera);
+      himmel.position.copy(kamera.position); himmel.updateMatrixWorld(); if (wolken) { wolken.position.set(kamera.position.x, 0, kamera.position.z); wolken.updateMatrixWorld(); }
       kamera.updateMatrixWorld(); _pv.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse); _fr.setFromProjectionMatrix(_pv); const P = _fr.planes, c = kamera.position, weit = scene.fog ? scene.fog.far : 400;
       if (!hoch) stapel.fuerKamera(P);
       for (const s of sparen) {

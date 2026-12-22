@@ -1,0 +1,55 @@
+{
+  "name": "Nordlicht", "kurz": "Nordsee", "motto": "Nichts muss, alles darf", "thema": "nordsee", "musik": false, "zurueck": "hof", "sicht": 70, "friedlich": true, "wolken": 0, "gras": 0,
+  "kamera": { "abstand": 9.5, "neigung": 21 },
+  "start": { "x": 1, "z": 21, "blick": 180 },
+  "merke": ["polarlicht", "kueken"],
+  "gelaende": {
+    "breite": 80, "tiefe": 76, "x": 0, "z": 4, "raster": 1, "basis": 1.6, "abgrund": -1.7, "wasserY": 0,
+    "formen": [
+      { "typ": "rampe", "von": [0, 1.6, 12], "nach": [0, -0.5, -6], "breite": 130 },
+      { "typ": "rampe", "von": [0, -0.5, -6], "nach": [0, -4, -24], "breite": 130 },
+      { "typ": "plateau", "x": 0, "z": -34, "b": 130, "t": 20, "h": -4, "kante": 1 },
+      { "typ": "huegel", "x": -39, "z": 12, "r": 15, "h": 6 }, { "typ": "huegel", "x": -37, "z": 26, "r": 14, "h": 5 },
+      { "typ": "huegel", "x": 39, "z": 13, "r": 14, "h": 6 }, { "typ": "huegel", "x": 37, "z": 27, "r": 13, "h": 5 },
+      { "typ": "huegel", "x": 0, "z": 37, "r": 80, "rz": 13, "kern": 0.1, "h": 4.4 },
+      { "typ": "huegel", "x": -19, "z": 17, "r": 7, "h": 1.7 }, { "typ": "huegel", "x": 24, "z": 7, "r": 6, "h": 1.5 }, { "typ": "huegel", "x": -13, "z": 24, "r": 5, "h": 0.9 },
+      { "typ": "huegel", "x": -21, "z": -2.5, "r": 8, "h": 0.75, "kern": 0.2 },
+      { "typ": "huegel", "x": 29, "z": -5, "r": 9, "h": 1.7 },
+      { "typ": "wellen", "h": 0.12, "laenge": 6 },
+      { "typ": "plateau", "x": 12, "z": 13, "b": 11.5, "t": 10.5, "h": 1.62, "kante": 3 },
+      { "typ": "plateau", "x": -3.5, "z": 4.4, "b": 4.4, "t": 3.4, "h": 0.68, "kante": 1.6 }
+    ],
+    "farben": [
+      { "punkte": [[1, 24], [0.5, 17], [-2, 10], [-3.4, 6.2]], "breite": 1.7 },
+      { "punkte": [[0.6, 19], [8, 19.6], [14.4, 19], [14.5, 17]], "breite": 1.5 },
+      { "x": 0, "z": 37, "b": 90, "t": 17, "ecke": 6, "farbe": "#8c9a62", "gras": true, "franse": 2 },
+      { "x": -37, "z": 17, "r": 9, "farbe": "#b0ab78", "gras": true, "franse": 3 }, { "x": 38, "z": 18, "r": 9, "farbe": "#b0ab78", "gras": true, "franse": 3 }
+    ]
+  },
+  "wasser": [ { "x": 0, "z": -15, "breite": 90, "tiefe": 42, "y": 0, "unsichtbar": true } ],
+  "bruecken": [ { "von": [-12, 0.95, 5], "nach": [-12, 0.95, -9.5], "breite": 2, "gelaender": false, "farbe": "#a89a86" } ],
+  "bauten": [
+    { "art": "buhne", "x": 5.5, "z": 0.5, "l": 13 }, { "art": "buhne", "x": 20, "z": 1, "l": 12 }, { "art": "buhne", "x": -28.5, "z": -3, "l": 10 },
+    { "art": "kapfelsen", "x": 29, "z": -5.4 },
+    { "art": "bilderrahmen", "x": -6.4, "z": 23.4, "dreh": 150 },
+    { "art": "schaf", "x": 6.5, "z": 31, "dreh": 200, "frisst": true }, { "art": "schaf", "x": 9.2, "z": 32.6, "dreh": 130 }, { "art": "schaf", "x": -14.6, "z": 32.2, "dreh": 165, "frisst": true }, { "art": "schaf", "x": -17, "z": 30.6, "dreh": 220 }, { "art": "schaf", "x": 17.6, "z": 30.8, "dreh": 185 },
+    { "art": "strandgut", "x": 9.6, "z": 1.9, "dreh": 25 }, { "art": "strandgut", "x": -17.4, "z": 4.6, "dreh": -50 }
+  ],
+  "deko": [
+    { "art": "muschel", "orte": [[-1, 1.4, 0.8], [2.6, 0.4, 0.7], [-6.6, 0.6, 0.9], [-9, 2.2, 0.7], [12.6, 0.6, 0.8], [16.2, 2.4, 0.7], [-16, 0.8, 0.9], [7.6, 3.6, 0.6]] },
+    { "art": "seestern", "orte": [[0.8, 0, 0.8], [-8.2, 0.2, 0.7], [14.4, 0.4, 0.9]] },
+    { "art": "stein", "orte": [[24.6, 0.6, 0.7], [26.2, 1.6, 1], [22.8, -0.6, 0.6], [32, 2, 1.2], [-25.4, 4.4, 0.8]] },
+    { "art": "holzlaterne", "orte": [[-10.6, 3.2, 1]], "dreh": 90 }, { "art": "holzlaterne", "orte": [[16.8, 17.6, 1]], "dreh": 180 }
+  ],
+  "dinge": [
+    { "typ": "nordsee", "stufe": 1, "warten": 38, "frei": [[12, 13, 7.5], [-6.4, 23.4, 3], [1, 21, 1.6], [2.4, 12.4, 1.6]], "gischt": [[5.5, -8], [20, -7], [28, -9.4], [31, -7.5], [-28.5, -9], [-12, -9.4]], "texte": { "licht": "@nordlicht.licht" } },
+    { "typ": "windfahne", "x": 2.4, "z": 12.4 },
+    { "typ": "strandkorb", "x": -3.5, "z": 4.4, "texte": { "sitzen": "@nordlicht.korb" } },
+    { "typ": "kate", "x": 12, "z": 13, "y": 1.72, "texte": { "sessel": "@nordlicht.sessel", "kandis": "@nordlicht.kandis", "sahne": "@nordlicht.sahne", "dank": "@nordlicht.tee" } },
+    { "typ": "robbe", "x": -21, "z": -1.6, "dreh": 40, "ei": "gesehen:abspann", "texte": { "kraulen": "@nordlicht.robbe", "moin": "@nordlicht.moin" } },
+    { "typ": "boje", "ziel": "w3", "x": -12, "z": -11.7, "text": "Glocke läuten: ab ins Riff", "name": "Glockenboje", "r": 3.5, "raus": [-12, -7, 0.95] },
+    { "typ": "portal", "ziel": "haus", "x": -6.05, "z": 22.8, "r": 0.95, "form": "tuer", "name": "Das große Haus", "wenn": "gesehen:abspann", "zuText": "@nordlicht.rahmen", "raus": [-3.2, 19.6] },
+    { "typ": "tafel", "x": 3.9, "z": 17.4, "dreh": -14, "text": "@nordlicht.tafel" }
+  ],
+  "eier": []
+}

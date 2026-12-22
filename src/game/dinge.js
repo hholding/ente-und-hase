@@ -524,7 +524,7 @@ export const DINGE = {
     return {
       x: d.x, y, z: d.z, d, portal: true, get offen() { return an; },
       step(dt) {
-        sperre -= dt; gesagt -= dt; an = k.portalOffen(d); if (sperre > 0 || k.inSzene()) return;
+        sperre -= dt; gesagt -= dt; an = k.portalOffen(d); if (sperre > 0 || k.inSzene() || (d.still && !an)) return; // still: sagt nichts, solange es zu ist
         for (const a of k.aktive) { const b = a.spieler.body; if (a.spieler.getragenVon || Math.hypot(b.x - d.x, b.z - d.z) > r || b.y < y - 1.2 || b.y > y + 2.6) continue; if (an) { const fern = k.aktive.find((o) => o !== a && Math.hypot(o.spieler.body.x - d.x, o.spieler.body.z - d.z) > 6); if (fern) { if (gesagt <= 0) { gesagt = 4; k.sage({ x: d.x, y, z: d.z }, 2.6, d.name || '', 'Nur zusammen! ' + fern.spieler.name + ' fehlt noch. (Wechseln gedrückt halten holt einen her.)', 3.4); k.klang('schalteraus', d.x, d.z); } continue; } sperre = 5; k.reise(d.ziel, d); return; } if (gesagt <= 0) { gesagt = 4; k.sage({ x: d.x, y, z: d.z }, 2.6, d.name || '', k.portalText(d), 3); k.klang('schalteraus', d.x, d.z); } }
       },
       bild(zeit) { n.visible = an && !unsichtbar; n.rotation.z = zeit * 1.4; const s = r * (0.9 + Math.sin(zeit * 2.4) * 0.05) * (d.breit || 1); n.scale.set(s, s, 1); if (an && Math.random() < 0.05) k.partikel.puff('glitzer', d.x, y + 1, d.z, { zahl: 1, faktor: 1.6 }); },

@@ -6,6 +6,7 @@
 //   bodenY   Höhe, auf der die Figur zuletzt stand: bei Sprüngen bleibt der Blick dort
 //   vx, vz   Geschwindigkeit: die Kamera schaut etwas voraus und dreht sich hinter die Figur
 //   tempo    das volle Lauftempo der Figur
+//   kNah, kTief, kYaw   Ruhekamera, zum Beispiel beim Sitzen: näher heran (Faktor), flacher (Radiant), in diese Richtung drehen
 import * as THREE from 'three';
 import { strahl } from './collision.js';
 
@@ -32,11 +33,11 @@ const UEBERGANG = 0.4;         // so lange dauert das Teilen und das Zusammenwac
 
 // Kamera schräg hinter den Punkt (x, y, z) stellen. Sie schaut auf den Blickpunkt 1 m darüber.
 // naehe < 1 rückt sie auf der Blicklinie heran (wenn etwas im Weg steht), der Blickwinkel bleibt.
-function stelle(camera, x, y, z, yaw, abstand, naehe = 1, solids = null) {
-  const flach = Math.cos(NEIGUNG) * abstand * naehe;
+function stelle(camera, x, y, z, yaw, abstand, naehe = 1, solids = null, neigung = NEIGUNG) {
+  const flach = Math.cos(neigung) * abstand * naehe;
   camera.position.set(
     x + Math.sin(yaw) * flach,
-    y + 1 + (Math.sin(NEIGUNG) * abstand - 1) * naehe,
+    y + 1 + (Math.sin(neigung) * abstand - 1) * naehe,
     z + Math.cos(yaw) * flach,
   );
   camera.lookAt(x, y + 1, z);
@@ -68,6 +69,10 @@ function zumFokus(yaw, p, dt) {
   const schritt = Math.min(zuviel, Math.min(FOKUS_TEMPO, zuviel * 3.2) * Math.min(1, (l - 1) / 3) * dt);
   return diff < 0 ? -schritt : schritt;
 }
+
+// Ruhekamera (kNah, kTief, kYaw am Punkt der Figur): Mittelwert über die Figuren, denen die Kamera folgt
+function ruhe(punkte, feld, sonst) { let s = 0; for (const p of punkte) s += p[feld] === undefined ? sonst : p[feld]; return s / punkte.length; }
+function zurRuhe(yaw, punkte, dt) { for (const p of punkte) if (p.kYaw !== undefined) return kurz(p.kYaw - yaw) * Math.min(1, dt * 2.2); return null; }
 
 // Winkel auf den kürzesten Weg bringen (-Pi bis Pi)
 function kurz(winkel) { return Math.atan2(Math.sin(winkel), Math.cos(winkel)); }
@@ -120,6 +125,7 @@ function createDreher() {
 // Am stärksten, wenn die Figur quer durchs Bild läuft. Gar nicht, wenn sie auf die Kamera zuläuft.
 function mitdrehen(yaw, p, dt) {
   if (FOKUS) return zumFokus(yaw, p, dt);
+  if (p.kYaw !== undefined) return zurRuhe(yaw, [p], dt);
   if (ZONEN.length) { const z = zuZone(yaw, p, dt); if (z !== null) return z; }
   const vx = p.vx || 0, vz = p.vz || 0, v = Math.hypot(vx, vz);
   if (v < 0.5) return 0;
@@ -137,8 +143,8 @@ function mitdrehen(yaw, p, dt) {
 // sicht.naehe ist der Anteil der vollen Entfernung (1 = nichts im Weg).
 function createSicht() {
   const s = { naehe: 1 };
-  s.update = function (solids, x, y, z, yaw, abstand, dt, minimum) {
-    const flach = Math.cos(NEIGUNG) * abstand, hoch = Math.sin(NEIGUNG) * abstand;
+  s.update = function (solids, x, y, z, yaw, abstand, dt, minimum, neigung = NEIGUNG) {
+    const flach = Math.cos(neigung) * abstand, hoch = Math.sin(neigung) * abstand;
     const sx = Math.sin(yaw), cz = Math.cos(yaw);
     const kx = x + sx * flach, kz = z + cz * flach;
     let frei = 1;
@@ -174,6 +180,7 @@ export function createFollowCamera(camera, solids) {
     const maxStreuung = opt && opt.maxStreuung !== undefined ? opt.maxStreuung : Infinity;
     cam.yaw -= dreher.schritt(camX, dt);
     if (opt && (FOKUS || ZONEN.length) && punkte.length === 2 && dreher.ruhe >= MITDREHEN_NACH) { const m = { x: (punkte[0].x + punkte[1].x) / 2, y: (punkte[0].y + punkte[1].y) / 2, z: (punkte[0].z + punkte[1].z) / 2 }; cam.yaw += FOKUS ? zumFokus(cam.yaw, m, dt) : zuZone(cam.yaw, m, dt) || 0; }
+    if (opt && punkte.length === 2 && dreher.ruhe >= MITDREHEN_NACH) cam.yaw += zurRuhe(cam.yaw, punkte, dt) || 0;
     if (opt && opt.auto && punkte.length === 1 && dreher.ruhe >= MITDREHEN_NACH) cam.yaw += mitdrehen(cam.yaw, punkte[0], dt);
 
     const n = punkte.length;
@@ -193,7 +200,7 @@ export function createFollowCamera(camera, solids) {
       const d = Math.hypot(p.x - mx, p.y - my, p.z - mz);
       if (d > streuung) streuung = d;
     }
-    const wunsch = Math.min(FERN, NAH + Math.min(streuung, maxStreuung) * ZOOM_JE_METER);
+    const wunsch = Math.min(FERN, NAH * ruhe(punkte, 'kNah', 1) + Math.min(streuung, maxStreuung) * ZOOM_JE_METER), neigung = NEIGUNG + ruhe(punkte, 'kTief', 0);
 
     if (erstesMal) {
       cam.abstand = wunsch;
@@ -205,11 +212,11 @@ export function createFollowCamera(camera, solids) {
 
     // Im weit herausgezoomten Bild für zwei rückt die Kamera nur so weit heran wie im nahen Bild auch.
     if (solids && opt && opt.verdeckung) {
-      cam.naehe = sicht.update(solids, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand, dt, SICHT_MIN + Math.max(0, cam.abstand - NAH));
+      cam.naehe = sicht.update(solids, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand, dt, SICHT_MIN + Math.max(0, cam.abstand - NAH), neigung);
     } else {
       cam.naehe = sicht.naehe = 1;
     }
-    stelle(camera, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand, cam.naehe, solids);
+    stelle(camera, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand, cam.naehe, solids, neigung);
   };
 
   cam.springe = function () { erstesMal = true; };
@@ -313,9 +320,9 @@ export function createSplitCamera(gemeinsam, camera, solids) {
       const y = g.ziel.y + (z.y - g.ziel.y) * k;
       const zz = g.ziel.z + (z.z - g.ziel.z) * k;
       const yaw = g.yaw + (yaws[i] - g.yaw) * k;
-      const weit = g.abstand + (NAH - g.abstand) * k;
-      const eigene = solids ? sicht[i].update(solids, x, y, zz, yaw, weit, dt, SICHT_MIN) : 1;
-      stelle(kameras[h], x, y, zz, yaw, weit, g.naehe + (eigene - g.naehe) * k, solids);
+      const weit = g.abstand + (NAH * ruhe([punkte[i]], 'kNah', 1) - g.abstand) * k, neigung = NEIGUNG + ruhe(punkte, 'kTief', 0) * (1 - k) + ruhe([punkte[i]], 'kTief', 0) * k;
+      const eigene = solids ? sicht[i].update(solids, x, y, zz, yaw, weit, dt, SICHT_MIN, neigung) : 1;
+      stelle(kameras[h], x, y, zz, yaw, weit, g.naehe + (eigene - g.naehe) * k, solids, neigung);
       const w = h === 0 ? breiteLinks : breite - breiteLinks;
       const rand = h === 0 ? 0 : breiteLinks;
       kameras[h].setViewOffset(breite, hoehe, rand + ((breite - w) / 2 - rand) * k, 0, w, hoehe);

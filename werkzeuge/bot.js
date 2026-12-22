@@ -50,7 +50,7 @@ export async function laufe(x, z, { nah = 0.3, sek = 12, sanft = true, tauch = f
   still(); return false;
 }
 // Springen und auf (x, z) landen. y: Höhe dort. Zweiter Druck am Scheitel, wenn nötig. Ente hält für Flattern.
-export async function springe(x, z, y, { sek = 5, ziel = null, sofort = true, weit = false, nurOben = false } = {}) {
+export async function springe(x, z, y, { sek = 5, ziel = null, sofort = true, weit = false, nurOben = false, spaet = false } = {}) {
   const f = ich(); let phase = 0, warte = 0; const y0 = B().y; if (y === undefined) y = boden(x, z, y0 + 4);
   for (let t = 0; t < sek; t += DT) {
     if (ziel) { const p = ziel(); x = p[0]; y = p[1]; z = p[2]; }
@@ -60,7 +60,7 @@ export async function springe(x, z, y, { sek = 5, ziel = null, sofort = true, we
     const v = hoch ? 0 : Math.min(f.tempo, d * 5), sx = d > 0.01 ? dx / d * v : 0, sz = d > 0.01 ? dz / d * v : 0;
     let ix = sx / f.tempo, iz = sz / f.tempo; if (!b.grounded && d < 1.2) { ix += (sx - b.vx) * 0.12; iz += (sz - b.vz) * 0.12; }
     const st = Math.min(1, Math.hypot(ix, iz)); if (st > 0.16) stick(ix, iz, st); else { E.moveX = E.moveY = 0; }
-    if (phase === 0) { if (weit) { E.duck = true; if (Math.hypot(b.vx, b.vz) < f.tempo * 0.5) { tick(); continue; } } if (sofort || !b.grounded) { E.jump = true; E.jumpDruck = true; phase = 1; warte = 0; } }
+    if (phase === 0) { if (weit) { E.duck = true; if (Math.hypot(b.vx, b.vz) < f.tempo * 0.5) { tick(); continue; } } if (sofort || (!b.grounded && !(spaet && b.vy > 1))) { E.jump = true; E.jumpDruck = true; phase = 1; warte = 0; } }
     else if (phase === 1) { // erster Sprung läuft
       E.duck = false; warte += DT;
       const reicht = b.y > y + 0.15 && d < 1.0;
@@ -215,6 +215,8 @@ export async function schritt(s) {
     for (let v = 0; v < 40 && !k().wenn(a); v++) { const l = k().gegner.liste.filter((g) => g.d.setzt === a && g.an && !g.gezaehlt); if (!l.length) break; const q = B(); l.sort((p, r) => Math.hypot(p.x - q.x, p.z - q.z) - Math.hypot(r.x - q.x, r.z - q.z)); const g = l[0]; if (Math.hypot(g.x - q.x, g.z - q.z) > 3) await geh(g.x, g.z, undefined, { nah: 2.4 }).catch(() => {}); await springe(0, 0, 0, { ziel: () => [g.x, g.y + 0.7, g.z], sek: 1.6 }); for (let i = 0; i < 30; i++) tick(); }
     if (!k().wenn(a)) fehlt('Nicht alle getroffen: ' + a);
   }
+  else if (was === 'feder') { // auf die Feder (a, b) springen und in der Luft zu c = [x, z, y] steuern
+    let gut = false; for (let v = 0; v < 4 && !gut; v++) { await springe(a, b, undefined, { sek: 2, nurOben: () => B().vy > 14 && Math.hypot(B().x - a, B().z - b) < 1.6 }); gut = await springe(c[0], c[1], c[2], { sofort: false, spaet: true }); if (!gut) for (let i = 0; i < 40; i++) tick(); } if (!gut) fehlt('Feder wirft nicht ans Ziel'); }
   else if (was === 'boss') await boss(a || 240);
   else if (was === 'kampf') await kampf(a, b, c, d);
   else if (was === 'huckepack') await huckepack();

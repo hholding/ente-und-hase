@@ -32,7 +32,7 @@ const UEBERGANG = 0.4;         // so lange dauert das Teilen und das Zusammenwac
 
 // Kamera schräg hinter den Punkt (x, y, z) stellen. Sie schaut auf den Blickpunkt 1 m darüber.
 // naehe < 1 rückt sie auf der Blicklinie heran (wenn etwas im Weg steht), der Blickwinkel bleibt.
-function stelle(camera, x, y, z, yaw, abstand, naehe = 1) {
+function stelle(camera, x, y, z, yaw, abstand, naehe = 1, solids = null) {
   const flach = Math.cos(NEIGUNG) * abstand * naehe;
   camera.position.set(
     x + Math.sin(yaw) * flach,
@@ -40,14 +40,34 @@ function stelle(camera, x, y, z, yaw, abstand, naehe = 1) {
     z + Math.cos(yaw) * flach,
   );
   camera.lookAt(x, y + 1, z);
-  setzeNah(camera, Math.min(3, abstand * naehe * 0.3));
+  // Am Hang liegt der Boden dicht unter der Kamera: dann näher zeichnen, sonst klafft unten im Bild ein Loch.
+  let nah = Math.min(3, abstand * naehe * 0.3);
+  if (solids && solids.gelaende) nah = Math.max(0.3, Math.min(nah, (camera.position.y - solids.gelaende.hoehe(camera.position.x, camera.position.z)) * 0.8));
+  setzeNah(camera, nah);
 }
 
 // Was ganz nah vor der Kamera steht (Busch, Ast, Schild), wird nicht gezeichnet, sonst verdeckt es die Figur.
 export function setzeNah(camera, nah) { if (Math.abs(camera.near - nah) > 0.08) { camera.near = nah; camera.updateProjectionMatrix(); } }
 
 // "kamera" aus der Level-Datei: { abstand: Meter, neigung: Grad }
-export function setzeKamera({ abstand = 10, neigung = 29 } = {}) { NAH = abstand; NEIGUNG = neigung * Math.PI / 180; }
+// zonen: [{ x, z, b, t, blick }] Rechtecke, in denen die Kamera von selbst in Richtung blick schaut (Grad, 180 = Norden), z. B. in engen Räumen.
+let ZONEN = [];
+export function setzeKamera({ abstand = 10, neigung = 29, zonen = [] } = {}) { NAH = abstand; NEIGUNG = neigung * Math.PI / 180; ZONEN = zonen; }
+function zuZone(yaw, p, dt) {
+  for (const z of ZONEN) if (Math.abs(p.x - z.x) < z.b / 2 && Math.abs(p.z - z.z) < z.t / 2 && (z.y === undefined || Math.abs(p.y - z.y) < 3)) { const diff = kurz((z.blick + 180) * Math.PI / 180 - yaw), max = Math.min(2.6, Math.abs(diff) * 4) * dt; return Math.max(-max, Math.min(max, diff)); }
+  return null;
+}
+
+// Im Bosskampf: Die Kamera hält diesen Punkt { x, z } mit im Bild, sie dreht sich hinter die Figur mit Blick zum Boss.
+let FOKUS = null;
+export function setzeFokus(p) { FOKUS = p || null; }
+const FOKUS_RUHE = 0.26, FOKUS_TEMPO = 3; // so weit darf der Boss neben der Bildmitte stehen (rad), höchstes Drehtempo (rad/s)
+function zumFokus(yaw, p, dt) {
+  const dx = p.x - FOKUS.x, dz = p.z - FOKUS.z, l = Math.hypot(dx, dz); if (l < 1.2) return 0;
+  const diff = kurz(Math.atan2(dx, dz) - yaw), zuviel = Math.abs(diff) - FOKUS_RUHE; if (zuviel <= 0) return 0;
+  const schritt = Math.min(zuviel, Math.min(FOKUS_TEMPO, zuviel * 3.2) * Math.min(1, (l - 1) / 3) * dt);
+  return diff < 0 ? -schritt : schritt;
+}
 
 // Winkel auf den kürzesten Weg bringen (-Pi bis Pi)
 function kurz(winkel) { return Math.atan2(Math.sin(winkel), Math.cos(winkel)); }
@@ -99,6 +119,8 @@ function createDreher() {
 // Um wie viel sich eine Kamera (Richtung yaw) in diesem Bild von selbst hinter die Figur p dreht.
 // Am stärksten, wenn die Figur quer durchs Bild läuft. Gar nicht, wenn sie auf die Kamera zuläuft.
 function mitdrehen(yaw, p, dt) {
+  if (FOKUS) return zumFokus(yaw, p, dt);
+  if (ZONEN.length) { const z = zuZone(yaw, p, dt); if (z !== null) return z; }
   const vx = p.vx || 0, vz = p.vz || 0, v = Math.hypot(vx, vz);
   if (v < 0.5) return 0;
   const diff = kurz(Math.atan2(-vx, -vz) - yaw); // 0 = die Figur läuft genau von der Kamera weg
@@ -151,6 +173,7 @@ export function createFollowCamera(camera, solids) {
   cam.update = function (dt, punkte, camX, opt) {
     const maxStreuung = opt && opt.maxStreuung !== undefined ? opt.maxStreuung : Infinity;
     cam.yaw -= dreher.schritt(camX, dt);
+    if (opt && (FOKUS || ZONEN.length) && punkte.length === 2 && dreher.ruhe >= MITDREHEN_NACH) { const m = { x: (punkte[0].x + punkte[1].x) / 2, y: (punkte[0].y + punkte[1].y) / 2, z: (punkte[0].z + punkte[1].z) / 2 }; cam.yaw += FOKUS ? zumFokus(cam.yaw, m, dt) : zuZone(cam.yaw, m, dt) || 0; }
     if (opt && opt.auto && punkte.length === 1 && dreher.ruhe >= MITDREHEN_NACH) cam.yaw += mitdrehen(cam.yaw, punkte[0], dt);
 
     const n = punkte.length;
@@ -186,7 +209,7 @@ export function createFollowCamera(camera, solids) {
     } else {
       cam.naehe = sicht.naehe = 1;
     }
-    stelle(camera, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand, cam.naehe);
+    stelle(camera, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand, cam.naehe, solids);
   };
 
   cam.springe = function () { erstesMal = true; };
@@ -292,7 +315,7 @@ export function createSplitCamera(gemeinsam, camera, solids) {
       const yaw = g.yaw + (yaws[i] - g.yaw) * k;
       const weit = g.abstand + (NAH - g.abstand) * k;
       const eigene = solids ? sicht[i].update(solids, x, y, zz, yaw, weit, dt, SICHT_MIN) : 1;
-      stelle(kameras[h], x, y, zz, yaw, weit, g.naehe + (eigene - g.naehe) * k);
+      stelle(kameras[h], x, y, zz, yaw, weit, g.naehe + (eigene - g.naehe) * k, solids);
       const w = h === 0 ? breiteLinks : breite - breiteLinks;
       const rand = h === 0 ? 0 : breiteLinks;
       kameras[h].setViewOffset(breite, hoehe, rand + ((breite - w) / 2 - rand) * k, 0, w, hoehe);

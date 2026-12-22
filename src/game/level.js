@@ -6,6 +6,8 @@ import { baueWelt } from './welt.js';
 import { DINGE } from './dinge.js';
 import './leute.js';
 import './dinge_riff.js';
+import './dinge_dschungel.js';
+import './dinge_bucht.js';
 import { createGegner } from './gegner.js';
 import { createEier } from './eier.js';
 import { createLeben, MAX_HERZEN, STURZ } from './leben.js';

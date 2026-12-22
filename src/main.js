@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createRenderer, BREITE, HOEHE, TV_BREITE, TV_HOEHE } from './engine/renderer.js';
 import { createLoop } from './engine/loop.js';
 import { createInput } from './engine/input.js';
-import { createFollowCamera, createSplitCamera, setzeKamera, setzeNah } from './engine/camera.js';
+import { createFollowCamera, createSplitCamera, setzeKamera, setzeNah, setzeFokus } from './engine/camera.js';
 import { createHost } from './engine/net.js';
 import { createKlang } from './engine/klang.js';
 import { createSpeicher, EIER_GESAMT, EIER_HOF, EIER_JE_WELT } from './engine/speicher.js';
@@ -289,7 +289,7 @@ async function start() {
   }
   let male = zeichne;
   function rendere(alpha, dt) {
-    if (mess) mess.nachLogik(); zeit += dt; if (!L) return;
+    if (mess) mess.nachLogik(); zeit += dt; if (!L) return; setzeFokus(L.k.boss && L.k.boss.hp > 0 && L.level.kamera?.fokus !== false ? L.k.boss : null);
     const kulisse = zustand === 'start' || zustand === 'menue' && !aktive.length || zustand === 'abspann';
     if (zustand === 'lobby' || zustand === 'menue') { lobby.stelle(dt); lobby.kamera(zeit); }
     else if (kulisse || !aktive.length) { const w = zeit * 0.05, r = L.level.rundblick || [0, 4, 0, 26, 12]; camera.position.set(r[0] + Math.sin(w) * r[3], r[4], r[2] + Math.cos(w) * r[3]); camera.lookAt(r[0], r[1], r[2]); }

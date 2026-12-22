@@ -23,12 +23,13 @@
       { "punkte": [[0, -9], [-10, -10], [-20, -11], [-28, -9]], "breite": 2.2 }, { "punkte": [[0, 14], [8, 15], [13, 20]], "breite": 2.2 },
       { "x": 0, "z": 40, "r": 3.8 },
       { "x": -18, "z": 34, "b": 15, "t": 9, "farbe": "#8a5f3d", "franse": 0.3 }, { "x": 14, "z": 9, "b": 12, "t": 6, "farbe": "#8a5f3d", "franse": 0.3 }, { "x": -11, "z": 11, "b": 9, "t": 7, "farbe": "#8a5f3d", "franse": 0.3 }, { "x": 30, "z": 22, "b": 14, "t": 12, "farbe": "#8a5f3d", "franse": 0.3 }, { "x": 12, "z": -16, "b": 9, "t": 6, "farbe": "#8a5f3d", "franse": 0.3 },
-      { "x": 0, "z": -36, "r": 6.4, "farbe": "#cfe6ff", "franse": 1.4 }
+      { "x": 0, "z": -36, "r": 6.4, "farbe": "#cfe6ff", "franse": 1.4 }, { "x": -36.4, "z": -14.6, "b": 9, "t": 9, "farbe": "#a5744c", "franse": 0.6 }
     ]
   },
   "wasser": [ { "x": 0, "z": -12, "breite": 120, "tiefe": 50, "y": -0.8 } ],
   "faelle": [ { "x": 27.6, "z": -29.4, "oben": 15.4, "unten": -0.8, "breite": 2.2, "vor": 0.4 } ],
   "bauten": [
+    { "art": "gitterdach", "x": -13, "z": -15, "b": 6.8, "t": 6, "h": 4.35, "glas": true },
     { "art": "gewaechshaus", "x": 0, "z": -35, "b": 20, "t": 17, "h": 6, "first": 4.4, "tor": 6 },
     { "art": "frostturm", "x": 0, "z": -38, "h": 7.6, "farbe": "#8fa3a8" },
     { "art": "grossekanne", "x": 36, "z": -30, "dreh": 176 },
@@ -36,6 +37,7 @@
     { "art": "riesenkohl", "x": 13, "z": 23.4, "gr": 0.62 }, { "art": "riesenkohl", "x": 16.4, "z": 19.8, "gr": 1.12 },
     { "art": "schlauch", "x": 24, "z": 8, "punkte": [[19, 16.6, 3.2], [22, 12, 3.9], [25, 6, 4.6], [31, 1, 5.2], [35, -3.6, 5.2], [37, -7, 4.9]], "stuetzen": [0.26, 0.55, 0.8] },
     { "art": "maulwurfsgang", "x": -37, "z": -22.4, "l": 7 },
+    { "art": "riesenkohl", "x": -9.6, "z": 29.6, "gr": 1.35 }, { "art": "riesenmoehre", "x": 9.6, "z": 40.4, "gr": 1.2, "dreh": 40 }, { "art": "riesenmoehre", "x": -11.4, "z": 42.6, "gr": 1, "dreh": -60 }, { "art": "riesentomate", "x": 8.8, "z": 28.4, "gr": 1 },
     { "art": "riesenkohl", "x": -34, "z": 38, "gr": 1.5 }, { "art": "riesenkohl", "x": -40, "z": 30, "gr": 1.2 }, { "art": "riesenkohl", "x": 42, "z": 34, "gr": 1.4 }, { "art": "riesenkohl", "x": 40, "z": 12, "gr": 1.2 }, { "art": "riesenkohl", "x": -20, "z": -20, "gr": 0.8 }, { "art": "riesenkohl", "x": -44, "z": 8, "gr": 1.5 },
     { "art": "tomatenstange", "x": -7, "z": 26, "h": 5 }, { "art": "tomatenstange", "x": 6.4, "z": 34.6, "h": 4.4 }, { "art": "tomatenstange", "x": 7, "z": 20, "h": 5 }, { "art": "tomatenstange", "x": -6, "z": 38, "h": 4.6 },
     { "art": "wegweiser", "x": 2.8, "z": 25, "arme": [270, 90, 180] },
@@ -90,7 +92,7 @@
     { "typ": "zone", "x": 0, "z": -28, "r": 3.4, "setzt": "nase", "szene": "bruno" }, { "typ": "korb", "wer": "hund", "x": 6, "z": -23 },
     { "typ": "figur", "wer": "bruno", "x": 4.4, "z": -29, "dreh": -30, "wenn": "nase", "text": "Meine Nase ist wieder da! Nimm meinen Korb, dann schnüffeln wir im Salatbeet." },
     { "typ": "buddel", "x": 12, "z": -16.2, "setzt": "loch" }, { "typ": "buddel", "x": 30, "z": 36, "herz": 1 },
-    { "typ": "rennen", "x": 5, "z": 26.4, "sek": 17, "setzt": "ringe", "ringe": [[12, 30], [16.6, 38], [7, 41], [-7, 41], [-15, 40], [-26, 37], [-25.6, 28], [-13, 22], [-4, 18]] },
+    { "typ": "rennen", "x": 5, "z": 26.4, "sek": 21, "setzt": "ringe", "ringe": [[12, 30], [16.6, 38], [7, 41], [-7, 41], [-15, 40], [-26, 37], [-25.6, 28], [-13, 22], [-4, 18]] },
     { "typ": "tragling", "form": "tomate", "x": -26, "z": -37, "ziel": [-4.6, -30.2], "zielR": 1.8, "setzt": "suppe", "hinweis": "Tomate aufheben" },
     { "typ": "kiste", "x": -7.6, "z": 5.6, "herz": 1 }, { "typ": "kiste", "art": "fass", "x": 24, "z": 30.6, "herz": 1, "gr": 1.3 }, { "typ": "kiste", "x": -30.4, "z": -36.6, "herz": 1 }, { "typ": "kiste", "x": 45.4, "z": -29.4, "herz": 1 }
   ],
@@ -106,7 +108,7 @@
     { "nr": 2, "name": "Über den Schlauch", "mission": "Balanciere über den Gartenschlauch", "x": 42.4, "z": -13.4, "auf": 0.4 },
     { "nr": 3, "name": "Kannenrand", "mission": "Hoch auf die große Gießkanne", "x": 36.4, "z": -30, "y": 15 },
     { "nr": 4, "name": "Beetrennen", "mission": "Lauf durch alle Ringe", "x": 0, "z": 14, "auf": 0.4, "wenn": "ringe" },
-    { "nr": 5, "name": "Zwei Platten", "mission": "Zu zweit: ins Frühbeet", "x": -13, "z": -15.4, "auf": 0.3 },
+    { "nr": 5, "name": "Zwei Platten", "mission": "Zu zweit: ins Frühbeet", "x": -13, "z": -15.4, "boden": 0.3 },
     { "nr": 6, "name": "Rekordkürbis", "mission": "Zu zweit: auf den Riesenkürbis", "x": 21, "z": 34, "auf": 0.3 },
     { "nr": 7, "name": "Brunos Nase", "mission": "Brunos Nase findet etwas im Salatbeet", "x": 12, "z": -16.2, "auf": 0.4, "wenn": "loch" },
     { "nr": 8, "name": "Schneckenplage", "mission": "Spring auf alle Schnecken im Kohlbeet", "x": -17.6, "z": 36.4, "auf": 0.4, "wenn": "schnecken" },

@@ -237,6 +237,13 @@
         "wenn": "boss:w3",
         "text": "Acht Arme, und keiner davon konnte klatschen für euch. Ich schon. Klatsch, klatsch!"
       }
+    ],
+    "w4": [
+      { "text": "Katzen sagen nie Danke. Rettet sie trotzdem. Drei Zielscheiben halten das Netz. Emmi trifft so was." },
+      { "wenn": "mila", "text": "Mila ist frei! Mit ihr kommt ihr Wände hoch, an denen ich mir die Krallen abbrechen würde." },
+      { "wenn": "w4>=3", "text": "Hinter jedem großen Wasserfall ist eine Höhle. Das ist ein Gesetz. Ich hab es geschrieben." },
+      { "wenn": "w4>=5", "text": "Im Frostturm sitzt ein Affe aus Blech. Er wirft mit Mangos. Schade um das Obst." },
+      { "wenn": "boss:w4", "text": "Der Affe ist Schrott, und im Hof schwimmt das Ruderboot wieder. Ich werde schnell seekrank. Ihr hoffentlich nicht." }
     ]
   },
   "texte": {

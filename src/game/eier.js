@@ -20,7 +20,7 @@ export function createEier(k) {
 
   const gold = (welt.level.eier || []).map((d) => {
     const n = st.neu('goldei'), b = st.neu('goldblass'), s = st.neu('eistern'); n.visible = b.visible = s.visible = false;
-    const boden = typeof d.y === 'number' ? d.y : welt.hoeheBei(d.x, d.z) + (d.auf || 0);
+    const boden = typeof d.y === 'number' ? d.y : d.boden !== undefined ? welt.gelaendeHoehe(d.x, d.z) + d.boden : welt.hoeheBei(d.x, d.z) + (d.auf || 0);
     return { d, nr: d.nr, name: d.name, x: d.x, y: boden + 0.35, z: d.z, n, b, s, da: false, weg: false, alt: k.spiel.hatEi(d.nr), t: 0 };
   });
 

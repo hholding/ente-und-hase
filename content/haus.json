@@ -1,14 +1,14 @@
 {
   "name": "Das große Haus", "kurz": "Mühlenhof", "motto": "Bilder, die nach Meer und Mango riechen", "thema": "hof", "speicher": "hof", "musik": "hof", "wolken": 0, "gras": 0, "sicht": 60, "keinGefolge": false,
   "stimmung": { "himmel": { "oben": "#5a3f2e", "unten": "#8a6242" }, "nebel": ["#8a6242", 60, 160], "licht": { "sonne": "#ffe2b0", "staerke": 1.6, "himmel": "#ffe9c8", "boden": "#a87850", "rund": 1.9, "richtung": [0.35, 1, 0.45] }, "schatten": false },
-  "kamera": { "abstand": 9.5, "neigung": 27 },
+  "kamera": { "abstand": 9.5, "neigung": 27, "zonen": [ { "x": 11.4, "z": 3, "b": 5.6, "t": 5, "blick": 180 } ] },
   "start": { "x": 0, "z": 11.4, "blick": 180 },
   "bloecke": [
     { "stil": "parkett", "x": 0, "z": 0, "b": 18, "t": 30, "h": 0, "d": 0.5 },
     { "stil": "parkett", "x": 11.6, "z": 3, "b": 5.2, "t": 5, "h": 0, "d": 0.5 },
     { "stil": "teppich", "x": 0, "z": 1.5, "b": 3.4, "t": 21, "h": 0.05, "d": 0.06 },
     { "stil": "teppich", "x": 0, "z": -11, "b": 9, "t": 5, "h": 0.05, "d": 0.06, "farbe": "#3f6f8c" },
-    { "stil": "kiste", "x": 11.9, "z": 4.6, "b": 1.4, "h": 1.4 }, { "stil": "fass", "x": 13.2, "z": 1.6, "b": 1.2, "r": 0.6, "h": 1.1 },
+    { "stil": "fass", "x": 13.5, "z": 1.4, "b": 1.2, "r": 0.5, "h": 1.0 },
     { "stil": "holz", "x": 7.9, "z": -3.4, "b": 2, "t": 1.4, "h": 1.0 },
     { "stil": "holz", "x": 7.6, "z": -9.6, "b": 2.6, "t": 0.9, "h": 4.9, "d": 0.3 }, { "stil": "holz", "x": 5.6, "z": -6.4, "b": 1.6, "h": 6.2, "d": 0.3 }
   ],
@@ -17,6 +17,7 @@
     { "art": "gemaelde", "x": -8.86, "z": -3.5, "dreh": 90, "motiv": "dschungel", "b": 3.6, "h": 4.2, "hoch": 0.5 },
     { "art": "gemaelde", "x": -8.86, "z": 3, "dreh": 90, "motiv": "feld", "b": 3, "h": 3.4, "hoch": 1.4 }, { "art": "gemaelde", "x": -8.86, "z": 8.4, "dreh": 90, "motiv": "riff", "b": 3, "h": 3.4, "hoch": 1.4 },
     { "art": "gemaelde", "x": 8.86, "z": 9.4, "dreh": -90, "motiv": "alm", "b": 2.8, "h": 3.2, "hoch": 1.5 },
+    { "art": "kammer", "x": 11.7, "z": 3, "b": 5, "t": 5 },
     { "art": "kamin", "x": 8.2, "z": 3, "dreh": -90 },
     { "art": "fernseher", "x": 0, "z": -14, "dreh": 0 }, { "art": "sofa", "x": 0, "z": -8.4, "dreh": 180 },
     { "art": "schneekugel", "x": -5.6, "z": -10.6 },
@@ -32,7 +33,7 @@
     { "typ": "tafel", "x": -3, "z": 9, "dreh": 25, "text": "In die Bilder darf man reinspringen. Oma hat das nie erlaubt." },
     { "typ": "tafel", "x": 5.4, "z": 6.2, "dreh": -25, "falsch": true, "text": "Hinter dem Kamin ist nichts. Wirklich gar nichts. Gez. P. R." }
   ],
-  "herzen": [ { "x": 13.4, "z": 4.6 } ],
+  "herzen": [ { "x": 13.3, "z": 4.4 } ],
   "eier": [
     { "nr": 23, "name": "Kronleuchter", "mission": "Hoch über dem Flur", "x": 1.2, "z": -3.4, "y": 7.3 },
     { "nr": 24, "name": "Hinter dem Kamin", "mission": "Duck dich im Kamin", "x": 12.6, "z": 3, "y": 0.4 }

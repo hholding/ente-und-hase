@@ -10,6 +10,7 @@ const ARTEN = { // zahl, farben, tempo (m/s), hoch (m/s), schwere, leben (s), gr
   glitzer: { zahl: 3, farben: ['#fff6c4', '#ffe26a'], tempo: 0.4, hoch: 0.9, schwere: 0, leben: 0.8, groesse: 0.09, breite: 0.45 },
   spritzer: { zahl: 14, farben: ['#eefaff', '#a9e4f4', '#ffffff'], tempo: 2.6, hoch: 4.6, schwere: 12, leben: 0.6, groesse: 0.14, breite: 0.3 },
   federn: { zahl: 6, farben: ['#fff3b8', '#ffffff'], tempo: 1.4, hoch: 0.6, schwere: 1.2, leben: 0.7, groesse: 0.12, breite: 0.35 },
+  blatt: { zahl: 10, farben: ['#6fae4a', '#8ad05f', '#4f9a3c'], tempo: 2.2, hoch: 2.4, schwere: 4, leben: 0.9, groesse: 0.2, breite: 0.6 },
   schale: { zahl: 10, farben: ['#fffbe8', '#9fd6a0', '#ffffff'], tempo: 3.6, hoch: 3, schwere: 12, leben: 0.5, groesse: 0.13, breite: 0.1 },
   holz: { zahl: 14, farben: ['#c08a52', '#a0703f', '#e0b076'], tempo: 4, hoch: 4.5, schwere: 13, leben: 0.7, groesse: 0.24, breite: 0.4 },
   eis: { zahl: 14, farben: ['#dff6ff', '#a8e0f8', '#ffffff'], tempo: 4, hoch: 4, schwere: 12, leben: 0.7, groesse: 0.2, breite: 0.4 },

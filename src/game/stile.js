@@ -178,7 +178,13 @@ export const STILE = {
     const b = s.rund ? s.r * 2 : s.b, t = s.rund ? s.r * 2 : s.t;
     m.rundkasten(b + 0.2, 0.26, t + 0.2, 0.08, ton(f, 1.1), [0, -0.13, 0]);
     if (s.d > 1) for (const z of [-1, 1]) for (let i = 0; i < Math.floor(b / 1.1); i++) m.rundkasten(0.6, 0.5, 0.1, 0.05, ton(f, i % 2 ? 0.8 : 1.12), [-b / 2 + 0.7 + i * ((b - 1.4) / Math.max(1, Math.floor(b / 1.1) - 1)), -0.65, z * (t / 2 + 0.01)]);
-    for (let i = 0; i < 7; i++) { const [x, z] = rand({ b, t }, s.z()), l = 0.2 + s.z() * 0.5; m.rundkasten(0.4 + s.z() * 0.7, l, 0.5, 0.06, '#6faa4e', [x * 0.96, -l / 2 + 0.03, z * 0.96]); }
+    // große Blöcke: Fugen, eckige Spiralen und Ranken an allen Seiten
+    if (s.d > 2 && Math.max(b, t) > 1.6) for (const [w, l, q] of [[0, b, t], [PI, b, t], [PI / 2, t, b], [-PI / 2, t, b]]) {
+      const S = Math.sin(w), C = Math.cos(w), an = (u, y, aus) => [S * (q / 2 + aus) + C * u, y, C * (q / 2 + aus) - S * u], tief = Math.min(s.d, 12), g = Math.min(1.5, l * 0.42), n = Math.max(1, Math.floor(l / 2.6)); if (l < 1.5) continue;
+      for (let y = -2.6; y > -tief + 0.6; y -= 2.6) { m.rundkasten(w % PI ? 0.1 : l + 0.06, 0.12, w % PI ? l + 0.06 : 0.1, 0.03, ton(f, 0.74), an(0, y + 0.6, 0)); for (let i = 0; i < n; i++) if ((i + Math.round(y)) % 2 === 0 || n === 1) { const u = -l / 2 + (i + 0.5) * l / n, T = g * 0.13, k = ton(f, 0.76), B = (x, yy, bb, h) => m.kasten(bb, h, 0.1, k, an(u + x * g, y - 0.65 + yy * g, 0.02), [0, w, 0]); if (y - 0.65 - g * 0.6 < -tief) continue; B(0, 0.5, g, T); B(0.5, 0, T, g); B(0, -0.5, g, T); B(-0.5, -0.12, T, g * 0.76); B(-0.12, 0.24, g * 0.66, T); B(0.22, 0, T, g * 0.5); B(0.02, -0.22, g * 0.42, T); } }
+      for (let i = 0; i < Math.min(5, Math.ceil(l / 1.6)); i++) { const u = (s.z() - 0.5) * (l - 0.4), L = 0.8 + s.z() * Math.min(4, s.d * 0.5), kn = Math.ceil(L / 0.6); m.rundkasten(0.09, L, 0.09, 0.03, '#5a8a3c', an(u, -L / 2, 0.16)); for (let j = 0; j < kn; j++) m.teil(new THREE.SphereGeometry(0.21, 6, 4), j % 2 ? '#8cc850' : '#6cab44', { pos: an(u + (j % 2 ? 0.12 : -0.12), -0.3 - j * 0.6, 0.22), rot: [0.5, w, j], scale: [1.1, 0.35, 0.8] }); }
+    }
+    for (let i = 0; i < 7; i++) { const [x, z] = rand({ b, t }, s.z()), l = 0.2 + s.z() * 0.5; m.rundkasten(0.4 + s.z() * 0.7, l, 0.5, 0.06, i % 2 ? '#8cc850' : '#6cab44', [x * 0.96, -l / 2 + 0.03, z * 0.96]); }
   },
   ziegel(m, s) {
     const f = s.farbe || '#c46a4e';

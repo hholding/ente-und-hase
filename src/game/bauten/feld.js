@@ -33,6 +33,12 @@ export const FELD = {
     m.kasten(l + 0.9, 0.5, 2.0, ton(STEIN, 1.05), [0, h - 0.25, 0], undefined, 0.85); k.box(0, 0, l + 0.9, 2.0, h, h - 0.6); for (const s of [-1, 1]) { m.kasten(l + 0.9, 0.34, 0.3, ton(STEIN, 1.1), [0, h + 0.15, s * 0.88]); k.box(0, s * 0.88, l + 0.9, 0.3, h + 0.3, h); }
     m.kasten(l + 0.8, 0.06, 1.4, '#8fe0ea', [0, h + 0.06, 0]);
   },
+  // Gitterdach b x t in Höhe h (über dem Fuß): Man sieht hindurch, kommt aber nicht hinein. glas: Scheiben wie beim Frühbeet
+  gitterdach(m, d, k) {
+    const { b, t, h } = d, f = d.glas ? '#f4f7f0' : HOLZ, nx = Math.round(b / 1.1), nz = Math.round(t / 1.1); for (let i = 0; i <= nx; i++) m.kasten(0.12, 0.14, t, f, [-b / 2 + i * b / nx, h - 0.07, 0]); for (let i = 0; i <= nz; i++) m.kasten(b, 0.1, 0.12, ton(f, 0.92), [0, h - 0.05, -t / 2 + i * t / nz]); k.box(0, 0, b, t, h, h - 0.2, { luftig: true });
+    if (d.glas) { const g = new THREE.Mesh(new THREE.PlaneGeometry(b, t).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#dff6ff', transparent: true, opacity: 0.18, depthWrite: false })); g.position.set(k.x, k.y + h - 0.04, k.z); g.name = 'glas'; k.scene.add(g); }
+    else for (let i = 0; i < 9; i++) { const x = (k.zuf() - 0.5) * b, z = (k.zuf() - 0.5) * t; for (let j = 0; j < 3; j++) m.teil(new THREE.SphereGeometry(0.26, 7, 4), j % 2 ? '#7dbb5b' : '#5fa348', { pos: [x + j * 0.2, h + 0.03, z + (j % 2) * 0.22], rot: [0, j * 2, 0.2], scale: [1, 0.3, 0.7] }); }
+  },
   // Holzgerüst: Turm aus Balken, oben Plattform in h
   geruest(m, d, k) {
     const b = d.b || 3, h = d.h || 4;

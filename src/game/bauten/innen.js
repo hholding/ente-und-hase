@@ -25,6 +25,15 @@ function rahmen(m, b, h) {
 }
 
 export const INNEN = {
+  // Dachkammer hinter einer Wand: drei Wände und Schräge, nur von innen zu sehen, dazu Gerümpel. Offen nach -x (dort steht der Kamin)
+  kammer(m, d, k) {
+    const b = d.b || 5, t = d.t || 5, h = d.h || 3.6, f = '#9c6b47'; flaeche(m, b, h, f, [0, h / 2, -t / 2], undefined, 0.7); flaeche(m, b, h, f, [0, h / 2, t / 2], [0, PI, 0], 0.7); flaeche(m, t, h, f, [b / 2, h / 2, 0], [0, -PI / 2, 0], 0.7);
+    for (let i = 0; i <= 3; i++) m.kasten(0.2, h, 0.2, HOLZ_DUNKEL, [-b / 2 + 0.2 + i * (b - 0.4) / 3, h / 2, -t / 2 + 0.1]); m.kasten(b, 0.22, 0.24, HOLZ, [0, h - 0.3, -t / 2 + 0.12]); m.balken([b / 2 - 0.1, h - 1.2, -t / 2 + 0.3], [b / 2 - 1.3, h, -t / 2 + 0.3], 0.2, HOLZ);
+    m.teil(new THREE.CircleGeometry(0.55, 18), '#fff3b8', { pos: [0.5, h * 0.66, -t / 2 + 0.04] }); m.ring(0.57, 0.1, HOLZ, [0.5, h * 0.66, -t / 2 + 0.05]); m.kasten(0.07, 1.1, 0.06, HOLZ, [0.5, h * 0.66, -t / 2 + 0.07]); m.kasten(1.1, 0.07, 0.06, HOLZ, [0.5, h * 0.66, -t / 2 + 0.07]);
+    m.rundkasten(1.5, 0.8, 0.9, 0.08, '#8a4a3c', [-1.1, 0.4, -t / 2 + 0.7]); m.kasten(1.54, 0.1, 0.94, GOLD, [-1.1, 0.62, -t / 2 + 0.7]); k.box(-1.1, -t / 2 + 0.7, 1.5, 0.9, 0.8, -1);
+    m.rund(0.34, 0.34, 0.5, '#d96a4a', [1.2, 1.0, -t / 2 + 0.5]); m.kegel(0.5, 0.5, '#ffe2a0', [1.2, 1.4, -t / 2 + 0.5]); m.rund(0.06, 0.06, 1.0, HOLZ_DUNKEL, [1.2, 0.5, -t / 2 + 0.5]);
+    for (const [x, z, bb, tt] of [[0, -t / 2 - 0.3, b + 1, 0.6], [0, t / 2 + 0.3, b + 1, 0.6], [b / 2 + 0.3, 0, 0.6, t + 1]]) k.box(x, z, bb, tt, h, -1, { luftig: true, glatt: true });
+  },
   // Raum b x t, Höhe h, Boden bei 0. Vorn (+z) ist die Tür. loch: [z, breite, höhe] Öffnung in der Ostwand
   zimmer(m, d, k) {
     const b = d.b || 16, t = d.t || 24, h = d.h || 8, putz = d.wand || '#f3dfbd', loch = d.loch;

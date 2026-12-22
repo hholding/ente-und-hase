@@ -214,7 +214,7 @@ export const DINGE = {
           const da = auf[i], dort = auf[1 - i];
           const wucht = da.find((g) => g.stampfLandung || (g.fallHart > 5 && g.geradeGelandet));
           if (wucht && dort.length && sperre <= 0) {
-            for (const g of dort) { g.schleudere(d.hoehe || (wucht.stampfLandung ? 6.4 : 5), 0, 0, 0); k.partikel.puff('stern', g.body.x, g.body.y, g.body.z); }
+            if (d.setzt) k.setze(d.setzt, true); for (const g of dort) { g.schleudere(wucht.stampfLandung ? d.hoehe || 6.4 : 5, 0, 0, 0); k.partikel.puff('stern', g.body.x, g.body.y, g.body.z); }
             soll = i === 0 ? 1 : -1; sperre = 0.8; k.klang('wippe', d.x, d.z);
           } else if (da.length && !dort.length && sperre <= 0) { const neu = i === 0 ? 1 : -1; if (neu !== soll) { soll = neu; k.klang('schalteraus', d.x, d.z); } }
         }
@@ -387,6 +387,7 @@ export const DINGE = {
       if (form === 'nuss') { m.kugel(0.22, '#b8773f', [0, 0, 0], [0.9, 1.05, 0.9]); m.teil(new THREE.SphereGeometry(0.24, 12, 6, 0, PI * 2, 0, PI / 2), '#8a5a34', { pos: [0, 0.05, 0], scale: [1, 0.8, 1] }); m.rund(0.03, 0.04, 0.12, '#6b4428', [0, 0.28, 0]); }
       else if (form === 'perle') { m.kugel(0.24, '#fdf0ff', [0, 0, 0]); m.kugel(0.07, '#ffffff', [0.08, 0.1, 0.18]); }
       else if (form === 'schraube') { m.teil(new THREE.CylinderGeometry(0.22, 0.22, 0.12, 6), '#e8b84a', { pos: [0, 0.16, 0], flach: true }); m.rund(0.09, 0.07, 0.4, '#c9a040', [0, -0.08, 0]); }
+      else if (form === 'mango') { m.teil(new THREE.SphereGeometry(0.3, 14, 10), '#ffb52e', { pos: [0, 0, 0], scale: [0.86, 1.12, 0.82], unten: '#e8452c' }); m.kugel(0.06, '#fff0c0', [0.1, 0.12, 0.2]); m.rund(0.025, 0.03, 0.12, '#5a8a3c', [0, 0.36, 0]); m.teil(new THREE.SphereGeometry(0.16, 7, 4), '#6fae4a', { pos: [0.12, 0.4, 0], rot: [0, 0, 0.4], scale: [1, 0.2, 0.5] }); }
       else if (form === 'chip') { m.rundkasten(0.42, 0.42, 0.1, 0.03, '#38e8a0', [0, 0, 0]); m.rundkasten(0.2, 0.2, 0.14, 0.02, '#1f3a4a', [0, 0, 0]); }
       else { m.kugel(0.24, '#3b2c22', [0, 0, 0], [0.75, 1.15, 0.45]); for (const s of [-0.4, 0.4]) m.kugel(0.2, '#fff1c4', [s * 0.14, 0, 0.03], [0.22, 1.1, 0.5]); }
     }));
@@ -480,10 +481,10 @@ export const DINGE = {
   },
   // Rollt oder pendelt hin und her und schubst: form 'ball' (Schneeball, Fass) oder 'pendel'
   roller(d, k) {
-    const st = k.stapel, form = d.form || 'schneeball', r = d.r || 0.9; st.form('roller-' + form + r, () => male((m) => { if (form === 'fass') { m.rund(r, r, r * 2.4, '#b98a58', [0, 0, 0], [0, 0, PI / 2], 0.8); for (const x of [-0.9, 0, 0.9]) m.rund(r * 1.04, r * 1.04, 0.14, '#5d5a64', [x * r, 0, 0], [0, 0, PI / 2]); } else if (form === 'kuerbis') { for (let i = 0; i < 9; i++) { const w = i / 9 * PI * 2; m.kugel(r * 0.55, i % 2 ? '#f08a2c' : '#e07d24', [0, Math.sin(w) * r * 0.45, Math.cos(w) * r * 0.45], [1.7, 1, 1]); } } else { m.kugel(r, '#ffffff', [0, 0, 0], undefined, '#cfe0f4'); for (let i = 0; i < 9; i++) m.kugel(r * 0.2, '#e4eefa', [Math.sin(i * 2.4) * r * 0.86, Math.cos(i * 1.7) * r * 0.7, Math.cos(i * 2.4) * r * 0.6]); } }));
-    const L = Array.from({ length: d.n || 1 }, (_, i) => ({ t: i / (d.n || 1), n: st.neu('roller-' + form + r) })), [ax, az] = [d.x, d.z], [bx, bz] = d.bis, l = Math.hypot(bx - ax, bz - az), w = Math.atan2(bx - ax, bz - az), P = { x: 0, y: 0, z: 0 };
+    const st = k.stapel, form = d.form || 'schneeball', r = d.r || 0.9; st.form('roller-' + form + r, () => male((m) => { if (form === 'fass') { m.rund(r, r, r * 2.4, '#b98a58', [0, 0, 0], [0, 0, PI / 2], 0.8); for (const x of [-0.9, 0, 0.9]) m.rund(r * 1.04, r * 1.04, 0.14, '#5d5a64', [x * r, 0, 0], [0, 0, PI / 2]); } else if (form === 'kuerbis') { for (let i = 0; i < 9; i++) { const w = i / 9 * PI * 2; m.kugel(r * 0.55, i % 2 ? '#f08a2c' : '#e07d24', [0, Math.sin(w) * r * 0.45, Math.cos(w) * r * 0.45], [1.7, 1, 1]); } } else if (form === 'kastanie') { m.kugel(r * 0.84, '#9a4f2c', [0, 0, 0], undefined, 0.75); for (let i = 0; i < 30; i++) { const y = 1 - (i + 0.5) / 15, q = Math.sqrt(1 - y * y), w = i * 2.4, v = new THREE.Vector3(Math.sin(w) * q, y, Math.cos(w) * q), g = new THREE.ConeGeometry(r * 0.15, r * 0.52, 6); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v)); m.teil(g, '#f0cf8a', { pos: [v.x * r, v.y * r, v.z * r] }); } } else { m.kugel(r, '#ffffff', [0, 0, 0], undefined, '#cfe0f4'); for (let i = 0; i < 9; i++) m.kugel(r * 0.2, '#e4eefa', [Math.sin(i * 2.4) * r * 0.86, Math.cos(i * 1.7) * r * 0.7, Math.cos(i * 2.4) * r * 0.6]); } }));
+    const L = Array.from({ length: d.n || 1 }, (_, i) => ({ t: (i / (d.n || 1) + (d.versatz || 0)) % 1, n: st.neu('roller-' + form + r) })), [ax, az] = [d.x, d.z], [bx, bz] = d.bis, l = Math.hypot(bx - ax, bz - az), w = Math.atan2(bx - ax, bz - az), P = { x: 0, y: 0, z: 0 };
     const wo = (q) => { P.x = ax + (bx - ax) * q; P.z = az + (bz - az) * q; P.y = k.welt.hoeheBei(P.x, P.z, d.y) + r; return P; };
-    return { x: ax, y: 0, z: az, d, step(dt) { if (d.wenn !== undefined && !k.wenn(d.wenn)) return; for (const o of L) { o.t = (o.t + dt * (d.tempo || 5) / l) % 1; wo(o.t); for (const g of k.figuren) if (g.dabei && !g.wartet && Math.hypot(g.body.x - P.x, g.body.z - P.z) < r + 0.35 && Math.abs(g.body.y + 0.5 - P.y) < r + 0.5) k.schaden(g, d.schaden || 10, P.x, P.z); } }, bild() { for (const o of L) { wo(o.t); const s = Math.min(1, o.t * 14, (1 - o.t) * 14); o.n.position.set(P.x, P.y - r * (1 - s), P.z); o.n.scale.setScalar(Math.max(0.01, s)); o.n.rotation.order = 'YXZ'; o.n.rotation.set(o.t * l / r, w, 0); } } };
+    return { x: ax, y: 0, z: az, d, rollen: L, step(dt) { if (d.wenn !== undefined && !k.wenn(d.wenn)) return; for (const o of L) { o.t = (o.t + dt * (d.tempo || 5) / l) % 1; wo(o.t); for (const g of k.figuren) if (g.dabei && !g.wartet && Math.hypot(g.body.x - P.x, g.body.z - P.z) < r + 0.35 && Math.abs(g.body.y + 0.5 - P.y) < r + 0.5) k.schaden(g, d.schaden || 10, P.x, P.z); } }, bild() { for (const o of L) { wo(o.t); const s = Math.min(1, o.t * 14, (1 - o.t) * 14); o.n.position.set(P.x, P.y - r * (1 - s), P.z); o.n.scale.setScalar(Math.max(0.01, s)); o.n.rotation.order = 'YXZ'; o.n.rotation.set(o.t * l / r, w, 0); } } };
   },
 
   // ---------- Klettern ----------
@@ -507,7 +508,7 @@ export const DINGE = {
     for (const s of [-0.5, 0.5]) m.rund(0.06, 0.08, 1.3, HOLZ_DUNKEL, [s, 0.6, -0.06]); m.rundkasten(1.5, 0.9, 0.12, 0.05, f, [0, 1.2, 0]); m.rundkasten(1.6, 0.14, 0.18, 0.04, HOLZ, [0, 1.68, 0]);
     if (d.falsch) { for (const s of [-1, 1]) m.teil(new THREE.ConeGeometry(0.12, 0.24, 4), '#fff1dc', { pos: [s * 0.17, 1.42, 0.07], scale: [1, 1, 0.3], rot: [0, PI / 4, 0] }); m.kugel(0.22, '#fff1dc', [0, 1.2, 0.06], [1.1, 0.8, 0.2]); m.kugel(0.05, '#3b2416', [0, 1.13, 0.12]); }
     else { m.kugel(0.2, '#8a5a34', [0, 1.22, 0.05], [1.1, 0.9, 0.25]); m.kugel(0.07, '#f4a7a0', [0, 1.18, 0.11], [1, 0.8, 0.6]); for (const s of [-1, 1]) m.ring(0.07, 0.018, '#5a3a22', [s * 0.09, 1.29, 0.1]); }
-    m.ab(); const s = addBox(k.solids, d.x, d.z, Math.abs(Math.cos(w)) * 1.3 + 0.3, Math.abs(Math.sin(w)) * 1.3 + 0.3, y + 1.7, y - 0.2); s.luftig = true; s.glatt = true;
+    m.ab(); const s = addBox(k.solids, d.x, d.z, Math.abs(Math.cos(w)) * 1.3 + 0.3, Math.abs(Math.sin(w)) * 1.3 + 0.3, y + 4.3, y - 0.2); s.luftig = true; s.glatt = true; // höher als das Brett: Schilder sind keine Stufen
     const p = { x: d.x, y, z: d.z }; return { x: d.x, y, z: d.z, d, tafel: true, step() { for (const a of k.aktive) if (drin(a.spieler.body, d.x, d.z, 2.3, y - 1, y + 2) && a.spieler.modus !== 'szene') { k.sage(p, 2.1, d.falsch ? 'Tafel (übermalt)' : 'Tafel', k.text(d.text), 0.25); break; } } };
   },
   // Portal in eine andere Welt oder zum Boss. eier: so viele Eier dieser Welt (oder gesamt: true) öffnen es.
@@ -519,7 +520,7 @@ export const DINGE = {
       x: d.x, y, z: d.z, d, portal: true, get offen() { return an; },
       step(dt) {
         sperre -= dt; gesagt -= dt; an = k.portalOffen(d); if (sperre > 0 || k.inSzene()) return;
-        for (const a of k.aktive) { const b = a.spieler.body; if (a.spieler.getragenVon || Math.hypot(b.x - d.x, b.z - d.z) > r || b.y < y - 1.2 || b.y > y + 2.6) continue; if (an) { sperre = 5; k.reise(d.ziel, d); return; } if (gesagt <= 0) { gesagt = 4; k.sage({ x: d.x, y, z: d.z }, 2.6, d.name || '', k.portalText(d), 3); k.klang('schalteraus', d.x, d.z); } }
+        for (const a of k.aktive) { const b = a.spieler.body; if (a.spieler.getragenVon || Math.hypot(b.x - d.x, b.z - d.z) > r || b.y < y - 1.2 || b.y > y + 2.6) continue; if (an) { const fern = k.aktive.find((o) => o !== a && Math.hypot(o.spieler.body.x - d.x, o.spieler.body.z - d.z) > 6); if (fern) { if (gesagt <= 0) { gesagt = 4; k.sage({ x: d.x, y, z: d.z }, 2.6, d.name || '', 'Nur zusammen! ' + fern.spieler.name + ' fehlt noch. (Wechseln gedrückt halten holt einen her.)', 3.4); k.klang('schalteraus', d.x, d.z); } continue; } sperre = 5; k.reise(d.ziel, d); return; } if (gesagt <= 0) { gesagt = 4; k.sage({ x: d.x, y, z: d.z }, 2.6, d.name || '', k.portalText(d), 3); k.klang('schalteraus', d.x, d.z); } }
       },
       bild(zeit) { n.visible = an && !unsichtbar; n.rotation.z = zeit * 1.4; const s = r * (0.9 + Math.sin(zeit * 2.4) * 0.05) * (d.breit || 1); n.scale.set(s, s, 1); if (an && Math.random() < 0.05) k.partikel.puff('glitzer', d.x, y + 1, d.z, { zahl: 1, faktor: 1.6 }); },
     };
@@ -528,7 +529,7 @@ export const DINGE = {
   korb(d, k) {
     const y = k.y(d), m = k.welt.maler; m.ab(d.x, y, d.z); m.rund(0.95, 0.75, 0.4, '#c99a5e', [0, 0.2, 0], undefined, 0.8); m.ring(0.95, 0.13, '#b3824a', [0, 0.4, 0], [PI / 2, 0, 0]); m.rund(0.82, 0.82, 0.1, d.wer === 'katze' ? '#f4a7b9' : '#e2574a', [0, 0.36, 0]); m.rund(0.05, 0.06, 1.7, HOLZ_DUNKEL, [0.95, 0.85, 0]); m.rundkasten(0.7, 0.44, 0.08, 0.04, '#fff4d8', [0.95, 1.6, 0.02]);
     if (d.wer === 'katze') { m.kugel(0.12, '#9aa5b1', [0.95, 1.58, 0.06], [1, 0.8, 0.3]); for (const s of [-1, 1]) m.kegel(0.05, 0.1, '#9aa5b1', [0.95 + s * 0.08, 1.7, 0.06]); } else { m.kugel(0.06, '#b5733f', [0.86, 1.55, 0.07]); m.kasten(0.18, 0.05, 0.03, '#b5733f', [0.95, 1.6, 0.07]); m.kugel(0.06, '#b5733f', [1.04, 1.65, 0.07]); } m.ab(); addCylinder(k.solids, d.x, d.z, 0.8, y + 0.42, y - 0.2).luftig = true;
-    return { x: d.x, y, z: d.z, d, nutzbar(g) { return drin(g.body, d.x, d.z, 1.7, y - 0.8, y + 1.5) && !g.traegt && !g.getragenVon ? k.korbText(g, d.wer) : null; }, nutze(g) { k.tausche(g, d.wer, d); } };
+    return { x: d.x, y, z: d.z, d, nutzbar(g) { return (d.wenn === undefined || k.wenn(d.wenn)) && drin(g.body, d.x, d.z, 1.7, y - 0.8, y + 1.5) && !g.traegt && !g.getragenVon ? k.korbText(g, d.wer) : null; }, nutze(g) { k.tausche(g, d.wer, d); } };
   },
   // Unsichtbarer Kreis: Wer hineinläuft, setzt ein Signal ("setzt") und startet einmal eine Szene ("szene")
   zone(d, k) {

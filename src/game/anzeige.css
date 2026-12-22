@@ -426,6 +426,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 #menue button small { font-size: 0.68em; font-weight: 500; opacity: 0.8; }
 #menue button.fokus { border-color: #e76f51; background: #ffe9a8; }
+#menue .liste.spalten { display: grid; grid-template-columns: 1fr 1fr; min-width: calc(var(--u) * 110); }
+#menue .liste.spalten button:last-child { grid-column: 1 / -1; justify-self: center; min-width: calc(var(--u) * 50); }
 #menue .liste.reihe button { flex-direction: column; width: calc(var(--u) * 38); min-height: calc(var(--u) * 26); gap: calc(var(--u) * 1); }
 #menue .regler { display: inline-flex; gap: calc(var(--u) * 0.5); }
 #menue .regler i { width: calc(var(--u) * 2); height: calc(var(--u) * 3.4); border-radius: calc(var(--u) * 0.6); background: #d9cfb8; }

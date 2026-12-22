@@ -1,0 +1,121 @@
+{
+  "name": "Mango-Dschungel", "kurz": "Welt 4", "motto": "Bitte nicht an den Lianen ziehen. Schwingen!", "thema": "dschungel", "musik": "w4", "zurueck": "hof",
+  "gras": 2200, "sicht": 64, "fallHoehe": -14, "szenen": [ { "name": "w4" } ],
+  "merke": ["k1", "k2", "k3", "mila", "mangos", "plakat"],
+  "start": { "x": 0, "z": 42, "blick": 180 },
+  "gelaende": {
+    "breite": 126, "tiefe": 126, "raster": 1, "wasserY": -4,
+    "formen": [
+      { "typ": "wellen", "h": 0.4, "laenge": 11 },
+      { "typ": "plateau", "x": 0, "z": -26, "b": 130, "t": 74, "h": 2, "ecke": 1, "kante": 1 },
+      { "typ": "rand", "ab": 46, "dz": 4, "weite": 20, "h": 17, "zack": 5 },
+      { "typ": "graben", "punkte": [[60, 9], [30, 9], [8, 11], [-10, 11.4], [-26, 11], [-60, 10]], "breite": 7.4, "kante": 1.5, "tiefe": 7.4 },
+      { "typ": "plateau", "x": 57, "z": 9, "b": 16, "t": 26, "h": 12, "ecke": 3, "kante": 1, "wellig": 1 },
+      { "typ": "plateau", "x": 33, "z": 9, "r": 15.6, "rz": 10, "h": -7.4, "kante": 1.8, "wellig": 0.8 },
+      { "typ": "plateau", "x": -38, "z": 10, "r": 11.5, "rz": 9.6, "h": -7.4, "kante": 1.8, "wellig": 0.8 },
+      { "typ": "plateau", "x": 51.6, "z": 9, "b": 8, "t": 4.4, "h": -3.7, "ecke": 0.6, "kante": 0.7 },
+      { "typ": "rampe", "von": [45, -5.6, 9], "nach": [50, -3.7, 9], "breite": 3.4 },
+      { "typ": "rampe", "von": [17.4, -4.8, 16.2], "nach": [5, 0, 17], "breite": 2.6 },
+      { "typ": "plateau", "x": 44.6, "z": 37, "b": 12, "t": 13, "h": 9, "ecke": 3, "kante": 0.9, "wellig": 0.6 },
+      { "typ": "rampe", "von": [19, 0, 37], "nach": [39.4, 9, 37], "breite": 5.4 },
+      { "typ": "plateau", "x": 29, "z": 41.7, "b": 4, "t": 3.4, "h": 4.3, "ecke": 1, "kante": 0.9 }, { "typ": "plateau", "x": 33.6, "z": 32.3, "b": 4, "t": 3.4, "h": 6.2, "ecke": 1, "kante": 0.9 },
+      { "typ": "plateau", "x": -31, "z": -36, "b": 21, "t": 19, "h": 4.6, "ecke": 4, "kante": 0.9, "wellig": 0.8 },
+      { "typ": "rampe", "von": [-30, 2, -16], "nach": [-30, 4.6, -27], "breite": 4 }
+    ],
+    "farben": [
+      { "punkte": [[0, 47], [0.6, 36], [-0.6, 26], [0, 17]], "breite": 2.8 }, { "punkte": [[0, 5], [0, -4], [0, -18]], "breite": 3 },
+      { "punkte": [[0, 28], [8, 32], [19, 37], [44, 37]], "breite": 2.8 }, { "punkte": [[0, 30], [-10, 32], [-19, 33]], "breite": 2.2 }, { "punkte": [[-0.4, 21], [-12, 21], [-24, 21]], "breite": 2 }, { "punkte": [[0, 21], [10, 23], [21, 23]], "breite": 2 },
+      { "punkte": [[0, 0], [10, -2], [17, -4], [26, -5], [31, -14], [31, -24]], "breite": 2.2 }, { "punkte": [[0, 0], [-12, -1], [-20, -4], [-28, -10], [-30, -16], [-30, -30]], "breite": 2.2 },
+      { "x": 0, "z": 42, "r": 3.8 }, { "x": 29, "z": 41.6, "r": 1.7 }, { "x": 33.6, "z": 32.4, "r": 1.7 }, { "x": 0, "z": -11, "b": 20, "t": 15, "farbe": "#d8caa0", "franse": 0.8 }, { "x": -30, "z": -33, "r": 5.4, "farbe": "#cfe6ff", "franse": 1.4 }
+    ]
+  },
+  "wasser": [ { "x": 0, "z": 10, "breite": 126, "tiefe": 40, "y": -4 } ],
+  "faelle": [ { "x": 48.6, "z": 9, "oben": 12.6, "unten": -4, "breite": 6.4, "dreh": -90, "vor": 0.6 }, { "x": 48.4, "z": 2.4, "oben": 12.2, "unten": -4, "breite": 2, "dreh": -90, "vor": 0.5 }, { "x": 48.4, "z": 16, "oben": 12.2, "unten": -4, "breite": 2.4, "dreh": -90, "vor": 0.5 } ],
+  "bauten": [
+    { "art": "stufentempel", "x": 0, "z": -38, "y": 2, "stufen": [[30, 26, 3.2], [23, 19, 6.4], [16.4, 13, 9.6]], "haus": [8, 5.4, 4], "hausZ": -1.6, "treppe": 4.4 },
+    { "art": "tempelbogen", "x": 0, "z": -1.6, "b": 5, "h": 4.6 },
+    { "art": "frostturm", "x": -30, "z": -38, "h": 7.6, "farbe": "#8c9a86" },
+    { "art": "riesenmango", "x": -27, "z": 34, "h": 16, "r": 1.8, "blaetter": [[5, 90, 3.7, 1.7], [6.6, 20, 4, 2.1], [11.8, -30, 4, 1.8], [13.4, -90, 3.8, 1.9]] },
+    { "art": "lianenast", "x": 29.6, "z": 23.4, "bis": [28, 8, 16.6] }, { "art": "lianenast", "x": 36, "z": -5, "bis": [34.4, 9.2, 8.6] },
+    { "art": "steinkopf", "x": -15.4, "z": 25.4, "dreh": 40 },
+    { "art": "plakat", "x": 10.55, "z": -9, "dreh": -90, "hoch": 2.2 },
+    { "art": "wegweiser", "x": 2.8, "z": 29, "arme": [250, 90, 180] }
+  ],
+  "bruecken": [ { "von": [0, 0.3, 17.4], "nach": [0, 2.1, 5], "breite": 2.8, "durchhang": 0.7, "gelaender": true } ],
+  "treppen": [ { "von": [0, 2, -15.4], "nach": [0, 11.6, -31.7], "breite": 4.4, "stil": "stein", "farbe": "#dccfa6", "d": 2.2 } ],
+  "bloecke": [
+    { "stil": "tempel", "farbe": "#cfc198", "x": -8.4, "z": -1.6, "b": 6, "t": 1, "h": 5.6, "luftig": true, "glatt": true }, { "stil": "tempel", "farbe": "#cfc198", "x": 8.6, "z": -1.6, "b": 4.6, "t": 1, "h": 4.4, "luftig": true, "glatt": true },
+    { "stil": "tempel", "farbe": "#cfc198", "x": 11, "z": -9, "b": 1, "t": 8, "h": 6, "luftig": true, "glatt": true }, { "stil": "tempel", "farbe": "#cfc198", "x": 11, "z": -15.4, "b": 1, "t": 3, "h": 4, "luftig": true, "glatt": true },
+    { "stil": "tempel", "farbe": "#cfc198", "x": -11, "z": -6, "b": 1, "t": 6, "h": 5, "luftig": true, "glatt": true }, { "stil": "tempel", "farbe": "#cfc198", "x": -11, "z": -16, "b": 1, "t": 5, "h": 6, "luftig": true, "glatt": true },
+    { "stil": "tempel", "farbe": "#cfc198", "x": 28, "z": 9, "b": 3.4, "h": 1.6 }, { "stil": "tempel", "farbe": "#cfc198", "x": 40.8, "z": 9, "b": 3.4, "h": 2.4 },
+    { "stil": "tempel", "farbe": "#cfc198", "x": -44, "z": 10.4, "b": 3.4, "h": 1.8 },
+    { "stil": "fels", "x": 53.6, "z": 9, "b": 8.4, "t": 7, "h": 12.4, "d": 9.6, "farbe": "#a89a7c" },
+    { "stil": "tempel", "farbe": "#cfc198", "x": 27, "z": -12, "b": 4, "h": 9.6, "glatt": true }, { "stil": "tempel", "farbe": "#cfc198", "x": 16.6, "z": -20.4, "b": 3.4, "h": 11.6, "glatt": true },
+    { "stil": "stamm", "x": -25, "z": -5.6, "r": 1.7, "h": 8, "glatt": true },
+    { "stil": "tempel", "farbe": "#cfc198", "x": 32, "z": -29, "b": 5, "h": 8.4, "glatt": true }, { "stil": "tempel", "farbe": "#cfc198", "x": 32, "z": -34.4, "b": 5, "h": 14.4, "glatt": true }, { "stil": "tempel", "farbe": "#cfc198", "x": 38.6, "z": -34.4, "b": 4, "h": 19, "glatt": true },
+    { "stil": "tempel", "farbe": "#cfc198", "x": 4.6, "z": -33.4, "b": 1.8, "h": 13.4 }, { "stil": "tempel", "farbe": "#cfc198", "x": 6.6, "z": -36.6, "b": 1.8, "h": 14.8 }
+  ],
+  "deko": [
+    { "art": "urwaldriese", "orte": [[-12, 38, 1.1], [13, 44, 1.2], [-40, 24, 1.3], [-17, -12, 1], [15.6, 27, 1], [42, -12, 1.2], [-42, -12, 1.2], [24, -40, 1.1], [-19, -44, 1.1], [43, 24, 1.1], [-40, 44, 1.2], [21, -28, 0.95]] },
+    { "art": "bananenstaude", "orte": [[-4.6, 38.6, 1.2], [5.4, 40, 1.3], [-6, 24.6, 1.1], [7, 20, 1.2], [-4.6, 2.4, 1.2], [5, 2.2, 1.1], [13.6, -9, 1.3], [-13.4, -10, 1.3], [-14, 18.8, 1.2]] },
+    { "art": "helikonie", "orte": [[-3, 34, 1.3], [3.4, 25, 1.3], [-8.8, -4, 1.3], [8.6, -4, 1.3], [-8.6, -17, 1.4], [8.6, -17, 1.4], [24, -9, 1.3], [-22, -3, 1.3], [28.6, -25, 1.4]] },
+    { "art": "kristall", "orte": [[-26.4, -33, 1.2], [-33.8, -33.6, 1.3], [-25.4, -37, 1.4], [-35, -38, 1.3]] }
+  ],
+  "streu": [
+    { "art": "urwaldriese", "n": 60, "b": 118, "t": 120, "saat": 3, "abstand": 7, "frei": 3, "gr": [1, 1.6], "hoehe": [2.4, 15], "steil": 1, "innen": 46 },
+    { "art": ["palme", "mangobaum", "mangobaum"], "n": 34, "b": 104, "t": 108, "saat": 7, "abstand": 5.5, "frei": 2.4, "gr": [1.1, 1.7], "steil": 0.8 },
+    { "art": ["bananenstaude", "bambus"], "n": 60, "b": 106, "t": 112, "saat": 5, "abstand": 3.6, "frei": 1.6, "gr": [0.9, 1.6], "steil": 0.9 },
+    { "art": ["grossblatt", "farn", "grossblatt", "hibiskus"], "n": 170, "b": 104, "t": 112, "saat": 8, "abstand": 1.9, "frei": 0.5, "gr": [0.8, 1.7], "steil": 0.9 },
+    { "art": ["helikonie", "hibiskus", "margerite"], "n": 90, "b": 94, "t": 104, "saat": 12, "abstand": 1.6, "frei": 0.4, "gr": [0.9, 1.5] },
+    { "art": ["stein", "brocken"], "n": 26, "b": 100, "t": 108, "saat": 21, "abstand": 6, "frei": 1.6, "gr": [0.6, 1.2], "steil": 0.9 },
+    { "art": "seerose", "n": 14, "b": 92, "t": 22, "z": 10, "nass": true, "hoehe": [-9, -5], "saat": 4, "abstand": 3, "gr": [1, 1.4] }
+  ],
+  "dinge": [
+    { "typ": "portal", "ziel": "haus", "x": 0, "z": 49.4, "r": 1.3, "dreh": 180, "name": "Haus", "raus": [0, 45] },
+    { "typ": "portal", "ziel": "b4", "x": -30, "z": -34.2, "r": 1.3, "form": "tuer", "eier": 5, "name": "Frostturm", "raus": [-30, -29] },
+    { "typ": "opabuddel", "x": -4.4, "z": 36, "dreh": 40, "tipps": "w4" },
+    { "typ": "voegel", "x": 8, "z": 6, "hoch": 9, "r": 11, "n": 6 }, { "typ": "voegel", "x": 0, "z": -36, "y": 19, "hoch": 0, "r": 9, "n": 4, "tempo": 0.5 },
+    { "typ": "laterne", "x": 3.2, "z": 20 }, { "typ": "laterne", "x": -21, "z": 28.6 }, { "typ": "laterne", "x": 4.2, "z": 1.6 }, { "typ": "laterne", "x": -26.4, "z": -28.4 }, { "typ": "laterne", "x": 28, "z": -22 }, { "typ": "laterne", "x": 42, "z": 33.4 },
+    { "typ": "tafel", "x": 3.4, "z": 37, "dreh": -20, "text": "Lianen: Springen, festhalten, schwingen." },
+    { "typ": "tafel", "x": 16.8, "z": 34, "dreh": 10, "text": "Achtung, Kastanienschlag! In den Nischen ist man sicher." },
+    { "typ": "tafel", "x": 14.8, "z": -5.6, "dreh": 0, "text": "Geben und Nehmen: Einer steht, einer fährt. Oben findet sich etwas für den unten." },
+    { "typ": "tafel", "x": -19, "z": -8.6, "dreh": 20, "text": "Wippe: Einer steht drauf. Der andere stampft. Der Rest ist Fliegen." },
+    { "typ": "tafel", "x": -26.6, "z": 21.6, "dreh": 0, "text": "Bröckelsteine. Wer stehen bleibt, badet." },
+    { "typ": "tafel", "x": 28.4, "z": -23.6, "dreh": 10, "text": "Nur für Krallen." },
+    { "typ": "tafel", "x": 4.6, "z": 0.8, "dreh": -20, "falsch": true, "text": "Dieser Tempel gehört jetzt mir. Die Affen haben nichts dagegen. Ich hab sie nicht gefragt." },
+    { "typ": "tafel", "x": 9.4, "z": -13, "dreh": -90, "text": "Ein altes Plakat: Sommerfest im Tal. Alle lachen. Ganz am Rand steht ein junger, zerrupfter Fuchs. Wer das wohl ist?" },
+    { "typ": "liane", "x": 28, "z": 16.6, "h": 8, "l": 6 }, { "typ": "liane", "x": 34.4, "z": 8.6, "h": 9.2, "l": 6 },
+    { "typ": "roller", "form": "kastanie", "x": 40.6, "z": 38.3, "bis": [18, 38.3], "r": 1.15, "tempo": 5.6 }, { "typ": "roller", "form": "kastanie", "x": 40.6, "z": 35.7, "bis": [18, 35.7], "r": 1.15, "tempo": 5.6, "versatz": 0.5 },
+    { "typ": "roller", "form": "kastanie", "x": -1.1, "z": -31.6, "bis": [-1.1, -13.4], "r": 0.7, "n": 1, "tempo": 3.6 }, { "typ": "roller", "form": "kastanie", "x": 1.1, "z": -31.6, "bis": [1.1, -13.4], "r": 0.7, "n": 1, "tempo": 3 },
+    { "typ": "schalter", "art": "platte", "x": 19, "z": -7, "halten": true, "setzt": "p1" }, { "typ": "plattform", "stil": "tempel", "farbe": "#cfc198", "b": 2.3, "d": 0.6, "weg": [[23.7, 2.25, -12], [23.7, 9.6, -12]], "wenn": "p1", "ruf": true, "tempo": 2.4 },
+    { "typ": "schalter", "art": "platte", "x": 27.4, "z": -12.6, "y": 9.6, "halten": true, "setzt": "p2", "farbe": "#ffcf3a" }, { "typ": "plattform", "stil": "tempel", "farbe": "#cfc198", "b": 2.3, "d": 0.6, "weg": [[16.6, 2.25, -17.4], [16.6, 11.6, -17.4]], "wenn": "p2", "ruf": true, "tempo": 2.4 },
+    { "typ": "wippe", "x": -20.4, "z": -5.6 },
+    { "typ": "lianenfalle", "x": -5.4, "z": -11.6, "h": 1.9, "wenn": ["k1", "k2", "k3"] }, { "typ": "figur", "wer": "mila", "x": -5.4, "y": 4.1, "z": -11.6, "dreh": 20, "wenn": "!mila", "nah": 5, "text": "Ich brauch keine Hilfe. Ich häng hier nur ein bisschen ab." },
+    { "typ": "schalter", "art": "ei", "x": -10.2, "z": -15.4, "dreh": 90, "hoch": 2.6, "setzt": "k1" }, { "typ": "schalter", "art": "ei", "x": -6.4, "z": -2.3, "y": 2, "dreh": 180, "hoch": 2.4, "setzt": "k2" }, { "typ": "schalter", "art": "ei", "x": 10.2, "z": -5.8, "dreh": -90, "hoch": 2.4, "setzt": "k3" },
+    { "typ": "zone", "x": -5, "z": -11, "r": 16, "wenn": ["k1", "k2", "k3"], "setzt": "mila", "szene": "mila" },
+    { "typ": "figur", "wer": "mila", "x": 4, "z": -15.6, "dreh": -30, "wenn": "mila", "text": "Krallen raus. Der Turm im Osten hat Kratzwände. Nimm den Korb, ich zeig dir das." }, { "typ": "korb", "wer": "katze", "x": 6.4, "z": -14.4, "wenn": "mila" },
+    { "typ": "ranke", "art": "kratz", "x": 32, "z": -26.4, "h": 8.4, "b": 2.4, "nur": "katze" }, { "typ": "ranke", "art": "kratz", "x": 32, "z": -31.8, "unten": 8.4, "h": 14.4, "b": 2.4, "nur": "katze" }, { "typ": "ranke", "art": "kratz", "x": 36.5, "z": -34.4, "unten": 12.6, "h": 19, "b": 2.4, "dreh": -90, "nur": "katze" },
+    { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 1.9, "d": 0.6, "x": -26, "z": 14.6, "h": 0.7 }, { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 1.9, "d": 0.6, "x": -29.4, "z": 13, "h": 1 }, { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 1.9, "d": 0.6, "x": -32.8, "z": 11, "h": 1.3 }, { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 1.9, "d": 0.6, "x": -36.2, "z": 9.4, "h": 1.6 }, { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 1.9, "d": 0.6, "x": -39.8, "z": 9.6, "h": 1.8 },
+    { "typ": "feder", "art": "pilz", "farbe": "#ff7a5a", "x": -19.4, "z": 34, "hoehe": 6.2 }, { "typ": "feder", "art": "pilz", "farbe": "#ff7a5a", "x": -26, "z": 38.7, "y": 6.6, "hoehe": 6.4 },
+    { "typ": "sammel", "form": "mango", "name": "Mangos", "setzt": "mangos", "orte": [[-9, 27], [8.6, 35.4], [20, 24], [-20.6, 22.4], [38, 27], [-14.6, 2.4], [19.6, -1.4], [-36, -8]] },
+    { "typ": "kiste", "x": 6.8, "z": 25.6, "herz": 1 }, { "typ": "kiste", "x": -34, "z": -18, "herz": 1 }, { "typ": "kiste", "x": 47, "z": 40, "herz": 1 }, { "typ": "buddel", "x": 12, "z": 30.6, "herz": 1 }
+  ],
+  "gegner": [
+    { "art": "stachelkastanie", "x": -8, "z": 21, "bis": [-18, 21] }, { "art": "stachelkastanie", "x": 24, "z": -3, "bis": [13, -2] }, { "art": "stachelkastanie", "x": -13, "z": -2, "bis": [-21, -10] }, { "art": "stachelkastanie", "x": -8, "z": -20.6, "bis": [-22, -20.6] }, { "art": "stachelkastanie", "x": 24, "z": -20, "bis": [35, -20] },
+    { "art": "schnapptulpe", "x": 8, "z": 28.6 }, { "art": "schnapptulpe", "x": -16, "z": 35 }, { "art": "schnapptulpe", "x": 35, "z": -17, "gr": 1.3 }, { "art": "schnapptulpe", "x": -26, "z": -21 }, { "art": "schnapptulpe", "x": -33.6, "z": -21, "gr": 1.2 }, { "art": "schnapptulpe", "x": 7.4, "z": -7.6 }, { "art": "schnapptulpe", "x": -30, "z": 24 }
+  ],
+  "herzen": [ { "x": -12, "z": 30 }, { "x": 22, "z": -4 }, { "x": -8, "z": -8 }, { "x": -26, "z": -14 } ],
+  "eier": [
+    { "nr": 1, "name": "Lianenschwung", "mission": "Schwing dich über das Becken", "x": 40.8, "z": 9, "auf": 0.4 },
+    { "nr": 2, "name": "Tempelspitze", "mission": "Ganz oben auf dem Tempel", "x": 0, "z": -38.6, "y": 16 },
+    { "nr": 3, "name": "Kastanienhang", "mission": "Den Kastanienhang hinauf", "x": 45.4, "z": 37, "auf": 0.4 },
+    { "nr": 4, "name": "Geben und Nehmen", "mission": "Zu zweit: zwei Aufzüge, zwei Platten", "x": 16.6, "z": -20.6, "y": 12 },
+    { "nr": 5, "name": "Wippenflug", "mission": "Zu zweit: mit der Wippe auf den Stumpf", "x": -25, "z": -5.6, "y": 8.4 },
+    { "nr": 6, "name": "Milas Falle", "mission": "Triff die drei Zielscheiben und befreie Mila", "x": -5.4, "z": -11.6, "auf": 0.4, "wenn": "mila" },
+    { "nr": 7, "name": "Nur für Krallen", "mission": "Mila klettert auf den Ostturm", "x": 38.6, "z": -34.4, "y": 19.4 },
+    { "nr": 8, "name": "Bröckelsteine", "mission": "Lauf über die Bröckelsteine", "x": -44, "z": 10.4, "auf": 0.4 },
+    { "nr": 9, "name": "Mangoernte", "mission": "Sammle alle Mangos", "x": 0, "z": 24, "auf": 0.4, "wenn": "mangos" },
+    { "nr": 10, "name": "Hinter dem Wasserfall", "mission": "Was ist hinter dem großen Wasserfall?", "x": 53.6, "z": 9, "y": -3.2 },
+    { "nr": 11, "name": "Baumkrone", "mission": "Hüpf auf den Riesen-Mangobaum", "x": -30.8, "z": 34, "y": 13.8 }
+  ]
+}

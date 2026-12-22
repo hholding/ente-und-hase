@@ -9,11 +9,13 @@ Neue Sitzung: erst diese Datei, dann `git log`, dann beim ersten offenen Meilens
 |---|---|
 | Phase 0: Bestandsaufnahme, Branch, beide Versionen gestartet (0 Konsolenfehler) | fertig |
 | Phase A: Fundament (Bewegung, Kamera, Wechsel, Werkzeugkasten, Hub, Welt 1, Kikeriki-Kaiser) | fertig |
-| Phase B: Welten 2 bis 8, Finale, Abspann | in Arbeit: Welt 2 und 3 fertig (je 12 Eier, Boss, Szenen) |
+| Phase B: Welten 2 bis 8, Finale, Abspann | in Arbeit: Welt 2 und 3 fertig (je 12 Eier, Boss, Szenen), Welt 4 fertig bis auf Boss 4 (11 Eier) |
 | Phase C: 12 Eier je Welt, 24 Hof-Eier, Hund und Katze | offen |
 | Phase D: Laptop-Glow-up, Feinschliff, Messungen | offen |
 
-Nächster Schritt: Welt 4 (Mango-Dschungel). Den Boss dazu baut Helfer 2.
+Nächster Schritt: Welt 5 (Piratenbucht). Die Bosse 4 bis 7 baut Helfer 2, seine Vorlagen für gemeinsame Dateien liegen im Scratchpad unter bosse/.
+Der erste Testbericht (Hof, Haus, Welt 1, Welt 2: 8 Befunde) ist abgearbeitet: Kamera hält den Boss im Bild, sechs Abkürzungen am Zusammenspiel
+vorbei sind zu, Türen nehmen zu zweit nur beide mit, Dachkammer, Maulwurfsgang, Eier-Übersicht und Welt-2-Start sind überarbeitet.
 
 ## Leitung und Helfer (Ansage von Lucas, 22.12.2026)
 
@@ -25,11 +27,14 @@ alle index.js, dialoge.json, szenen.json, docs/spielplan.md) und nur sie mergt i
 |---|---|---|---|---|
 | 1 Laptop | Phase D, Punkt 10 des Auftrags | laptop/, nötige Ergänzungen in vendor/ | spiel-laptop, .claude/worktrees/laptop | läuft seit 22.12. |
 | 2 Bosse | Bosse 4 bis 7 nacheinander nach bosse.md, Vorbild kikeriki.js und kaefer.js | neue Dateien in src/game/boss/, content/boss4.json bis boss7.json | spiel-bosse, .claude/worktrees/bosse | läuft seit 22.12. |
-| 3 Tester | nach jeder fertigen Welt neu, zuerst Hof, Welt 1, Welt 2: solo und zu zweit spielen, Bilder mit den Konzeptbildern vergleichen, höchstens 10 Befunde nach Wichtigkeit mit Ort und Beleg | nichts am Spielcode | .claude/worktrees/test (losgelöster Schnappschuss, nur zum Lesen) | läuft seit 22.12. |
+| 3 Tester | nach jeder fertigen Welt neu, zuerst Hof, Welt 1, Welt 2: solo und zu zweit spielen, Bilder mit den Konzeptbildern vergleichen, höchstens 10 Befunde nach Wichtigkeit mit Ort und Beleg | nichts am Spielcode | .claude/worktrees/test (losgelöster Schnappschuss, nur zum Lesen) | Runde 1 (Hof, Haus, W1, W2) fertig, Runde 2 (W3, W4) seit 22.12. |
 
 - Worktrees von Hand vom lokalen "spiel" anlegen (git worktree add .claude/worktrees/NAME -b spiel-NAME spiel), nicht die automatische Isolation.
 - Helfer lesen zuerst docs/auftrag-spiel.md und diese Datei, committen klein auf ihrem Branch, pushen nie.
 - Jedes Ergebnis prüft die Leitung selbst im Browser, bevor sie es mergt. Schwere Befunde des Testers behebt sie vor der nächsten Welt.
+- Immer nur ein schwerer Lauf gleichzeitig (Ansage von Lucas): jeder Browser-, Test- oder Renderlauf geht über die gemeinsame Warteschlange
+  `node ~/.ehtools/schwer.mjs <befehl>` (Zeitlimits dahinter). Ein Zeitlimit ist kein Codefehler, erst einzeln wiederholen. Nur eigene Läufe beenden.
+  Leistungswerte sind vorläufig, bis sie auf ruhigem Rechner nachgemessen sind.
 - FPS nur messen, wenn kein anderer Agent Browser-Tests laufen lässt: EH_MESSUNG=1 vor den Befehl setzen (oder starte({ messung: true })), werkzeuge/browser.mjs regelt das Warten.
 - Nach einer Unterbrechung hier weitermachen, nichts doppelt starten. Am Ende alles in "spiel" mergen, Worktrees entfernen.
 

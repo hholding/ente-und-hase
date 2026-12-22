@@ -139,7 +139,7 @@
     { "typ": "kiste", "art": "fels", "x": 20.4, "z": 25.4, "gr": 1.2, "setzt": "kuerbis" },
     { "typ": "buddel", "x": -9, "z": 30.4, "setzt": "loch1" }, { "typ": "buddel", "x": 31.4, "z": 31, "setzt": "loch2" },
     { "typ": "rennen", "x": -3.4, "z": -7.4, "sek": 21, "setzt": "ringe", "ringe": [[-8, -1.6], [-13, -2.4, 1.6], [-19, -6], [-14, 6], [-7, 13], [0, 17], [7, 13.6], [9, 3], [3, -5]] },
-    { "typ": "wippe", "x": 29.6, "z": 5.6, "dreh": 0 },
+    { "typ": "wippe", "x": 29.6, "z": 5.6, "dreh": 0, "hoehe": 8.8 },
     { "typ": "ranke", "art": "kratz", "x": -15, "z": 28.75, "h": 6.9, "nur": "katze", "b": 2 },
     { "typ": "plattform", "stil": "blatt", "r": 1.2, "d": 0.3, "weg": [[-2.5, -0.2, -28.5], [-2.5, 3.6, -33]], "tempo": 1.4, "warte": 1.4 },
     { "typ": "floss", "x": -9, "z": -18.6 }
@@ -171,7 +171,7 @@
     { "nr": 18, "name": "Zwei Platten", "mission": "Zu zweit: beide Platten zugleich", "x": -31.4, "z": 20, "auf": 0.4, "wenn": ["p1", "p2"], "fluechtig": false },
     { "nr": 19, "name": "Bis zur Decke", "mission": "Fahr mit dem Seerosenblatt", "x": 1.6, "z": -36.6, "y": 5.3 },
     { "nr": 20, "name": "Eichenkrone", "mission": "Klettere in die alte Eiche", "x": 31, "z": -24.2, "y": 7.5 },
-    { "nr": 21, "name": "Hoch gewippt", "mission": "Zu zweit: Wippe an der Scheune", "x": 31.9, "z": 5.6, "auf": 6.2 },
+    { "nr": 21, "name": "Hoch gewippt", "mission": "Zu zweit: Wippe an der Scheune", "x": 31.9, "z": 5.6, "auf": 8.6 },
     { "nr": 22, "name": "Felsenblick", "mission": "Auf die Klippe im Nordosten", "x": 34, "z": -40, "auf": 0.3 }
   ]
 }

@@ -25,6 +25,13 @@ export const GARTEN = {
     });
     m.rund(0.5, 0.62, 0.4, ton(GRUEN, 1.1), [0, h - 0.2, 0]);
   },
+  // Riesenmöhre, halb aus der Erde: 4 m hoher Rumpf und Kraut darüber
+  riesenmoehre(m, d, k) {
+    const f = '#f08a3c'; m.rund(1.35, 1.05, 2.6, f, [0, 1.1, 0], undefined, 0.75); m.kugel(1.35, ton(f, 1.06), [0, 2.4, 0], [1, 0.5, 1]); for (const [y, w] of [[0.8, 0.4], [1.5, 2.2], [1.1, 3.9], [1.9, 5.2]]) m.teil(new THREE.TorusGeometry(1.24 + y * 0.05, 0.05, 6, 12, 1.1), ton(f, 0.82), { pos: [0, y, 0], rot: [PI / 2, 0, w] });
+    m.ring(1.5, 0.34, '#8a5f3d', [0, 0.05, 0], [PI / 2, 0, 0]); for (let i = 0; i < 9; i++) { const w = i * 2.4, r = 0.3 + (i % 3) * 0.5; m.balken([Math.sin(w) * 0.25, 2.9, Math.cos(w) * 0.25], [Math.sin(w) * r * 1.6, 5.2 - r, Math.cos(w) * r * 1.6], 0.14, ton(GRUEN, 0.9 + (i % 3) * 0.14), 0.14, true); m.kugel(0.5, ton(GRUEN, 0.95 + (i % 3) * 0.14), [Math.sin(w) * r * 1.6, 5.2 - r, Math.cos(w) * r * 1.6], [0.8, 1.2, 0.8]); }
+    k.saeule(0, 0, 1.4, 3.0, -1);
+  },
+  riesentomate(m, d, k) { tomate(m, 0, 2.0, 0, 2.2); m.ring(1.5, 0.3, '#8a5f3d', [0, 0.05, 0], [PI / 2, 0, 0]); k.saeule(0, 0, 1.9, 4.0, -1); },
   // Riesenkohl: begehbar oben in 2,4 (mal gr)
   riesenkohl(m, d, k) {
     const f = d.farbe || '#8fcb5e'; m.kugel(1.9, '#b9e287', [0, 1.05, 0], [1, 0.72, 1], 0.72);
@@ -54,8 +61,8 @@ export const GARTEN = {
   // Maulwurfsgang: l lang (entlang z), nur geduckt. Seiten aus Erde, oben Bretter mit Lücken, damit man sich sieht
   maulwurfsgang(m, d, k) {
     const l = d.l || 6, E = '#8a5f3d'; for (const s of [-1, 1]) { m.rundkasten(1.6, 1.5, l, 0.5, E, [s * 1.45, 0.3, 0], undefined, 0.75); k.box(s * 1.45, 0, 1.6, l, 1.05, -1, { glatt: true }); for (let i = 0; i < l; i++) m.kugel(0.35 + k.zuf() * 0.3, ton(E, 0.9 + k.zuf() * 0.3), [s * (1.3 + k.zuf() * 0.8), 0.9 + k.zuf() * 0.2, -l / 2 + i + 0.5], [1.2, 0.7, 1.2]); }
-    for (let i = 0; i < l / 0.8; i++) m.kasten(1.7, 0.12, 0.3, i % 2 ? HOLZ : HOLZ_HELL, [0, 0.86, -l / 2 + 0.4 + i * 0.8]); k.box(0, 0, 1.4, l, 0.95, 0.78, { luftig: true });
-    for (const z of [-l / 2, l / 2]) for (let i = 0; i <= 6; i++) { const w = i / 6 * PI; m.kasten(0.42, 0.3, 0.4, i % 2 ? HOLZ : HOLZ_HELL, [Math.cos(w) * 0.92, 0.15 + Math.sin(w) * 0.85, z], [0, 0, w + PI / 2]); }
+    for (let i = 0; i < (l - 0.6) / 1.2; i++) m.rund(0.1, 0.1, 2.1, i % 2 ? HOLZ : HOLZ_HELL, [0, 1.42, -l / 2 + 0.5 + i * 1.2], [0, 0, PI / 2]); k.box(0, 0, 1.4, l, 0.95, 0.78, { luftig: true });
+    for (const z of [-l / 2, l / 2]) for (let i = 0; i <= 6; i++) { const w = i / 6 * PI; m.kasten(0.42, 0.3, 0.4, i % 2 ? HOLZ : HOLZ_HELL, [Math.cos(w) * 1.05, 0.3 + Math.sin(w) * 1.3, z], [0, 0, w + PI / 2]); }
   },
   // Zinkgießkanne, so groß wie ein Haus: Ausguss nach +x. Oben am Rand begehbar
   grossekanne(m, d, k) {

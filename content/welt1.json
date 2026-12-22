@@ -33,6 +33,7 @@
   "wasser": [ { "x": 38, "z": 6, "breite": 44, "tiefe": 56, "y": -0.8 } ],
   "faelle": [ { "x": 33.4, "z": -18.2, "oben": 8.1, "unten": -0.8, "breite": 4.6, "vor": 0.9 } ],
   "bauten": [
+    { "art": "gitterdach", "x": 14, "z": -20.1, "b": 7, "t": 6.4, "h": 4.35 },
     { "art": "frostturm", "x": 0, "z": -34, "h": 10 },
     { "art": "muehle", "x": -36, "z": -32, "h": 3.2, "turm": 5.8 },
     { "art": "geruest", "x": -23.4, "z": -38, "b": 3.2, "h": 9.4 },
@@ -130,7 +131,7 @@
     { "nr": 2, "name": "Im Heuhaufen", "mission": "Such im Ballenlager", "x": 41, "z": 16.6, "auf": 0.2, "wenn": "heu" },
     { "nr": 3, "name": "Sonnenkerne", "mission": "Sammle 8 Sonnenkerne", "x": -15, "z": 34.6, "auf": 0.6, "wenn": "kerne" },
     { "nr": 4, "name": "Scheuch der Scheuche", "mission": "Triff 3 Zielscheiben bei der Vogelscheuche", "x": 38, "z": 35, "auf": 0.4, "wenn": ["z1", "z2", "z3"] },
-    { "nr": 5, "name": "Der Zweite hält das Tor", "mission": "Zu zweit: ins Mauergärtchen", "x": 14, "z": -20.4, "auf": 0.3 },
+    { "nr": 5, "name": "Der Zweite hält das Tor", "mission": "Zu zweit: ins Mauergärtchen", "x": 14, "z": -20.4, "boden": 0.3 },
     { "nr": 6, "name": "Huckepack-Felsen", "mission": "Zu zweit: auf den glatten Felsen", "x": 10.4, "z": 24, "y": 5.6 },
     { "nr": 7, "name": "Hühnerhof", "mission": "Besiege alle Blechhühner im Gehege", "x": 37.4, "z": 1.6, "auf": 0.4, "wenn": "huehner" },
     { "nr": 8, "name": "Riesenrad", "mission": "Fahr mit dem Rad neben der Mühle", "x": -23.4, "z": -38, "auf": 0.3 },

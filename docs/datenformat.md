@@ -17,7 +17,7 @@ Alles Spielbare steht als JSON in content/. x zeigt nach Osten, z nach Süden (p
 `zurueck` (Level dahinter), `start {x, z, blick}`, `gras` (Halme am Fernseher), `sicht` (so weit zeichnen bewegte Dinge),
 `merke` (Signale, die der Spielstand behält), `speicher` (Schlüssel für Eier, wenn anders als der Levelname),
 `szenen [{name, wenn, immer}]` (beim Betreten), `nachSzene` (nach dem Boss-Ei, spielt draußen in der Welt), `danach: "abspann"`,
-`kamera {abstand, neigung}`, `stimmung` (überschreibt das Thema: himmel, nebel, licht, schatten), `fallHoehe`, `zaunRand`,
+`kamera {abstand, neigung, zonen [{x, z, b, t, y, blick}] (dort schaut sie von selbst in Richtung blick), fokus (false: hält den Boss nicht im Bild)}`, `stimmung` (überschreibt das Thema: himmel, nebel, licht, schatten), `fallHoehe`, `zaunRand`,
 `unterwasser`, `luft` (Sekunden), `decke` (höher schwimmt niemand), `tau` (nur Hof: Schneeradius), `belaege [{belag, x, z, b, t | r}]`.
 
 ## Gelände
@@ -69,7 +69,8 @@ Dinge setzen Signale (`setzt`) und hören darauf (`wenn`). Sprache für `wenn`: 
 | sammel | orte, form kern, nuss, perle, schraube, chip · name, setzt |
 | rennen | ringe [[x, z, y]], sek, setzt, hinweis |
 | tragling | form schluessel, kaltesei, zahnrad, hut, nuss, tomate, bombe, samen · ziel [x, z], zielR, zielY, setzt, sek (Zeit ab dem Aufheben), zuSpaet, verschwindet |
-| laser, band, roller | l, hoch, takt, dreht, arme · l, b, tempo, gegen · bis, form, r, n, tempo |
+| laser, band, roller | l, hoch, takt, dreht, arme · l, b, tempo, gegen · bis, form (fass, kastanie ...), r, n, tempo, versatz |
+| lianenfalle, voegel | h, wenn (Netz fällt) · n, r, hoch (Papageien kreisen, nur Zierde) |
 | ranke | h (absolut), unten, art ranke, tomate, stange, kratz, leiter · nur (katze) |
 | zone | r, setzt, szene (einmal beim Betreten) |
 | portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z], hoch |
@@ -100,5 +101,9 @@ Namen: ente, hase, bruno, mila, quentin, tilda, flitz, buddel, rotpelz, maschine
     node werkzeuge/ablauf.mjs ORDNER [--2] [--intro]
 
 Bildraten messen: EH_MESSUNG=1 davor setzen, dann warten alle anderen Tests so lange.
+
+Eier: `{nr, name, mission, x, z, y | auf | boden, wenn}`. auf zählt ab der obersten Fläche an der Stelle, boden ab dem Gelände (unter Dächern nehmen).
+`gitterdach {b, t, h, glas}` deckt offene Höfe ab, damit niemand über die Mauer kommt. Tafeln sind 4,3 m hoch fest, also keine Stufe.
+Bot-Schritt `feder [x, z, [zielX, zielZ, zielY]]` springt über eine Feder, `springe` kennt `spaet` (zweiter Sprung erst im Fallen).
 
 Wege zu den Eiern: werkzeuge/loesungen/<level>.mjs, Schritte siehe werkzeuge/bot.js. Boss-Taktiken: werkzeuge/bosse.js.

@@ -36,7 +36,7 @@ export function createMenues({ menue, speicher, klang, holeLevel }) {
     // Alle Orte mit ihren Eiern. Ein Druck zeigt die Namen der Eier dieser Welt.
     eier(zurueck) {
       const da = ORTE.filter(([w], i) => i < 2 || speicher.eierIn(w) > 0 || speicher.hat('gesehen', 'szene:' + w));
-      menue.zeige({ titel: 'Goldene Eier', zurueck, fuss: FUSS, eintraege: [...da.map(([w, n]) => ({ text: n, klein: speicher.eierIn(w) + ' / ' + (w === 'hof' ? EIER_HOF : EIER_JE_WELT) + (speicher.hat('bosse', w) ? ' · Boss besiegt' : ''), tu: () => M.welt(w, n, () => M.eier(zurueck)) })), { text: 'Zurück', tu: zurueck }] });
+      menue.zeige({ titel: 'Goldene Eier', zurueck, spalten: true, fuss: FUSS, eintraege: [...da.map(([w, n]) => ({ text: n, klein: speicher.eierIn(w) + ' / ' + (w === 'hof' ? EIER_HOF : EIER_JE_WELT) + (speicher.hat('bosse', w) ? ' · Boss besiegt' : ''), tu: () => M.welt(w, n, () => M.eier(zurueck)) })), { text: 'Zurück', tu: zurueck }] });
     },
     async welt(w, n, zurueck) {
       const namen = new Map(); try { for (const d of [w, w === 'hof' ? 'haus' : 'b' + w[1]]) for (const e of (await holeLevel(d)).eier || []) namen.set(e.nr, e.name); } catch (e) { /* Level fehlt noch */ }

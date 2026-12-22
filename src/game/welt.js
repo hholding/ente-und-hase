@@ -105,7 +105,7 @@ export function baueWelt(level, { hoch = false } = {}) {
   sonne.position.copy(richtung).multiplyScalar(40);
   scene.add(halb, sonne, sonne.target);
   if (hoch) {
-    sonne.castShadow = true;
+    sonne.castShadow = thema.schatten !== false;
     sonne.shadow.mapSize.set(2048, 2048);
     const c = sonne.shadow.camera; c.left = c.bottom = -26; c.right = c.top = 26; c.near = 1; c.far = 110;
     sonne.shadow.bias = -0.0006; sonne.shadow.normalBias = 0.05; sonne.shadow.intensity = 0.62;
@@ -251,6 +251,8 @@ export function baueWelt(level, { hoch = false } = {}) {
     const orte = d.orte || [[d.x, d.z, d.gr, d.y]]; // orte: [[x, z, größe, y], ...]
     orte.forEach(([x, z, g, y], i) => dekoHin(d.art, x, hoeheBei(x, z, y), z, g || d.gr || 1, d.dreh !== undefined ? d.dreh * Math.PI / 180 : (x * 12.9898 + z * 78.233 + i) % 6.283));
   }
+  const KLEIN = new Set(['margerite', 'mohn', 'glockenblume', 'tulpe', 'seestern', 'muschel', 'salat', 'moehre', 'weizen']), start0 = level.start || {}, sb = zahl(start0.blick, 180) * Math.PI / 180;
+  const kamX = start0.x === undefined ? null : start0.x - Math.sin(sb) * 6.5, kamZ = start0.x === undefined ? null : start0.z - Math.cos(sb) * 6.5;
   // Streuen: { art, n, x, z, b, t (oder r), gr: [von, bis], saat, abstand, steil, frei (Abstand zu Wegen), hoehe: [von, bis] }
   for (const d of level.streu || []) {
     const arten = Array.isArray(d.art) ? d.art : [d.art], z0 = zufall((d.saat || 1) * 7907 + 3), orte = [];
@@ -266,6 +268,7 @@ export function baueWelt(level, { hoch = false } = {}) {
       if (h === -Infinity || (d.hoehe && (h < d.hoehe[0] || h > d.hoehe[1]))) continue;
       if (gelaende && (d.nass ? gelaende.neigung(x, z).steil > 0.9 : !gelaende.istFrei(x, z, d.frei === undefined ? 0.8 : d.frei) || gelaende.neigung(x, z).steil > (d.steil || 0.6))) continue;
       if (groundHeightAt(solids, x, z) > h + 0.05) continue;
+      if (kamX !== null && !KLEIN.has(a) && Math.hypot(x - kamX, z - kamZ) < 5.5) continue; // Platz für die Kamera hinter dem Start
       if (orte.some((o) => Math.hypot(o[0] - x, o[1] - z) < ab)) continue;
       orte.push([x, z]); n--;
       dekoHin(a, x, h - 0.03, z, g, w);

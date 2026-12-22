@@ -27,6 +27,8 @@ export function createSzene(k, szene, app, fertig) {
     Object.assign(l, { x: l.x || 0, y: l.y || 0, z: l.z || 0, w: l.w || 0, tempo: 0, geste: null, zustand: { amBoden: true }, name }); leute[name] = l; return l;
   }
   if (szene.figuren !== false) for (const f of k.figuren) { hole(f.art); f.modus = 'szene'; f.body.vx = f.body.vz = 0; }
+  // Gegner bleiben während der Szene unsichtbar
+  const versteckt = szene.gegner ? [] : k.gegner ? k.gegner.liste.filter((g) => g.an && g.node.visible) : []; for (const g of versteckt) g.node.visible = false;
   app.kino(true);
 
   function weiter() {
@@ -46,10 +48,10 @@ export function createSzene(k, szene, app, fertig) {
     for (const n of [].concat(S.klang || [])) app.klang.spiele(n);
     if (S.musik) app.klang.musik(S.musik);
     if (S.puff) k.partikel.puff(S.puff[0], S.puff[1] + ox, S.puff[2] + oy, S.puff[3] + oz, { faktor: 1.6 });
-    if (S.setze) k.setze(S.setze, true); if (S.wackle) app.wackle(S.wackle); if (S.blende) app.anzeige.blitz(S.blende);
+    if (S.tau) k.welt.tau.z = S.tau; if (S.setze) k.setze(S.setze, true); if (S.wackle) app.wackle(S.wackle); if (S.blende) app.anzeige.blitz(S.blende);
   }
   function schluss() {
-    if (ende) return; ende = true;
+    if (ende) return; ende = true; for (const g of versteckt) g.node.visible = true;
     for (const n in leute) {
       const l = leute[n];
       if (l.spieler) { const f = l.f; f.modell.wurzel.visible = true; f.modus = 'normal'; if (szene.bleibt) { f.setze(l.x, l.y, l.z); f.blick = l.w; } else { f.setze(...l.alt.slice(0, 3)); f.blick = l.alt[3]; } f.sicher.x = f.body.x; f.sicher.y = f.body.y; f.sicher.z = f.body.z; f.warSprungtaste = f.warAktion = true; }
@@ -60,7 +62,7 @@ export function createSzene(k, szene, app, fertig) {
   weiter();
 
   return {
-    get nr() { return nr; }, ueberspringe() { while (S && !ende) { if (S.setze) k.setze(S.setze, true); nr++; S = szene.schritte[nr]; } schluss(); },
+    get nr() { return nr; }, ueberspringe() { while (S && !ende) { if (S.setze) k.setze(S.setze, true); if (S.tau) k.welt.tau.z = S.tau; nr++; S = szene.schritte[nr]; } schluss(); },
     step(dt) {
       if (ende) return false; t += dt; gesamt += dt;
       const e = app.input.all, druck = e.jumpDruck || (e.jump && !warSprung) || e.actionDruck || (e.action && !warAktion); warSprung = e.jump; warAktion = e.action;

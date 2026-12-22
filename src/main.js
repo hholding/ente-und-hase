@@ -292,7 +292,7 @@ async function start() {
     const kulisse = zustand === 'start' || zustand === 'menue' && !aktive.length || zustand === 'abspann';
     if (zustand === 'lobby' || zustand === 'menue') { lobby.stelle(dt); lobby.kamera(zeit); }
     else if (kulisse || !aktive.length) { const w = zeit * 0.05, r = L.level.rundblick || [0, 4, 0, 26, 12]; camera.position.set(r[0] + Math.sin(w) * r[3], r[4], r[2] + Math.cos(w) * r[3]); camera.lookAt(r[0], r[1], r[2]); }
-    else if (L.k.szene) { /* die Szene stellt die Kamera in L.bild */ }
+    else if (L.k.szene || zustand === 'laden') { /* die Szene stellt die Kamera in L.bild, beim Laden bleibt sie stehen */ }
     else if (zuZweit()) teilung.update(dt, app.punkte, zustand === 'spiel' ? aktive[0].eingabe.camX : 0, zustand === 'spiel' ? aktive[1].eingabe.camX : 0, size.width, size.height, true);
     else kamera.update(dt, app.punkte, zustand === 'spiel' ? Math.max(-1, Math.min(1, aktive.reduce((s, a) => s + a.eingabe.camX, 0))) : 0, { auto: zustand === 'spiel', verdeckung: true });
     if (blick && !L.k.szene) stelleBlick(dt);

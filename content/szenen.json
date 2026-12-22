@@ -1,6 +1,6 @@
 {
-  "intro": { "figuren": true, "ort": [0, 26], "schritte": [
-    { "text": "Am Mühlenhof ist immer Sommer. Dafür sorgen Emmis goldene Eier.", "sek": 4.2, "kamera": [9, 7, 9, 0, 1, -8], "bis": [5, 3.2, 5.5, 0, 0.6, 0],
+  "intro": { "figuren": true, "ort": [0, 19], "schritte": [
+    { "text": "Am Mühlenhof ist immer Sommer. Dafür sorgen Emmis goldene Eier.", "sek": 4.2, "tau": 400, "kamera": [9, 7, 9, 0, 1, -8], "bis": [5, 3.2, 5.5, 0, 0.6, 0],
       "leute": { "ente": { "x": 0, "z": 0.2, "blick": 20, "geste": "schlafen" }, "hase": { "weg": true }, "ei1": { "x": -0.9, "z": 0.7 }, "ei2": { "x": 0.9, "z": 0.8 }, "ei3": { "x": 0.1, "z": 1.3 } } },
     { "text": "Doch eines Nachts surrt etwas am Himmel ...", "sek": 3, "klang": "surren", "kamera": [5, 2.6, 6.5, 0, 1.5, 0], "bis": [4.4, 2.2, 6, 0, 3.4, -1],
       "leute": { "maschine": { "x": -14, "z": -8, "y": 10, "blick": 60, "nach": [0, 0.4, 4.6] } } },
@@ -8,7 +8,7 @@
       "leute": { "maschine": { "nach": [0.2, 0.6, 4.3], "blick": 30, "geste": "schuetteln" }, "ei1": { "nach": [-0.2, 0.6, 4.1] }, "ei2": { "nach": [0.3, 0.6, 4.1] }, "ei3": { "nach": [0.1, 0.8, 4.0] }, "ente": { "geste": "autsch" } } },
     { "sagt": ["ente", "Meine Eier!"], "sek": 2.2, "klang": "quak", "kamera": [3.4, 1.8, 4.6, 0, 1, 0], "bis": [3.8, 2, 5.4, 0, 1.6, -1],
       "leute": { "maschine": { "nach": [16, -16, 14] }, "ei1": { "weg": true }, "ei2": { "weg": true }, "ei3": { "weg": true }, "ente": { "geste": "autsch", "blick": 130 } } },
-    { "text": "Am nächsten Morgen liegt Schnee. Mitten im August.", "sek": 3.4, "blende": 0.5, "kamera": [2, 9, 13, 0, 0, -20], "bis": [0, 7, 11, 0, 0, -20], "leute": { "maschine": { "weg": true }, "ente": { "x": 0, "z": 0, "blick": 180, "geste": null } } },
+    { "text": "Am nächsten Morgen liegt Schnee. Mitten im August.", "sek": 3.4, "blende": 0.5, "tau": 32, "kamera": [1, 3.4, 8, 4, 2, -20], "bis": [-1, 4.6, 5, 2, 2, -30], "leute": { "maschine": { "weg": true }, "ente": { "x": 0, "z": 0, "blick": 160, "geste": null } } },
     { "sagt": ["hase", "Emmi! Da hinten schneit es. Und alle Freunde sind weg!"], "klang": "tritt", "kamera": [3.6, 1.9, 4.4, 0.4, 0.9, 0], "leute": { "hase": { "weg": false, "x": 7, "z": -3, "nach": [1.3, 0.2] }, "ente": { "blick": 60 } } },
     { "sagt": ["ente", "Er hat meine Eier. Und ich hole sie zurück."], "kamera": [-2.2, 1.5, 3.6, 0.5, 0.8, 0], "leute": { "ente": { "blick": -10 }, "hase": { "blick": -90 } } },
     { "sagt": ["hase", "Wir. WIR holen sie zurück. Und zuerst die Freunde!"], "kamera": [-2.2, 1.5, 3.6, 0.6, 0.8, 0], "bis": [-2.5, 1.7, 4.2, 0.6, 0.8, 0], "leute": { "hase": { "geste": "jubel" } } }

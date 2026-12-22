@@ -3,7 +3,7 @@
   "gras": 2600, "sicht": 60, "eierAb": "freunde>=5", "rundblick": [0, 2, -6, 30, 13],
   "podest": [0, 14],
   "merke": ["blume", "kerne", "ziele", "platten", "kuerbis", "ringe", "loch1", "loch2", "heuweg", "beete", "schatz"],
-  "tau": { "x": 0, "z": 14, "von": 24, "bis": 78, "vorher": 47 },
+  "tau": { "x": 0, "z": 14, "von": 24, "bis": 78, "vorher": 32 },
   "szenen": [ { "name": "intro" } ],
   "start": { "x": 0, "z": 27, "blick": 180 },
   "gelaende": {

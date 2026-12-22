@@ -1,5 +1,6 @@
 // Alle Bauten der Welten ("bauten" in den Level-Dateien), nach Welt in eigenen Dateien.
 import { HOF } from './hof.js';
 import { FELD } from './feld.js';
+import { INNEN } from './innen.js';
 
-export const BAUTEN = { ...HOF, ...FELD };
+export const BAUTEN = { ...HOF, ...FELD, ...INNEN };

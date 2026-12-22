@@ -244,6 +244,34 @@
       { "wenn": "w4>=3", "text": "Hinter jedem großen Wasserfall ist eine Höhle. Das ist ein Gesetz. Ich hab es geschrieben." },
       { "wenn": "w4>=5", "text": "Im Frostturm sitzt ein Affe aus Blech. Er wirft mit Mangos. Schade um das Obst." },
       { "wenn": "boss:w4", "text": "Der Affe ist Schrott, und im Hof schwimmt das Ruderboot wieder. Ich werde schnell seekrank. Ihr hoffentlich nicht." }
+    ],
+    "w5": [
+      { "text": "Die Kanonen schießen immer im gleichen Takt. Zählt mit. Eins, zwei, Möhre. Eins, zwei, Möhre." },
+      { "wenn": "!quentin", "text": "Der Frosch sitzt auf der großen Insel im Norden und wartet auf euch. Er kennt Wege, die keiner sieht." },
+      { "wenn": "w5>=3", "text": "Bruno war mal Schatzsucher. Drei Tage lang. Dann hat er den Knochen gefunden und aufgehört." },
+      { "wenn": "w5>=5", "text": "Im Frostturm wartet ein Kapitän. Früher kam er jeden Sommer zum Fest. Mit Rotpelz im Boot." },
+      { "wenn": "boss:w5", "text": "Der Kapitän hat euch vom Sommerfest erzählt? Ja. Ich war dabei. Ich hätte etwas sagen sollen." }
+    ],
+    "w6": [
+      { "wenn": "!werkstatt", "text": "Der hohle Baum in der Mitte ... da hab ich mal gearbeitet. Geht ruhig rein. Ich komm gleich nach." },
+      { "wenn": "werkstatt", "text": "Jetzt wisst ihr es. Eis für alle sollte es werden. Und dann wurde es Eis für alle. Nur anders." },
+      { "wenn": "w6>=3", "text": "Lichtpilze sind Schisser. Sie machen nur auf, wenn einer mit der Lampe dabei bleibt." },
+      { "wenn": "w6>=5", "text": "Im Frostturm sitzt mein alter Wecker. Also, er war mal ein Wecker. Bleibt in seinem Rücken." },
+      { "wenn": "boss:w6", "text": "Ihr habt recht. Ich hab ihm nur gezeigt, wie man eine Schraube dreht. Den Rest hat er allein gemacht." }
+    ],
+    "w7": [
+      { "text": "Frostlinge mögen keine Wärme. Ein Ei hilft. Und nicht stehen bleiben, sonst friert die Kelle fest." },
+      { "wenn": "!foto", "text": "Die Hütte da oben ist seine. Ich war nie drin. Er hat mich nie eingeladen. Ich hab auch nie gefragt." },
+      { "wenn": "foto", "text": "Ihr habt das Foto gesehen. Ich steh hinten links. Ich hab es gehört und nichts gesagt." },
+      { "wenn": "w7>=3", "text": "Zwei Glocken, ein Echo. Läutet sie fast zusammen, dann taut die Grotte." },
+      { "wenn": "w7>=5", "text": "Im Frostturm stapft ein Yeti. Wenn er trommelt, kommt der halbe Berg herunter. Stellt euch hinter etwas Dickes." },
+      { "wenn": "boss:w7", "text": "Jetzt fehlt nur noch einer. Und der ist gar kein Monster. Der ist bloß sehr allein." }
+    ],
+    "w8": [
+      { "text": "So hoch oben gibt es gar keine Erde. Wisst ihr, wie schwer es ist, hier ein Loch zu graben?" },
+      { "wenn": "w8>=2", "text": "Laserschleuse, Drohnentaxi: Er hat alles für zwei gebaut. Komisch, oder? Er ist doch immer allein." },
+      { "wenn": "w8>=5", "text": "Das Tor am Frostomat ist offen. Er hat eine Schwachstelle. Mein alter Plan. Die Wärmeklappe oben!" },
+      { "wenn": "boss:w8", "text": "Es ist wieder Sommer. Und auf der Alm lernt einer Schlittenfahren mit Küken. Ich hab geweint. Ein bisschen. In die Schaufel." }
     ]
   },
   "texte": {
@@ -256,6 +284,72 @@
     "koennen": {
       "hund": "Aktion: buddeln, wo die Erde locker ist. Schwimmen kann er auch.",
       "katze": "An Wänden hochklettern: einfach dagegenlaufen. Aktion: Wirbel."
+    },
+    "rotpelz": {
+      "stadt1": "Achtung, Durchsage! Zwei Haustiere ohne Fahrschein im Stadtgebiet!",
+      "stadt2": "Ich habe übrigens alles gesehen. Auch das Stolpern vorhin.",
+      "stadt3": "Sommer ist für Angeber. Das steht jetzt sogar auf Plakaten.",
+      "bad": "Das Kühlbecken ist kein Schwimmbad! Raus da! Und nicht vom Rand springen!",
+      "fabrik": "Finger weg von meinen Hühnern! Die sind handgemacht! Pfotengemacht!",
+      "laser": "Ha! Durch die Laser kommt keiner! Moment. Wieso seid ihr schon hier?"
+    },
+    "flitz": {
+      "start": "Wer zuerst am Ziel ist! Aktion, und los. Ich lauf auch extra langsam. Glaub ich.",
+      "gewinnt": "Gewonnen! Willst du noch mal? Ich könnt den ganzen Tag!",
+      "verliert": "Was? Wie? Ich hatte Gegenwind! Na gut. Das Ei gehört dir.",
+      "danach": "Ich trainiere jetzt jeden Tag. Fast jeden. Manchmal."
+    },
+    "w6": {
+      "buddel": "Der Bauplan bleibt hängen. Sonst vergesse ich, wie schön das mal gemeint war."
+    },
+    "affe": {
+      "tafel": "Unten Mangos aufheben und in den Korb werfen. Oben am Korb steht am besten der Hase. Werfen, wenn der König trommelt!",
+      "intro": "Uh-uh-ah! Münze rein, Ärger raus!",
+      "schwung": "Achtung, der König kommt!",
+      "trommeln": "Wer ist der König? ICH bin der König!",
+      "kitzel": "Hihi! Das kitzelt!",
+      "eins": "Mango im Getriebe! Frechheit!",
+      "zwei": "Jetzt wackelt der ganze Dschungel!",
+      "besiegt": "Bitte ... neue Münze ... einwerfen."
+    },
+    "pelikan": {
+      "tafel": "Rote Streifen: weg da! Muss der Käpt'n nachladen, ist ein Tau locker. Dreimal ziehen! Oben am Mast hilft der Hase, im Wasser die Ente.",
+      "intro": "Ahoi! Besuch auf meinem Schiff? Dann wird gespielt!",
+      "feuer": "Möhren marsch!",
+      "feuer2": "Noch mehr Möhren!",
+      "fass": "Schieflage! Achtung, Fässer!",
+      "wasser": "Erst mal Deck schrubben!",
+      "laden1": "Puh. Nachladen. Finger weg von dem Tau an der Reling!",
+      "laden2": "Puh. Nachladen. An das Tau am Mast kommt ihr eh nicht!",
+      "laden3": "Puh. Nachladen. Das Tau an der Boje ist mir zu nass.",
+      "ei": "Mjam! Danke! Noch eins?",
+      "steuer": "He, hier lenke nur ich!",
+      "eins": "Hoppla! Mein schönes Segel!",
+      "zwei": "Har har! Noch mal! Noch mal!",
+      "besiegt": "Har har har! So viel Spaß hatte ich seit Jahren nicht. Hier, das Ei gehört euch!"
+    },
+    "yeti": {
+      "tafel": "Rollt der Schnee, dann ab hinter einen Felsen! Stampft der Yeti: springen! Glocken mag er gar nicht.",
+      "intro": "UAAAH! Mein Gipfel! Mein Schnee!",
+      "lawine": "Achtung, Lawiiine!",
+      "lawine2": "Noch mehr Lawiiine!",
+      "stampf": "Kalte Füße gefällig?",
+      "muede1": "Puh. Kurze Pause. Bloß nicht läuten!",
+      "muede2": "Puh. Die Glocke da oben? Finger weg!",
+      "muede3": "Puh. Da rauf kommt nur, wer richtig hoch springt.",
+      "taub": "Aua, meine Ohren! Aufhören!",
+      "eins": "Aua! Meine schöne Krone!",
+      "zwei": "Jetzt wird es richtig kalt!",
+      "besiegt": "Mir wird ... ganz warm. Das ist ja ... schön."
+    },
+    "uhu": {
+      "tafel": "Psst! Bleibt aus dem Licht. Hinter Pilzen und Felsen seid ihr sicher. Einer winkt, der andere schraubt!",
+      "intro": "Uhuuu! Hier kommt keiner vorbei. Ich sehe alles!",
+      "wer": "Uhu? Wer winkt da?",
+      "laub": "Uhu! Da raschelt was!",
+      "eins": "Huch! Wer hat da geschraubt?",
+      "zwei": "Mir ist so ... wackelig. Zweite Lampe an!",
+      "besiegt": "Uhuuu ... ich seh nur noch Sternchen."
     },
     "kikeriki": {
       "intro": "KIKERIKIII! Wer stört den Kaiser beim Sonnenaufgang?",

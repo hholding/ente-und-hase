@@ -5,6 +5,8 @@
 import * as THREE from 'three';
 import { G, richteEin, FIGUREN } from './gemeinsam.js';
 import { portalStoff } from './portal.js';
+import * as gemuese from './gemuese.js';
+import { PFLANZEN } from './pflanzen.js';
 import { fels, felsturm } from './felsen.js';
 import { schweisse } from './schweissen.js';
 import { ART, artAus, ortVorher, ortNachher, allstoff, STOFF_U } from './stoffe.js';
@@ -62,7 +64,7 @@ export function createSchoen({ renderer, ultra = false }) {
   const spuren = createSpuren(renderer);
   setzeKunst({
     schwung: createSchwung(), portal: portalStoff, fels, felsturm, scheibe: scheibe(),
-    schweisse,
+    schweisse, gemuese,
     fertig(mesh, wurzel) { schweisse(mesh.geometry, mesh.userData.rollen || []); const f = baueFell(mesh, { schalen: ultra ? 22 : 14 }); if (f) wurzel.add(f); },
     figur(geo, g, art, sk) { const a = art.stoff !== undefined ? ART[art.stoff] : artFuer(art.farbe, geo); return ortVorher(g, a, sk) || a; },
     figurDanach(g, o) { return typeof o === 'number' ? ortNachher(g, o) : o; },
@@ -114,7 +116,7 @@ export function createSchoen({ renderer, ultra = false }) {
       function baueBaukronen(alle) { const felder = new Map(); for (const k of alle) { const q = Math.floor(k.x / 20) + ',' + Math.floor(k.z / 20); if (!felder.has(q)) felder.set(q, []); felder.get(q).push(k); } for (const l of felder.values()) { const L1 = zweige(l, { dicht: ultra ? 1.7 : 1.3, wind: 0.01 }), L2 = zweige(l, { dicht: 0.75, gross: 1.32, wind: 0.01 }); eigene.push(L1, L2); const b = new THREE.Mesh(L1, laub.rund[0]); b.customDepthMaterial = laub.rund[1]; b.name = 'laub'; b.castShadow = b.receiveShadow = true; for (const g of [L1, L2]) g.computeBoundingSphere(); b.boundingSphere = L1.boundingSphere; b.userData.stufen = [L1, L2]; b.matrixAutoUpdate = false; scene.add(b); kronennetze.push(b); } }
       spuren.neu();
       const W = jetzt = {
-        S, licht, himmel, werte, schweisse, material: S.nass ? strasse : welt, sonne: licht[0], halb, umfeldFuer(stil) { umfeld = UMFELD[stil] || null; }, umfeldBau() { umfeld = null; },
+        S, licht, himmel, werte, schweisse, pflanzen: PFLANZEN, material: S.nass ? strasse : welt, sonne: licht[0], halb, umfeldFuer(stil) { umfeld = UMFELD[stil] || null; }, umfeldBau() { umfeld = null; },
         boden(g, tau) { if (!S.gras.farbe) S.gras.farbe = th.gras || undefined; gel = g; boden = baueBoden(g, S, { unterwasser: !!level.unterwasser }); bereich.set(g.x0, g.z0, 1 / (g.x1 - g.x0), 1 / (g.z1 - g.z0)); void tau; return boden.material; },
         blockGras(f) { if (S.boden === 'gras' || thema === 'pirat' || thema === 'stadt') blockflaechen.push(f); },
         vorBau(art, m) { sammeln = BAUKRONEN.has(art) ? 'kugel' : null; rasen = blockflaechen; bauMaler = m; }, nachBau() { sammeln = null; rasen = null; },

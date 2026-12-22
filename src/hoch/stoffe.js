@@ -4,11 +4,11 @@
 import * as THREE from 'three';
 import { umbau, setze, FIGUREN } from './gemeinsam.js';
 
-export const ART = { matt: 0, holz: 1, stein: 2, metall: 3, laub: 4, fell: 5, stoff: 6, licht: 7, glanz: 8, eis: 9, schnee: 10, stroh: 11, erde: 12, gold: 13, bluete: 14, haut: 15, ziegel: 16 };
+export const ART = { matt: 0, holz: 1, stein: 2, metall: 3, laub: 4, fell: 5, stoff: 6, licht: 7, glanz: 8, eis: 9, schnee: 10, stroh: 11, erde: 12, gold: 13, bluete: 14, haut: 15, ziegel: 16, blatt: 17, frucht: 18 };
 //            Rauheit, Metall, Buckel, Randschimmer
-const WERTE = [[0.62, 0, 0.25, 0.05], [0.72, 0, 0.9, 0.05], [0.88, 0, 1.3, 0.05], [0.34, 0.75, 0.22, 0], [0.62, 0, 0.5, 0.18], [0.9, 0, 0.5, 0.75], [0.86, 0, 0.55, 0.4], [0.7, 0, 0, 0], [0.16, 0, 0, 0.05], [0.12, 0, 0.35, 0.4], [0.72, 0, 0.7, 0.22], [0.86, 0, 1.2, 0.3], [0.95, 0, 1.2, 0.05], [0.24, 0.9, 0, 0.5], [0.55, 0, 0.35, 0.35], [0.46, 0, 0.12, 0.22], [0.76, 0, 0.8, 0.05]];
+const WERTE = [[0.62, 0, 0.25, 0.05], [0.72, 0, 0.9, 0.05], [0.88, 0, 1.3, 0.05], [0.34, 0.75, 0.22, 0], [0.62, 0, 0.5, 0.18], [0.9, 0, 0.5, 0.75], [0.86, 0, 0.55, 0.4], [0.7, 0, 0, 0], [0.16, 0, 0, 0.05], [0.12, 0, 0.35, 0.4], [0.72, 0, 0.7, 0.22], [0.86, 0, 1.2, 0.3], [0.95, 0, 1.2, 0.05], [0.24, 0.9, 0, 0.5], [0.55, 0, 0.35, 0.35], [0.46, 0, 0.12, 0.22], [0.76, 0, 0.8, 0.05], [0.42, 0, 0.16, 0.12], [0.2, 0, 0.05, 0.12]];
 //            Maßstab für Rauschen A (Wolken) und B (Zellen), je [quer, längs]
-const MASS = [[1.1, 1.1, 2, 2], [1.3, 0.16, 4.2, 0.3], [0.55, 0.55, 0.9, 0.9], [1.2, 1.2, 5, 0.6], [1.6, 1.6, 2.2, 2.2], [4, 4, 9, 9], [3, 3, 14, 14], [1, 1, 1, 1], [1, 1, 1, 1], [0.7, 0.7, 0.8, 0.8], [0.7, 0.7, 2.4, 2.4], [2.6, 0.5, 6, 0.7], [1.1, 1.1, 1.8, 1.8], [1, 1, 1, 1], [2.4, 0.7, 5, 0.8], [1, 1, 2, 2], [1.2, 1.2, 2.2, 2.2]];
+const MASS = [[1.1, 1.1, 2, 2], [1.3, 0.16, 4.2, 0.3], [0.55, 0.55, 0.9, 0.9], [1.2, 1.2, 5, 0.6], [1.6, 1.6, 2.2, 2.2], [4, 4, 9, 9], [3, 3, 14, 14], [1, 1, 1, 1], [1, 1, 1, 1], [0.7, 0.7, 0.8, 0.8], [0.7, 0.7, 2.4, 2.4], [2.6, 0.5, 6, 0.7], [1.1, 1.1, 1.8, 1.8], [1, 1, 1, 1], [2.4, 0.7, 5, 0.8], [1, 1, 2, 2], [1.2, 1.2, 2.2, 2.2], [1.4, 1.4, 2.6, 2.6], [1.2, 1.2, 9, 9]];
 const vec = (l) => l.map((w) => 'vec4(' + w.map((v) => v.toFixed(3)).join(',') + ')').join(',');
 
 // ---------- Aus der Farbe auf den Stoff schließen (für Bauten und Deko, die nur Farben nennen) ----------
@@ -62,8 +62,8 @@ vec3 buckel(vec3 p, vec3 n, float h, float st, float fd) {
 const FKOPF = `
 varying vec3 vOrt, vWelt, vRueck, vNormalW; flat varying float vArt; float gTauA = 0.0;
 #define HOCH_ORT vWelt
-const vec4 WERTE[17] = vec4[17](${vec(WERTE)});
-const vec4 MASS[17] = vec4[17](${vec(MASS)});
+const vec4 WERTE[19] = vec4[19](${vec(WERTE)});
+const vec4 MASS[19] = vec4[19](${vec(MASS)});
 uniform float uGlut, uMoos, uNetz; uniform vec3 uMoosfarbe;
 float gH; vec4 gA, gB; int gArt; float gGlanz;
 ${GLITZER}${BUCKEL}
@@ -83,6 +83,8 @@ const FFARBE = `
     else if (gArt == 12) { c *= mix(0.7, 1.2, a) * (0.86 + 0.28 * z); gH = a * 0.6 + z * 0.5; }
     else if (gArt == 14) { c *= 0.9 + 0.2 * a; c = mix(c * vec3(0.92, 0.72, 0.5), c, smoothstep(0.0, 0.2, k) * 0.5 + 0.5); gH = z * 0.6; }
     else if (gArt == 15) { c *= 0.94 + 0.12 * a; }
+    else if (gArt == 17) { c *= mix(vec3(0.86, 0.95, 0.84), vec3(1.12, 1.05, 0.88), a); c *= 0.95 + 0.1 * z; gH = z; }
+    else if (gArt == 18) { c *= mix(vec3(0.94, 0.84, 0.8), vec3(1.04, 1.1, 1.0), a); c = mix(c, c * 1.18 + 0.02, smoothstep(0.14, 0.04, z) * 0.5); }
     else if (gArt == 16) { c *= mix(0.8, 1.16, a) * (0.92 + 0.16 * gB.b); gH = a + smoothstep(0.0, 0.1, k) * 0.3; }
     else { c *= 0.96 + 0.08 * a; }
     #ifndef OHNE_SCHNEE
@@ -106,7 +108,7 @@ const FENDE = `
   { vec4 W = WERTE[gArt]; float nv = saturate(dot(normal, geometryViewDir)), rand = pow(1.0 - nv, 3.0); vec3 himmel = (hemisphereLights[0].skyColor + hSonnenfarbe * 0.35 * (0.35 + 0.65 * gSchatten)) * RECIPROCAL_PI;
     outgoingLight += (material.diffuseColor * 0.75 + 0.12) * himmel * rand * W.w * 1.4;
     { float nz = max(uNetz, step(vWelt.y, hNass) * 0.8); if (nz > 0.0) outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWelt) * max(0.0, vNormalW.y * 0.7 + 0.3) * (0.25 + 0.75 * gSchatten) * nz * 0.55; } // Lichtnetze unter Wasser
-    if (gArt == 4 || gArt == 14) { vec3 l = directionalLights[0].direction; float durch = pow(saturate(dot(-l, geometryViewDir) * 0.6 + 0.4), 2.0) * saturate(0.55 - dot(normal, l) * 0.7); outgoingLight += material.diffuseColor * vec3(1.1, 1.05, 0.5) * hSonnenfarbe * RECIPROCAL_PI * durch * gSchatten * 0.8; }
+    if (gArt == 4 || gArt == 14 || gArt == 17) { vec3 l = directionalLights[0].direction; float durch = pow(saturate(dot(-l, geometryViewDir) * 0.6 + 0.4), 2.0) * saturate(0.55 - dot(normal, l) * 0.7); outgoingLight += material.diffuseColor * vec3(1.1, 1.05, 0.5) * hSonnenfarbe * RECIPROCAL_PI * durch * gSchatten * 0.8; }
     else if (gArt == 10) outgoingLight += hSonnenfarbe * glitzer(vWelt, vWelt - cameraPosition, 0.5) * gSchatten * 3.0;
     else if (gArt == 9) outgoingLight += mix(vec3(0.1, 0.32, 0.5), vec3(0.6, 0.85, 1.0), rand) * 0.32;
     #ifdef NASS

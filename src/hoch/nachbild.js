@@ -82,7 +82,7 @@ export function createNachbild(renderer, { ultra = false } = {}) {
       c += texture2D(schein, vUv).rgb * A.z; c *= A.w;
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
-      c = gl_FragColor.rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(vec3(0.0), mix(vec3(l), c, C.x)); // Sättigung
+      c = gl_FragColor.rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(vec3(0.0), mix(vec3(l), c, C.x)); { float gr = max(0.0, c.g - max(c.r, c.b)); c += vec3(0.2, -0.13, 0.05) * gr; } // Sättigung, grelles Grün wird wärmer
       c *= mix(tief, hell, smoothstep(0.0, 0.6, l)); vec3 q = pow(c, vec3(1.0 / 2.2)); q = mix(q, q * q * (3.0 - 2.0 * q), C.y); // Schatten und Lichter tönen, sanfte S-Kurve
       vec2 r = vUv - 0.5; q *= 1.0 - C.z * smoothstep(0.12, 0.62, dot(r, r) * 1.25);
       gl_FragColor = vec4(pow(q, vec3(2.2)), 1.0);

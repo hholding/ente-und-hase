@@ -186,7 +186,7 @@ export const STILE = {
       for (let y = -2.6; y > -tief + 0.6; y -= 2.6) { m.rundkasten(w % PI ? 0.1 : l + 0.06, 0.12, w % PI ? l + 0.06 : 0.1, 0.03, ton(f, 0.74), an(0, y + 0.6, 0)); for (let i = 0; i < n; i++) if ((i + Math.round(y)) % 2 === 0 || n === 1) { const u = -l / 2 + (i + 0.5) * l / n, T = g * 0.13, k = ton(f, 0.76), B = (x, yy, bb, h) => m.kasten(bb, h, 0.1, k, an(u + x * g, y - 0.65 + yy * g, 0.02), [0, w, 0]); if (y - 0.65 - g * 0.6 < -tief) continue; B(0, 0.5, g, T); B(0.5, 0, T, g); B(0, -0.5, g, T); B(-0.5, -0.12, T, g * 0.76); B(-0.12, 0.24, g * 0.66, T); B(0.22, 0, T, g * 0.5); B(0.02, -0.22, g * 0.42, T); } }
       for (let i = 0; i < Math.min(5, Math.ceil(l / 1.6)); i++) { const u = (s.z() - 0.5) * (l - 0.4), L = 0.8 + s.z() * Math.min(4, s.d * 0.5), kn = Math.ceil(L / 0.6); m.rundkasten(0.09, L, 0.09, 0.03, '#5a8a3c', an(u, -L / 2, 0.16)); for (let j = 0; j < kn; j++) m.teil(new THREE.SphereGeometry(0.21, 6, 4), j % 2 ? '#8cc850' : '#6cab44', { pos: an(u + (j % 2 ? 0.12 : -0.12), -0.3 - j * 0.6, 0.22), rot: [0.5, w, j], scale: [1.1, 0.35, 0.8] }); }
     }
-    for (let i = 0; i < 7; i++) { const [x, z] = rand({ b, t }, s.z()), l = 0.2 + s.z() * 0.5; m.rundkasten(0.4 + s.z() * 0.7, l, 0.5, 0.06, i % 2 ? '#8cc850' : '#6cab44', [x * 0.96, -l / 2 + 0.03, z * 0.96]); }
+    for (let i = 0; i < 7; i++) { const [x, z] = rand({ b, t }, s.z()), l = 0.2 + s.z() * 0.5; if (kunst) { kunst.gemuese.polster(m, x * 0.96, z * 0.96, 0.4 + s.z() * 0.7, l, i % 2 ? '#8cc850' : '#6cab44', b, t); continue; } m.rundkasten(0.4 + s.z() * 0.7, l, 0.5, 0.06, i % 2 ? '#8cc850' : '#6cab44', [x * 0.96, -l / 2 + 0.03, z * 0.96]); }
   },
   ziegel(m, s) {
     const f = s.farbe || '#c46a4e';
@@ -233,7 +233,7 @@ export const STILE = {
     m.rund(r * 0.96, r * 0.72, s.d - 0.5, f, [0, -0.5 - (s.d - 0.5) / 2, 0], undefined, 0.66);
   },
   kohl(m, s) {
-    const r = s.rund ? s.r : s.b / 2, h = Math.min(s.d, r * 1.5);
+    const r = s.rund ? s.r : s.b / 2, h = Math.min(s.d, r * 1.5); if (kunst) { kunst.gemuese.kohl(m, { r: r * 1.02, h, y: -h, flach: true, saat: s.x || 0 }); return; }
     m.kugel(r * 0.92, '#a9d878', [0, -h * 0.5, 0], [1, h * 0.5 / (r * 0.92), 1], 0.7);
     for (let i = 0; i < 9; i++) { const w = i * 0.7 + (i % 2) * 0.2, k = i % 2 ? 1 : 0.9; m.teil(new THREE.SphereGeometry(r * 0.62, 12, 8, 0, PI * 2, 0, PI * 0.55), i % 2 ? '#7fbf52' : '#94cc62', { pos: [Math.sin(w) * r * 0.62 * k, -h * 0.72, Math.cos(w) * r * 0.62 * k], rot: [Math.cos(w) * 0.9, 0, -Math.sin(w) * 0.9], scale: [1, 0.8, 1], unten: 0.75 }); }
     m.rund(r * 0.62, r * 0.7, 0.1, '#c4e892', [0, -0.03, 0]);

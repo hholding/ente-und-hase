@@ -16,7 +16,7 @@ export function createNachbild(renderer, { ultra = false } = {}) {
   const kamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), szene = new THREE.Scene(), dreieck = new THREE.BufferGeometry();
   dreieck.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const flaeche = new THREE.Mesh(dreieck); flaeche.frustumCulled = false; szene.add(flaeche); szene.matrixWorldAutoUpdate = false;
-  const material = (uniforms, fragmentShader, defines) => new THREE.ShaderMaterial({ uniforms, defines, vertexShader: VERTEX, fragmentShader, depthTest: false, depthWrite: false });
+  const material = (uniforms, fragmentShader, defines) => new THREE.ShaderMaterial({ uniforms, defines: defines || {}, vertexShader: VERTEX, fragmentShader, depthTest: false, depthWrite: false });
   function male(mat, ziel) { flaeche.material = mat; renderer.setRenderTarget(ziel); renderer.render(szene, kamera); }
   const L = { nah: { value: 0.1 }, fern: { value: 600 } }, u = (v) => ({ value: v });
   const einstellung = { ao: 1, strahlen: 0, schein: 0.5, schwelle: 1.35, unschaerfe: 0.7, unscharfAb: 60, belichtung: 1, saettigung: 1.06, kontrast: 1.05, tief: new THREE.Color('#ffffff'), hell: new THREE.Color('#ffffff'), rand: 0.16, strahlenfarbe: new THREE.Color('#fff2cf'), strahlenweit: 45, spiegel: 0 };

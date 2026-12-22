@@ -120,7 +120,7 @@ export function createNachbild(renderer, { ultra = false } = {}) {
       renderer.getDrawingBufferSize(voll); const B = voll.x, H = voll.y, pr = renderer.getPixelRatio(), n = haelften ? 2 : 1;
       for (let i = 0; i < n; i++) {
         const kam = haelften ? haelften[i] : camera, x0 = i ? B >> 1 : 0, w = haelften ? (i ? B - x0 : B >> 1) : B, v = blick(haelften ? 1 + i : 0); v.groesse(w, H);
-        if (vorKamera) vorKamera(kam, i); G.hBildmass.value.set(w, H); G.hBildAn.value = E.spiegel > 0 && v.letzt ? 1 : 0; if (v.letzt) { G.hBild.value = v.letzt.texture; G.hBildPV.value.copy(v.pv); } renderer.setRenderTarget(v.b); renderer.render(scene, kam);
+        if (vorKamera) vorKamera(kam, i, !!haelften); G.hBildmass.value.set(w, H); G.hBildAn.value = E.spiegel > 0 && v.letzt ? 1 : 0; if (v.letzt) { G.hBild.value = v.letzt.texture; G.hBildPV.value.copy(v.pv); } renderer.setRenderTarget(v.b); renderer.render(scene, kam);
         const auto = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; rechne(v, kam, licht);
         if (E.spiegel > 0) { if (!v.letzt) v.letzt = new THREE.WebGLRenderTarget(Math.ceil(w / 2), Math.ceil(H / 2), { type: THREE.HalfFloatType, depthBuffer: false }); merke.uniforms.bild.value = v.b.texture; merke.uniforms.tiefe.value = v.b.depthTexture; male(merke, v.letzt); v.pv.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse); }
         renderer.setRenderTarget(null); renderer.setViewport(x0 / pr, 0, w / pr, H / pr); const cl = renderer.autoClear; renderer.autoClear = false; male(fertig, null); renderer.autoClear = cl; renderer.shadowMap.autoUpdate = auto;

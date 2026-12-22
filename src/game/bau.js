@@ -39,7 +39,7 @@ export function platte(form, dicke, kante = 0.01) {
 // Farben. Die Namen sagen, was gemeint ist; im Bild sind alle dasselbe Toon-Material.
 // rolle: 'fell' | 'kopf' | 'akzent': Diese Teile färbt ein Skin um (faerbe).
 export const fell = (farbe, rolle) => ({ farbe, rolle, stoff: 'fell' });
-export const stoff = (farbe) => ({ farbe });
+export const stoff = (farbe) => ({ farbe }), glatt = (farbe, rolle) => ({ farbe, rolle, stoff: 'haut' });
 export const glanz = (farbe) => ({ farbe, stoff: 'glanz' }), metall = (farbe) => ({ farbe, stoff: 'metall' }), leuchtend = (farbe) => ({ farbe, stoff: 'licht' });
 export const mitRolle = (art, rolle) => ({ farbe: art.farbe, rolle, stoff: art.stoff });
 

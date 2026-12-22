@@ -3,7 +3,7 @@
 // Augen und Mund nach Michelles Regeln). Emmi, Hugo und die Freunde sind Kopien aus laptop/, sparsamer gerundet.
 // Ursprung bei den Füßen, vorne ist +z. Jede Figur gibt ihre Gelenke zurück, animation.js bewegt sie.
 import * as THREE from 'three';
-import { Bau, gelenk, vollende, vollendeStarr, faerbe, kugel, kapsel, zylinder, kegel, ring, rundKasten, platte, fell, stoff, glanz, metall, leuchtend, baueAuge, seg, mitFeinheit, kunst } from './bau.js';
+import { Bau, gelenk, vollende, vollendeStarr, faerbe, kugel, kapsel, zylinder, kegel, ring, rundKasten, platte, fell, stoff, glatt, glanz, metall, leuchtend, baueAuge, seg, mitFeinheit, kunst } from './bau.js';
 
 const PI = Math.PI;
 
@@ -27,7 +27,7 @@ function emmi({ farbe = '#ffd64f', kopf: kopfFarbe = farbe, bauch = '#fff1c4', s
   const wurzel = new THREE.Group();
   const pose = gelenk(wurzel);
   const rumpf = gelenk(pose, 0, 0.2, 0);
-  const federn = fell(farbe, 'fell'), kopfFedern = fell(kopfFarbe, 'kopf'), hell = fell(bauch), orange = fell(schnabel, 'akzent'), blau = stoff(tuch, 0.75);
+  const federn = fell(farbe, 'fell'), kopfFedern = fell(kopfFarbe, 'kopf'), hell = fell(bauch), orange = glatt(schnabel, 'akzent'), blau = stoff(tuch, 0.75);
 
   // Rumpf: rund und birnenförmig, heller Bauch, kleines Schwänzchen
   const r = new Bau(rumpf);
@@ -329,7 +329,7 @@ function baueMila(g) {
 // ---------------------------------------------------------------- Quentin, der Frosch
 function baueQuentin(g) {
   const t = gestell(g, 0.36);
-  const gruen = fell('#7fb946'), dunkel = fell('#5f9a34'), bauch = fell('#f5eaa2');
+  const gruen = glatt('#7fb946'), dunkel = glatt('#5f9a34'), bauch = glatt('#f5eaa2');
   const r = new Bau(t.rumpf);
   r.teil(kugel(0.23, 28), gruen, { pos: [0, 0.2, 0], scale: [1.1, 0.95, 1] });
   r.teil(kugel(0.19, 22), bauch, { pos: [0, 0.17, 0.08], scale: [0.95, 0.9, 0.7] });
@@ -354,7 +354,7 @@ function baueQuentin(g) {
 // ---------------------------------------------------------------- Tilda, die Schildkröte
 function baueTilda(g) {
   const t = gestell(g);
-  const haut = fell('#93b25c'), panzer = stoff('#b98a52'), platte = stoff('#93693a'), bauch = fell('#efe0ae');
+  const haut = glatt('#93b25c'), panzer = stoff('#b98a52'), platte = stoff('#93693a'), bauch = glatt('#efe0ae');
   const r = new Bau(t.rumpf);
   r.teil(kugel(0.2, 26), haut, { pos: [0, 0.2, 0.02] });
   r.teil(kugel(0.18, 22), bauch, { pos: [0, 0.18, 0.09], scale: [0.9, 0.95, 0.62] });
@@ -432,7 +432,7 @@ export function baueFreund(kennwort, cfg = {}) {
 export const baueBuddel = () => mitFeinheit(0.78, buddel);
 function buddel() {
   const t = gestell(1.05);
-  const pelz = fell('#6d5a51'), hell = fell('#8d776a'), pfote = fell('#f2b8a8'), gelb = stoff('#f3c433', 0.5), rot = stoff('#c9423a');
+  const pelz = fell('#6d5a51'), hell = fell('#8d776a'), pfote = glatt('#f2b8a8'), gelb = stoff('#f3c433', 0.5), rot = stoff('#c9423a');
   const r = new Bau(t.rumpf);
   r.teil(kugel(0.25, 28), pelz, { pos: [0, 0.2, 0], scale: [1.05, 1, 0.98] });
   r.teil(kugel(0.2, 22), hell, { pos: [0, 0.17, 0.085], scale: [0.9, 0.9, 0.7] });

@@ -46,10 +46,10 @@ vec3 bodenfarbe(vec3 c) {
       float rund = min(m.x, m.y) - 0.11 * smoothstep(0.34, 0.0, max(m.x, m.y)), z = zuf(nr); h = smoothstep(0.0, 0.3, rund); float fuge = smoothstep(0.015, 0.085, rund); h = h * 0.9 + (zuf(nr + 9.0) - 0.5) * 0.2 * fuge;
       stein = mix(mix(uF1, uF2, step(0.55, z)), uF3, step(0.8, z)) * (0.84 + zuf(nr + 5.0) * 0.3); stein *= mix(vec3(0.8, 0.8, 0.84), vec3(1.14, 1.1, 1.0), a2.r) * (0.9 + 0.2 * a3.r); stein = mix(uF2 * 0.3, stein, fuge); h += a3.r * 0.16 + a2.r * 0.12; dunkel = fuge;
     #else
-      float s = GRUND == 2 ? p.y * 0.42 + sin(u * 0.13) * 0.7 + (a1.g - 0.5) * 1.1 + (a2.r - 0.5) * 0.16 : y * 0.72 + (a1.g - 0.5) * 2.2 + (a2.r - 0.5) * 0.7 + sin(u * 0.33) * 0.4, lage = floor(s), f = fract(s), z = zuf(lage); float bauch = smoothstep(0.0, 0.16, f) * (1.0 - 0.55 * f), riss = texture(hRauschB, vec3(u * 0.21 + z * 3.0, lage * 0.37, 0.4)).g;
+      float s = GRUND == 2 ? p.y * 0.36 + sin(u * 0.09) * 0.4 + (a1.g - 0.5) * 0.5 + (a2.r - 0.5) * 0.12 : y * 0.72 + (a1.g - 0.5) * 2.2 + (a2.r - 0.5) * 0.7 + sin(u * 0.33) * 0.4, lage = floor(s), f = fract(s), z = zuf(lage); float bauch = smoothstep(0.0, 0.16, f) * (1.0 - 0.55 * f), riss = texture(hRauschB, vec3(u * 0.21 + z * 3.0, lage * 0.37, 0.4)).g;
       stein = mix(mix(uF1, uF2, step(0.4, z)), uF3, step(0.75, z)) * (0.86 + 0.24 * f); stein *= mix(vec3(0.76, 0.77, 0.82), vec3(1.18, 1.13, 1.02), a2.r) * (0.88 + 0.24 * a3.r); float rs = smoothstep(0.0, 0.07, riss); stein *= 0.6 + 0.4 * rs; stein *= 0.66 + 0.34 * smoothstep(0.0, 0.13, f);
       #if GRUND == 2
-        float ls = zuf(lage + 3.0), tiefe = mix(0.0, 0.62, smoothstep(0.3, 0.8, ls * 0.55 + a1.b * 0.6)) + clamp((p.y - 12.0) / 60.0, 0.0, 0.25), sa = f + (a2.g - 0.5) * 0.2 + (a3.r - 0.5) * 0.08, sk = smoothstep(1.0 - tiefe, 1.06 - tiefe, sa) * step(0.03, tiefe) * smoothstep(1.0, 0.97, f); stein = mix(stein, stein * vec3(1.12, 1.16, 1.24), smoothstep(0.4, 0.7, a1.r)); stein = mix(stein, vec3(0.9, 0.94, 1.0), sk); f = mix(f, 0.2, sk);
+        float ls = zuf(lage + 3.0), tiefe = mix(0.0, 0.3, smoothstep(0.45, 0.85, ls * 0.55 + a1.b * 0.6)) + clamp((p.y - 12.0) / 60.0, 0.0, 0.25), sa = f + (a2.g - 0.5) * 0.2 + (a3.r - 0.5) * 0.08, sk = smoothstep(1.0 - tiefe, 1.06 - tiefe, sa) * step(0.03, tiefe) * smoothstep(1.0, 0.97, f); stein = mix(stein, stein * vec3(1.12, 1.16, 1.24), smoothstep(0.4, 0.7, a1.r)); stein = mix(stein, vec3(0.9, 0.94, 1.0), sk); f = mix(f, 0.2, sk);
       #endif
       h = bauch * 0.9 + rs * 0.3 + a3.r * 0.3 + a2.r * 0.4; dunkel = smoothstep(0.0, 0.1, f);
     #endif

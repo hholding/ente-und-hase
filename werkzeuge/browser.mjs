@@ -11,7 +11,8 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-export const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// EH_WURZEL: einen anderen Stand des Repos ausliefern (Vorher-Bilder). EH_GPU=stark: die starke Grafikkarte nehmen. EH_FREI=1: ohne Bildraten-Grenze.
+export const WURZEL = process.env.EH_WURZEL ? path.resolve(process.env.EH_WURZEL) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ARTEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.md': 'text/plain; charset=utf-8', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg' };
 const BROWSER = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -69,6 +70,7 @@ export async function starte({ breite = 1280, hoehe = 720, gpu = true, sichtbar 
     ...(sichtbar ? [] : ['--headless=new']), '--remote-debugging-port=0', '--user-data-dir=' + profil,
     '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
+    ...(process.env.EH_GPU === 'stark' ? ['--force_high_performance_gpu'] : []), ...(process.env.EH_FREI === '1' ? ['--disable-frame-rate-limit', '--disable-gpu-vsync'] : []),
     ...(gpu ? ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] : []),
     `--window-size=${breite},${hoehe}`, 'about:blank',
   ], { stdio: 'ignore' });

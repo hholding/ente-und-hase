@@ -4,6 +4,7 @@
 //   schoen.welt(level, thema, scene)    je Level, von src/game/welt.js an wenigen Stellen gerufen (dort heißt es S)
 import * as THREE from 'three';
 import { G, richteEin, FIGUREN } from './gemeinsam.js';
+import { portalStoff } from './portal.js';
 import { ART, artAus, ortVorher, ortNachher, allstoff, STOFF_U } from './stoffe.js';
 import { createNachbild } from './nachbild.js';
 import { baueHimmel } from './himmel.js';
@@ -43,7 +44,7 @@ export function createSchoen({ renderer, ultra = false }) {
   }
   const spuren = createSpuren(renderer);
   setzeKunst({
-    schwung: createSchwung(),
+    schwung: createSchwung(), portal: portalStoff,
     fertig(mesh, wurzel) { const f = baueFell(mesh, { schalen: ultra ? 22 : 14 }); if (f) wurzel.add(f); },
     figur(geo, g, art, sk) { const a = art.stoff !== undefined ? ART[art.stoff] : artFuer(art.farbe, geo); return ortVorher(g, a, sk) || a; },
     figurDanach(g, o) { return typeof o === 'number' ? ortNachher(g, o) : o; },

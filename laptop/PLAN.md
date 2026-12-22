@@ -87,3 +87,22 @@ Die Nummern in Klammern sind die Punkte aus "Fertig heißt" in docs/prompt-lapto
       oder dreht sich zur freien Seite. Laub zwischen Kamera und Figur wird durchsichtig. Geprüft an 118 Stellen rund um
       Scheune, Anbau, Silo und Mühle, allein und im geteilten Bild: nie in der Wand, die Figur immer zu sehen.
 - [x] `?klassisch=1` zeigt den alten Look zum Vergleichen
+
+## Messwerte vom 22.12.2026 (vorläufig)
+
+Lucas' Laptop (Intel Arc 140T), Edge ohne Fenster, 1920x1080, feste Auflösung (`?q=high`), Bildschirmtakt 120 Hz, mehr kann
+die Messung nicht zeigen. Vorläufig, weil auf dem Rechner noch andere Arbeit lief: auf ruhigem Rechner nachmessen.
+"Vorher" ist der alte Look, im geteilten Bild über `?klassisch=1` gemessen.
+
+| Blick | FPS vorher | FPS nachher | Zeit je Bild nachher (95 % schneller als) | Draw Calls nachher | Dreiecke nachher |
+|---|---|---|---|---|---|
+| Ganzer Hof von oben | 120 | 83 | 15,0 ms | 454 | 1,45 Mio. |
+| Über den Teich | 120 | 90 | 13,6 ms | 388 | 1,28 Mio. |
+| Gemüsegarten | 120 | 96 | 12,5 ms | 266 | 0,96 Mio. |
+| Scheune | 114 | 104 | 11,9 ms | 286 | 0,91 Mio. |
+| Nach Süden | 119 | 84 | 13,6 ms | 421 | 1,39 Mio. |
+| Spielstart (dichtester Blick) | 120 | 85 | 13,8 ms | 509 | 1,51 Mio. |
+| Am Ufer | 117 | 88 | 13,4 ms | 427 | 1,39 Mio. |
+| Geteiltes Bild, Spielstart | 99 | 79 | 15,8 ms | 570 | 1,99 Mio. |
+| Geteiltes Bild, Ufer | 101 | 80 | 14,8 ms | 516 | 1,83 Mio. |
+| Geteiltes Bild, Garten | 108 | 84 | 14,3 ms | 418 | 1,67 Mio. |

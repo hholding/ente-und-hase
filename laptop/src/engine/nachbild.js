@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
-const SCHWELLE = 1.7, STAERKE = 0.5, RADIUS = 0.5;
+const SCHWELLE = 2.3, STAERKE = 0.5, RADIUS = 0.5;
 const VERTEX = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const ENTFERNUNG = 'float weite(float t) { return nah * fern / (fern - t * (fern - nah)); }';
 
@@ -25,7 +25,9 @@ export function createNachbild(renderer) {
   const halb = new THREE.WebGLRenderTarget(4, 4, flach);                         // Eingang für das Bloom
   const klein = [0, 1].map(() => new THREE.WebGLRenderTarget(4, 4, flach));      // weiches Bild der Ferne
   const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), STAERKE, RADIUS, SCHWELLE);
-  bloom.highPassUniforms.smoothWidth.value = 0.6;
+  bloom.highPassUniforms.smoothWidth.value = 0.8;
+  // Warmes zählt mehr als Weißes: Sonst leuchten eher Schnee und Wolken als Eier und Laternen.
+  bloom.materialHighPassFilter.fragmentShader = bloom.materialHighPassFilter.fragmentShader.replace('luminance( texel.xyz )', 'luminance( texel.xyz ) + 0.9 * max( 0.0, texel.r - texel.b )');
   const linsen = { nah: { value: 0.1 }, fern: { value: 600 } };
   const material = (uniforms, fragmentShader) => new THREE.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader, depthTest: false, depthWrite: false });
 

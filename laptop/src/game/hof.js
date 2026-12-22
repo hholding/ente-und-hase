@@ -369,11 +369,11 @@ export function createHof({ scene, level, gelaende, solids, laub = null }) {
     b.teil(rundKasten(0.2, 2.6, 0.2, 0.05), stoff(HOLZ_DUNKEL), { pos: [x, y + 1.3, z] });
     b.teil(rundKasten(0.9, 0.14, 0.14, 0.04), stoff(HOLZ_DUNKEL), { pos: [x + 0.35, y + 2.45, z] });
     b.teil(zylinder(0.012, 0.012, 0.3, 4), metall('#4a4a4a'), { pos: [x + 0.68, y + 2.25, z] });
-    b.teil(rundKasten(0.26, 0.34, 0.26, 0.04), schick ? gluehend('#ffc04a', 1.8) : leuchtend('#ffe39a'), { pos: [x + 0.68, y + 1.95, z] });
+    b.teil(rundKasten(0.26, 0.34, 0.26, 0.04), schick ? gluehend('#ffae2e', 1.9) : leuchtend('#ffe39a'), { pos: [x + 0.68, y + 1.95, z] });
     b.teil(new THREE.ConeGeometry(0.24, 0.16, 4), metall('#4a4a4a'), { pos: [x + 0.68, y + 2.19, z], rot: [0, PI / 4, 0] });
     b.teil(kasten(0.3, 0.04, 0.3), metall('#4a4a4a'), { pos: [x + 0.68, y + 1.77, z] });
     addCylinder(solids, x, z, 0.16, y + 2.6, y - 1);
-    if (schick) { const s = baueSchein('#ffb84a', 1.5); s.material.opacity = 0.55; s.position.set(x + 0.68, y + 1.95, z); scene.add(s); }
+    if (schick && !STIL.nachbild) { const s = baueSchein('#ffb84a', 1.5); s.material.opacity = 0.55; s.position.set(x + 0.68, y + 1.95, z); scene.add(s); }
   }
   // --- Details, die erst der neue Look mitbringt ---
   let fall = null;

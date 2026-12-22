@@ -40,7 +40,7 @@ function kurz(winkel) { return Math.atan2(Math.sin(winkel), Math.cos(winkel)); }
 // rückt sie davor, schnell heran und langsam zurück. Eine je Kamera (gemeinsam, linke und rechte Hälfte).
 const STUFEN = [NEIGUNG, 0.68, 0.95, 1.2]; // mögliche Neigungen, von flach nach steil
 const GENUG = 3.6;                         // so viel freier Abstand reicht, steiler muss es dann nicht werden
-const ENG = 3.2;                           // weniger Platz als das: die Kamera weicht zur Seite aus
+const ENG = 4.6;                           // weniger Platz als das: die Kamera weicht zur Seite aus
 const WEICHTEMPO = 0.9;                    // Radiant pro Sekunde
 const MINDEST = 1.3;                       // näher als so kommt die Kamera der Figur nie
 export function createWaechter(sicht) {
@@ -55,7 +55,7 @@ export function createWaechter(sicht) {
       if (!sicht || camX) { dreht = 0; return 0; }
       const platz = (n, w) => { richtung(n, w); return sicht.frei(p.x, p.y + 1, p.z, r[0], r[1], r[2], NAH); };
       const hier = platz(0.68, yaw);
-      if (dreht && hier > 5.5) dreht = 0;
+      if (dreht && hier > 6) dreht = 0;
       else if (!dreht && hier < ENG) {
         let best = hier + 1;
         for (const w of [0.4, 0.8, 1.2, 1.6]) for (const s of [1, -1]) { const g = platz(0.68, yaw + w * s) - w; if (g > best) { best = g; dreht = s; } }

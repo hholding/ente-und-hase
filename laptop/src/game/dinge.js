@@ -188,7 +188,6 @@ export function baueKaiser(groesse = 3) {
 
 // ---------------------------------------------------------------- Goldenes Ei
 const eiMaterial = new THREE.MeshStandardMaterial({ color: '#ffd24a', emissive: '#ffae1a', emissiveIntensity: 0.85, roughness: 0.22, metalness: 0.35 });
-if (STIL.nachbild) eiMaterial.emissiveIntensity = 1.5; // heller als Weiß: das Ei leuchtet mit Bloom
 export function baueEi(groesse = 0.35, mitSchein = true) {
   const g = new THREE.Group();
   const ei = new THREE.Mesh(kugel(groesse, 24), eiMaterial);

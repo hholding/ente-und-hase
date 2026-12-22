@@ -24,13 +24,30 @@ export function abstandLinie(px, pz, punkte) {
   return best;
 }
 
+// Macht aus einem eckigen Linienzug eine Folge kurzer Stücke, die weich durch die Ecken schwingt
+function rundeLinie(p, stuecke = 5) {
+  const aus = [p[0]];
+  let von = p[0];
+  for (let i = 1; i < p.length - 1; i++) {
+    const ecke = p[i], n = p[i + 1], bis = i === p.length - 2 ? n : [(ecke[0] + n[0]) / 2, (ecke[1] + n[1]) / 2];
+    for (let k = 1; k <= stuecke; k++) {
+      const t = k / stuecke, u = 1 - t;
+      aus.push([0, 1].map((a) => u * u * von[a] + 2 * u * t * ecke[a] + t * t * bis[a]));
+    }
+    von = bis;
+  }
+  return aus;
+}
+
 function zufall(saat) { // immer dieselbe Zufallsfolge, damit der Hof bei jedem Start gleich aussieht
   let a = saat >>> 0;
   return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
 export function createGelaende(level, scene, { low = false } = {}) {
-  const T = level.teich, I = level.insel, B = level.bach, G = level.groesse;
+  const T = level.teich, I = level.insel, G = level.groesse;
+  // Neuer Look: Der Bach schwingt in Bögen statt in Knicken. Bett, Wasser und Ufer folgen derselben Linie.
+  const B = STIL.schick ? { ...level.bach, punkte: rundeLinie(level.bach.punkte) } : level.bach;
   const wasserY = T.wasserY;
   // Das Ufer ist kein glattes Oval, sondern leicht gewellt
   const ufer = (w) => 1 + 0.07 * Math.sin(3 * w + 1.3) + 0.045 * Math.sin(5 * w + 0.4) + 0.03 * Math.sin(8 * w + 2);
@@ -197,7 +214,7 @@ export function createGelaende(level, scene, { low = false } = {}) {
 
   // ---------------------------------------------------------------- Wasser
   // Eine Fläche auf Wasserhöhe. Wo das Gelände höher liegt, verdeckt es sie von selbst.
-  const wx0 = -46, wx1 = T.x + T.rx * 1.25, wz0 = T.z - T.rz * 1.3, wz1 = T.z + T.rz * 1.3;
+  const wx0 = -46, wx1 = T.x + T.rx * 1.25, wz0 = T.z - T.rz * 1.3, wz1 = T.z + T.rz * 1.3 + (STIL.schick ? 1.6 : 0); // bis über das südliche Bachufer
   const tb = 384, th = 160, tiefen = new Uint8Array(tb * th);
   for (let j = 0; j < th; j++) for (let i = 0; i < tb; i++) {
     const x = wx0 + ((i + 0.5) / tb) * (wx1 - wx0), z = wz1 - ((j + 0.5) / th) * (wz1 - wz0);

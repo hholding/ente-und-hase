@@ -45,7 +45,7 @@ export function createSzene(k, szene, app, fertig) {
       if (d.blick !== undefined) { l.ziel = d.blick * GRAD; if (d.x !== undefined || d.sofort) l.w = l.ziel; }
       l.von = [l.x, l.y, l.z]; l.nach = d.nach ? [d.nach[0] + ox, boden(d.nach[0] + ox, d.nach[1] + oz, d.nach[2]), d.nach[1] + oz] : null; l.hoch = d.hoch || 0;
       if (d.nach && d.blick === undefined) l.ziel = Math.atan2(l.nach[0] - l.x, l.nach[2] - l.z);
-      if (d.geste !== undefined) { l.geste = d.geste; l.gesteT = 0; } l.weg = !!d.weg; if (d.gr) l.m.wurzel.scale.setScalar(d.gr); l.wackeln = d.wackeln || 0; if (d.sitzt !== undefined) l.zustand.sitzt = d.sitzt;
+      if (d.geste !== undefined) { l.geste = d.geste; l.gesteT = 0; } l.weg = !!d.weg; if (d.rollt !== undefined) l.rollt = d.rollt; if (d.gr) l.m.wurzel.scale.setScalar(d.gr); l.wackeln = d.wackeln || 0; if (d.sitzt !== undefined) l.zustand.sitzt = d.sitzt;
     }
     for (const n of [].concat(S.klang || [])) app.klang.spiele(n);
     if (S.musik) app.klang.musik(S.musik);
@@ -80,7 +80,7 @@ export function createSzene(k, szene, app, fertig) {
         const l = leute[n], w = l.m.wurzel; w.visible = !l.weg; if (l.s) l.s.visible = !l.weg; if (l.f) l.f.schatten.visible = !l.weg; if (l.weg) continue;
         if (l.ziel !== undefined) l.w += kurz(l.ziel - l.w) * Math.min(1, dt * 7); if (!l.nach) l.tempo = 0;
         if (l.maschine) { w.position.set(l.x + Math.sin(zeit * 31) * 0.05 * l.wackeln, l.y + Math.sin(zeit * 2.1) * 0.12, l.z); w.rotation.set(Math.sin(zeit * 1.3) * 0.04, l.w, Math.sin(zeit * 1.7) * 0.05 + Math.sin(zeit * 23) * 0.06 * l.wackeln); l.m.rotor.rotation.y += dt * 26; animiere(l.m.fuchs, { tempo: 0, amBoden: true, geste: l.geste, gesteT: (zeit * 0.8) % 1 }, zeit, dt); continue; }
-        w.position.set(l.x, l.y, l.z); w.rotation.y = l.w; if (l.ding) { if (l.kueken) w.position.y += Math.abs(Math.sin(zeit * 9)) * 0.12; else w.rotation.y = zeit; continue; }
+        w.position.set(l.x, l.y, l.z); w.rotation.y = l.w; if (l.ding) { if (l.kueken) w.position.y += Math.abs(Math.sin(zeit * 9)) * 0.12; else if (l.rollt) { const n = l.nach || [l.x, l.y, l.z], v = l.von || n; if (l.nach) l.richtung = Math.atan2(n[0] - v[0], n[2] - v[2]); const q = Math.hypot(l.x - v[0], l.z - v[2]) / 0.33 + (l.rollAlt || 0); w.rotation.order = 'YXZ'; w.rotation.set(q, l.richtung || 0, 0.25 * Math.sin(q)); w.position.y += 0.32 - 0.32 * Math.cos(q); w.position.x -= Math.sin(q) * 0.32 * Math.sin(l.richtung || 0); w.position.z -= Math.sin(q) * 0.32 * Math.cos(l.richtung || 0); } else w.rotation.y = zeit; continue; }
         if (l.rede > 0) l.rede -= dt; l.gesteT = (l.gesteT || 0) + dt; const u = l.zustand; u.tempo = l.tempo; u.amBoden = !l.hoch; u.vy = l.hoch ? 1 : 0; u.geste = l.geste || (l.rede > 0 ? 'benutzen' : null); u.gesteT = (l.gesteT * 0.6) % 1; l.m.pose.scale.set(1, 1, 1); animiere(l.m, u, zeit, dt);
         if (l.s) l.s.position.set(l.x, l.y + 0.03, l.z); if (l.f) { l.f.schatten.position.set(l.x, l.y + 0.03, l.z); l.f.punkt.x = l.x; l.f.punkt.y = l.y; l.f.punkt.z = l.z; }
       }

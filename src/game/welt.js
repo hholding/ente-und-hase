@@ -387,8 +387,9 @@ export function baueWelt(level, { hoch = false } = {}) {
     setzeTau(x, z, radius, an = 1) { tau.value.set(x, z, radius, an); },
     // Einmal je Kamera: der Himmel sitzt immer um die Kamera
     fuerKamera(kamera) { himmel.position.copy(kamera.position); himmel.updateMatrixWorld(); if (wolken) { wolken.position.set(kamera.position.x, 0, kamera.position.z); wolken.updateMatrixWorld(); }
-      if (!sparen.length) return;
+      if (hoch) return;
       kamera.updateMatrixWorld(); _pv.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse); _fr.setFromProjectionMatrix(_pv); const P = _fr.planes, c = kamera.position, weit = scene.fog.far;
+      stapel.fuerKamera(P);
       for (const s of sparen) {
         const a = s.alle, z = s.mesh.instanceMatrix.array; let n = 0;
         for (let i = 0; i < s.n; i++) {

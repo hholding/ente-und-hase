@@ -90,9 +90,9 @@ const schlecht = new Map(); // Sprünge, die nicht geklappt haben
 export function weg(x, z, y, { hoch = 0, nah = 0.7, max = 90000, springen = true } = {}) {
   const f = ich(), b = B(), tab = sprungTab(f.art), maxHoch = tab[tab.length - 1][0], sx = Math.round(b.x / R), sz = Math.round(b.z / R);
   const offen = heap(), wert = new Map(); const h = (px, pz, py) => Math.hypot(px - x, pz - z) + (y === undefined ? 0 : Math.abs(py - y) * 0.6);
-  const start = { ix: sx, iz: sz, x: b.x, z: b.z, y: b.y, g: 0, f: h(b.x, b.z, b.y), von: null, art: 'los' }; offen.push(start); wert.set(KEY(sx, sz, b.y), 0); let n = 0, best = start, bd = 1e9;
+  const start = { ix: sx, iz: sz, x: b.x, z: b.z, y: b.y, g: 0, f: h(b.x, b.z, b.y), von: null, art: 'los' }; offen.push(start); wert.set(KEY(sx, sz, b.y), 0); let n = 0, best = start, bd = 1e9; const bisher = performance.now();
   while (offen.n && n < max) {
-    const c = offen.pop(), kc = KEY(c.ix, c.iz, c.y); if (c.g > (wert.get(kc) ?? 1e9) + 1e-6) continue; n++;
+    const c = offen.pop(), kc = KEY(c.ix, c.iz, c.y); if (c.g > (wert.get(kc) ?? 1e9) + 1e-6) continue; n++; if ((n & 511) === 0 && performance.now() - bisher > 25000) break; // nach einem Sturz unerreichbar: lieber neu versuchen
     const d = Math.hypot(c.x - x, c.z - z), dy = y === undefined ? 0 : y - c.y; if (d + Math.abs(dy) < bd) { bd = d + Math.abs(dy); best = c; }
     if (d <= nah && dy <= Math.max(0.6, hoch) && dy > -0.9) { const p = []; for (let q = c; q; q = q.von) p.unshift(q); p.n = n; return p; }
     let kante = false; const nass = f.kann.schwimmen && !L().welt.unterwasser && !!L().welt.wasserAn(c.x, c.z) && c.y < L().welt.wasserAn(c.x, c.z).y - 0.2;

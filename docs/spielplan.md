@@ -9,45 +9,55 @@ Neue Sitzung: erst diese Datei, dann `git log`, dann beim ersten offenen Meilens
 |---|---|
 | Phase 0: Bestandsaufnahme, Branch, beide Versionen gestartet (0 Konsolenfehler) | fertig |
 | Phase A: Fundament (Bewegung, Kamera, Wechsel, Werkzeugkasten, Hub, Welt 1, Kikeriki-Kaiser) | fertig |
-| Phase B: Welten 2 bis 8, Finale, Abspann | in Arbeit: Welt 2 und 3 fertig (je 12 Eier, Boss, Szenen), Welt 4 fertig bis auf Boss 4 (11 Eier) |
-| Phase C: 12 Eier je Welt, 24 Hof-Eier, Hund und Katze | offen |
-| Phase D: Laptop-Glow-up, Feinschliff, Messungen | offen |
+| Phase B: Welten 2 bis 8, 8 Bosse, Finale, Abspann, Epilog | fertig |
+| Phase C: 12 Eier je Welt, 24 Hof-Eier, Hund und Katze | fertig, 120 Eier |
+| Phase D: Laptop-Glow-up | fertig und gemergt |
+| Phase D: Feinschliff, Balancing, Messungen, Schlussbeweis | in Arbeit |
 
-Nächster Schritt: Welt 5 (Piratenbucht). Die Bosse 4 bis 7 baut Helfer 2, seine Vorlagen für gemeinsame Dateien liegen im Scratchpad unter bosse/.
-Der erste Testbericht (Hof, Haus, Welt 1, Welt 2: 8 Befunde) ist abgearbeitet: Kamera hält den Boss im Bild, sechs Abkürzungen am Zusammenspiel
-vorbei sind zu, Türen nehmen zu zweit nur beide mit, Dachkammer, Maulwurfsgang, Eier-Übersicht und Welt-2-Start sind überarbeitet.
+Nächster Schritt: Schlussbeweis. Offen sind, in dieser Reihenfolge:
+
+1. Durchlauf vom Prolog bis zum Abspann im Browser, solo und zu zweit (werkzeuge/ganz.mjs)
+2. Testrunde 3 (Welt 5 bis 8, Boss 8), schwere Befunde beheben
+3. Messtabelle auf ruhigem Rechner (werkzeuge/messen.mjs)
+4. Worktrees entfernen, letzte Sicherung
 
 ## Leitung und Helfer (Ansage von Lucas, 22.12.2026)
 
-Die Leitung baut die Welten nacheinander, bis zu 3 Subagenten arbeiten im Hintergrund. Auftrag und Ziel gelten unverändert.
-Nur die Leitung ändert gemeinsame Dateien (src/main.js, src/engine/, dinge.js, gegner.js, level.js, szenen.js, deko.js, themen.js,
-alle index.js, dialoge.json, szenen.json, docs/spielplan.md) und nur sie mergt in "spiel".
+Die Leitung baut, bis zu 3 Subagenten arbeiten im Hintergrund. Nur die Leitung ändert gemeinsame Dateien (src/main.js, src/engine/,
+dinge.js, gegner.js, level.js, szenen.js, deko.js, themen.js, alle index.js, dialoge.json, szenen.json, docs/spielplan.md) und nur sie mergt in "spiel".
 
-| Helfer | Aufgabe | Darf ändern | Branch / Worktree | Stand |
-|---|---|---|---|---|
-| 1 Laptop | Phase D, Punkt 10 des Auftrags | laptop/, nötige Ergänzungen in vendor/ | spiel-laptop, .claude/worktrees/laptop | läuft seit 22.12. |
-| 2 Bosse | Bosse 4 bis 7 nacheinander nach bosse.md, Vorbild kikeriki.js und kaefer.js | neue Dateien in src/game/boss/, content/boss4.json bis boss7.json | spiel-bosse, .claude/worktrees/bosse | läuft seit 22.12. |
-| 3 Tester | nach jeder fertigen Welt neu, zuerst Hof, Welt 1, Welt 2: solo und zu zweit spielen, Bilder mit den Konzeptbildern vergleichen, höchstens 10 Befunde nach Wichtigkeit mit Ort und Beleg | nichts am Spielcode | .claude/worktrees/test (losgelöster Schnappschuss, nur zum Lesen) | Runde 1 (Hof, Haus, W1, W2) fertig, Runde 2 (W3, W4) seit 22.12. |
+| Helfer | Aufgabe | Branch / Worktree | Stand |
+|---|---|---|---|
+| 1 Laptop | Phase D, Punkt 10 des Auftrags | spiel-laptop, .claude/worktrees/laptop | fertig, gemergt |
+| 2 Bosse | Bosse 4 bis 7 | spiel-bosse, .claude/worktrees/bosse | fertig, gemergt |
+| 3 Tester | spielt solo und zu zweit, vergleicht Bilder, höchstens 10 Befunde | .claude/worktrees/test (nur zum Lesen) | Runde 1 (Hof, Haus, W1, W2) und Runde 2 (W3, W4) abgearbeitet, Runde 3 (W5 bis W8) offen |
 
-- Worktrees von Hand vom lokalen "spiel" anlegen (git worktree add .claude/worktrees/NAME -b spiel-NAME spiel), nicht die automatische Isolation.
 - Helfer lesen zuerst docs/auftrag-spiel.md und diese Datei, committen klein auf ihrem Branch, pushen nie.
-- Jedes Ergebnis prüft die Leitung selbst im Browser, bevor sie es mergt. Schwere Befunde des Testers behebt sie vor der nächsten Welt.
+- Jedes Ergebnis prüft die Leitung selbst im Browser, bevor sie es mergt.
 - Immer nur ein schwerer Lauf gleichzeitig (Ansage von Lucas): jeder Browser-, Test- oder Renderlauf geht über die gemeinsame Warteschlange
   `node ~/.ehtools/schwer.mjs <befehl>` (Zeitlimits dahinter). Ein Zeitlimit ist kein Codefehler, erst einzeln wiederholen. Nur eigene Läufe beenden.
-  Leistungswerte sind vorläufig, bis sie auf ruhigem Rechner nachgemessen sind.
-- FPS nur messen, wenn kein anderer Agent Browser-Tests laufen lässt: EH_MESSUNG=1 vor den Befehl setzen (oder starte({ messung: true })), werkzeuge/browser.mjs regelt das Warten.
-- Nach einer Unterbrechung hier weitermachen, nichts doppelt starten. Am Ende alles in "spiel" mergen, Worktrees entfernen.
+  Leistungswerte sind vorläufig, bis sie auf ruhigem Rechner nachgemessen sind (EH_MESSUNG=1 vor dem Befehl).
+- Nach einer Unterbrechung hier weitermachen, nichts doppelt starten. Am Ende die Worktrees entfernen.
 
 ## Welten
 
-Zusammenspiel-Stellen brauchen zwei Figuren, allein gehen sie mit Wechseln. Alle Wege prüft werkzeuge/pruefe.mjs (solo und zu zweit).
+Zusammenspiel-Stellen brauchen zwei Figuren, allein gehen sie mit Wechseln. Die Zahl davor ist die Nummer des Eis. Ei 12 ist immer der Boss.
 
-| Level | Eier | Zusammenspiel | Gegner | Boss | Geprüft |
-|---|---|---|---|---|---|
-| hof, haus | 22 + 2 | Huckepack, Platten, Floß | wenige | | solo und zu zweit |
-| w1 Sonnenblumenfeld | 11 + 1 | Huckepack, zwei Platten | Blechhühner, Knallerbsen | Kikeriki-Kaiser | solo und zu zweit |
-| w2 Riesen-Gemüsegarten | 11 + 1 | 5 Zwei Platten, 6 Rekordkürbis | Panzerschnecken, Schnapptulpen | Kartoffelkäfer-Panzer | solo und zu zweit |
-| w3 Korallenriff | 11 + 1 | 5 Tempel, 6 Riesenmuschel | Kugelfische, Krabben | Mecha-Krake | solo und zu zweit |
+| Level | Eier | Zusammenspiel | Gegner | Boss |
+|---|---|---|---|---|
+| hof, haus | 22 + 2 | Huckepack, Platten, Floß | wenige | |
+| w1 Sonnenblumenfeld | 11 + 1 | 5 Der Zweite hält das Tor, 6 Huckepack-Felsen | Blechhuhn, Plumpsballen, Möhrenrakete | Kikeriki-Kaiser |
+| w2 Riesen-Gemüsegarten | 11 + 1 | 5 Zwei Platten, 6 Rekordkürbis | Panzerschnecke, Schnapptulpe, Blechhuhn | Kartoffelkäfer-Panzer |
+| w3 Korallenriff | 11 + 1 | 5 Der versunkene Tempel, 6 Riesenmuschel | Kugelfisch, Krabbe | Mecha-Krake |
+| w4 Mango-Dschungel | 11 + 1 | 4 Geben und Nehmen, 5 Wippenflug | Stachelkastanie, Schnapptulpe | Affenkönig |
+| w5 Piratenbucht | 11 + 1 | 5 Floßfahrt, 6 Hoch hinaus (Ladekran) | Möhrenrakete, Krabbe, Hagelkrähe, Blechhuhn | Kapitän Pelikan |
+| w6 Flüsterwald | 11 + 1 | 9 Einer leuchtet, einer hüpft, 10 Wach-Uhu | Stachelkastanie, Schnapptulpe, Plumpsballen, Knallerbse | Uhu-Wächter |
+| w7 Gipfel-Alm | 11 + 1 | 5 Seilbahn mit Strom, 6 Echo-Glocken | Frostling, Schneemann, Hagelkrähe | Frost-Yeti |
+| w8 Fuchsopolis | 11 + 1 | 5 Laserschleuse, 6 Drohnentaxi | alle Sorten | Professor Rotpelz, Finale |
+
+Prüfen: `node werkzeuge/schnell.mjs LEVEL` (ohne Browser, Sekunden), `node werkzeuge/pruefe.mjs LEVEL` (im Browser),
+`node werkzeuge/ganz.mjs solo|duo [--ohne]` (ganzes Spiel am Stück), `node werkzeuge/handy.mjs ORDNER` (zwei Handys, Figurenwahl, geteiltes Bild),
+`node werkzeuge/ablauf.mjs` (Speichern, Laden, Pause, Lautstärke), `node werkzeuge/messen.mjs` (Messtabelle).
 
 ## Entscheidungen
 

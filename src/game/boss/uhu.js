@@ -89,7 +89,7 @@ export function uhu(d, k) {
   // ---------- Laub (Phase 3) ----------
   const laub = d.laub.map(([grad, r, gr]) => { const w = grad * PI / 180, n = st.neu('uh-laub'); n.userData.immer = true; n.visible = false; return { n, x: B.x0 + Math.sin(w) * r, z: B.z0 + Math.cos(w) * r, r: gr }; });
   B.laut = () => B.phase >= 2 && B.hp > 0;
-  let kopf = 0, richtung = 1, halt = 0, uhr = 0, doppelt = 0, pust = 0, raschel = 0; B.traut = 0;
+  let kopf = 0, richtung = 1, halt = 0, uhr = 0, doppelt = 0, pust = 0, raschel = 0, still = 0; B.traut = 0;
 
   // Er fällt von der letzten Schraube weg, aber nie dorthin, wo gleich das Ei erscheint. Liegend ist er fest.
   let sturz = PI; const klotz = [3.4, 5.4, 7.2].map((r) => { const s = beweglich(k.solids, addCylinder(k.solids, B.x0, B.z0, 1.3, -50, -53)); s.luftig = true; s.glatt = true; return { s, r }; });
@@ -106,13 +106,14 @@ export function uhu(d, k) {
       if (t > 1.95 && !B.n) { B.n = 1; for (const o of klotz) versetze(o.s, B.x0 + sx * o.r, B.z0 + sz * o.r, 2.3); k.klang('rums', B.x0, B.z0); k.klang('knall', B.x0 + sx * 5, B.z0 + sz * 5); k.wackle(0.6); for (let i = 0; i < 4; i++) k.partikel.puff('staub', B.x0 + sx * (3 + i * 1.6), 0.3, B.z0 + sz * (3 + i * 1.6), { faktor: 1.6 }); k.partikel.puff('federn', B.x0 + sx * 5, 2, B.z0 + sz * 5, { faktor: 1.6 }); } },
   });
   B.immer = (dt) => {
-    if (B.traut > 0) B.traut -= dt; if (pust > 0) pust -= dt; if (raschel > 0) raschel -= dt; const zwei = B.phase >= 2; doppelt += ((zwei ? (B.zustand === 'horcht' ? 0.42 : PI) : 0) - doppelt) * Math.min(1, dt * 3.5);
+    if (B.traut > 0) B.traut -= dt; if (pust > 0) pust -= dt; if (raschel > 0) raschel -= dt; if (still > 0) still -= dt; const zwei = B.phase >= 2; doppelt += ((zwei ? (B.zustand === 'horcht' ? 0.42 : PI) : 0) - doppelt) * Math.min(1, dt * 3.5);
     const an = wach() || (B.zustand === 'intro' && B.zeit > 0.6); licht[0].wa = licht[0].w; licht[1].wa = licht[1].w; licht[0].an = an; licht[1].an = an && zwei; const mit = zwei && B.zustand === 'horcht' ? 0.21 : 0; licht[0].w = kopf - mit; licht[1].w = kopf - mit + doppelt;
     for (const s of schrauben) { if (s.sperre > 0) s.sperre -= dt; if (s.los) s.t += dt; }
     for (const f of spielt()) { // zu lange im Licht: Er holt Luft (es wird rot), dann pustet er
       const l = wach() && !(f.festSeit > 0) ? imLicht(f) : null; let h = hell.get(f) || 0; if (l && !(f.schutz > 0)) { if (!h) k.klang('laden', f.body.x, f.body.z); h += dt; l.rot = Math.max(l.rot, h / (P().luft || 0.5)); } else h = Math.max(0, h - dt * 2.5);
       if (h > (P().luft || 0.5)) { h = 0; const b = f.body, dx = b.x - B.x0, dz = b.z - B.z0, r = Math.hypot(dx, dz) || 1; if (k.schaden(f, d.schaden || 10, B.x0, B.z0)) { f.schleudere(1.3, dx / r * 10, dz / r * 10, 0.55); pust = 0.8; k.klang('segel', B.x0, B.z0); k.klang('uhu', B.x0, B.z0); for (let i = 1; i < 6; i++) k.partikel.puff('rauch', B.x0 + dx * i / 6, 1.2, B.z0 + dz * i / 6, { zahl: 3 }); } } hell.set(f, h);
-      if (B.laut() && B.zustand === 'suchen' && raschel <= 0 && f.body.grounded && !f.geduckt && !f.kann.leise && Math.hypot(f.body.vx, f.body.vz) > (d.leise || 3.6)) { const q = laub.find((o) => Math.hypot(o.x - f.body.x, o.z - f.body.z) < o.r); if (q) { raschel = 1.2; k.klang('wirbel', q.x, q.z); k.partikel.puff('erde', f.body.x, 0.2, f.body.z, { farbe: '#dba03a' }); horche(f.body.x, f.body.z, false); } }
+      if (B.laut() && B.zustand === 'suchen' && raschel <= 0 && f.body.grounded && !f.geduckt && !f.kann.leise && Math.hypot(f.body.vx, f.body.vz) > (d.leise || 3.6)) { const q = laub.find((o) => Math.hypot(o.x - f.body.x, o.z - f.body.z) < o.r); if (q) { raschel = 1.2; k.klang('blaetter', q.x, q.z); k.partikel.puff('erde', f.body.x, 0.2, f.body.z, { farbe: '#dba03a' }); horche(f.body.x, f.body.z, false); } }
+      else if (B.laut() && B.zustand === 'suchen' && still <= 0 && f.geduckt && Math.hypot(f.body.vx, f.body.vz) > 0.6 && laub.some((o) => Math.hypot(o.x - f.body.x, o.z - f.body.z) < o.r)) { still = 1.8; k.klang('psst', f.body.x, f.body.z); } // schleichen: leise durchs Laub
     }
     for (const l of licht) l.rot = Math.max(0, l.rot - dt * 2);
   };

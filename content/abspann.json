@@ -17,7 +17,7 @@
     { "rolle": "Gerettete Eier" }, { "text": "{eier} von {gesamt}" },
     { "text": "Irgendwo warten noch {fehlen} Eier auf euch.", "wenn": "nichtalle" },
     { "text": "Alle Eier gerettet. Alle! Emmi weint ein bisschen. Vor Glück.", "wenn": "alle" },
-    { "titel": "Danke fürs Spielen!" },
-    { "text": "Und während alle feiern, rollt ein einzelnes goldenes Ei in ein Gemälde, das bisher niemand gesehen hat ..." }
-  ]
+    { "titel": "Danke fürs Spielen!" }
+  ],
+  "epilog": { "level": "haus", "szene": "epilog" }
 }

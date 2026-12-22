@@ -150,7 +150,7 @@
     { "art": "schneemann", "x": -34, "z": -4 },
     { "art": "schneemann", "x": 22, "z": 8 },
     { "art": "hagelkraehe", "x": 12, "z": -34 },
-    { "art": "hagelkraehe", "x": 38, "z": -34 }
+    { "art": "hagelkraehe", "x": 16, "z": -20 }
   ],
   "herzen": [
     { "x": -4, "z": 27 },

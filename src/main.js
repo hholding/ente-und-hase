@@ -241,8 +241,14 @@ async function start() {
     if (zustand !== 'spiel') return; speicher.merke('gesehen', 'abspann'); zustand = 'laden'; anzeige.blende(true);
     warte(app.schnell ? 0 : 400).then(async () => {
       await baue('hof'); L.welt.setzeTau(0, 0, 999, 0); L.betrete([], [figur.ente, figur.hase], null); L.gespielt = true; anzeige.zeigeZaehler(false); $('herzanzeige').hidden = true; pauseknopf.hidden = true; raumecke.hidden = true;
-      zustand = 'abspann'; klang.musik('abspann'); anzeige.blende(false); host.standGeaendert(); abspann.zeige(() => { abspann.zu(); betrete('hof').catch(fehler); });
+      zustand = 'abspann'; klang.musik('abspann'); anzeige.blende(false); host.standGeaendert(); abspann.zeige(() => { abspann.zu(); epilog().catch(fehler); });
     }).catch(fehler);
+  }
+  // Nach dem Abspann noch eine kleine Szene (content/abspann.json "epilog"), dann zurück auf den Hof
+  async function epilog() {
+    const p = abspannDaten.epilog;
+    if (p && !app.ohneSzenen) { await betrete(p.level); anzeige.leere(); if (!L.k.szene) await new Promise((r) => spieleSzene(p.szene, r)); }
+    await betrete('hof');
   }
   function fehler(e) { console.error(e); zeigeMeldung('Ups, da ging etwas schief.\n' + e.message); }
 

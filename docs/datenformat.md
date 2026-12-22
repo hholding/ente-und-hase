@@ -106,7 +106,8 @@ kikeriki.js, kaefer.js, krake.js. Texte unter `texte.<art>` in dialoge.json, im 
 
 `{figuren, ort [x, z] | "start", y (Bodenhöhe des Orts), bleibt, gegner, schritte []}`. Ein Schritt: `sagt [wer, satz]` oder `text`, `sek`, `kamera [x, y, z, zielX, zielY, zielZ]`,
 `bis` (Kamerafahrt), `leute {name: {x, z, y, blick, nach [x, z], geste, weg, sitzt, gr}}`, `klang`, `musik`, `puff [art, x, y, z]`, `setze`, `wackle`, `blende`, `tau`.
-Namen: ente, hase, bruno, mila, quentin, tilda, flitz, buddel, rotpelz, maschine1, ei1, eikalt, kueken1 (Ziffern unterscheiden mehrere).
+Namen: ente, hase, bruno, mila, quentin, tilda, flitz, buddel, rotpelz, maschine1, ei1, eikalt, kueken1 (Ziffern unterscheiden mehrere). `rollt: true` lässt ein Ei auf seinem Weg rollen statt sich zu drehen.
+abspann.json: `zeilen` und `epilog {level, szene}` (kleine Szene nach dem Abspann, danach geht es auf dem Hof weiter).
 Steht dieselbe Nebenfigur schon in der Welt, ist sie während der Szene unsichtbar.
 
 ## Prüfen

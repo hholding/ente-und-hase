@@ -120,6 +120,20 @@
   #lbereitda .figurbild { width: 34vmin; height: 34vmin; background: #fffbee; border-radius: 50%; }
   #lzahl { font-size: 30vmin; font-weight: 800; line-height: 1; color: #f2c14e; min-height: 30vmin; }
 
+  /* Quer gehalten: Karte flach, damit "Nehme ich" und "Bereit" ohne Scrollen zu sehen sind */
+  @media (orientation: landscape) {
+    #lkopf { padding: 1.5vmin 4vmin; }
+    #lobby h1 { font-size: 6.4vmin; }
+    #lobby, .lteil { gap: 2vmin; }
+    #lkarte { max-width: 96vmin; display: grid; grid-template-columns: auto 1fr; column-gap: 5vmin; padding: 2.5vmin 6vmin; text-align: left; }
+    #lkarte .figurbild { grid-row: 1 / span 2; width: 34vmin; height: 34vmin; }
+    #lname { align-self: end; } #lkann { align-self: start; }
+    .lgross { padding: 2.8vmin 10vmin; }
+    #ldu .figurbild { width: 14vmin; height: 14vmin; }
+    #llook h2 { font-size: 3.6vmin; } .chip { padding: 1.4vmin 3vmin; font-size: 4vmin; }
+    .lklein { padding: 2.4vmin 5vmin; }
+    #lbereitda .figurbild { width: 26vmin; height: 26vmin; } #lzahl { font-size: 22vmin; min-height: 22vmin; }
+  }
   @media (orientation: portrait) {
     .im-spiel #quer { display: flex; z-index: 9; }
     #quer h1 { font-size: 9vw; } #quer p { font-size: 5vw; }

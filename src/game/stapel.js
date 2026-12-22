@@ -92,6 +92,21 @@ export function createStapel(scene, { schatten = false } = {}) {
         if (i) { f.mesh.instanceMatrix.needsUpdate = true; if (f.bunt) f.mesh.instanceColor.needsUpdate = true; }
       }
     },
+    // Fernseher, einmal je Kamera nach zeichne(): Formen ausblenden, von denen kein Teil im Bild liegt (spart Draw Calls)
+    fuerKamera(ebenen) {
+      for (const f of formen.values()) {
+        if (!f.mesh || !f.mesh.count) continue;
+        if (f.r === undefined) { f.geo.computeBoundingSphere(); const b = f.geo.boundingSphere; f.r = b.radius + b.center.length(); }
+        const m = f.mesh.instanceMatrix.array; let da = false;
+        for (let i = 0; i < f.mesh.count && !da; i++) {
+          const o = i * 16, x = m[o + 12], y = m[o + 13], z = m[o + 14];
+          const g = Math.sqrt(Math.max(m[o] * m[o] + m[o + 1] * m[o + 1] + m[o + 2] * m[o + 2], m[o + 4] * m[o + 4] + m[o + 5] * m[o + 5] + m[o + 6] * m[o + 6], m[o + 8] * m[o + 8] + m[o + 9] * m[o + 9] + m[o + 10] * m[o + 10]));
+          da = true;
+          for (let j = 0; j < 4; j++) { const p = ebenen[j]; if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -f.r * g - 0.1) { da = false; break; } }
+        }
+        f.mesh.visible = da;
+      }
+    },
     entsorge() { for (const f of formen.values()) { f.geo.dispose(); if (f.mesh) f.mesh.dispose(); } formen.clear(); bewegte.length = 0; },
   };
   return st;

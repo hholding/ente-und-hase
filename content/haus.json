@@ -17,6 +17,7 @@
     { "art": "gemaelde", "x": -8.86, "z": -3.5, "dreh": 90, "motiv": "dschungel", "b": 3.6, "h": 4.2, "hoch": 0.5 },
     { "art": "gemaelde", "x": -8.86, "z": 3, "dreh": 90, "motiv": "feld", "b": 3, "h": 3.4, "hoch": 1.4 }, { "art": "gemaelde", "x": -8.86, "z": 8.4, "dreh": 90, "motiv": "riff", "b": 3, "h": 3.4, "hoch": 1.4 },
     { "art": "gemaelde", "x": 8.86, "z": 9.4, "dreh": -90, "motiv": "alm", "b": 2.8, "h": 3.2, "hoch": 1.5 },
+    { "art": "gemaelde", "x": 4.7, "z": 14.84, "dreh": 180, "motiv": "geheim", "b": 2.3, "h": 2.9, "hoch": 0.45 },
     { "art": "kammer", "x": 11.7, "z": 3, "b": 5, "t": 5 },
     { "art": "kamin", "x": 8.2, "z": 3, "dreh": -90 },
     { "art": "fernseher", "x": 0, "z": -14, "dreh": 0 }, { "art": "sofa", "x": 0, "z": -8.4, "dreh": 180 },

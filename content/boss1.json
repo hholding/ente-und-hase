@@ -28,7 +28,7 @@
     { "art": ["margerite", "mohn"], "n": 50, "b": 32, "t": 32, "innen": 12.6, "saat": 5, "abstand": 0.9, "gr": [0.8, 1.3] },
     { "art": "baum", "n": 14, "b": 68, "t": 68, "innen": 22, "saat": 11, "abstand": 6, "gr": [1, 1.4], "steil": 1 }
   ],
-  "dinge": [ { "typ": "portal", "ziel": "w1", "x": 0, "z": 14.6, "r": 1.2, "dreh": 180, "name": "Zurück ins Feld", "raus": [0, -26], "wenn": "ei12" } ],
+  "dinge": [ { "typ": "portal", "ziel": "w1", "x": 0, "z": 14.6, "r": 1.2, "dreh": 180, "name": "Zurück ins Feld", "wenn": "ei12" } ],
   "herzen": [ { "x": -7.4, "z": 5 }, { "x": 7.4, "z": 5 }, { "x": -6.4, "z": -9.4 }, { "x": 6.4, "z": -9.4 } ],
   "eier": [ { "nr": 12, "name": "Kikeriki-Kaiser", "mission": "Besiege den Kikeriki-Kaiser im Frostturm", "x": 0, "z": 1.5, "auf": 0.3, "wenn": "sieg" } ]
 }

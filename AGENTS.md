@@ -4,7 +4,8 @@ Diese Datei gilt für alle, die hier Code oder Inhalte anfassen, auch für Codin
 
 ## Was wir bauen
 
-Ein 3D-Jump'n'Run im Browser: eine Ente und ein Hase befreien ihre Freunde.
+Ein 3D-Jump'n'Run im Browser: eine Ente und ein Hase befreien ihre Freunde und holen in acht Welten 120 goldene Eier
+zurück. Der Auftrag dazu steht in docs/auftrag-spiel.md, der Stand in docs/spielplan.md.
 Vorbilder: Super Mario 64 (Bewegung, kleine offene Welt), Yoshi's Island (Flattersprung, Sammeln),
 Luigi's Mansion (Freunde aus Käfigen befreien). Look: Low-Poly, gemütlich wie Stardew Valley.
 Solo oder zu zweit an einem Bildschirm. Details: docs/spielidee.md.
@@ -16,7 +17,8 @@ Solo oder zu zweit an einem Bildschirm. Details: docs/spielidee.md.
 | Ordner | alles außerhalb von laptop/ | laptop/ |
 | Adresse | ente-und-hase.vercel.app | ente-und-hase.vercel.app/laptop/ |
 | Zielgerät | Fire TV Stick, Handy als Controller | Laptop im Browser, Tastatur und Gamepad |
-| Grafik | sparsam, Budget siehe unten | detailliert, Regeln in laptop/AGENTS.md |
+| Umfang | Mühlenhof, 8 Welten, 8 Bosse, Finale, Abspann | nur Mühlenhof mit Boss |
+| Grafik | sparsam am Fernseher, am Laptop Stufe "hoch", Budget siehe unten | detailliert, Regeln in laptop/AGENTS.md |
 | Zuständig | Lucas (Technik), Michelle (Inhalte) | Michelle und ihr Agent |
 
 - Alle Abschnitte ab "Technik" gelten für die TV-Version. Für laptop/ gilt laptop/AGENTS.md,
@@ -24,8 +26,11 @@ Solo oder zu zweit an einem Bildschirm. Details: docs/spielidee.md.
 - Beide Versionen teilen sich Geschichte, Figuren und Namen (docs/spielidee.md, docs/konzeptmappe/),
   aber keinen Code. laptop/ importiert nichts aus src/ oder content/ und umgekehrt. Übernehmen heißt
   kopieren. Gemeinsam genutzt wird nur vendor/.
-- Die Laptop-Version umfasst vorerst nur den Mühlenhof, dafür vollständig. Der Auftrag steht in
-  docs/prompt-laptop.md.
+- Die Laptop-Version bleibt beim Mühlenhof, dafür vollständig. Der Auftrag steht in docs/prompt-laptop.md.
+  Alle 8 Welten entstehen nur in der Hauptversion.
+- Michelles Stil-Entscheidungen (laptop/AGENTS.md) gelten für beide Versionen: Figuren selbst im Code gebaut, keine
+  fertigen Modellpakete, dunkle Knopfaugen mit Glanzpunkt, keine großen weißen Augen, keine offenen Münder.
+  figuren.jpg ist Vorlage für Kleidung, Farben und Proportionen.
 
 ## Technik
 
@@ -62,12 +67,17 @@ Fernseher Standard. Für 30 stabile Bilder zählt die Zahl der Bilder über 40 m
 - HTML-Anzeigen über dem Bild am Fernseher sparsam (body.sparsam, src/game/anzeige.js und anzeige.css):
   keine box-shadow, text-shadow, filter oder backdrop-filter, keine halbtransparenten Flächen, Bewegung nur
   per transform, ins DOM schreiben nur bei Änderung, nichts pro Bild anfassen, was sich nicht bewegt.
-- Keine Echtzeit-Schatten (runder Fake-Schatten unter Figuren), kein Post-Processing.
+- Am Fernseher keine Echtzeit-Schatten (runder Fake-Schatten unter Figuren), nirgends Post-Processing.
 - MeshToonMaterial oder MeshLambertMaterial, flat shading. Kein MeshStandardMaterial.
 - Höchstens 150 Draw Calls. Gleiche Objekte als InstancedMesh, statische Welt zusammenfassen.
-- Texturen höchstens 512 px, lieber Vertex-Farben. Alle Assets zusammen unter 20 MB.
+- Höchstens 5.000 Dreiecke pro Figur am Fernseher (mitFeinheit in src/game/bau.js rundet einzelne Figuren gröber).
+- Laptop-Stufe "hoch" (von selbst an, wenn kein Fernseher erkannt wird, ?stufe=tv schaltet sie ab, ?stufe=hoch erzwingt sie):
+  Schatten, mehr Gras und Partikel, feinere Rundungen. Sie muss über 55 FPS bleiben. Alles, was sie zusätzlich zeigt,
+  hängt im Code an HOCH oder hoch. Der TV-Pfad bleibt davon unberührt.
+- Texturen höchstens 512 px, lieber Vertex-Farben. Alle Assets zusammen unter 20 MB, Herkunft in assets/LIZENZEN.md.
 - URL-Parameter: ?debug=1 zeigt FPS und Draw Calls, ?q=high erzwingt volle Auflösung (ohne das automatische Absenken).
-  ?mess=1 startet den Messlauf für das geteilte Bild (src/game/messlauf.js) und zeigt am Ende eine Tabelle.
+  ?mess=1 startet den Messlauf für das geteilte Bild (src/game/messlauf.js) und zeigt am Ende eine Tabelle,
+  zusammen mit ?level=w4 für jede Welt.
   Zum Vergleichen auf jedem Gerät: ?q=720 oder ?q=540, ?anzeigen=voll oder ?anzeigen=sparsam.
 
 ## Bedienung am Fernseher (gemessen)
@@ -93,7 +103,8 @@ Fernseher Standard. Für 30 stabile Bilder zählt die Zahl der Bilder über 40 m
 |---|---|---|
 | src/engine/ | Renderer, Spielschleife, Eingabe, Kamera, Kollision, Netz | Lucas |
 | src/game/ | Spieler, Freunde, Käfige, Nebenfiguren, Anzeige | Lucas, Michelle nach Absprache |
-| content/ | level1.json, dialoge.json, figuren.json, aussehen.json, story.md | Michelle |
+| content/ | level1.json (Hof), haus.json, welt1 bis welt8, boss1 bis boss8, szenen.json, dialoge.json, abspann.json, figuren.json, aussehen.json, story.md | Michelle |
+| werkzeuge/ | Prüfbot, Bilder und Messungen, siehe docs/datenformat.md "Prüfen" | Lucas |
 | assets/ | Modelle (.glb), Sounds, Musik | Michelle |
 | vendor/ | Fremdbibliotheken | Lucas |
 | docs/ | Spielidee, Prompts, Notizen | beide |
@@ -104,11 +115,11 @@ Wer ein neues Feld in einer content-Datei braucht, schreibt es in docs/datenform
 
 ## Eingabe
 
-Das Spiel liest pro Spieler nur einen Eingabezustand: { moveX, moveY, jump, action, camX }.
+Das Spiel liest pro Spieler nur einen Eingabezustand: { moveX, moveY, jump, action, duck, wechsel, pause, camX }.
 Quellen dafür, alle gleichzeitig möglich:
 
 1. Handy als Controller (pad.html, Verbindung über PeerJS/WebRTC, Raumcode und QR-Code auf dem TV)
-2. Tastatur (Spieler 1: WASD + Leertaste + E, Spieler 2: Pfeiltasten + Enter + Umschalt)
+2. Tastatur (Belegung in src/engine/input.js und in der Hilfe im Spiel)
 3. Gamepad API (falls ein Controller erkannt wird)
 
 Dazu merkt sich die Eingabe jeden neuen Druck auf Springen und Aktion schon beim Ereignis (jumpDruck,
@@ -149,12 +160,14 @@ Der Code dazu steht in src/engine/camera.js.
 
 ## Git
 
-- Wir arbeiten beide direkt auf main. Kleine Commits, oft pushen.
-- Vor jedem Push: git pull --rebase. Nie force-pushen.
+- Das komplette Spiel entsteht auf dem Branch "spiel" (docs/auftrag-spiel.md). Gepusht oder nach main gebracht wird er erst,
+  wenn Lucas es freigibt: main geht sofort live. Neues von main per git merge holen, nicht per rebase.
+- Kleine Änderungen am Live-Stand gehen weiter direkt auf main. Kleine Commits, vor jedem Push git pull --rebase.
+- Nie force-pushen.
 - Nicht in den Ordnern der anderen Person aufräumen oder umformatieren.
 - Commit-Nachrichten auf Deutsch, ein Satz, was sich für Spieler ändert.
 
 ## Fertig heißt
 
 Die Änderung läuft lokal im Browser ohne Fehler in der Konsole, und die FPS-Anzeige (?debug=1)
-bleibt auf dem Laptop über 55. Erst dann pushen.
+bleibt auf dem Laptop über 55. Für Level heißt es außerdem: node werkzeuge/pruefe.mjs LEVEL holt jedes Ei solo und zu zweit.

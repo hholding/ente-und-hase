@@ -22,11 +22,13 @@ const BROWSER = [
 
 export const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function server() {
+// ersatz: { '/pfad': 'Inhalt' } liefert statt der Datei diesen Text (für nachgebaute Teile wie die Handy-Leitung)
+export async function server(ersatz = {}) {
   const s = http.createServer(async (req, res) => {
     try {
       let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
       if (p.endsWith('/')) p += 'index.html';
+      if (ersatz[p] !== undefined) { res.writeHead(200, { 'content-type': ARTEN[path.extname(p)] || 'text/plain', 'cache-control': 'no-store' }); res.end(ersatz[p]); return; }
       const datei = path.join(WURZEL, p);
       if (!datei.startsWith(WURZEL)) throw new Error('außerhalb');
       const inhalt = await readFile(datei);
@@ -56,11 +58,11 @@ async function melde(messung) {
 }
 process.on('exit', () => { for (const f of [path.join(LAEUFT, String(process.pid))]) try { rmSync(f, { force: true }); } catch (e) { /* egal */ } try { if (+readFileSync(MESSUNG, 'utf8') === process.pid) rmSync(MESSUNG, { force: true }); } catch (e) { /* keine Messung */ } });
 
-export async function starte({ breite = 1280, hoehe = 720, gpu = true, sichtbar = false, messung = process.env.EH_MESSUNG === '1' } = {}) {
+export async function starte({ breite = 1280, hoehe = 720, gpu = true, sichtbar = false, messung = process.env.EH_MESSUNG === '1', ersatz = {} } = {}) {
   await melde(messung);
   const exe = BROWSER.find((b) => existsSync(b));
   if (!exe) throw new Error('Kein Edge oder Chrome gefunden');
-  const srv = await server();
+  const srv = await server(ersatz);
   const profil = path.join(os.tmpdir(), 'entehase-test-' + process.pid + '-' + Math.floor(Math.random() * 1e6));
   await mkdir(profil, { recursive: true });
   const proc = spawn(exe, [

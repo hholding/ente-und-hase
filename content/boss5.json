@@ -29,7 +29,7 @@
   ],
   "dinge": [
     { "typ": "tafel", "x": -5.4, "z": 11, "y": 0, "dreh": 25, "text": "@pelikan.tafel" },
-    { "typ": "portal", "ziel": "w5", "x": 0, "z": 14, "y": 0, "r": 1.2, "dreh": 180, "name": "Zurück in die Piratenbucht", "raus": [-8, -37], "wenn": "ei12" }
+    { "typ": "portal", "ziel": "w5", "x": 0, "z": 14, "y": 0, "r": 1.2, "dreh": 180, "name": "Zurück in die Piratenbucht", "wenn": "ei12" }
   ],
   "herzen": [ { "x": -2.4, "z": 16, "y": 0 }, { "x": 2.4, "z": 16, "y": 0 } ],
   "eier": [ { "nr": 12, "name": "Kapitän Pelikan", "mission": "Mach Kapitän Pelikan die Segel los", "x": 0, "z": 3, "y": 0, "auf": 0.3, "wenn": "sieg" } ]

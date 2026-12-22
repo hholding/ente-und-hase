@@ -19,7 +19,7 @@
     { "art": ["kohlkopf", "tomatenbusch"], "n": 80, "b": 76, "t": 76, "innen": 20.6, "saat": 3, "abstand": 2.6, "frei": 1.2, "gr": [1, 2], "steil": 1 },
     { "art": ["margerite", "tulpe"], "n": 60, "b": 38, "t": 38, "innen": 15.4, "saat": 5, "abstand": 0.9, "gr": [0.9, 1.5] }, { "art": "busch", "n": 24, "b": 74, "t": 74, "innen": 21, "saat": 9, "abstand": 4, "gr": [1, 1.6], "steil": 1 }
   ],
-  "dinge": [ { "typ": "portal", "ziel": "w2", "x": 0, "z": 16.8, "r": 1.2, "dreh": 180, "name": "Zurück in den Garten", "raus": [0, -29], "wenn": "ei12" } ],
+  "dinge": [ { "typ": "portal", "ziel": "w2", "x": 0, "z": 16.8, "r": 1.2, "dreh": 180, "name": "Zurück in den Garten", "wenn": "ei12" } ],
   "herzen": [ { "x": -14.4, "z": -6 }, { "x": 14.6, "z": -5 }, { "x": 13, "z": 8.6 } ],
   "eier": [ { "nr": 12, "name": "Kartoffelkäfer-Panzer", "mission": "Besiege den Kartoffelkäfer-Panzer", "x": 0, "z": 1.5, "auf": 0.3, "wenn": "sieg" } ]
 }

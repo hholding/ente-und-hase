@@ -129,19 +129,19 @@ export function affe(d, k) {
   const setze = (o) => { B.x = o[0]; B.y = o[1]; B.z = o[2]; }, thron = [B.x0, B.y0, B.z0]; let von = thron;
 
   Object.assign(B.zustaende, {
-    intro(dt, t, neu) { if (neu) { k.klang('gebruell'); B.sage('@affe.intro', 3); } if (t > 2.6) B.wechsle('regen'); },
+    intro(dt, t, neu) { if (neu) { k.klang('affe'); B.sage('@affe.intro', 3); } if (t > 2.6) B.wechsle('regen'); },
     regen(dt, t, neu) { if (neu) { W = 0; k.klang('laden', 0, 0); } B.dreheZu(B.naechster(), dt, 2); const p = P(); if (B.n < p.wuerfe && t > 0.9 + B.n * p.takt) { B.n++; regne(); k.wackle(0.12); } if (B.n >= p.wuerfe && t > 0.9 + p.wuerfe * p.takt + 0.9) B.wechsle('hoch'); },
     // Er springt an die Liane am Rand, die Plattform blinkt rot
     hoch(dt, t, neu) { if (neu) { ziel = waehle(); seite = W % 2 ? -seite : (spielt()[0] || { body: { x: 1 } }).body.x > ziel.x ? 1 : -1; von = [B.x, B.y, B.z]; ziel.warnt = 1; k.klang('sprung', B.x, B.z); k.klang('pfiff'); if (!W) B.sage('@affe.schwung', 1.6); } const q = Math.min(1, t / 0.75); setze(flug(von, bahn(0), q, 3)); B.blick += Math.atan2(Math.sin(-seite * PI / 2 - B.blick), Math.cos(-seite * PI / 2 - B.blick)) * Math.min(1, dt * 8); if (q >= 1) B.wechsle('zielen'); },
-    zielen(dt, t) { setze(bahn(0)); if (t > P().warnung) { B.wechsle('schwung'); k.klang('gebruell', ziel.x, ziel.z); } },
+    zielen(dt, t) { setze(bahn(0)); if (t > P().warnung) { B.wechsle('schwung'); k.klang('affe', ziel.x, ziel.z); } },
     schwung(dt, t) {
       const q = Math.min(1, t / P().schwung), e = q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) * (1 - q); setze(bahn(e)); for (const f of spielt()) { const b = f.body; if (Math.hypot(b.x - B.x, b.z - B.z) < 1.75 && b.y < B.y + 4 && b.y + 1 > B.y) k.schaden(f, d.schaden || 10, B.x + seite * 1.2, B.z); }
       if (B.n === 0 && e > 0.46) { B.n = 1; ziel.kippt = d.gekippt || 4.6; ziel.seite = -seite; ziel.warnt = 0; k.klang('rums', ziel.x, ziel.z); k.klang('kiste', ziel.x, ziel.z); k.wackle(0.35); k.partikel.puff('holz', ziel.x, ziel.y, ziel.z, { faktor: 1.5 }); k.partikel.puff('blaetter', ziel.x, ziel.y, ziel.z); for (const o of mangos.slice()) if (o.wo && o.wo.p === ziel && o.z === 'liegt') mangoWeg(o); }
       if (q >= 1) { W++; if (W < P().schwuenge) B.wechsle('hoch'); else B.wechsle('zurueck'); }
     },
     zurueck(dt, t, neu) { if (neu) { von = [B.x, B.y, B.z]; k.klang('sprung', B.x, B.z); } const q = Math.min(1, t / 0.8); setze(flug(von, thron, q, 3.4)); B.blick += Math.atan2(Math.sin(-B.blick), Math.cos(-B.blick)) * Math.min(1, dt * 6); if (q >= 1) { k.wackle(0.3); k.klang('rums', B.x, B.z + 6); k.partikel.puff('bums', B.x, B.y, B.z); B.wechsle('trommeln'); } },
-    trommeln(dt, t, neu) { if (neu) { B.kitzel = 0; B.sage('@affe.trommeln', 2.2); k.klang('schalter'); } B.blick *= 1 - Math.min(1, dt * 6); const n = Math.floor(t / 0.42); if (n !== B.n) { B.n = n; k.klang('bums', B.x, B.z + 8); k.partikel.puff('stern', B.x + (n % 2 ? 0.8 : -0.8), B.y + 3, B.z + 1.4, { zahl: 2 }); } if (t > P().trommeln && !mangos.some((o) => o.z === 'fliegt')) B.wechsle('regen'); },
-    getroffen(dt, t, neu) { if (neu) { B.sage(B.hp === 2 ? '@affe.eins' : '@affe.zwei'); k.klang('gebruell', B.x, B.z); k.partikel.puff('rauch', B.x, B.y + 3, B.z + 1, { faktor: 2 }); k.partikel.puff('erde', B.x, B.y + 3, B.z + 1.4, { farbe: '#ffb52e', faktor: 1.6 }); } if (t > 2.2) B.wechsle('regen'); },
+    trommeln(dt, t, neu) { if (neu) { B.kitzel = 0; B.sage('@affe.trommeln', 2.2); k.klang('schalter'); } B.blick *= 1 - Math.min(1, dt * 6); const n = Math.floor(t / 0.42); if (n !== B.n) { B.n = n; k.klang('trommel', B.x, B.z + 8); k.partikel.puff('stern', B.x + (n % 2 ? 0.8 : -0.8), B.y + 3, B.z + 1.4, { zahl: 2 }); } if (t > P().trommeln && !mangos.some((o) => o.z === 'fliegt')) B.wechsle('regen'); },
+    getroffen(dt, t, neu) { if (neu) { B.sage(B.hp === 2 ? '@affe.eins' : '@affe.zwei'); k.klang('affe', B.x, B.z); k.partikel.puff('rauch', B.x, B.y + 3, B.z + 1, { faktor: 2 }); k.partikel.puff('erde', B.x, B.y + 3, B.z + 1.4, { farbe: '#ffb52e', faktor: 1.6 }); } if (t > 2.2) B.wechsle('regen'); },
     besiegt(dt, t, neu) { if (neu) { B.sage('@affe.besiegt', 4); k.klang('stottern', B.x, B.z); } if (t < 1.8 && Math.random() < 0.3) k.partikel.puff('funken', B.x + Math.sin(t * 9), B.y + 3, B.z + 1); },
   });
 

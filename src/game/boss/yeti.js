@@ -71,7 +71,7 @@ export function yeti(d, k) {
   // ---------- Lawine ----------
   const BAHNEN = d.bahnen || [-9, -6, -3, 0, 3, 6, 9], bahnen = BAHNEN.map((x) => { const n = st.neu('ye-bahn'), b = st.neu('ye-ball'); n.position.x = x; n.visible = b.visible = false; n.userData.immer = b.userData.immer = true; return { x, n, b, warnt: 0, dauer: 1 }; }), baelle = [];
   const spielt = () => spielende(k), bahnBei = (x) => BAHNEN.reduce((a, c, i) => (Math.abs(c - x) < Math.abs(BAHNEN[a] - x) ? i : a), 0);
-  const lawine = (n) => { const w = new Set(); for (const f of spielt()) w.add(bahnBei(f.body.x)); for (let v = 0; w.size < n && v < 60; v++) w.add(Math.floor(k.zufall() * BAHNEN.length)); for (const i of w) { const c = bahnen[i]; if (c.warnt <= 0) c.warnt = c.dauer = P().warnung; } k.klang('gebruell', 0, B.z0 + 8); k.wackle(0.18); };
+  const lawine = (n) => { const w = new Set(); for (const f of spielt()) w.add(bahnBei(f.body.x)); for (let v = 0; w.size < n && v < 60; v++) w.add(Math.floor(k.zufall() * BAHNEN.length)); for (const i of w) { const c = bahnen[i]; if (c.warnt <= 0) c.warnt = c.dauer = P().warnung; } k.klang('gebruell', 0, B.z0 + 8); k.klang('lawine'); k.wackle(0.18); };
   const rollt = (c) => { const n = st.bewege(st.neu('ye-ball')); n.userData.immer = true; const o = { n, x: c.x, z: L0, y: 0, r: 0.6, v: P().tempo * 0.6, t: 0 }; o.y = hoehe(o.z) + o.r; st.setze(n, o.x, o.y, o.z, 0, true); baelle.push(o); k.klang('welle', c.x, L0 + 6); };
   const platzt = (o) => { const i = baelle.indexOf(o); if (i < 0) return; baelle.splice(i, 1); st.entferne(o.n); k.klang('platsch', o.x, o.z); k.partikel.puff('schnee', o.x, o.y, o.z, { faktor: 1.2 + o.r }); k.partikel.puff('staub', o.x, o.y, o.z, { farbe: '#ffffff', faktor: 1 + o.r * 0.6 }); };
 
@@ -118,7 +118,7 @@ export function yeti(d, k) {
     }
     for (let i = fronten.length - 1; i >= 0; i--) {
       const w = fronten[i]; w.r += w.tempo * dt; if (w.r > 36) { w.m.visible = false; fronten.splice(i, 1); continue; }
-      for (const f of spielt()) { const b = f.body; if (w.tot.has(f) || Math.abs(Math.hypot(b.x - w.x, b.z - w.z) - w.r) > 0.5) continue; if (b.y < hoehe(b.z) + 0.4 && !vereist.has(f)) { w.tot.add(f); if (k.schaden(f, d.frostSchaden || 5, w.x, w.z - 2)) { f.festSeit = d.starr || 1.9; b.vx = b.vz = 0; f.luftLahm = 0; f.blinken = 0; vereist.set(f, d.starr || 1.9); k.klang('frost', b.x, b.z); k.partikel.puff('eis', b.x, b.y + 0.5, b.z); } } }
+      for (const f of spielt()) { const b = f.body; if (w.tot.has(f) || Math.abs(Math.hypot(b.x - w.x, b.z - w.z) - w.r) > 0.5) continue; if (b.y < hoehe(b.z) + 0.4 && !vereist.has(f)) { w.tot.add(f); if (k.schaden(f, d.frostSchaden || 5, w.x, w.z - 2)) { f.festSeit = d.starr || 1.9; b.vx = b.vz = 0; f.luftLahm = 0; f.blinken = 0; vereist.set(f, d.starr || 1.9); k.klang('frost', b.x, b.z); k.klang('knacken', b.x, b.z); k.partikel.puff('eis', b.x, b.y + 0.5, b.z); } } }
     }
     for (const [f, t] of vereist) { f.body.vx = f.body.vz = 0; if (t - dt <= 0 || !f.dabei) taue(f); else vereist.set(f, t - dt); }
     // Zu nah am wachen Yeti: Er schubst weg

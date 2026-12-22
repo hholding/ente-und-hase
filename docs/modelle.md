@@ -3,6 +3,13 @@
 Stand 13.12.2026. Antwort auf die vier Fragen von Michelles Calzifer. Wer davon abweichen will,
 ändert diese Datei und sagt der anderen Seite Bescheid.
 
+## Stand 22.12.2026: Figuren im Code
+
+Beide Versionen bauen ihre Figuren selbst im Code (Michelles Entscheidung vom 13.12., docs/auftrag-spiel.md). Es gibt keine
+.glb-Modelle und keine Modellpakete, der Schalter `?modelle=1` ist ausgebaut. Vom Rest dieser Datei gilt nur noch das
+Budget: höchstens 5.000 Dreiecke pro Figur am Fernseher. Stand der Figuren: 3.848 (Pelikan) bis 4.852 (Hugo), je ein
+Draw Call. Am Laptop rundet die Stufe "hoch" feiner und darf darüber liegen. Der Text darunter bleibt als Verlauf stehen.
+
 ## Stand 13.12., 17:15 Uhr: vorerst einfache Figuren
 
 Michelles Seite hat 5 CC0-Modelle geprüft, keins passt ins Budget (zu viele Dreiecke oder Knochen,

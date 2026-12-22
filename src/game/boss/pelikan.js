@@ -150,7 +150,7 @@ export function pelikan(d, k) {
   const bahnBei = (x) => Math.max(0, Math.min(4, Math.round((x + 6) / 3))), spielt = () => spielende(k), aufDeck = (f) => Math.abs(f.body.x) < BREIT && f.body.z > HECK && f.body.y > -1;
   const salve = (n) => { const w = new Set(); for (const f of spielt()) if (aufDeck(f)) w.add(bahnBei(f.body.x + f.body.vx * 0.3)); while (w.size > Math.min(n, 3)) w.delete([...w][0]); for (let v = 0; w.size < n && v < 40; v++) w.add(Math.floor(k.zufall() * 5)); for (const i of w) lade(i, P().warnung); };
   // Fässer rollen quer, sobald das Schiff kippt
-  const rolle = () => { const l = spielt().filter(aufDeck), f = l[Math.floor(k.zufall() * l.length)], z = Math.max(HECK + 2.4, Math.min(9, f ? f.body.z : 2)), s = k.zufall() < 0.5 ? 1 : -1, n = st.bewege(st.neu('pe-fass')), b = st.neu('pe-bahn'); n.userData.immer = b.userData.immer = true; b.position.set(-s * (BREIT - 0.4), 0.05, z); b.rotation.y = s * PI / 2; b.scale.set(0.8, 1, BREIT * 2 - 0.8); const o = { n, b, s, x: -s * (BREIT - 0.9), z, t: 0, w: 0, warnt: 0.95 }; st.setze(n, o.x, 0.62, z, 0, true); fass.push(o); B.neigt = s; k.klang('wippe', o.x, z); };
+  const rolle = () => { const l = spielt().filter(aufDeck), f = l[Math.floor(k.zufall() * l.length)], z = Math.max(HECK + 2.4, Math.min(9, f ? f.body.z : 2)), s = k.zufall() < 0.5 ? 1 : -1, n = st.bewege(st.neu('pe-fass')), b = st.neu('pe-bahn'); n.userData.immer = b.userData.immer = true; b.position.set(-s * (BREIT - 0.4), 0.05, z); b.rotation.y = s * PI / 2; b.scale.set(0.8, 1, BREIT * 2 - 0.8); const o = { n, b, s, x: -s * (BREIT - 0.9), z, t: 0, w: 0, warnt: 0.95 }; st.setze(n, o.x, 0.62, z, 0, true); fass.push(o); B.neigt = s; k.klang('knarren', o.x, z); };
   const fassWeg = (o) => { const i = fass.indexOf(o); if (i < 0) return; fass.splice(i, 1); st.entferne(o.n); if (o.b) st.entferne(o.b); k.klang('kiste', o.x, o.z); k.partikel.puff('holz', o.x, 0.6, o.z); };
   for (let i = 0; i < 7; i++) { const s = beweglich(S, addCylinder(S, 0, 0, 1.75, -50, -50.1)); s.luftig = true; s.belag = 'eis'; const n = st.neu('pe-pfuetze'); n.userData.immer = true; n.visible = false; pfuetzen.push({ s, n, t: 0, x: 0, z: 0 }); }
   const pfuetze = (x, z) => { const p = pfuetzen.reduce((a, c) => (c.t < a.t ? c : a)); p.t = p.dauer = d.nass || 9; p.x = Math.max(-BREIT + 1.9, Math.min(BREIT - 1.9, x)); p.z = Math.max(HECK + 1.9, z); };
@@ -162,7 +162,7 @@ export function pelikan(d, k) {
   Object.assign(B.zustaende, {
     intro(dt, t, neu) { if (neu) { B.sage('@pelikan.intro', 3); k.klang('bergglocke'); } if (t > 2.6) B.wechsle('raketen'); },
     raketen(dt, t, neu) {
-      if (neu) { k.klang('pfiff'); B.sage(B.phase ? '@pelikan.feuer2' : '@pelikan.feuer', 1.4); B.kam = 0; } const p = P(), takt = p.warnung + (p.pause || 0.8);
+      if (neu) { k.klang('bootspfeife'); B.sage(B.phase ? '@pelikan.feuer2' : '@pelikan.feuer', 1.4); B.kam = 0; } const p = P(), takt = p.warnung + (p.pause || 0.8);
       if (B.n < p.salven && t > 0.7 + B.n * takt) { B.n++; if (p.faecher && B.n === p.salven) { B.kam = 1; B.links = k.zufall() < 0.5; } else salve(p.bahnen); }
       if (B.kam && B.kam <= 5 && t > 0.7 + (p.salven - 1) * takt + (B.kam - 1) * 0.34) { lade(B.links ? B.kam - 1 : 5 - B.kam, p.warnung); B.kam++; } // Fächer: eine Bahn nach der anderen
       if (B.n >= p.salven && (!p.faecher || B.kam > 5) && !raketen.length && !kanonen.some((c) => c.warnt > 0)) B.wechsle(p.faesser ? 'faesser' : 'schaufel');
@@ -172,10 +172,10 @@ export function pelikan(d, k) {
     // Außer Puste: Das Tau ist locker
     laden(dt, t, neu) { if (neu) { B.satt = 0; B.sage('@pelikan.laden' + (B.phase + 1), 3); k.klang('schalter'); k.klang('segel'); } if (t > P().laden) B.wechsle('raketen'); },
     getroffen(dt, t, neu) {
-      if (neu) { B.neigt = 2 * B.seite; B.sage(B.hp === 2 ? '@pelikan.eins' : '@pelikan.zwei', 3); k.klang('welle'); k.klang('segel'); k.wackle(0.5); } purzle(t);
+      if (neu) { B.neigt = 2 * B.seite; B.sage(B.hp === 2 ? '@pelikan.eins' : '@pelikan.zwei', 3); k.klang('welle'); k.klang('segel'); k.klang('knarren'); k.wackle(0.5); } purzle(t);
       if (t > 1.15) B.neigt = 0; const q = (t - 3.2) / 0.9; if (q > 0) { if (!B.n) { B.n = 1; k.klang('sprung', B.x, B.z); k.partikel.puff('federn', B.x, 1.5, B.z); } setze(flug(unten, steuer, Math.min(1, q), 2.6)); } if (q >= 1) B.wechsle('raketen');
     },
-    besiegt(dt, t, neu) { if (neu) { B.neigt = 2 * B.seite; k.klang('welle'); k.klang('segel'); k.wackle(0.5); B.sage('@pelikan.besiegt', 5); } purzle(t); if (t > 1.15) B.neigt = 0; if (t > 1.6 && Math.floor(t / 0.9) !== B.n && t < 6) { B.n = Math.floor(t / 0.9); k.klang('lachen', B.x, B.z); } },
+    besiegt(dt, t, neu) { if (neu) { B.neigt = 2 * B.seite; k.klang('welle'); k.klang('segel'); k.klang('knarren'); k.wackle(0.5); B.sage('@pelikan.besiegt', 5); } purzle(t); if (t > 1.15) B.neigt = 0; if (t > 1.6 && Math.floor(t / 0.9) !== B.n && t < 6) { B.n = Math.floor(t / 0.9); k.klang('lachen', B.x, B.z); } },
   });
   function purzle(t) { if (t < 0.3) return; const q = Math.min(1, (t - 0.3) / 0.85); setze(flug(steuer, unten, q, 1.4)); if (q >= 1 && !B.unten) { B.unten = true; k.klang('rums', B.x, B.z); k.klang('kiste', B.x, B.z); k.wackle(0.4); k.partikel.puff('bums', B.x, 0.1, B.z); k.partikel.puff('federn', B.x, 1.4, B.z); for (const f of spielt()) { const b = f.body, dx = b.x - B.x, dz = b.z - B.z, l = Math.hypot(dx, dz) || 1; if (l < 1.9 && b.y < 2) f.schleudere(1, dx / l * 5, dz / l * 5 + 1, 0.3); } } }
   const leer = () => { for (const r of raketen.slice()) { raketen.splice(raketen.indexOf(r), 1); st.entferne(r.n); } for (const o of fass.slice()) fassWeg(o); for (const c of kanonen) c.warnt = 0; for (const p of pfuetzen) p.t = Math.min(p.t, 0.4); B.neigt = 0; };

@@ -88,7 +88,7 @@ Dinge setzen Signale (`setzt`) und hören darauf (`wenn`). Sprache für `wenn`: 
 | ufos, lichtsaeule | n, r, hoch · r, h (nur Zierde) |
 | ranke | h (absolut), unten, art ranke, tomate, stange, kratz, leiter · nur (katze) |
 | zone | r, setzt, szene (einmal beim Betreten) |
-| portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z], hoch |
+| portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z] (hier kommt man heraus, wenn man aus "ziel" zurückkehrt; in Boss-Arenen geht es immer am Start los), hoch |
 | tafel, figur, opabuddel | text, falsch · wer, text, nah, geste · tipps |
 | kaefig, korb, laterne, kuekenwiese | freund, dann · wer hund, katze |
 

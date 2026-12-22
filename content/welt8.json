@@ -104,7 +104,7 @@
     { "art": ["margerite", "farn"], "n": 40, "b": 26, "t": 22, "z": 16, "saat": 5, "abstand": 1.6, "frei": 0.6, "gr": [0.7,1.1] }
   ],
   "dinge": [
-    { "typ": "portal", "ziel": "hof", "x": 6, "z": 48, "r": 1.2, "dreh": 210, "name": "Mühlenhof", "raus": [3.4,45.4] },
+    { "typ": "portal", "ziel": "haus", "x": 6, "z": 48, "r": 1.2, "dreh": 210, "name": "Haus", "raus": [3.4,45.4] },
     { "typ": "portal", "ziel": "b8", "x": 0, "z": -3.6, "r": 1.6, "form": "tuer", "eier": 5, "name": "Frostomat 3000", "raus": [0,0] },
     { "typ": "opabuddel", "x": -4.6, "z": 41, "dreh": 40, "tipps": "w8" },
     { "typ": "lautsprecher", "x": 3.4, "z": 26, "dreh": 20, "sprueche": ["@rotpelz.stadt1", "@rotpelz.stadt2", "@rotpelz.stadt3"] },

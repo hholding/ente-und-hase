@@ -26,7 +26,7 @@ Michelles Antworten vom 13.12. sind eingetragen (Abschnitt "Michelles Entscheidu
 - Wichtigste Stelle: Blick vom Start über den Teich mit Holzbrücke und Steg, dahinter Windmühle und
   rote Scheune. Daran wird zuerst und am liebevollsten gearbeitet.
 - Umfang (von Lucas am 13.12. um 18:36 geklärt): erst der Mühlenhof, danach der Boss Kikeriki-Kaiser.
-  Weitere Welten werden nicht angefangen.
+  Weitere Welten werden hier nicht angefangen. Die 8 Welten entstehen in der Hauptversion (../docs/auftrag-spiel.md).
 
 ## Stil
 
@@ -54,7 +54,7 @@ Michelles Antworten vom 13.12. sind eingetragen (Abschnitt "Michelles Entscheidu
 - `?debug=1` zeigt FPS, Draw Calls und Dreiecke. `?q=low` schaltet Schatten und Post-Processing ab.
 - Laden: Der Mühlenhof steht im WLAN nach höchstens 10 Sekunden, mit Ladebalken.
 - laptop/assets/ zusammen unter 60 MB, einzelne Datei unter 8 MB.
-- Nur CC0 oder selbst gemacht. Jede Datei mit Quelle, Paketname und Lizenz in laptop/assets/LIZENZEN.md.
+- Nur CC0 oder selbst gemacht. Jede fremde Datei mit Quelle, Paketname und Lizenz in ../assets/LIZENZEN.md.
 
 ## Ordner
 

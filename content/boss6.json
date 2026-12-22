@@ -42,7 +42,7 @@
   ],
   "dinge": [
     { "typ": "tafel", "x": 3.9, "z": 12.2, "dreh": -20, "text": "@uhu.tafel" },
-    { "typ": "portal", "ziel": "w6", "x": -3.6, "z": 13.8, "r": 1.2, "dreh": 180, "name": "Zurück in den Flüsterwald", "raus": [42, -36.6], "wenn": "ei12" }
+    { "typ": "portal", "ziel": "w6", "x": -3.6, "z": 13.8, "r": 1.2, "dreh": 180, "name": "Zurück in den Flüsterwald", "wenn": "ei12" }
   ],
   "herzen": [ { "x": -11.6, "z": 7.6 }, { "x": 11.8, "z": 7.2 }, { "x": 0, "z": -13 } ],
   "eier": [ { "nr": 12, "name": "Uhu-Wächter", "mission": "Schraub den Uhu-Wächter los", "x": 0, "z": 6, "auf": 0.3, "wenn": "sieg" } ]

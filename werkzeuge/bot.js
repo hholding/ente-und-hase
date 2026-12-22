@@ -233,6 +233,16 @@ export async function schritt(s) {
   else if (was === 'kette') { // Schritte a als Ganzes, nach einem Sturz von vorn ab (b, c), höchstens fünfmal
     for (let v = 0; ; v++) { try { for (const s of a) await schritt(s); break; } catch (f) { if (v > 3) throw f; still(); for (let i = 0; i < 90; i++) tick(); await geh(b, c); } }
   }
+  else if (was === 'ruhe') await ruhe();
+  else if (was === 'kaefig') { // zum Käfig dieses Freundes gehen und ihn öffnen
+    const d = k().dinge.find((q) => q.d && q.d.typ === 'kaefig' && q.d.freund === a); if (!d) fehlt('Kein Käfig ' + a); if (S.speicher.hat('freunde', a)) { await ruhe(); return; } const orte = Array.from({ length: 12 }, (_, i) => [d.x + Math.sin(i / 6 * Math.PI) * (i % 3 ? 1.75 : 1.4), d.z + Math.cos(i / 6 * Math.PI) * (i % 3 ? 1.75 : 1.4)]).filter(([x, z]) => Math.abs(k().boden(x, z, d.y === undefined ? 50 : d.y) - k().boden(d.x + 0.01, d.z, 50)) < 2.4).sort((p, q) => Math.hypot(p[0] - B().x, p[1] - B().z) - Math.hypot(q[0] - B().x, q[1] - B().z)); let da = false; for (const [x, z] of orte.slice(0, 5)) { da = await geh(x, z, k().boden(x, z, d.y === undefined ? 50 : d.y + 1), { nah: 0.5, hoch: 2.9 }).then(() => true, () => false); if (!da) continue; await dreh(d.x, d.z); await aktion(); if (d.offen || S.speicher.hat('freunde', a)) break; } for (let i = 0; i < 60; i++) tick(); await ruhe(); if (!S.speicher.hat('freunde', a)) fehlt('Käfig bleibt zu: ' + a);
+  }
+  else if (was === 'tor') { // durch die Tür ins Level a gehen, zu zweit gehen beide
+    const p = k().dinge.find((q) => q.portal && q.d.ziel === a); if (!p) fehlt('Keine Tür nach ' + a); if (!p.offen) { for (let i = 0; i < 60; i++) tick(); if (!p.offen) fehlt('Tür nach ' + a + ' ist zu'); }
+    const weg0 = () => !S.L || S.L.name !== k0 || S.zustand() !== 'spiel', k0 = S.L.name;
+    for (let v = 0; v < 4 && !weg0(); v++) for (let i = S.aktive.length - 1; i >= 0 && !weg0(); i--) { bot.i = i; try { await geh(p.x, p.z, p.d.y === undefined || Math.abs(k().boden(p.x, p.z, p.d.y + 1) - p.d.y) > 0.6 ? undefined : p.d.y + 0.3, { nah: 0.8, fertig: weg0 }); if (!weg0()) await laufe(p.x, p.z, { nah: 0.2, sek: 2 }); } catch (f) { if (!weg0() && Math.hypot(p.x - B().x, p.z - B().z) < 5) await springe(p.x, p.z, p.d.y, {}).catch(() => {}); if (!weg0() && v > 2) throw f; } if (!weg0()) for (let j = 0; j < 40 && !weg0(); j++) tick(); }
+    bot.i = 0; if (!weg0()) fehlt('Tür nach ' + a + ' nimmt mich nicht mit'); await ruhe(); if (!S.L || S.L.name !== a) fehlt('Falsches Level: ' + (S.L && S.L.name));
+  }
   else if (was === 'greif') { // Liane anspringen und schwingen, dann nach (x, z, y) abspringen
     const o = ding(a); const g = ich(); let ok = false; for (let v = 0; v < 4 && !ok; v++) { await springe(o.x, o.z, o.d.h - Math.min(3, o.d.l - 1.2) - 0.9 + 0.3, { sek: 1.6, nurOben: () => g.modus === 'griff' }); ok = g.modus === 'griff'; if (!ok) for (let i = 0; i < 40; i++) tick(); } if (!ok) fehlt('Liane nicht erwischt');
     const [zx, zz, zy] = b, ux = zx - o.x, uz = zz - o.z, ul = Math.hypot(ux, uz); let weg0 = 0; for (let t = 0; t < 14; t += DT) { const v = (B().vx * ux + B().vz * uz) / ul, q = ((B().x - o.x) * ux + (B().z - o.z) * uz) / ul; stick(ux * (v >= -0.05 ? 1 : -1), uz * (v >= -0.05 ? 1 : -1), 1); weg0 = Math.max(weg0, q); if (q > (d && d.weit || 1.6) && v > 2.2) break; tick(); await lang(); }
@@ -260,11 +270,16 @@ async function holeEi(nr, opt) {
   if (!da()) await laufe(g.x, g.z, { nah: 0.15, sek: 2 }); if (!da()) for (let i = 0; i < 3 && !da(); i++) await springe(g.x, g.z, g.y, { nurOben: da, sek: 2.5 }); for (let i = 0; i < 140; i++) tick(); if (!da()) fehlt('Ei ' + nr + ' nicht erreicht');
 }
 // Ein Level von vorn, dann die Schritte. Gibt { ok, fehler, sek } zurück.
-export async function spiele(schritte, { wer = 'solo', level, frisch = true, start = 'ente' } = {}) {
-  S.app.schnell = true; S.app.ohneSzenen = true; S.app.yawFest = 0; S.halte(true); const n0 = gerechnet;
+// Warten, bis das Level steht und keine Szene mehr läuft
+async function ruhe() {
+  for (let t = 0; t < 4000; t++) { if (S.zustand() === 'abspann') return; if (S.zustand() !== 'spiel' || !S.L || !S.k) { await new Promise((r) => setTimeout(r, 5)); continue; } if (S.k.szene) { S.rendere(1, DT); tick(); await lang(); continue; } for (let i = 0; i < 20; i++) tick(); if (S.zustand() === 'spiel' && !S.k.szene) return; }
+  throw new Error('Szene oder Laden endet nicht: ' + S.zustand());
+}
+export async function spiele(schritte, { wer = 'solo', level, frisch = true, start = 'ente', szenen = false } = {}) {
+  S.app.schnell = true; S.app.ohneSzenen = !szenen; S.app.yawFest = 0; S.halte(true); const n0 = gerechnet;
   try {
     if (frisch) { await S.starte(wer === 'duo' ? '2' : start, level); }
-    bot.log = []; bot.i = 0; bot.ein = [leer(), leer()]; schlecht.clear(); for (let i = 0; i < 90; i++) tick();
+    bot.log = []; bot.i = 0; bot.ein = [leer(), leer()]; schlecht.clear(); if (szenen) await ruhe(); for (let i = 0; i < 90; i++) tick();
     for (let i = 0; i < schritte.length; i++) { bot.nrS = i; if (bot.spur) bot.log.push(JSON.stringify(schritte[i])); await schritt(schritte[i]); await atme(); }
     still(); return { ok: true, sek: (gerechnet - n0) / 60 };
   } catch (f) { still(); return { ok: false, fehler: 'Schritt ' + (bot.nrS + 1) + ' ' + JSON.stringify(schritte[bot.nrS] || '') + ': ' + f.message, sek: (gerechnet - n0) / 60, stapel: f.stack, log: bot.log.slice(-8) }; }

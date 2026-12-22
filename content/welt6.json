@@ -135,7 +135,7 @@
     { "typ": "laterne", "x": 1.6, "z": 30 },
     { "typ": "laterne", "x": -3.6, "z": 13.6 },
     { "typ": "laterne", "x": 18.6, "z": -11.8 },
-    { "typ": "laterne", "x": -27, "z": 7 },
+    { "typ": "laterne", "x": -29, "z": 9.4 },
     { "typ": "laterne", "x": -7.6, "z": -18.6 },
     { "typ": "laterne", "x": 38.4, "z": -35 },
     { "typ": "tafel", "x": 3, "z": 40.4, "dreh": -20, "text": "Pilze federn. Ausprobieren!" },

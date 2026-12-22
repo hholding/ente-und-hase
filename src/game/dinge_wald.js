@@ -74,11 +74,11 @@ Object.assign(DINGE, {
     return {
       x: d.x, y, z: d.z, d, get wut() { return wut; }, get gelockt() { return gelockt; },
       step(dt) {
-        const l = k.wenn(d.lockt); if (l !== gelockt) { gelockt = l; k.klang(l ? 'heul' : 'surren', d.x, d.z); if (l) k.sage(kopf.position, 1.6, 'Wach-Uhu', 'Hu? Wer winkt da?', 2); } sag -= dt; if (pust > 0) { pust -= dt; return; }
+        const l = k.wenn(d.lockt); if (l !== gelockt) { gelockt = l; k.klang(l ? 'uhu' : 'surren', d.x, d.z); if (l) k.sage(kopf.position, 1.6, 'Wach-Uhu', 'Hu? Wer winkt da?', 2); } sag -= dt; if (pust > 0) { pust -= dt; return; }
         nah = null; let r0 = weit; for (const f of k.figuren) if (f.dabei && f.modus !== 'szene') { const r = Math.hypot(f.body.x - d.x, f.body.z - d.z); if (r < r0 && Math.abs(f.body.y - y0) < 7) { r0 = r; nah = f; } } if (k.inSzene()) nah = null;
         const ziel = gelockt ? lw : nah ? Math.atan2(nah.body.x - d.x, nah.body.z - d.z) : Math.atan2(hx - d.x, hz - d.z) + Math.sin(k.zeit * 0.8) * 0.7; w = kurz(w + Math.max(-dt * 5, Math.min(dt * 5, kurz(ziel - w))));
         if (!gelockt && nah && Math.abs(kurz(ziel - w)) < 0.3) { if (wut === 0) k.klang('surren', d.x, d.z); wut += dt * (r0 < weit * 0.6 ? 2 : 1.1); } else wut = Math.max(0, wut - dt * 1.5);
-        if (wut >= 1) { wut = 0; pust = 0.7; const b = nah.body, a = Math.atan2(hx - b.x, hz - b.z), q = Math.hypot(hx - b.x, hz - b.z); k.klang('zug', d.x, d.z); k.klang('heul', d.x, d.z); k.partikel.puff('rauch', b.x, b.y + 0.6, b.z); nah.schleudere(1.7, Math.sin(a) * Math.min(13, q * 1.25), Math.cos(a) * Math.min(13, q * 1.25), 0.75); nah.zeige('autsch', 0.5); if (sag <= 0) { sag = 5; k.sage(kopf.position, 1.6, 'Wach-Uhu', 'Hab dich! Schu-huuu!', 2); } }
+        if (wut >= 1) { wut = 0; pust = 0.7; const b = nah.body, a = Math.atan2(hx - b.x, hz - b.z), q = Math.hypot(hx - b.x, hz - b.z); k.klang('zug', d.x, d.z); k.klang('uhu', d.x, d.z); k.partikel.puff('rauch', b.x, b.y + 0.6, b.z); nah.schleudere(1.7, Math.sin(a) * Math.min(13, q * 1.25), Math.cos(a) * Math.min(13, q * 1.25), 0.75); nah.zeige('autsch', 0.5); if (sag <= 0) { sag = 5; k.sage(kopf.position, 1.6, 'Wach-Uhu', 'Hab dich! Schu-huuu!', 2); } }
       },
       bild(zeit) { kopf.rotation.y = w; licht.rotation.y = w; leib.scale.setScalar(1 + (pust > 0 ? pust * 0.16 : 0)); const r = gelockt ? [0.75, 1, 0.7] : [1, 1 - wut * 0.65, 1 - wut * 0.8]; licht.material.color.setRGB(...r); kopf.position.y = y + 1.3 + Math.sin(zeit * 2.4) * 0.02; st.farbe(kopf, wut > 0.05 && Math.sin(zeit * 30) > 0 ? '#ffc0b0' : null); },
     };

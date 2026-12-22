@@ -21,10 +21,24 @@ export const WINDSTUFEN = ['Leichte Brise', 'Frischer Wind', 'Steife Brise', 'St
 const BILD = {
   brise: { oben: '#8ea7b6', unten: '#c8d2d4', hell: '#e6ebeb', dunkel: '#a3b1b8', mDunkel: '#47636f', mFlach: '#8aa5a3', schaum: '#f3f7f6', nah: 34, fern: 165, sonne: '#fff3df', staerke: 1.15, rund: 1.95, himmel: '#e2ebef', boden: '#a09880' },
   sturm: { oben: '#4c5862', unten: '#929ea3', hell: '#8a959b', dunkel: '#3f4a53', mDunkel: '#2b3b45', mFlach: '#647a79', schaum: '#e3eaea', nah: 14, fern: 92, sonne: '#dfe6ea', staerke: 0.5, rund: 1.55, himmel: '#b9c6cd', boden: '#6d6a60' },
-  nacht: { oben: '#081430', unten: '#1f4452', hell: '#2c4a5c', dunkel: '#10202f', mDunkel: '#081a28', mFlach: '#1d4a50', schaum: '#9fc6c6', nah: 40, fern: 190, sonne: '#a8d8e0', staerke: 0.55, rund: 1.2, himmel: '#7fb8c4', boden: '#2c3a40' },
+  nacht: { oben: '#081430', unten: '#1f4452', hell: '#2c4a5c', dunkel: '#10202f', mDunkel: '#081a28', mFlach: '#1d4a50', schaum: '#9fc6c6', nah: 40, fern: 190, sonne: '#a8d8e0', staerke: 0.34, rund: 0.86, himmel: '#7aaec4', boden: '#263440' },
 };
 const FARBE = ['oben', 'unten', 'hell', 'dunkel', 'mDunkel', 'mFlach', 'schaum', 'sonne', 'himmel', 'boden'];
 for (const b of Object.values(BILD)) for (const n of FARBE) b[n] = C(b[n]);
+
+// ---------- Küste links und rechts, wo niemand hinkommt ----------
+// Höhe überall: im Level das echte Gelände, daneben läuft die Küste mit Dünen weiter
+function fernHoehe(G) {
+  const rand = 1.2; return (x, z) => {
+    const a = Math.abs(x), r = G.x1 - rand; if (a <= r) return G.hoehe(x, z); const q = a - r, m = weich(q / 16), naht = G.hoehe(Math.sign(x) * r, Math.max(G.z0 + 1, Math.min(G.z1 - 1, z)));
+    const zz = z + (Math.sin(q * 0.07) * 7 + Math.sin(q * 0.19 + 1) * 1.6) * m, strand = zz > 12 ? 1.6 : zz > -6 ? -0.5 + (zz + 6) * 2.1 / 18 : Math.max(-4, -0.5 + (zz + 6) * 3.5 / 18), duene = weich((zz - 4) / 13) * (4.6 + Math.sin(q * 0.23) * 1.1 + Math.sin(q * 0.11 + z * 0.13) * 1.4); return (naht === -Infinity ? strand : naht) * (1 - m) + (strand + duene) * m;
+  };
+}
+function fernland(W, G, hoch) {
+  const H = fernHoehe(G), r = G.x1 - 1.4, nx = hoch ? 30 : 16, nz = hoch ? 34 : 20, pos = [], col = [], idx = [], c = C('#000'), sand = C('#cfc19c'), nass = C('#a3967a'), gras = C('#a2a26e');
+  for (const s of [-1, 1]) for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { const x = s * (r + Math.pow(i / nx, 1.6) * 95), z = -22 + j / nz * 74, h = H(x, z), w = Math.sin(x * 0.4 + z * 0.3) * 0.5; pos.push(x, h - (i === 0 ? 0.06 : 0), z); c.copy(nass).lerp(sand, weich((h - 0.1) / 0.7)).lerp(gras, weich((h - 2.2 + w) / 1.6) * 0.8); col.push(c.r, c.g, c.b); if (i < nx && j < nz) { const a = (s > 0 ? (nx + 1) * (nz + 1) : 0) + i * (nz + 1) + j, b = a + nz + 1; if (s > 0) idx.push(a, a + 1, b, b, a + 1, b + 1); else idx.push(a, b, a + 1, b, b + 1, a + 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); m.name = 'fernland'; m.receiveShadow = false; return m;
+}
 
 // ---------- Hinsetzen ----------
 // plaetze: [{ x, y, z, w (Blick), raus: [x, z], kam: { nah, tief }, decke: Knoten }]. Springen steht auf. tut: { text(p, f), los(p, f) } für die Aktionstaste im Sitzen
@@ -41,14 +55,14 @@ function sitze(k, N, plaetze, { text = 'Hinsetzen', tut = null, spruch = null } 
     },
     absprung(f) { const T = 0.4; f.lasseLos((p.raus[0] - p.x) / T, 5.4, (p.raus[1] - p.z) / T); f.luftLahm = 0.32; f.ereignisse.push('sprung'); },
     los(f) { p.wer = null; f.geste = null; f.gesteZeit = 0; delete f.punkt.kYaw; f.punkt.kPlatz = null; },
-    nutzbar(f) { return tut ? tut.text(p, f) : p.t > 1 ? 'Aufstehen' : null; },
-    nutze(f) { if (tut) tut.los(p, f); else this.absprung(f); },
+    nutzbar(f) { return p.wach > 8 ? null : tut ? tut.text(p, f) : p.t > 1 ? 'Aufstehen' : null; }, // wer still sitzt, hat freie Sicht. Jede Taste holt den Hinweis zurück
+    nutze(f) { p.wach = 0; if (tut) tut.los(p, f); else this.absprung(f); },
   });
   return {
     plaetze, nutzbar(f) { if (f.traegt || f.traegtDing || f.getragenVon || f.schwimmt) return null; const b = f.body; return plaetze.some((p) => !p.wer && Math.hypot(b.x - p.x, b.z - p.z) < 2 && Math.abs(b.y - p.y) < 1.5) ? text : null; },
     nutze(f) {
       const b = f.body, p = plaetze.filter((q) => !q.wer).sort((a, c) => Math.hypot(b.x - a.x, b.z - a.z) - Math.hypot(b.x - c.x, b.z - c.z))[0]; if (!p) return;
-      p.wer = f; p.t = 0; p.wach = 0; f.modus = 'griff'; f.griff = griff(p); f.geduckt = false; f.body.h = 1; f.stampf = 0; f.punkt.kYaw = p.w + PI; f.punkt.kPlatz = p; k.klang('polster', p.x, p.z);
+      p.wer = f; p.t = 0; p.wach = 0; f.modus = 'griff'; f.griff = griff(p); f.geduckt = false; f.body.h = 1; f.stampf = 0; f.punkt.kYaw = (p.kam.w === undefined ? p.w : p.kam.w) + PI; f.punkt.kPlatz = p; k.klang('polster', p.x, p.z);
       if (spruch && !gesagt) { gesagt = true; k.sage(f.punkt, f.modell.kopfHoehe + 0.2, f.name, k.text(spruch), 3.6, f.farbe); }
     },
     step(dt) { for (const p of plaetze) { const an = p.wer && p.t > 1.1; if (an && p.deckeT === 0) k.klang('decke', p.x, p.z); p.deckeT = Math.max(0, Math.min(1, p.deckeT + (an ? dt / 0.9 : -dt / 0.4))); } void N; },
@@ -65,9 +79,11 @@ Object.assign(DINGE, {
   // ---------- Wind, Meer, Himmel, Regen, Klang ----------
   // stufe: Windstufe am Anfang (0 bis 4). warten: so viele Sekunden sitzt man bei Sturm im Warmen, bis der Himmel aufreißt. gischt: [[x, z], ...] Stellen, an denen Wellen hochspritzen
   nordsee(d, k) {
-    const W = k.welt, hoch = W.hoch, meer = baueMeer(W.gelaende, { hoch }), regen = baueRegen(hoch), z0 = zufall(71), orte = [];
+    const W = k.welt, hoch = W.hoch, meer = baueMeer({ hoehe: fernHoehe(W.gelaende) }, { hoch }), regen = baueRegen(hoch), z0 = zufall(71), orte = [];
     W.scene.add(meer.mesh, regen.mesh); W.himmel.material.dispose(); W.himmel.material = himmelMaterial(hoch); const H = W.himmel.material.uniforms, G = W.gelaende, ger = createGeraeusche(k.app.klang);
     if (W.sonne.shadow) W.sonne.shadow.intensity = 0.34;
+    for (const [x, z, bb, tt] of [[G.x0 + 1.4, 4, 1, 90], [G.x1 - 1.4, 4, 1, 90], [0, G.z1 - 1.4, 90, 1]]) Object.assign(k.addBox(x, z, bb, tt, 40, -9), { luftig: true, glatt: true }); // Ende der Welt: sanfte Wand in den Dünen
+    W.scene.add(fernland(W, G, hoch));
     const alt = W.wasserAn; W.wasserAn = (x, z) => { const w = alt.call(W, x, z); if (w) w.y = meer.hoehe(x, z); return w; }; // Schwimmende gehen mit den Wellen auf und ab
     const wege = (W.level.gelaende.farben || []).filter((f) => f.punkte);
     for (let v = 0, n = hoch ? 2600 : 820; v < n * 9 && orte.length < n; v++) { const x = G.x0 + 3 + z0() * (G.x1 - G.x0 - 6), z = 4 + z0() * (G.z1 - 6), h = G.hoehe(x, z), dicht = klemm((h - 1.5) * 0.8); if (h < 1.6 || z0() > 0.12 + dicht || wege.some((f) => abstandLinie(x, z, f.punkte) < f.breite / 2 + 0.3) || (d.frei || []).some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || groundHeightAt(k.solids, x, z) > h + 0.05) continue; orte.push([x, h, z, 0.75 + z0() * 0.75, z0() * 6.283]); }
@@ -103,7 +119,7 @@ Object.assign(DINGE, {
       bild(zeit, dt) {
         const s = weich(O.sturm), n = weich(O.nacht), A = BILD.brise, B = BILD.sturm, Nn = BILD.nacht; for (const q of FARBE) P[q].copy(A[q]).lerp(B[q], s).lerp(Nn[q], n); const w = (q) => { const v = A[q] + (B[q] - A[q]) * s; return v + (Nn[q] - v) * n; };
         zug += dt * (0.018 + O.sturm * 0.075); weg += dt * (0.6 + O.sturm * 2.6); H.oben.value.copy(P.oben); H.unten.value.copy(P.unten); H.hell.value.copy(P.hell); H.dunkel.value.copy(P.dunkel); H.zug.value = zug; H.zeit.value = zeit; H.decke.value = 0.6 + 0.5 * s - n * 0.42; H.licht.value = O.licht * (0.85 + 0.15 * Math.sin(zeit * 0.4)); H.sterne.value = n;
-        const f = W.scene.fog; f.color.copy(P.unten); f.near = w('nah'); f.far = w('fern'); W.scene.background.copy(P.unten); const F = meer.farben; F.dunkel.value.copy(P.mDunkel); F.flach.value.copy(P.mFlach); F.schaum.value.copy(P.schaum); F.himmel.value.copy(P.unten).lerp(P.oben, 0.25); F.schein.value.setRGB(0.02, 0.34, 0.2).multiplyScalar(O.licht * (0.8 + 0.2 * Math.sin(zeit * 0.5)));
+        const f = W.scene.fog; f.color.copy(P.unten); f.near = w('nah'); f.far = w('fern'); W.scene.background.copy(P.unten); const F = meer.farben; F.dunkel.value.copy(P.mDunkel); F.flach.value.copy(P.mFlach); F.schaum.value.copy(P.schaum); F.himmel.value.copy(P.unten).lerp(P.oben, 0.25); F.schein.value.setRGB(0.02, 0.21, 0.14).multiplyScalar(O.licht * (0.8 + 0.2 * Math.sin(zeit * 0.5)));
         hafer.U.uWeg.value = weg; hafer.U.uWind.value = 0.1 + O.sturm * 0.75 + O.boe * 0.08; meer.bild(); regen.U.zeit.value = zeit; regen.U.wind.value = 0.25 + O.sturm * 0.95; regen.setze(O.regnet);
         const da = O.sturm < 0.62 && O.nacht < 0.5; for (const m of moewen) { m.n.visible = da; if (!da) continue; m.w += dt * m.v; m.n.position.set(m.x + Math.sin(m.w) * m.r, m.h + Math.sin(m.w * 2.3) * 0.8 + O.sturm * 3, m.z + Math.cos(m.w) * m.r * 0.7); m.n.rotation.set(0, Math.atan2(Math.cos(m.w), -Math.sin(m.w) * 0.7), -0.22 + Math.sin(zeit * 0.7 + m.r) * 0.16); m.n.scale.setScalar(1.25); }
         // Klang: drinnen gedämpft, dafür Regen auf dem Dach und der Ofen
@@ -114,8 +130,8 @@ Object.assign(DINGE, {
       kamera(kam) {
         let dr = 0; const L = k.aktive; if (kam === k.app.camera || L.length < 2) for (const a of L) dr = Math.max(dr, a.spieler.nDrin || 0);
         else { const e = kam.matrixWorld.elements, px = kam.position.x - e[8] * 9, pz = kam.position.z - e[10] * 9; let d0 = 1e9; for (const a of L) { const q = a.spieler.body, l = Math.hypot(q.x - px, q.z - pz); if (l < d0) { d0 = l; dr = a.spieler.nDrin || 0; } } }
-        const s = weich(O.sturm), n = weich(O.nacht), A = BILD.brise, B = BILD.sturm, Nn = BILD.nacht, w = (q) => { const v = A[q] + (B[q] - A[q]) * s; return v + (Nn[q] - v) * n; }, q = weich(dr) * 0.8;
-        W.halb.color.copy(t1.copy(P.himmel).lerp(S1, q)); W.halb.groundColor.copy(t1.copy(P.boden).lerp(S2, q)); W.halb.intensity = w('rund') * 1.15 * (1 - q) + 2.2 * q; W.sonne.color.copy(t1.copy(P.sonne).lerp(S3, q)); W.sonne.intensity = w('staerke') * 1.25 * (1 - q) + 0.9 * q;
+        const s = weich(O.sturm), n = weich(O.nacht), A = BILD.brise, B = BILD.sturm, Nn = BILD.nacht, w = (q) => { const v = A[q] + (B[q] - A[q]) * s; return v + (Nn[q] - v) * n; }, q = weich(dr) * 0.5;
+        W.halb.color.copy(t1.copy(P.himmel).lerp(S1, q)); W.halb.groundColor.copy(t1.copy(P.boden).lerp(S2, q)); W.halb.intensity = w('rund') * 1.15 * (1 - q) + 2 * q; W.sonne.color.copy(t1.copy(P.sonne).lerp(S3, q)); W.sonne.intensity = w('staerke') * 1.25 * (1 - q) + 0.9 * q;
         if (O.kate) O.kate.kamera(kam, dr, regen.U); if (O.korbKasten) { regen.U.haus.value[1].copy(O.korbKasten.b); regen.U.dach.value.y = O.korbKasten.h; }
       },
       entsorge() { if (zuende) return; zuende = true; ger.entsorge(); for (const f of k.figuren) { const p = f.punkt; delete p.kNah; delete p.kTief; delete p.kYaw; delete p.kPlatz; f.nDrin = 0; } },
@@ -143,16 +159,18 @@ Object.assign(DINGE, {
 
   // Strandkorb für zwei, Blick aufs Meer (nach -z). Sitzt jemand drin, verschwindet die Rückwand für die Kamera
   strandkorb(d, k) {
-    const y = k.y(d), N = k.nordsee, st = k.stapel, W1 = '#ece4d2', W2 = '#d8cdb6', B = 1.25;
+    const y = k.y(d), N = k.nordsee, st = k.stapel, W1 = '#ece4d2', W2 = '#d8cdb6', B = 1.25, HAUBE = [[0.72, 1.0], [0.76, 1.5], [0.69, 1.95], [0.46, 2.29], [0.1, 2.46], [-0.3, 2.48], [-0.68, 2.38], [-0.95, 2.2]]; // Haube von der Seite: [z, y] von hinten unten nach vorn
+    const haube = (m, von, bis) => { const n = 11, br = (2 * B + 0.36) / n; for (let j = von; j < bis; j++) { const [z0, y0] = HAUBE[j], [z1, y1] = HAUBE[j + 1], l = Math.hypot(z1 - z0, y1 - y0) + 0.05; for (let i = 0; i < n; i++) m.kasten(br, l, 0.09, i % 2 ? '#f6f2e8' : '#3f6ea8', [(i - (n - 1) / 2) * br, (y0 + y1) / 2, (z0 + z1) / 2], [Math.atan2(z1 - z0, y1 - y0), 0, 0]); } };
+    const wange = (m) => { const s = new THREE.Shape(); s.moveTo(-0.66, 1.1); s.lineTo(0.7, 1.1); for (const [z, yy] of HAUBE.slice(1)) s.lineTo(z, yy - 0.03); s.lineTo(-0.66, 1.1); for (const q of [-1, 1]) m.teil(new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: false }).rotateY(-PI / 2), W1, { pos: [q * (B + 0.1) + 0.05, 0, 0] }); };
     // innen: Sitz, Fußstützen, gestreifte Polster, Haube von innen. Alles, was die Kamera von hinten verdecken würde, zeigt nur nach vorn
     st.form('korbinnen', () => male((m) => {
       const vorn = (b, h, f, pos, rot) => m.teil(new THREE.PlaneGeometry(b, h), f, { pos, rot }); m.rundkasten(2 * B + 0.1, 0.42, 1.2, 0.05, W2, [0, 0.21, 0.02], undefined, 0.75); m.rundkasten(2 * B - 0.1, 0.16, 1.05, 0.07, '#f3efe4', [0, 0.48, -0.03]); for (let i = 0; i < 7; i++) m.rundkasten(0.16, 0.165, 1.06, 0.06, '#3f6ea8', [-B + 0.2 + i * (2 * B - 0.4) / 6, 0.485, -0.03]);
       for (let i = 0; i < 13; i++) vorn((2 * B - 0.1) / 13, 1.5, i % 2 ? '#f3efe4' : '#3f6ea8', [-B + 0.05 + (i + 0.5) * (2 * B - 0.1) / 13, 1.25, 0.52], [-0.12, PI, 0]); for (let i = 0; i < 13; i++) m.teil(new THREE.PlaneGeometry((2 * B - 0.1) / 13, 1.35), i % 2 ? '#f3efe4' : '#3f6ea8', { pos: [-B + 0.05 + (i + 0.5) * (2 * B - 0.1) / 13, 2.12, 0.0], rot: [PI / 2 + 0.22, 0, 0] });
       for (const s of [-1, 1]) { m.rundkasten(0.16, 0.95, 1.2, 0.06, W1, [s * B, 0.62, 0], undefined, 0.8); m.kasten(0.22, 0.07, 1.1, HOLZ, [s * B, 1.12, -0.05]); vorn(1.15, 1.1, '#e6dcc6', [s * (B - 0.02), 1.62, 0.05], [0, -s * PI / 2, 0]); m.rundkasten(1.0, 0.14, 0.62, 0.05, '#3f6ea8', [s * 0.62, 0.3, -0.86]); m.rund(0.03, 0.03, 0.3, HOLZ, [s * 0.62, 0.14, -0.9]); m.rundkasten(0.52, 0.42, 0.18, 0.09, s > 0 ? '#e2574a' : '#f0c04a', [s * 0.92, 0.76, 0.3], [-0.3, 0, 0]); }
-      m.kasten(2 * B + 0.2, 0.16, 0.05, '#f3efe4', [0, 2.12, -0.72]); for (let i = 0; i < 11; i++) m.kugel(0.1, i % 2 ? '#f3efe4' : '#3f6ea8', [-B + 0.02 + i * 2 * B / 10, 2.04, -0.72], [1.1, 0.9, 0.3]); }));
+      wange(m); haube(m, 5, 7); for (let i = 0; i < 11; i++) m.kugel(0.13, i % 2 ? '#f6f2e8' : '#3f6ea8', [(i - 5) * (2 * B + 0.36) / 11, 2.15, -0.96], [0.98, 0.9, 0.25]); }));
     st.form('korbhuelle', () => male((m) => { // Korbgeflecht außen
-      m.rundkasten(2 * B + 0.34, 2.05, 0.16, 0.06, W1, [0, 1.03, 0.66], [-0.05, 0, 0], 0.78); m.rundkasten(2 * B + 0.34, 0.16, 1.55, 0.07, W1, [0, 2.24, 0.02], [0.22, 0, 0]); for (const s of [-1, 1]) m.rundkasten(0.14, 1.2, 1.25, 0.06, W1, [s * (B + 0.1), 1.6, 0.08], undefined, 0.85);
-      for (let j = 0; j < 9; j++) { m.kasten(2 * B + 0.3, 0.035, 0.02, W2, [0, 0.2 + j * 0.22, 0.745 - j * 0.003]); } for (let i = 0; i < 12; i++) m.kasten(0.035, 1.9, 0.02, '#c9bc9f', [-B - 0.05 + i * (2 * B + 0.1) / 11, 1.02, 0.745]); m.rundkasten(0.7, 0.42, 0.04, 0.02, '#3f6ea8', [0, 1.45, 0.76]); m.kugel(0.11, '#ffd45e', [0, 1.45, 0.785], [0.84, 1.14, 0.3]); m.balken([-0.4, 0.75, 0.78], [0.4, 0.75, 0.78], 0.07, HOLZ, 0.07, true); }));
+      m.rundkasten(2 * B + 0.34, 1.15, 0.18, 0.06, W1, [0, 0.58, 0.66], undefined, 0.78); haube(m, 0, 5);
+      for (let j = 0; j < 6; j++) for (let i = 0; i < 14; i++) m.kasten(0.17, 0.13, 0.03, (i + j) % 2 ? '#c9b48a' : '#e6dabb', [-B - 0.02 + i * (2 * B + 0.04) / 13, 0.16 + j * 0.16, 0.755]); m.balken([-0.4, 1.07, 0.8], [0.4, 1.07, 0.8], 0.08, HOLZ, 0.08, true); for (const q of [-1, 1]) m.kugel(0.09, HOLZ, [q * (B + 0.1), 1.05, 0.72]); m.kugel(0.2, '#ffd45e', [0, 1.62, 0.8], [0.84, 1.14, 0.25]); }));
     const w = (d.dreh || 0) * PI / 180, c = Math.cos(w), s = Math.sin(w), ort = (dx, dz) => [d.x + dx * c + dz * s, d.z - dx * s + dz * c], innen = st.neu('korbinnen'), huelle = st.neu('korbhuelle'); for (const n of [innen, huelle]) { n.position.set(d.x, y, d.z); n.rotation.y = w; }
     st.form('korbdecke', deckeForm('#c8483f', '#f3e8d2')); const plaetze = [-0.6, 0.6].map((dx) => { const [x, z] = ort(dx, 0.02), n = st.neu('korbdecke'), r = ort(dx * 1.1, -1.9); n.position.set(x, y + 0.36, z); n.rotation.y = w + PI; return { x, y: y + 0.42, z, w: w + PI, raus: r, kam: { nah: 0.56, tief: -0.21 }, decke: n, korb: true, kueken: [...ort(0, 0), y + 0.56] }; });
     const S = sitze(k, N, plaetze, { text: 'In den Strandkorb setzen', spruch: d.texte && d.texte.sitzen }), quer = Math.abs(s) > 0.7; N.sitze.push(S); N.korbKasten = { b: new THREE.Vector4(d.x, d.z, B + 0.15, 0.85), h: y + 2.3 };
@@ -168,6 +186,8 @@ Object.assign(DINGE, {
       fragmentShader: `uniform float zeit, nass; varying vec2 vU; float zuf(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5); }
         void main() { float a = 0.05, x = vU.x * 7.0, i = floor(x); for (int j = 0; j < 2; j++) { float r = zuf(vec2(i, float(j))), v = vU.y * 0.8 + zeit * (0.06 + r * 0.16) + r * 9.0, q = fract(v), n = zuf(vec2(i, floor(v) + float(j) * 7.0)), m = 0.5 + sin(vU.y * 9.0 + r * 20.0) * 0.12 + (r - 0.5) * 0.5, d = abs(fract(x) - m); if (n < nass * 0.8) { a += smoothstep(0.1, 0.02, length(vec2(d, (q - 0.08) * 6.0))) * 0.75; a += smoothstep(0.05, 0.0, d) * smoothstep(0.06, 0.1, q) * smoothstep(0.75, 0.1, q) * 0.3; } }
         vec2 g = vU * 13.0, c = floor(g); float t = zuf(c + 3.0); a += step(1.0 - nass * 0.5, t) * smoothstep(0.24, 0.1, length(fract(g) - 0.3 - 0.4 * vec2(zuf(c), zuf(c + 5.0)))) * 0.4; gl_FragColor = vec4(0.86, 0.93, 0.96, min(a, 0.7)); }` })); scheibe.position.set(X(fenster[0]), y + (fenster[2] + fenster[3]) / 2, Z(-t / 2 - 0.1)); scheibe.name = 'scheibe'; scheibe.renderOrder = 5; W.scene.add(scheibe);
+    // Dunkler Boden vor der offenen Seite, damit drinnen kein heller Sand ins Bild leuchtet
+    const vorplatz = new THREE.Mesh(male((m) => { for (let i = 0; i < 6; i++) m.teil(new THREE.PlaneGeometry(60, 3), ['#4a2d1b', '#38220f', '#2a1a10', '#20140e', '#1a110d', '#17100d'][i], { pos: [0, 0, i * 3 + 1.5], rot: [-PI / 2, 0, 0] }); }), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); vorplatz.position.set(d.x, y - 0.02, Z(t / 2 + 0.24)); vorplatz.visible = false; W.scene.add(vorplatz);
     // Kollision: Wände mit Türöffnung, Möbel, Türschwelle
     const kasten = (x, z, bb, tt, ob, un = -0.8, mehr) => Object.assign(k.addBox(X(x), Z(z), bb, tt, y + ob, y + un), { luftig: true, ...mehr }), G = { glatt: true }, T = tuer; kasten(0, 0, b + 0.5, t + 0.5, 0); kasten(T[0], t / 2 + 0.65, T[1] + 0.5, 0.8, 0); kasten(0, -t / 2 - 0.13, b + 0.5, 0.26, 7, -0.8, G); for (const s of [-1, 1]) kasten(s * (b / 2 + 0.13), 0, 0.26, t + 0.5, 7, -0.8, G); const x0 = -b / 2 - 0.26, x1 = T[0] - T[1] / 2, x2 = T[0] + T[1] / 2, x3 = b / 2 + 0.26; kasten((x0 + x1) / 2, t / 2 + 0.13, x1 - x0, 0.26, 7, -0.8, G); kasten((x2 + x3) / 2, t / 2 + 0.13, x3 - x2, 0.26, 7, -0.8, G); kasten(T[0], t / 2 + 0.13, T[1], 0.26, 7, T[2] + 0.2, G);
     kasten(2.9, -1.85, 1.4, 1.15, 2.1, -0.5, G); kasten(TISCH.x, TISCH.z, 1.3, 1.3, TISCH.y, -0.5); for (const p of SESSEL) kasten(p.x, p.z, 1.15, 0.95, 0.5, -0.5); kasten(-b / 2 + 0.55, 1.35, 1.1, 2.5, 0.75, -0.5);
@@ -181,7 +201,7 @@ Object.assign(DINGE, {
     st.form('kaennchen', () => male((m) => { m.rund(0.075, 0.09, 0.17, '#fbfaf5', [0, 0.085, 0]); m.ring(0.078, 0.01, RAND, [0, 0.165, 0], [PI / 2, 0, 0]); m.ring(0.05, 0.014, '#fbfaf5', [-0.1, 0.09, 0]); m.kugel(0.03, '#fbfaf5', [0.08, 0.155, 0], [1.5, 0.7, 0.9]); m.teil(new THREE.CircleGeometry(0.066, 12), '#fff8ea', { pos: [0, 0.155, 0], rot: [-PI / 2, 0, 0] }); }));
     const ty = y + TISCH.y + 0.015, kanneRuhe = [X(TISCH.kanne[0]), ty + 0.1, Z(TISCH.kanne[2])], kanne = st.neu('kanne'), strahl = st.neu('strahl'), kaenn = st.neu('kaennchen'), kaennRuhe = [X(TISCH.x + 0.36), ty, Z(TISCH.z - 0.24)]; strahl.visible = false; kanne.rotation.order = kaenn.rotation.order = 'YXZ'; let giesst = null; // { p, t, was }
     st.form('katendecke', deckeForm('#4a6fa0', '#f1e8d4'));
-    const plaetze = SESSEL.map((s, i) => { const [tx, tz] = TISCH.tassen[i], n = st.neu('katendecke'); n.position.set(X(s.x), y + 0.36, Z(s.z)); n.rotation.y = s.w; const u = st.neu('untertasse'), ta = st.neu('tasse'); u.position.set(X(tx), ty, Z(tz)); ta.position.set(X(tx), ty + 0.03, Z(tz)); const tee = st.neu('tee', ta), kl = st.neu('kandis', ta), wolke = Array.from({ length: 7 }, () => st.neu('sahne', ta)); return { x: X(s.x), y: y + 0.42, z: Z(s.z), w: s.w, raus: [X(s.x) + (i ? 0.2 : -0.2), Z(s.z) + 1.5], kam: { nah: 0.5, tief: -0.13 }, decke: n, kueken: [X(-0.7), Z(-0.6), y], tasse: ta, ort: [X(tx), ty + 0.03, Z(tz)], tee, kl, wolke, stand: 0, tt: 9, menge: 0, trinkt: 0 }; });
+    const plaetze = SESSEL.map((s, i) => { const [tx, tz] = TISCH.tassen[i], n = st.neu('katendecke'); n.position.set(X(s.x), y + 0.36, Z(s.z)); n.rotation.y = s.w; const u = st.neu('untertasse'), ta = st.neu('tasse'); u.position.set(X(tx), ty, Z(tz)); ta.position.set(X(tx), ty + 0.03, Z(tz)); const tee = st.neu('tee', ta), kl = st.neu('kandis', ta), wolke = Array.from({ length: 7 }, () => st.neu('sahne', ta)); return { x: X(s.x), y: y + 0.42, z: Z(s.z), w: s.w, raus: [X(s.x) + (i ? 0.2 : -0.2), Z(s.z) + 1.5], kam: { nah: 0.5, tief: -0.1, w: PI + (i ? -0.2 : 0.2) }, decke: n, kueken: [X(-0.7), Z(-0.6), y], tasse: ta, ort: [X(tx), ty + 0.03, Z(tz)], tee, kl, wolke, stand: 0, tt: 9, menge: 0, trinkt: 0 }; });
     const TX = d.texte || {}, TEXTE = ['Kluntje in die Tasse', 'Tee einschenken', 'Sahne dazu', 'Schlückchen trinken', 'Schlückchen trinken', 'Letztes Schlückchen'];
     const tut = {
       text: (p) => (p.t < 1.2 || p.sperre > 0 ? null : TEXTE[p.stand]),
@@ -197,7 +217,7 @@ Object.assign(DINGE, {
       x: X(-0.7), y, z: Z(-0.5), d, S, kateDing: true, getrunken: 0, ofen: [X(2.9), Z(-1.5)], huelle, innen, nutzbar: S.nutzbar, nutze: S.nutze,
       drin: (f) => { const q = f.body; return Math.abs(q.x - d.x) < b / 2 + 0.05 && q.z > Z(-t / 2 - 0.1) && q.z < Z(t / 2 + 0.05) && q.y > y - 0.6 && q.y < y + h ? 1 : 0; },
       step(dt) {
-        S.step(dt); for (const p of plaetze) { p.tt += dt; if (p.sperre > 0) p.sperre -= dt; if (p.trinkt > 0) { p.trinkt -= dt; if (p.trinkt <= 1.1 && p.trinkt + dt > 1.1) p.menge = Math.max(0, p.menge - 0.34); } if (!p.wer && p.trinkt <= 0 && p.stand === 0) p.menge = 0; }
+        S.step(dt); for (const p of plaetze) { p.tt += dt; const nah = p.wer && p.t > 1.2 && (p.stand > 0 || p.vor === 5) && p.tt < 6; p.kam.tief = nah ? 0.2 : -0.1; p.kam.nah = nah ? 0.42 : 0.5; if (p.sperre > 0) p.sperre -= dt; if (p.trinkt > 0) { p.trinkt -= dt; if (p.trinkt <= 1.1 && p.trinkt + dt > 1.1) p.menge = Math.max(0, p.menge - 0.34); } if (!p.wer && p.trinkt <= 0 && p.stand === 0) p.menge = 0; }
         if (giesst) { const g = giesst, [x, , z] = g.p.ort; g.t += dt; if (g.was === 'tee') { if (g.t > 0.7 && !g.an) { g.an = true; k.klang('teeguss', x, z); } if (g.t > 0.75 && g.t < 2.6) g.p.menge = Math.min(1, g.p.menge + dt / 1.8); if (g.t > 1.15 && !g.knack) { g.knack = true; k.klang('kandis', x, z); if (TX.kandis && g.p.wer) k.sage(g.p.wer.punkt, g.p.wer.modell.kopfHoehe + 0.2, g.p.wer.name, k.text(TX.kandis), 2, g.p.wer.farbe); } if (g.t > 3.3) giesst = null; } else { if (g.t > 0.7 && !g.an) { g.an = true; g.p.sahneT = 0; k.klang('sahne', x, z); } if (g.t > 2 && !g.sagt) { g.sagt = true; if (TX.sahne && g.p.wer) k.sage(g.p.wer.punkt, g.p.wer.modell.kopfHoehe + 0.2, g.p.wer.name, k.text(TX.sahne), 2.6, g.p.wer.farbe); } if (g.t > 2.6) giesst = null; } }
         for (const p of plaetze) if (p.sahneT !== undefined) { p.sahneT += dt; if (p.menge <= 0.01) p.sahneT = undefined; }
         if ((rauch -= dt) < 0) { rauch = 0.55; k.partikel.puff('rauch', X(2.4), y + h + 5, Z(-0.5), { zahl: 1, faktor: 1.1 + N.sturm * 0.4 }); }
@@ -216,7 +236,7 @@ Object.assign(DINGE, {
         const hebe = (n, ruhe, was, lang, hoehe, kipp) => { const an = giesst && giesst.was === was, g = giesst, q = an ? weich(g.t / 0.6) * weich((lang - g.t) / 0.6) : 0; if (an) { const [x, yy, z] = g.p.ort, s = x < d.x - 0.7 ? 1 : -1; v.set(x + s * (was === 'tee' ? 0.47 : 0.15), yy + hoehe, z); n.position.set(ruhe[0] + (v.x - ruhe[0]) * q, ruhe[1] + (v.y - ruhe[1]) * q + Math.sin(q * PI) * 0.12, ruhe[2] + (v.z - ruhe[2]) * q); n.rotation.y = (s > 0 ? PI : 0) * q; n.rotation.z = -kipp * weich((q - 0.6) / 0.4); } else { n.position.set(...ruhe); n.rotation.set(0, 0, 0); } return q; };
         hebe(kanne, kanneRuhe, 'tee', 3.2, 0.34, 0.62); hebe(kaenn, kaennRuhe, 'sahne', 2.5, 0.28, 1.0); const g = giesst; strahl.visible = !!g && (g.was === 'tee' ? g.t > 0.75 && g.t < 2.6 : false); if (strahl.visible) { strahl.position.set(g.p.ort[0] + (g.p.ort[0] < d.x - 0.7 ? 0.05 : -0.05), g.p.ort[1] + 0.46, g.p.ort[2]); strahl.scale.set(1, 0.34, 1); }
       },
-      kamera(kam, dr, U) { const an = dr < 0.35; huelle.visible = an; const q = weich(dr) * 5; U.haus.value[0].set(d.x, Z(q), b / 2 + 0.3 + q * 0.6, t / 2 + 0.3 + q); U.dach.value.x = an ? y + h + 3 : y + 30; },
+      kamera(kam, dr, U) { const an = dr < 0.35; huelle.visible = an; vorplatz.visible = !an; const q = weich(dr) * 5; U.haus.value[0].set(d.x, Z(q), b / 2 + 0.3 + q * 0.6, t / 2 + 0.3 + q); U.dach.value.x = an ? y + h + 3 : y + 30; },
     };
     N.kate = O; return O;
   },

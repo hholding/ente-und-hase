@@ -14,17 +14,17 @@ const WELLEN = [
 const VON = -74, UFER = -2.5, LAUF = 9.5; // Brecher starten bei z = VON und sind nach LAUF Sekunden am Ufer
 const f = (n) => n.toFixed(4);
 
-export function baueMeer(gelaende, { hoch = false, breite = 44, bis = 9, weit = 190, wasserY = 0 } = {}) {
+export function baueMeer(gelaende, { hoch = false, breite = 40, bis = 9, weit = 190, wasserY = 0 } = {}) {
   // Gitter: am Ufer fein, zum Horizont immer gröber und breiter
   const nx = hoch ? 132 : 72, zeilen = [];
   for (let z = bis, s = hoch ? 0.55 : 0.95; z > -weit; z -= s) { zeilen.push([z, s]); if (z < -6) s *= hoch ? 1.035 : 1.06; }
   zeilen.push([-weit, 12]);
   const pos = [], tief = [], grob = [], idx = [];
   for (const [z, s] of zeilen) {
-    const b = breite + Math.max(0, -z) * 1.05;
+    const b = breite + Math.max(0, -z) * 1.05, aussen = Math.max(b * 1.15, 135), xx = (i) => { const u = i / nx * 2 - 1, a = Math.abs(u); return Math.sign(u) * (a < 0.86 ? a / 0.86 * b : b + (a - 0.86) / 0.14 * (aussen - b)); }; // an den Seiten weite Felder bis hinter die Dünen
     for (let i = 0; i <= nx; i++) {
-      const x = (i / nx * 2 - 1) * b, h = gelaende.hoehe(x, z);
-      pos.push(x, wasserY, z); grob.push(Math.max(s, 2 * b / nx));
+      const x = xx(i), h = gelaende.hoehe(x, z);
+      pos.push(x, wasserY, z); grob.push(Math.max(s, Math.abs(xx(Math.min(nx, i + 1)) - xx(Math.max(0, i - 1))) / 2));
       tief.push(h === -Infinity ? (z < -4 ? 6 : -3) : Math.max(-3, Math.min(6, wasserY - h)));
     }
   }
@@ -62,13 +62,13 @@ export function baueMeer(gelaende, { hoch = false, breite = 44, bis = 9, weit = 
         vec3 n = normalize(vN + vec3(r1 * 0.07, 0.0, r2 * 0.09) * fein * (0.6 + sturm * 0.7));
         float blick = 1.0 - max(0.0, dot(n, S)); blick *= blick;
         vec3 c = mix(dunkel, flach, clamp(exp(-max(vT, 0.0) * 0.9) * 0.75 + vH * 0.22 + n.z * 0.32, 0.0, 1.0));
-        c = mix(c, himmel, blick * blick * 0.62 + 0.04); c += schein * blick * (0.55 + 0.45 * r1 * r2);
+        c = mix(c, himmel, blick * blick * 0.62 + 0.04); c += schein * blick * (0.6 + 0.4 * r1 * r2 * fein);
         float muster = r1 * r2 * 0.5 + sin(p.x * 4.1 + r2 * 1.4) * sin(p.y * 3.7 + r1 * 1.6 - zeit * 0.5) * 0.5;
         float kronen = smoothstep(0.42, 1.0, vH + muster * 0.24) * sturm * 0.75;
         float brecher = smoothstep(0.1, 0.42, vB + muster * 0.1);
         float saum = 1.0 - smoothstep(0.03, 0.2 + sturm * 0.12, vT + muster * 0.05);
         float netz = smoothstep(0.35, 0.8, muster) * smoothstep(1.7, 0.2, vT) * 0.5;
-        float streifen = smoothstep(0.8, 1.0, sin(p.x * 0.9 - p.y * 0.35 + sin(p.y * 0.16 + zeit * 0.1) * 3.0)) * sturm * 0.22 * fein;
+        float streifen = smoothstep(0.8, 1.0, sin(p.x * 0.9 - p.y * 0.35 + sin(p.y * 0.16 + zeit * 0.1) * 3.0)) * smoothstep(0.1, 0.9, sin(p.y * 0.55 + p.x * 0.31 + sin(p.x * 0.6) * 1.7 - zeit * 0.2) + muster * 0.5) * sturm * 0.16 * fein;
         c = mix(c, schaum, clamp(max(max(brecher, saum), max(kronen, netz)) + streifen, 0.0, 0.94));
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>

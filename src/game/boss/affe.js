@@ -5,9 +5,10 @@
 // ihn, dann trommelt er länger. Zahlen: content/boss4.json ("phasen", "plattformen").
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
+import { kugel } from '../bau.js';
 import { addBox, addCylinder, beweglich, versetze } from '../../engine/collision.js';
 import { bossBasis } from './basis.js';
-import { niete, reif, linie, auge, spielende, herzenBei } from './bauhilfe.js';
+import { niete, reif, linie, auge, tupfer, spielende, herzenBei } from './bauhilfe.js';
 
 const PI = Math.PI, KUPFER = '#c07a3e', FELL = '#7b4a2e', CREME = '#f6d9a8', GOLD = '#f2bf3e', TUERKIS = '#2f9a8c', HOLZ = '#a0703f', SEIL = '#d9b984', LAUB = '#5cab4c';
 const ASTHOEHE = 13;
@@ -16,29 +17,29 @@ export function affe(d, k) {
   const B = bossBasis(d, k, { name: 'Affenkönig-Automat', hoehe: 5.6, start: 'intro' }), st = k.stapel, P = () => d.phasen[Math.min(d.phasen.length - 1, B.phase)];
   st.form('af-leib', () => male((m) => {
     m.kugel(1.3, KUPFER, [0, 1.75, -0.05], [1, 1.08, 0.92], 0.72); m.rund(0.95, 1.12, 0.6, ton(FELL, 1.05), [0, 0.72, 0], undefined, 0.8); reif(m, 1.13, 0.1, GOLD, [0, 0.98, 0], [PI / 2, 0, 0], undefined, 20);
-    for (let i = 0; i < 12; i++) { const w = i / 12 * PI * 2; niete(m, 0.07, '#ffe9b0', [Math.sin(w) * 1.19, 1.12, Math.cos(w) * 1.12]); }
+    for (let i = 0; i < 10; i++) { const w = i / 10 * PI * 2; niete(m, 0.07, '#ffe9b0', [Math.sin(w) * 1.19, 1.12, Math.cos(w) * 1.12]); }
     // Brust: runder Rahmen, dahinter dunkel
     reif(m, 0.78, 0.13, GOLD, [0, 1.95, 1.08], [-0.1, 0, 0], undefined, 20); m.rund(0.74, 0.74, 0.08, '#2b1a14', [0, 1.95, 1.05], [PI / 2 - 0.1, 0, 0]); for (let i = 0; i < 8; i++) { const w = i / 8 * PI * 2 + 0.4; niete(m, 0.055, '#fff2c8', [Math.sin(w) * 0.78, 1.95 + Math.cos(w) * 0.78, 1.2 - Math.cos(w) * 0.08]); }
     // Münzschlitz und Schultern
     m.rundkasten(0.5, 0.26, 0.12, 0.05, '#8f98a5', [0, 0.98, 1.16]); m.kasten(0.3, 0.06, 0.06, '#241712', [0, 0.98, 1.21]);
-    for (const s of [-1, 1]) { m.kugel(0.52, FELL, [s * 1.2, 2.55, 0], [1, 0.9, 1], 0.8); reif(m, 0.42, 0.08, GOLD, [s * 1.42, 2.5, 0], [0, PI / 2, 0]); }
+    for (const s of [-1, 1]) { m.kugel(0.52, FELL, [s * 1.2, 2.55, 0], [1, 0.9, 1], 0.8); reif(m, 0.42, 0.08, GOLD, [s * 1.42, 2.5, 0], [0, PI / 2, 0], undefined, 12); }
     m.rund(0.45, 0.6, 0.4, '#8f98a5', [0, 3.05, 0]);
     // Aufziehschlüssel und Ringelschwanz
     m.rund(0.1, 0.1, 0.6, GOLD, [0, 1.9, -1.35], [PI / 2, 0, 0]); for (const s of [-1, 1]) reif(m, 0.32, 0.11, GOLD, [s * 0.35, 1.9, -1.65], undefined, undefined, 12);
     let x = 0, y = 0.7, z = -0.95; for (let i = 0; i < 8; i++) { const w = i * 0.7 - 0.5, nx = x + Math.sin(w * 0.5) * 0.12, ny = y + Math.sin(w) * 0.42, nz = z - Math.cos(w) * 0.42; m.balken([x, y, z], [nx, ny, nz], 0.26 - i * 0.009, i % 2 ? FELL : ton(FELL, 1.25), 0.26, true); x = nx; y = ny; z = nz; }
   }));
   st.form('af-kopf', () => male((m) => {
-    m.kugel(1.0, FELL, [0, 0.75, -0.08], [1.05, 0.98, 0.95], 0.8); for (const s of [-1, 1]) { m.rund(0.44, 0.44, 0.22, FELL, [s * 1.12, 0.72, -0.05], [PI / 2, 0, 0]); m.rund(0.28, 0.28, 0.1, CREME, [s * 1.12, 0.72, 0.05], [PI / 2, 0, 0]); m.kugel(0.47, CREME, [s * 0.35, 0.9, 0.52], [0.95, 1, 0.75]); }
-    m.kugel(0.62, CREME, [0, 0.4, 0.66], [1.15, 0.72, 0.72], 0.86); reif(m, 1.02, 0.05, GOLD, [0, 0.75, -0.12], [0, PI / 2, 0], [0.95, 0.98, 1], 20);
+    m.kugel(1.0, FELL, [0, 0.75, -0.08], [1.05, 0.98, 0.95], 0.8); for (const s of [-1, 1]) { m.rund(0.44, 0.44, 0.22, FELL, [s * 1.12, 0.72, -0.05], [PI / 2, 0, 0]); m.rund(0.28, 0.28, 0.1, CREME, [s * 1.12, 0.72, 0.05], [PI / 2, 0, 0]); m.teil(kugel(0.47, 14), CREME, { pos: [s * 0.35, 0.9, 0.52], scale: [0.95, 1, 0.75] }); }
+    m.teil(kugel(0.62, 19), CREME, { pos: [0, 0.4, 0.66], scale: [1.15, 0.72, 0.72], unten: 0.86 }); reif(m, 1.02, 0.05, GOLD, [0, 0.75, -0.12], [0, PI / 2, 0], [0.95, 0.98, 1], 20);
     // Knopfaugen, Brauen, Nase, geschlossener Mund
     for (const s of [-1, 1]) { auge(m, s * 0.33, 0.92, 0.85, 0.17); m.kasten(0.46, 0.12, 0.13, ton(FELL, 0.6), [s * 0.36, 1.22, 0.78], [0.1, 0, s * 0.35]); niete(m, 0.05, '#5a3524', [s * 0.11, 0.56, 1.09]); m.kugel(0.13, '#f0a08a', [s * 0.62, 0.5, 0.86], [1, 0.7, 0.4]); }
     linie(m, [-2, -1, 0, 1, 2].map((i) => { const x = i * 0.165, y = 0.25 + i * i * 0.038; return [x, y, 0.665 + 0.446 * Math.sqrt(1 - (x / 0.713) ** 2 - ((y - 0.4) / 0.446) ** 2)]; }), 0.055, '#6b3a28');
   }));
-  st.form('af-krone', () => male((m) => { m.rund(0.66, 0.6, 0.34, GOLD, [0, 0.12, 0]); m.kugel(0.5, '#c8404a', [0, 0.26, 0], [1, 0.6, 1]); for (let i = 0; i < 6; i++) { const w = i / 6 * PI * 2; m.kegel(0.17, 0.5, GOLD, [Math.sin(w) * 0.54, 0.5, Math.cos(w) * 0.54]); niete(m, 0.075, '#fff0b0', [Math.sin(w) * 0.54, 0.76, Math.cos(w) * 0.54]); niete(m, 0.085, i % 2 ? '#e5484d' : TUERKIS, [Math.sin(w + 0.52) * 0.63, 0.14, Math.cos(w + 0.52) * 0.63]); } }));
+  st.form('af-krone', () => male((m) => { m.rund(0.66, 0.6, 0.34, GOLD, [0, 0.12, 0]); m.teil(new THREE.SphereGeometry(0.5, 10, 4, 0, PI * 2, 0, PI / 2), '#c8404a', { pos: [0, 0.26, 0], scale: [1, 0.6, 1] }); for (let i = 0; i < 6; i++) { const w = i / 6 * PI * 2; m.kegel(0.17, 0.5, GOLD, [Math.sin(w) * 0.54, 0.5, Math.cos(w) * 0.54]); niete(m, 0.075, '#fff0b0', [Math.sin(w) * 0.54, 0.76, Math.cos(w) * 0.54]); niete(m, 0.085, i % 2 ? '#e5484d' : TUERKIS, [Math.sin(w + 0.52) * 0.63, 0.14, Math.cos(w + 0.52) * 0.63]); } }));
   st.form('af-klappe', () => male((m) => { m.teil(new THREE.CircleGeometry(0.72, 14, -PI / 2, PI), TUERKIS, { pos: [-0.72, 0, 0] }); m.teil(new THREE.CircleGeometry(0.72, 14, -PI / 2, PI), ton(TUERKIS, 0.6), { pos: [-0.72, 0, -0.03] }); m.kugel(0.09, GOLD, [-0.54, 0, 0.05]); for (const y of [-0.36, 0.36]) m.kasten(0.4, 0.07, 0.04, GOLD, [-0.36, y, 0.02]); }), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
-  st.form('af-kern', () => male((m) => { m.kugel(0.58, '#ff8a2e', [0, 0, 0], [1, 1, 0.35]); m.kugel(0.36, '#ffe08a', [0, 0, 0.14], [1, 1, 0.4]); for (let i = 0; i < 8; i++) { const w = i / 8 * PI * 2; m.kasten(0.13, 0.16, 0.12, '#ff6a2e', [Math.sin(w) * 0.6, Math.cos(w) * 0.6, 0], [0, 0, -w]); } }), new THREE.MeshBasicMaterial({ vertexColors: true }));
-  st.form('af-arm', () => male((m) => { m.rund(0.27, 0.23, 1.15, FELL, [0, -0.62, 0], undefined, 0.85); m.kugel(0.3, KUPFER, [0, -1.25, 0]); reif(m, 0.3, 0.06, GOLD, [0, -1.25, 0], [0, PI / 2, 0], undefined, 12); }));
-  st.form('af-hand', () => male((m) => { m.rund(0.23, 0.3, 1.0, ton(FELL, 1.1), [0, -0.55, 0], undefined, 0.85); reif(m, 0.3, 0.07, GOLD, [0, -0.98, 0], [PI / 2, 0, 0], undefined, 12); m.kugel(0.42, CREME, [0, -1.3, 0.02], [1, 0.95, 0.9], 0.85); for (let i = 0; i < 3; i++) m.teil(new THREE.SphereGeometry(0.14, 7, 5), CREME, { pos: [-0.2 + i * 0.2, -1.45, 0.26], scale: [0.9, 1.5, 0.9], rot: [0.5, 0, 0] }); }));
+  st.form('af-kern', () => male((m) => { m.kugel(0.58, '#ff8a2e', [0, 0, 0], [1, 1, 0.35]); tupfer(m, 0.36, '#ffe08a', [0, 0, 0.14], [1, 1, 0.4]); for (let i = 0; i < 8; i++) { const w = i / 8 * PI * 2; m.kasten(0.13, 0.16, 0.12, '#ff6a2e', [Math.sin(w) * 0.6, Math.cos(w) * 0.6, 0], [0, 0, -w]); } }), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  st.form('af-arm', () => male((m) => { m.rund(0.27, 0.23, 1.15, FELL, [0, -0.62, 0], undefined, 0.85); tupfer(m, 0.3, KUPFER, [0, -1.25, 0]); reif(m, 0.3, 0.06, GOLD, [0, -1.25, 0], [0, PI / 2, 0], undefined, 12); }));
+  st.form('af-hand', () => male((m) => { m.rund(0.23, 0.3, 1.0, ton(FELL, 1.1), [0, -0.55, 0], undefined, 0.85); reif(m, 0.3, 0.07, GOLD, [0, -0.98, 0], [PI / 2, 0, 0], undefined, 12); m.teil(kugel(0.42, 13), CREME, { pos: [0, -1.3, 0.02], scale: [1, 0.95, 0.9], unten: 0.85 }); for (let i = 0; i < 3; i++) m.teil(new THREE.SphereGeometry(0.14, 6, 4), CREME, { pos: [-0.2 + i * 0.2, -1.45, 0.26], scale: [0.9, 1.5, 0.9], rot: [0.5, 0, 0] }); }));
   st.form('af-bein', () => male((m) => { m.rund(0.3, 0.26, 0.7, FELL, [0, -0.3, 0], undefined, 0.85); m.kugel(0.36, CREME, [0, -0.72, 0.2], [0.95, 0.5, 1.4], 0.85); }));
   st.form('af-mango', () => male((m) => { m.kugel(0.42, '#ffb52e', [0, 0.42, 0], [0.88, 1.15, 0.88], '#e8522e'); m.kugel(0.1, '#fff0b8', [-0.14, 0.62, 0.3], [1, 1.3, 0.5]); m.rund(0.035, 0.05, 0.2, '#6b4a30', [0, 0.95, 0]); m.teil(new THREE.SphereGeometry(0.26, 7, 5), LAUB, { pos: [0.2, 0.98, 0], scale: [1, 0.16, 0.5], rot: [0, 0, 0.3] }); }));
   st.form('af-liane', () => male((m) => { m.rund(0.09, 0.09, 1, '#6f9a44', [0, -0.5, 0]); for (let i = 0; i < 8; i++) m.teil(new THREE.SphereGeometry(0.3, 6, 4), i % 2 ? '#7dbb5b' : LAUB, { pos: [i % 2 ? 0.18 : -0.18, -0.06 - i * 0.12, 0], scale: [1, 0.03, 0.55] }); }));

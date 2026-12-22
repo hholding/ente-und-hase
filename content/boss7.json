@@ -1,0 +1,42 @@
+{
+  "name": "Gipfel des Frost-Yetis", "thema": "alm", "musik": "boss", "speicher": "w7", "zurueck": "w7", "szenen": [ { "name": "b7" } ], "nachSzene": "nach7",
+  "gras": 0, "sicht": 90, "fallHoehe": -5, "kamera": { "abstand": 14, "neigung": 7 },
+  "start": { "x": 0, "z": 13.4, "blick": 180 },
+  "boss": {
+    "art": "yeti", "x": 0, "z": -16.4, "schaden": 10, "schwer": 15, "frostSchaden": 5, "starr": 1.9, "siegTitel": "Lawine vorbei!", "siegNach": 3, "ende": 16.6,
+    "hang": { "unten": 11, "oben": -13, "h": 6, "breit": 11.2 }, "bahnen": [-9, -6, -3, 0, 3, 6, 9],
+    "phasen": [
+      { "wellen": 3, "baelle": 3, "warnung": 1.3, "takt": 2.5, "tempo": 9.5, "stampfer": 1, "frost": 9, "frei": 11, "ball": 2.6, "taub": 7.5 },
+      { "wellen": 4, "baelle": 4, "warnung": 1.15, "takt": 2.2, "tempo": 11, "stampfer": 2, "frost": 10, "frei": 11, "ball": 2.3, "taub": 7 },
+      { "wellen": 5, "baelle": 4, "warnung": 1.0, "takt": 1.9, "tempo": 12.5, "stampfer": 3, "frost": 11, "frei": 12, "ball": 2, "taub": 7 }
+    ],
+    "glocken": [ { "x": -7.6, "z": -9.4 }, { "x": 8, "z": -5.4, "h": 2.2 }, { "x": -8, "z": -1.4, "h": 3.4 } ],
+    "felsen": [ { "x": -3, "z": 3.4, "r": 1.3, "h": 1.7 }, { "x": 3, "z": 0.4, "r": 1.3, "h": 1.7 }, { "x": 6.2, "z": 6.4, "r": 1.3, "h": 1.7 }, { "x": -6.6, "z": 8, "r": 1.25, "h": 1.6 } ],
+    "huette": { "x": -18, "z": -12, "dreh": 38, "gr": 1.1 }, "turm": { "x": 13, "y": 21, "z": -44, "gr": 1.3 },
+    "seilbahn": [ [-34, 20, -26], [30, 27, -44] ]
+  },
+  "gelaende": {
+    "breite": 130, "tiefe": 130, "raster": 1, "basis": 0, "palette": { "fels": ["#b9c8dd", "#a9bad3", "#cad6e7"], "felsAb": 1.3 },
+    "formen": [
+      { "typ": "rand", "ab": 11, "weite": 9, "h": 8.5, "zack": 1.2, "dz": 9.6 }, { "typ": "rand", "ab": 24, "weite": 16, "h": 13, "zack": 9, "rund": true },
+      { "typ": "plateau", "x": 0, "z": 44, "b": 140, "t": 52, "h": -1.4, "kante": 4 },
+      { "typ": "plateau", "x": 0, "z": -17, "b": 23.4, "t": 8.4, "h": 6, "kante": 0.9, "ecke": 0.5 },
+      { "typ": "rampe", "von": [0, 0, 11], "nach": [0, 6, -13], "breite": 23 },
+      { "typ": "plateau", "x": 0, "z": 14.2, "b": 23.4, "t": 6.4, "h": 0, "kante": 0.9, "ecke": 0.5 }
+    ],
+    "farben": [ { "punkte": [[0, 15], [1, 6], [-0.6, -4], [0, -13]], "breite": 2.2 } ]
+  },
+  "faelle": [],
+  "deko": [ { "art": "schneemann", "orte": [[9.4, 14.6, 1.1], [-9.6, 14.4, 0.95]] }, { "art": "schneetanne", "orte": [[-13.6, 6, 1.1], [13.8, 9, 1.2], [14, 0, 1], [-14, -4, 1.2], [13.8, -10, 1.3]] } ],
+  "streu": [
+    { "art": ["schneetanne"], "n": 45, "b": 110, "t": 32, "x": 0, "z": -38, "saat": 5, "abstand": 3.4, "gr": [1, 1.8], "steil": 1.2 },
+    { "art": ["schneetanne"], "n": 14, "b": 34, "t": 22, "x": -32, "z": 5, "saat": 6, "abstand": 3.4, "gr": [1, 1.8], "steil": 1.2 },
+    { "art": ["schneetanne"], "n": 20, "b": 34, "t": 38, "x": 32, "z": -3, "saat": 7, "abstand": 3.4, "gr": [1, 1.8], "steil": 1.2 }
+  ],
+  "dinge": [
+    { "typ": "tafel", "x": 3.8, "z": 13, "dreh": -20, "text": "@yeti.tafel" },
+    { "typ": "portal", "ziel": "w7", "x": -4.2, "z": 14.4, "r": 1.2, "dreh": 180, "name": "Zurück zur Gipfel-Alm", "raus": [0, -30], "wenn": "ei12" }
+  ],
+  "herzen": [ { "x": -8, "z": 13 }, { "x": 7.6, "z": 13 }, { "x": 9.6, "z": -11 } ],
+  "eier": [ { "nr": 12, "name": "Frost-Yeti", "mission": "Läute dem Frost-Yeti die Glocken", "x": 0, "z": -9.6, "auf": 0.3, "wenn": "sieg" } ]
+}

@@ -6,9 +6,10 @@
 // Zahlen: content/boss6.json ("phasen", "verstecke", "schrauben", "laub").
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
+import { kugel } from '../bau.js';
 import { addCylinder, beweglich, versetze } from '../../engine/collision.js';
 import { bossBasis, kurz } from './basis.js';
-import { niete, reif, linie, tupfer, spielende, herzenBei } from './bauhilfe.js';
+import { niete, reif, linie, schuppe, spielende, herzenBei } from './bauhilfe.js';
 
 const PI = Math.PI, BLECH = '#7f89b0', DUNKEL = '#4a5072', KUPFER = '#cc8b4c', CREME = '#e6d7b4', GOLD = '#f2bf3e', GLUT = '#ffc445', PUPILLE = '#231a2a', MOOS = '#6fa552', STEIN = '#77747f';
 const SOCKEL = 1.1, SR = 2.3, STRAHLEN = 44; // Höhe und Radius des Sockels, Strahlen je Lichtfächer
@@ -18,9 +19,9 @@ export function uhu(d, k) {
   st.form('uh-leib', () => male((m) => {
     m.kugel(1.7, BLECH, [0, 1.95, 0], [1, 1.2, 0.94], 0.72); m.kugel(1.5, CREME, [0, 1.8, 0.36], [0.98, 1.12, 0.9], 0.84);
     // Bauchfedern aus Blech: Reihen von Schuppen
-    for (let r = 0; r < 5; r++) for (let i = 0; i < 4 + (r % 2); i++) { const n = 4 + (r % 2), x = (i - (n - 1) / 2) * 0.44, y = 2.85 - r * 0.44, z = 0.42 + Math.sqrt(Math.max(0.05, 1 - (x / 1.3) ** 2 - ((y - 1.8) / 1.6) ** 2)) * 1.27; tupfer(m, 0.2, (r + i) % 2 ? KUPFER : ton(KUPFER, 1.22), [x, y, z], [1, 1.25, 0.35]); }
+    for (let r = 0; r < 5; r++) for (let i = 0; i < 4 + (r % 2); i++) { const n = 4 + (r % 2), x = (i - (n - 1) / 2) * 0.44, y = 2.85 - r * 0.44, z = 0.42 + Math.sqrt(Math.max(0.05, 1 - (x / 1.3) ** 2 - ((y - 1.8) / 1.6) ** 2)) * 1.27; schuppe(m, 0.2, (r + i) % 2 ? KUPFER : ton(KUPFER, 1.22), [x, y, z], [1, 1.25, 0.35]); }
     reif(m, 1.32, 0.1, KUPFER, [0, 3.45, 0], [PI / 2, 0, 0], [1, 0.95, 1], 20); m.rund(1.02, 1.2, 0.36, DUNKEL, [0, 3.68, 0]); reif(m, 1.62, 0.09, DUNKEL, [0, 1.1, 0], [PI / 2, 0, 0], [1, 0.95, 1], 20);
-    for (let i = 0; i < 10; i++) { const w = PI / 2 + 0.55 + i * 0.47; niete(m, 0.085, '#ffe2ae', [Math.cos(w) * 1.7, 2.3, -Math.sin(-w) * 1.58]); }
+    for (let i = 0; i < 9; i++) { const w = PI / 2 + 0.6 + i * 0.52; niete(m, 0.085, '#ffe2ae', [Math.cos(w) * 1.7, 2.3, -Math.sin(-w) * 1.58]); }
     // Krallen und Schwanz
     for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const w = (i - 1) * 0.42 + s * 0.12; m.balken([s * 0.62, 0.22, 0.95], [s * 0.62 + Math.sin(w) * 0.8, 0.14, 0.95 + Math.cos(w) * 0.75], 0.3, GOLD, 0.3, true); m.kegel(0.14, 0.42, '#5a4a3a', [s * 0.62 + Math.sin(w) * 0.9, 0.04, 0.95 + Math.cos(w) * 0.86], [2.2, w, 0]); }
     for (let i = 0; i < 3; i++) m.rundkasten(0.52, 1.5, 0.1, 0.04, i === 1 ? BLECH : DUNKEL, [(i - 1) * 0.46, 0.55, -1.62], [0.5, 0, (i - 1) * -0.16]);
@@ -38,14 +39,14 @@ export function uhu(d, k) {
     m.rund(0.62, 0.7, 0.24, DUNKEL, [0, 1.0, -1.42], [PI / 2, 0, 0]); reif(m, 0.6, 0.1, KUPFER, [0, 1.0, -1.54], undefined, undefined, 16);
   }));
   const leucht = new THREE.MeshBasicMaterial({ vertexColors: true });
-  st.form('uh-auge', () => male((m) => { m.rund(0.66, 0.66, 0.12, GLUT, [0, 0, 0], [PI / 2, 0, 0]); m.rund(0.5, 0.5, 0.14, '#ffe08a', [0, 0, 0.01], [PI / 2, 0, 0]); m.kugel(0.36, PUPILLE, [0, 0, 0.07], [1, 1.08, 0.3]); m.kugel(0.12, '#ffffff', [0.13, 0.16, 0.17], [1, 1, 0.4]); }), leucht);
+  st.form('uh-auge', () => male((m) => { m.rund(0.66, 0.66, 0.12, GLUT, [0, 0, 0], [PI / 2, 0, 0]); m.rund(0.5, 0.5, 0.14, '#ffe08a', [0, 0, 0.01], [PI / 2, 0, 0]); m.teil(kugel(0.36, 14), PUPILLE, { pos: [0, 0, 0.07], scale: [1, 1.08, 0.3] }); m.kugel(0.12, '#ffffff', [0.13, 0.16, 0.17], [1, 1, 0.4]); }), leucht);
   st.form('uh-lampe', () => male((m) => { m.rund(0.5, 0.5, 0.12, GLUT, [0, 0, 0], [PI / 2, 0, 0]); m.rund(0.32, 0.32, 0.15, '#fff3c0', [0, 0, 0], [PI / 2, 0, 0]); }), leucht);
   st.form('uh-fluegel', () => male((m) => { // Gelenk an der Schulter
-    m.kugel(0.8, DUNKEL, [0.12, -0.85, 0], [0.42, 1.45, 0.95], 0.8); for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) m.rundkasten(0.08, 0.72, 0.42, 0.03, (r + i) % 2 ? KUPFER : BLECH, [0.4 - r * 0.02, -0.6 - r * 0.5, (i - 1) * 0.4 - r * 0.06], [0.08 * (i - 1), 0, 0.12]); for (let i = 0; i < 3; i++) m.rundkasten(0.12, 0.8, 0.34, 0.04, DUNKEL, [0.2, -2.05, (i - 1) * 0.32 - 0.12], [0.18 * (i - 1), 0, 0]); niete(m, 0.16, GOLD, [0.48, -0.2, 0]);
+    m.teil(kugel(0.8, 20), DUNKEL, { pos: [0.12, -0.85, 0], scale: [0.42, 1.45, 0.95], unten: 0.8 }); for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) m.rundkasten(0.08, 0.72, 0.42, 0.03, (r + i) % 2 ? KUPFER : BLECH, [0.4 - r * 0.02, -0.6 - r * 0.5, (i - 1) * 0.4 - r * 0.06], [0.08 * (i - 1), 0, 0.12]); for (let i = 0; i < 3; i++) m.rundkasten(0.12, 0.8, 0.34, 0.04, DUNKEL, [0.2, -2.05, (i - 1) * 0.32 - 0.12], [0.18 * (i - 1), 0, 0]); niete(m, 0.16, GOLD, [0.48, -0.2, 0]);
   }));
   st.form('uh-schluessel', () => male((m) => { m.rund(0.13, 0.13, 0.7, GOLD, [0, 0, -0.3], [PI / 2, 0, 0]); for (const s of [-1, 1]) reif(m, 0.4, 0.13, GOLD, [s * 0.44, 0, -0.7], undefined, undefined, 12); }));
   // Große Sechskantschraube, zeigt nach +z
-  st.form('uh-schraube', () => male((m) => { m.rund(0.2, 0.2, 0.9, '#b9c0cc', [0, 0, -0.3], [PI / 2, 0, 0]); for (let i = 0; i < 4; i++) reif(m, 0.21, 0.035, '#8f98a8', [0, 0, -0.55 + i * 0.16], undefined, undefined, 10); m.teil(new THREE.CylinderGeometry(0.46, 0.46, 0.3, 6), GOLD, { pos: [0, 0, 0.28], rot: [PI / 2, 0, 0], flach: true }); m.kasten(0.62, 0.11, 0.06, '#8a6420', [0, 0, 0.44]); }));
+  st.form('uh-schraube', () => male((m) => { m.rund(0.2, 0.2, 0.9, '#b9c0cc', [0, 0, -0.3], [PI / 2, 0, 0]); for (let i = 0; i < 4; i++) reif(m, 0.21, 0.035, '#8f98a8', [0, 0, -0.55 + i * 0.16], undefined, undefined, 8); m.teil(new THREE.CylinderGeometry(0.46, 0.46, 0.3, 6), GOLD, { pos: [0, 0, 0.28], rot: [PI / 2, 0, 0], flach: true }); m.kasten(0.62, 0.11, 0.06, '#8a6420', [0, 0, 0.44]); }));
   st.form('uh-laub', () => male((m) => { for (let i = 0; i < 46; i++) { const w = i * 2.4, r = Math.sqrt(i / 46); m.teil(new THREE.CircleGeometry(0.17, 5), ['#c9742e', '#dba03a', '#a8552a', '#e0b84c'][i % 4], { pos: [Math.sin(w) * r, 0.02 + (i % 5) * 0.012, Math.cos(w) * r], rot: [-PI / 2 + Math.sin(i * 1.7) * 0.35, Math.cos(i * 2.3) * 0.35, i], scale: [1, 0.62, 1] }); } }));
   st.form('uh-frage', () => male((m) => { m.kugel(0.11, '#ffd23e', [0, 0, 0]); linie(m, [[0, 0.24, 0], [0, 0.42, 0], [0.2, 0.62, 0], [0.18, 0.86, 0], [-0.04, 0.96, 0], [-0.24, 0.82, 0]], 0.15, '#ffd23e'); }), leucht);
 

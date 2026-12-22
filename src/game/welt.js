@@ -363,8 +363,8 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
 
   // ---------- Startpunkte ----------
   const start = {};
-  const S = level.start || {};
-  const orteStart = S.ente ? S : { ente: { x: (S.x || 0) - 1, z: S.z || 0, y: S.y, blick: S.blick }, hase: { x: (S.x || 0) + 1, z: S.z || 0, y: S.y, blick: S.blick } };
+  const ST = level.start || {};
+  const orteStart = ST.ente ? ST : { ente: { x: (ST.x || 0) - 1, z: ST.z || 0, y: ST.y, blick: ST.blick }, hase: { x: (ST.x || 0) + 1, z: ST.z || 0, y: ST.y, blick: ST.blick } };
   for (const art of ['ente', 'hase']) { const s = orteStart[art]; start[art] = { x: s.x, y: hoeheBei(s.x, s.z, s.y), z: s.z, blick: s.blick === undefined ? undefined : s.blick * Math.PI / 180 }; }
 
   // Steht ein Baum (Krone breit b, hoch h) zwischen Kamera und einer Figur?
@@ -404,7 +404,8 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
         mesh.name = 'welt'; mesh.castShadow = hoch; mesh.receiveShadow = hoch;
         scene.add(mesh);
       }
-      if (S) S.schliesse(gelaendeMesh, grasZahl ? (x, z) => { if (!gelaende.istFrei(x, z, 0.05)) return false; const h = gelaende.hoehe(x, z); return !(level.grasBis !== undefined && h > level.grasBis) && groundHeightAt(solids, x, z) <= h + 0.02; } : null);
+      if (S) S.schliesse(gelaendeMesh, grasZahl ? (x, z) => { if (!gelaende.istFrei(x, z, 0.05)) return false; const h = gelaende.hoehe(x, z); return !(level.grasBis !== undefined && h > level.grasBis) && groundHeightAt(solids, x, z) <= h + 0.02; } : null,
+        (x, z) => { if (!gelaende) return -Infinity; const h = gelaende.hoehe(x, z), o = groundHeightAt(solids, x, z), w = this.wasserAn(x, z); return o > h + 0.02 || (w && w.y > h - 0.05) ? -Infinity : h; });
       maler.t = []; statisch.length = 0;
       if (faelle.length) { faelleBild = (S ? S.faelle : baueFaelle)(faelle, Object.assign({}, thema.wasser, level.wasserFarben)); scene.add(faelleBild.mesh); }
       baueSuche(solids);

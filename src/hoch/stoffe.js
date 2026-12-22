@@ -87,6 +87,9 @@ const FFARBE = `
     #ifndef OHNE_SCHNEE
     c = mix(c, vec3(0.9, 0.95, 1.0), gTauA = gArt == 7 ? 0.0 : tauSchnee(vWelt, vNormalW));
     #endif
+    #ifdef DURCHSICHT
+    { float s = freieSicht(vWelt, 1.7); if (s < 0.03) discard; diffuseColor.a = s; }
+    #endif
     diffuseColor.rgb = c; }`;
 const FNORMAL = `
   { vec4 W = WERTE[gArt]; if (W.z > 0.0) { float weit = length(vViewPosition); normal = buckel(-vViewPosition, normal, gH, 0.035 * W.z * smoothstep(60.0, 8.0, weit), faceDirection); }

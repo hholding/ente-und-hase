@@ -125,6 +125,7 @@ export function vollende(wurzel, { material = figurenMaterial, schatten = true }
   mesh.castShadow = schatten; mesh.receiveShadow = false;
   mesh.userData.rollen = s.rollen;
   wurzel.userData.mesh = mesh;
+  if (kunst) kunst.fertig(mesh, wurzel); // Stufe "hoch": Fell darüber
   return wurzel;
 }
 

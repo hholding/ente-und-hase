@@ -48,6 +48,9 @@ vec3 bodenfarbe(vec3 c) {
     #else
       float s = y * 0.85 + (a2.r - 0.5) * 0.8 + sin(u * 0.33) * 0.4, lage = floor(s), f = fract(s), z = zuf(lage); float bauch = smoothstep(0.0, 0.16, f) * (1.0 - 0.55 * f), riss = texture(hRauschB, vec3(u * 0.21 + z * 3.0, lage * 0.37, 0.4)).g;
       stein = mix(mix(uF1, uF2, step(0.4, z)), uF3, step(0.75, z)) * (0.86 + 0.24 * f); stein *= mix(vec3(0.76, 0.77, 0.82), vec3(1.18, 1.13, 1.02), a2.r) * (0.88 + 0.24 * a3.r); float rs = smoothstep(0.0, 0.07, riss); stein *= 0.6 + 0.4 * rs; stein *= 0.66 + 0.34 * smoothstep(0.0, 0.13, f);
+      #if GRUND == 2
+        float sa = f + (a2.g - 0.5) * 0.5 + (a3.r - 0.5) * 0.2, grenze = 0.72 - clamp((p.y - 9.0) / 26.0, 0.0, 0.62), sk = smoothstep(grenze, grenze + 0.08, sa); stein = mix(stein, vec3(0.9, 0.94, 1.0), sk); f = mix(f, 0.2, sk);
+      #endif
       h = bauch * 0.9 + rs * 0.3 + a3.r * 0.3 + a2.r * 0.4; dunkel = smoothstep(0.0, 0.1, f);
     #endif
     float moos = smoothstep(0.55, 0.75, a1.g * 0.45 + a2.b * 0.5 + (1.0 - dunkel) * 0.16) * smoothstep(uFelsAb + 1.6, uFelsAb + 0.2, vFels); stein = mix(stein, uMoosfarbe * (0.6 + 0.5 * a3.r), moos * 0.85);

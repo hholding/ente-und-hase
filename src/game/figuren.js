@@ -3,7 +3,7 @@
 // Augen und Mund nach Michelles Regeln). Emmi, Hugo und die Freunde sind Kopien aus laptop/, sparsamer gerundet.
 // Ursprung bei den Füßen, vorne ist +z. Jede Figur gibt ihre Gelenke zurück, animation.js bewegt sie.
 import * as THREE from 'three';
-import { Bau, gelenk, vollende, vollendeStarr, faerbe, kugel, kapsel, zylinder, kegel, ring, rundKasten, platte, fell, stoff, glanz, metall, leuchtend, baueAuge, seg, mitFeinheit } from './bau.js';
+import { Bau, gelenk, vollende, vollendeStarr, faerbe, kugel, kapsel, zylinder, kegel, ring, rundKasten, platte, fell, stoff, glanz, metall, leuchtend, baueAuge, seg, mitFeinheit, kunst } from './bau.js';
 
 const PI = Math.PI;
 
@@ -36,13 +36,15 @@ function emmi({ farbe = '#ffd64f', kopf: kopfFarbe = farbe, bauch = '#fff1c4', s
   r.teil(kugel(0.13, 20), federn, { pos: [0, 0.27, -0.3], rot: [0.7, 0, 0], scale: [0.75, 0.6, 1.3] });
   // Halstuch mit Kompass
   r.teil(ring(0.185, 0.06, 28), blau, { pos: [0, 0.5, 0.02], rot: [PI / 2, 0, 0], scale: [1.08, 1, 0.9] });
+  const tuchGelenk = kunst ? gelenk(rumpf, 0, 0.52, 0.2) : null, tb = tuchGelenk ? new Bau(tuchGelenk) : r, ab = (p) => (tuchGelenk ? [p[0], p[1] - 0.52, p[2] - 0.2] : p); // Stufe "hoch": das Tuch schwingt
   const dreieck = new THREE.Shape();
   dreieck.moveTo(-0.19, 0); dreieck.quadraticCurveTo(0, 0.05, 0.19, 0); dreieck.lineTo(0.03, -0.25); dreieck.quadraticCurveTo(0, -0.28, -0.03, -0.25); dreieck.closePath();
-  r.teil(platte(dreieck, 0.05, 0.02), blau, { pos: [0, 0.5, 0.25], rot: [-0.5, 0, 0] });
-  r.teil(zylinder(0.062, 0.062, 0.03, 24), metall('#e0b64c'), { pos: [0, 0.335, 0.365], rot: [PI / 2 - 0.5, 0, 0] });
-  r.teil(zylinder(0.047, 0.047, 0.034, 24), stoff('#fff6dc', 0.4), { pos: [0, 0.336, 0.367], rot: [PI / 2 - 0.5, 0, 0] });
-  r.teil(rundKasten(0.014, 0.04, 0.008, 0.003), stoff('#d2483b', 0.5), { pos: [0.011, 0.352, 0.376], rot: [-0.5, 0, -0.6] });
-  r.teil(rundKasten(0.014, 0.04, 0.008, 0.003), stoff('#2e4a6b', 0.5), { pos: [-0.011, 0.336, 0.385], rot: [-0.5, 0, -0.6] });
+  tb.teil(platte(dreieck, 0.05, 0.02), blau, { pos: ab([0, 0.5, 0.25]), rot: [-0.5, 0, 0] });
+  tb.teil(zylinder(0.062, 0.062, 0.03, 24), metall('#e0b64c'), { pos: ab([0, 0.335, 0.365]), rot: [PI / 2 - 0.5, 0, 0] });
+  tb.teil(zylinder(0.047, 0.047, 0.034, 24), stoff('#fff6dc', 0.4), { pos: ab([0, 0.336, 0.367]), rot: [PI / 2 - 0.5, 0, 0] });
+  tb.teil(rundKasten(0.014, 0.04, 0.008, 0.003), stoff('#d2483b', 0.5), { pos: ab([0.011, 0.352, 0.376]), rot: [-0.5, 0, -0.6] });
+  tb.teil(rundKasten(0.014, 0.04, 0.008, 0.003), stoff('#2e4a6b', 0.5), { pos: ab([-0.011, 0.336, 0.385]), rot: [-0.5, 0, -0.6] });
+  if (tuchGelenk) tb.fertig();
   // Rucksack mit Tragegurten
   baueRucksack(r, 0, 0.29, -0.36, 0.95);
   const leder = stoff('#8a5a34', 0.6);
@@ -102,7 +104,7 @@ function emmi({ farbe = '#ffd64f', kopf: kopfFarbe = farbe, bauch = '#fff1c4', s
   }
 
   vollende(wurzel);
-  return { art: 'ente', wurzel, pose, rumpf, kopf, augen, armL: fluegel[0], armR: fluegel[1], beinL: beine[0], beinR: beine[1], hoehe: 1.05 };
+  return { art: 'ente', tuch: tuchGelenk, wurzel, pose, rumpf, kopf, augen, armL: fluegel[0], armR: fluegel[1], beinL: beine[0], beinR: beine[1], hoehe: 1.05 };
 }
 
 // ---------------------------------------------------------------- Hugo

@@ -82,6 +82,8 @@ float tauSchnee(vec3 p, vec3 n) {
   if (hTau.w <= 0.0) return 0.0; float r = texture(hRauschA, p * 0.23).r, d = distance(p.xz, hTau.xy) + sin(p.x * 0.31) * 3.0 + sin(p.z * 0.27 + p.x * 0.13) * 3.0 + (r - 0.5) * 3.0;
   return smoothstep(hTau.z - 1.6, hTau.z + 1.6, d) * smoothstep(0.32, 0.6, n.y + (r - 0.5) * 0.4) * hTau.w;
 }
+// Freie Sicht: Was zwischen Kamera und Figur steht oder direkt vor der Kamera hängt, löst sich auf (1 = da, 0 = weg)
+float freieSicht(vec3 p, float breit) { vec3 zu = p - cameraPosition; float s = smoothstep(1.0, 3.0, length(zu)); for (int i = 0; i < 2; i++) { vec3 zf = hFigur[i].xyz + vec3(0.0, 0.7, 0.0) - cameraPosition; float w = length(zf); if (w > 30.0) continue; vec3 r = zf / w; float t = dot(zu, r); if (t < w - 0.8) s = min(s, smoothstep(breit * 0.45, breit, length(zu - r * t) + max(0.0, t - w + 2.0) * 0.5)); } return s; }
 // Spurenkarte: xy = Richtung, z = Tiefe, w = innerhalb der Karte
 vec4 spurBei(vec3 p) { if (hSpurOrt.w <= 0.0) return vec4(0.5, 0.5, 0.0, 0.0); vec2 u = (p.xz - hSpurOrt.xy) * hSpurOrt.z + 0.5; vec2 r = abs(u - 0.5); float an = smoothstep(0.5, 0.46, max(r.x, r.y)); if (an <= 0.0) return vec4(0.5, 0.5, 0.0, 0.0); vec4 s = textureLod(hSpur, fract(p.xz * hSpurOrt.z), 0.0); return vec4(s.rg, s.b, an); }
 // Lichtnetze unter Wasser: zwei Zellmuster, die durch die Zeit wandern

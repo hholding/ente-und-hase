@@ -32,7 +32,7 @@ export function laubMaterial(art = 'rund') {
     // Kronen vor der Kamera und zwischen Kamera und Figur werden durchsichtig: gespielt wird mit freier Sicht
     f = setze(f, '#include <color_fragment>', `#include <color_fragment>
       { vec4 z = texture2D(uZweig, vBlatt); diffuseColor.rgb *= 0.55 + 0.62 * z.r / max(z.a, 0.2); float a = z.a; vec2 g = fwidth(vBlatt) * 256.0; a *= 1.0 + max(g.x, g.y) * 0.22; a = clamp((a - 0.42) / max(fwidth(a), 0.02) + 0.5, 0.0, 1.0);
-        vec3 zu = vOrtL - cameraPosition; float sicht = smoothstep(1.0, 3.0, length(zu)); for (int i = 0; i < 2; i++) { vec3 zf = hFigur[i].xyz + vec3(0.0, 0.7, 0.0) - cameraPosition; float w = length(zf); vec3 r = zf / w; float t = dot(zu, r); if (t < w - 0.7 && w < 30.0) sicht = min(sicht, max(0.0, smoothstep(0.8, 1.9, length(zu - r * t)))); } a *= sicht; if (a < 0.03) discard; diffuseColor.a = a;
+        a *= freieSicht(vOrtL, 1.9); if (a < 0.03) discard; diffuseColor.a = a;
         float ts = tauSchnee(vOrtL, normalize(vOrtL - vMitte)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.96, 1.0), ts); }`);
     f = setze(f, '#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
     f = setze(f, '#include <opaque_fragment>', `{ vec3 l = directionalLights[0].direction; float durch = pow(saturate(dot(-l, geometryViewDir) * 0.55 + 0.45), 2.0) * saturate(0.75 - dot(normal, l)); outgoingLight += material.diffuseColor * vec3(1.15, 1.1, 0.45) * hSonnenfarbe * RECIPROCAL_PI * durch * gSchatten * 0.85; }\n#include <opaque_fragment>`); sh.fragmentShader = f;

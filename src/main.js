@@ -73,7 +73,7 @@ async function start() {
   function holeFigur(art) {
     if (!figur[art]) {
       const f = figur[art] = new Spieler(art, figurenDaten[art]); f.herzen = 50;
-      if (HOCH) { f.keinSchatten = false; f.modell.wurzel.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); }
+      if (HOCH) { f.keinSchatten = false; f.modell.wurzel.traverse((o) => { if (o.isMesh) { o.castShadow = !o.userData.fell; o.receiveShadow = true; } }); }
       if (art === 'ente' || art === 'hase') aussehen.wendeAn(f, aussehen.standard(art));
     }
     return figur[art];

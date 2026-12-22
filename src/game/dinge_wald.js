@@ -37,16 +37,17 @@ Object.assign(DINGE, {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(idx); const licht = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false })); licht.name = 'licht'; licht.position.set(d.x, y + 1.6, d.z); licht.rotation.order = 'YXZ'; licht.rotation.x = -(d.steigt || 0) * PI / 180; k.scene.add(licht);
     let w = (d.start === undefined ? d.von : d.start) * PI / 180, soll = 0, v = 0, wer = null, tick = 0;
     const griff = {
+      bleibt: true, // allein: Wer sie hält, hält sie auch nach dem Wechseln weiter
       fuehre(f, dt, wx, wz) { const b = f.body; b.x = d.x - Math.sin(w) * 1.15; b.z = d.z - Math.cos(w) * 1.15; b.y = y; b.vx = b.vy = b.vz = 0; b.grounded = true; f.blick = w; soll = Math.max(-1, Math.min(1, (wx * Math.cos(w) - wz * Math.sin(w)) * 1.3)); if (Math.abs(wx) + Math.abs(wz) < 0.15) soll = 0; if (f.warDuck) f.lasseLos(0, 0, 0); },
       absprung(f) { f.lasseLos(0, 5, 0); }, los() { wer = null; soll = 0; },
     };
     const O = {
       x: d.x, y, z: d.z, d, lampe: true, get winkel() { return w * 180 / PI; },
-      trifft(x, z) { const dx = x - d.x, dz = z - d.z; return Math.hypot(dx, dz) < weit && Math.abs(kurz(Math.atan2(dx, dz) - w)) < halb; },
+      trifft(x, z) { if (!wer) return false; const dx = x - d.x, dz = z - d.z; return Math.hypot(dx, dz) < weit && Math.abs(kurz(Math.atan2(dx, dz) - w)) < halb; },
       nutzbar(f) { return !wer && !f.traegt && f.modus === 'normal' && f.body.grounded && Math.hypot(f.body.x - d.x, f.body.z - d.z) < 1.9 && Math.abs(f.body.y - y) < 1 ? 'Lampe drehen' : null; },
       nutze(f) { wer = f; f.modus = 'griff'; f.griff = griff; k.klang('greifen', d.x, d.z); k.sage({ x: d.x, y, z: d.z }, 2.7, 'Waldlampe', 'Stick: Licht schwenken. Springen: loslassen.', 3); },
       step(dt) { if (wer && wer.griff !== griff) { wer = null; soll = 0; } v += ((wer ? soll * 0.75 : 0) - v) * Math.min(1, dt * 8); const a = w; w = Math.max(A, Math.min(B, w + v * dt)); if ((tick += Math.abs(w - a)) > 0.12) { tick = 0; k.klang('tick', d.x, d.z); } },
-      bild(zeit) { kopf.rotation.y = licht.rotation.y = w; kopf.rotation.x = -(d.steigt || 0) * PI / 180; licht.material.opacity = 0.92 + Math.sin(zeit * 3) * 0.08; },
+      bild(zeit) { kopf.rotation.y = licht.rotation.y = w; kopf.rotation.x = -(d.steigt || 0) * PI / 180; licht.material.opacity = (wer ? 0.92 : 0.2) + Math.sin(zeit * 3) * (wer ? 0.08 : 0.03); } // nur wer sie hält, macht sie hell,
     };
     (k.lampen = k.lampen || []).push(O); return O;
   },
@@ -76,8 +77,9 @@ Object.assign(DINGE, {
       step(dt) {
         const l = k.wenn(d.lockt); if (l !== gelockt) { gelockt = l; k.klang(l ? 'uhu' : 'surren', d.x, d.z); if (l) k.sage(kopf.position, 1.6, 'Wach-Uhu', 'Hu? Wer winkt da?', 2); } sag -= dt; if (pust > 0) { pust -= dt; return; }
         nah = null; let r0 = weit; for (const f of k.figuren) if (f.dabei && f.modus !== 'szene') { const r = Math.hypot(f.body.x - d.x, f.body.z - d.z); if (r < r0 && Math.abs(f.body.y - y0) < 7) { r0 = r; nah = f; } } if (k.inSzene()) nah = null;
-        const ziel = gelockt ? lw : nah ? Math.atan2(nah.body.x - d.x, nah.body.z - d.z) : Math.atan2(hx - d.x, hz - d.z) + Math.sin(k.zeit * 0.8) * 0.7; w = kurz(w + Math.max(-dt * 5, Math.min(dt * 5, kurz(ziel - w))));
-        if (!gelockt && nah && Math.abs(kurz(ziel - w)) < 0.3) { if (wut === 0) k.klang('surren', d.x, d.z); wut += dt * (r0 < weit * 0.6 ? 2 : 1.1); } else wut = Math.max(0, wut - dt * 1.5);
+        const ziel = gelockt ? lw : nah ? Math.atan2(nah.body.x - d.x, nah.body.z - d.z) : Math.atan2(hx - d.x, hz - d.z) + Math.sin(k.zeit * 0.8) * 0.7; const hort = !gelockt && nah && d.hort && Math.hypot(nah.body.x - d.hort[0], nah.body.z - d.hort[1]) < d.hort[2], dreh = dt * (hort ? 16 : 5); // wer dem Ei zu nahe kommt, wird sofort bemerkt
+        w = kurz(w + Math.max(-dreh, Math.min(dreh, kurz(ziel - w))));
+        if (!gelockt && nah && Math.abs(kurz(ziel - w)) < 0.3) { if (wut === 0) k.klang('surren', d.x, d.z); wut += dt * (hort ? 9 : r0 < weit * 0.6 ? 2 : 1.1); } else wut = Math.max(0, wut - dt * 1.5);
         if (wut >= 1) { wut = 0; pust = 0.7; const b = nah.body, a = Math.atan2(hx - b.x, hz - b.z), q = Math.hypot(hx - b.x, hz - b.z); k.klang('zug', d.x, d.z); k.klang('uhu', d.x, d.z); k.partikel.puff('rauch', b.x, b.y + 0.6, b.z); nah.schleudere(1.7, Math.sin(a) * Math.min(13, q * 1.25), Math.cos(a) * Math.min(13, q * 1.25), 0.75); nah.zeige('autsch', 0.5); if (sag <= 0) { sag = 5; k.sage(kopf.position, 1.6, 'Wach-Uhu', 'Hab dich! Schu-huuu!', 2); } }
       },
       bild(zeit) { kopf.rotation.y = w; licht.rotation.y = w; leib.scale.setScalar(1 + (pust > 0 ? pust * 0.16 : 0)); const r = gelockt ? [0.75, 1, 0.7] : [1, 1 - wut * 0.65, 1 - wut * 0.8]; licht.material.color.setRGB(...r); kopf.position.y = y + 1.3 + Math.sin(zeit * 2.4) * 0.02; st.farbe(kopf, wut > 0.05 && Math.sin(zeit * 30) > 0 ? '#ffc0b0' : null); },

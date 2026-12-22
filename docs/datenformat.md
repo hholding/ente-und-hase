@@ -18,7 +18,7 @@ Alles Spielbare steht als JSON in content/. x zeigt nach Osten, z nach Süden (p
 `merke` (Signale, die der Spielstand behält), `speicher` (Schlüssel für Eier, wenn anders als der Levelname),
 `szenen [{name, wenn, immer}]` (beim Betreten), `nachSzene` (nach dem Boss-Ei, spielt draußen in der Welt), `danach: "abspann"`,
 `kamera {abstand, neigung, zonen [{x, z, b, t, y, blick}] (dort schaut sie von selbst in Richtung blick), fokus (false: hält den Boss nicht im Bild)}`, `stimmung` (überschreibt das Thema: himmel, nebel, licht, schatten), `fallHoehe`, `zaunRand`,
-`unterwasser`, `luft` (Sekunden), `decke` (höher schwimmt niemand), `tau` (nur Hof: Schneeradius), `belaege [{belag, x, z, b, t | r}]`.
+`unterwasser`, `luft` (Sekunden), `decke` (höher schwimmt niemand), `tau` (nur Hof: Schneeradius), `friede [[x, z, r]]` (dort greifen Gegner nicht an, gilt von selbst am Start, vor Türen und bei Tafeln, Freunden, Körben), `belaege [{belag, x, z, b, t | r}]`.
 
 ## Gelände
 
@@ -45,7 +45,7 @@ Alles Spielbare steht als JSON in content/. x zeigt nach Osten, z nach Süden (p
 - `treppen {von, nach, breite, stil}`, `bruecken {von, nach, breite, durchhang, stein, gelaender}` (entlang einer Achse).
 - `bauten {art, x, z, y, dreh, gr, ...}`: src/game/bauten/ (eine Datei je Welt). Kollision dreht nur in Vierteln sauber.
 - `deko {art, orte [[x, z, größe, y]]}`, `streu {art, n, x, z, b, t | r, innen, gr, saat, abstand, frei, steil, hoehe, nass}`: src/game/deko.js.
-  Auf der Südseite (Kameraseite) von Eiern, Türen, Schaltern und Tafeln lässt streu hohe Bäume von selbst weg.
+  Auf der Südseite (Kameraseite) von Eiern, Türen, Schaltern und Tafeln lässt streu hohe Bäume und dicht davor auch Felsen von selbst weg. Bäume und große Blätter zwischen Kamera und Figur ducken sich im Spiel weg.
 - `wasser {x, z, breite, tiefe, y, unsichtbar}`, `faelle {x, z, oben, unten, breite, dreh, vor}`.
 
 ## Dinge
@@ -65,7 +65,7 @@ Dinge setzen Signale (`setzt`) und hören darauf (`wenn`). Sprache für `wenn`: 
 | schildkroete | weg, tempo, ruf (fährt, solange jemand draufsteht, schützt vor Strömung) |
 | riesenmuschel, truhe | offen, solange wenn gilt |
 | blasen, fische | h · hoch, r, n, farbe, links |
-| floss | Ente zieht es am Seil |
+| floss | Ente zieht es am Seil. ziel [x, z, r] und setzt: Signal, wenn dort jemand darauf mitfährt |
 | kiste | art kiste, eis, fass, fels, heu · gr, setzt, herz |
 | buddel | setzt, herz (nur der Hund) |
 | sammel | orte, form kern, nuss, perle, schraube, chip, muenze, flocke · name, setzt |
@@ -74,28 +74,28 @@ Dinge setzen Signale (`setzt`) und hören darauf (`wenn`). Sprache für `wenn`: 
 | laser, band, roller | l, hoch, takt, dreht, arme · l, b, tempo, gegen · bis, form (fass, kastanie ...), r, n, tempo, versatz |
 | lianenfalle, voegel | h, wenn (Netz fällt) · n, r, hoch (Papageien kreisen, nur Zierde) |
 | schwimmfass | quer, bis [x, z] und tempo (treibt hin und her), sinkt (Sekunden mit Hase drauf) |
-| kran | arm, von, nach (Grad), tief, hoch, pult [x, z]: einer steuert, einer fährt mit |
+| kran | arm, von, nach (Grad), tief, hoch, pult [x, z]: einer steuert, einer fährt mit. setzt: Signal, wenn er so oben ankommt |
 | leuchtfeuer | y, l: zwei drehende Lichtkegel (nur Zierde) |
 | federpilz | h, r, hoehe (so hoch federt er), mehr (dazu beim Stampfen), farbe |
-| drehlampe, lichtpilz | von, nach, halb (Grad), weit, steigt · h (absolut), r, nach (Sekunden, die er offen bleibt): trägt nur im Licht einer Drehlampe |
-| wachuhu | weit, heim [x, z] (dorthin pustet er), lockt (Signal), lock [x, z] (dorthin schaut er dann) |
+| drehlampe, lichtpilz | von, nach, halb (Grad), weit, steigt · h (absolut), r, nach (Sekunden, die er offen bleibt): trägt nur im Licht einer Drehlampe. Die Lampe leuchtet nur, solange jemand sie hält (allein auch nach dem Wechseln) |
+| wachuhu | weit, heim [x, z] (dorthin pustet er), lockt (Signal), lock [x, z] (dorthin schaut er dann), hort [x, z, r] (wer dort steht, wird sofort bemerkt) |
 | wettlauf | wer, weg [[x, z]], tempo, setzt, text, danach: Wer ihn anspricht, muss vor ihm am Ziel sein |
 | rutsche | punkte [[x, h, z]], breite, tempo, ab (Absprungtempo am Ende): oben hineinlaufen, Stick lehnt zur Seite |
-| seilbahn | von [x, h, z], nach, tempo, wenn (Strom): fährt mit Fahrgast, kommt leer zurück |
+| seilbahn | von [x, h, z], nach, tempo, wenn (Strom): fährt mit Fahrgast, kommt leer zurück. setzt: Signal bei Ankunft mit Fahrgast |
 | echoglocke | setzt, zeit (so lange klingt sie nach), fertig (Signal, ab dem sie still bleibt) |
-| drohne | pult [x, z], gebiet [x0, z0, x1, z1], saeulen [[x, z, r]]: eine Figur fliegt, die andere fährt mit |
+| drohne | pult [x, z], gebiet [x0, z0, x1, z1], saeulen [[x, z, r]]: eine Figur fliegt, die andere fährt mit. ziel [x, z, r] und setzt: Signal, wenn beide so dort ankommen |
 | lautsprecher | sprueche ["@..."]: Rotpelz meldet sich beim Vorbeigehen, jeder Spruch einmal |
 | ufos, lichtsaeule | n, r, hoch · r, h (nur Zierde) |
 | ranke | h (absolut), unten, art ranke, tomate, stange, kratz, leiter · nur (katze) |
 | zone | r, setzt, szene (einmal beim Betreten) |
-| portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z] (hier kommt man heraus, wenn man aus "ziel" zurückkehrt; in Boss-Arenen geht es immer am Start los), hoch |
+| portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z] (hier kommt man heraus, wenn man aus "ziel" zurückkehrt; in Boss-Arenen geht es immer am Start los), hoch, einseitig (von hinten unsichtbar, für Tore hinter dem Start) |
 | tafel, figur, opabuddel | text, falsch · wer, text, nah, geste · tipps |
 | kaefig, korb, laterne, kuekenwiese | freund, dann · wer hund, katze |
 
 Gegner (`gegner`): blechhuhn, moehrenrakete, panzerschnecke, plumpsballen, schnapptulpe, knallerbse, hagelkraehe, staubgespenst,
 stachelkastanie, frostling, schneemann, kugelfisch, krabbe, blechhecht mit bis, r, tempo, sicht, leine, takt, hoch, gr, setzt, herz, einmal.
 
-Eier (`eier`): nr (1 bis 12, im Hof 1 bis 24), name, mission, x, z, `y` oder `auf`, wenn, `nimmWenn` (nur dann greifbar, z. B. solange die Muschel offen ist). Unter Dächern immer `y` angeben. Nr. 12 ist das Boss-Ei.
+Eier (`eier`): nr (1 bis 12, im Hof 1 bis 24), name, mission, x, z, `y` oder `auf`, wenn, `nimmWenn` (nur dann greifbar, z. B. solange die Muschel offen ist). `frost`: Bedingung. Bis sie einmal gilt, steckt das Ei im Eisblock (`frostText` sagt, was fehlt, `frostLos: true`: nur offen, solange sie gilt). So lassen sich Zusammenspiel-Eier nicht allein erreichen. Unter Dächern immer `y` angeben. Nr. 12 ist das Boss-Ei.
 
 ## Boss
 

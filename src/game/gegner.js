@@ -66,7 +66,9 @@ export function createGegner(k) {
   const form = (n) => { stapel.form('g-' + n, () => male(FORMEN[n])); return 'g-' + n; };
   const teil = (n, eltern, x = 0, y = 0, z = 0) => { const o = stapel.neu(form(n), eltern); o.position.set(x, y, z); return o; };
   const boden = (x, z, y) => groundHeightAt(solids, x, z, y === undefined ? Infinity : y);
-  const naechste = (g, weit) => { let n = null, d0 = weit; for (const f of k.figuren) { if (!f.dabei || f.wartet || f.modus === 'szene' || f.unsichtbar) continue; const d = Math.hypot(f.body.x - g.x, f.body.z - g.z); if (d < d0 && Math.abs(f.body.y - g.y) < (g.sichtHoch || 5)) { d0 = d; n = f; } } return n; };
+  // Am Start, vor jeder Tür und bei Tafeln, Freunden und Körben lassen Gegner einen in Ruhe (level.friede: weitere [x, z, r])
+  const FRIEDE = [[welt.start.ente.x, welt.start.ente.z], ...(welt.level.dinge || []).filter((d) => d.raus).map((d) => d.raus), ...(welt.level.dinge || []).filter((d) => d.typ === 'tafel' || d.typ === 'figur' || d.typ === 'korb').map((d) => [d.x, d.z, 2.7]), ...(welt.level.friede || [])], friedlich = (b) => FRIEDE.some(([x, z, r]) => Math.hypot(b.x - x, b.z - z) < (r || 3.4));
+  const naechste = (g, weit) => { let n = null, d0 = weit; for (const f of k.figuren) { if (!f.dabei || f.wartet || f.modus === 'szene' || f.unsichtbar || (!k.boss && friedlich(f.body))) continue; const d = Math.hypot(f.body.x - g.x, f.body.z - g.z); if (d < d0 && Math.abs(f.body.y - g.y) < (g.sichtHoch || 5)) { d0 = d; n = f; } } return n; };
 
   // Geschosse der Gegner: fliegen im Bogen (schwer > 0) oder geradeaus
   function schiesse(art, x, y, z, vx, vy, vz, schwer, opt = {}) { const n = teil(art, null, x, y, z); stapel.bewege(n); stapel.setze(n, x, y, z, 0, true); schuesse.push({ n, art, x, y, z, vx, vy, vz, schwer, t: 0, r: opt.r || 0.3, schaden: opt.schaden || 10, leben: opt.leben || 5, puff: opt.puff || 'schnee', friert: opt.friert, tief: opt.tief }); }

@@ -175,7 +175,7 @@
       "leute": { "buddel": { "x": -0.5, "z": 2.8, "blick": 40 }, "bruno": { "x": -0.4, "z": -2.4, "blick": 30, "geste": "jubel" }, "mila": { "x": -3.6, "z": -1.6, "blick": 40 }, "quentin": { "x": -4.2, "z": 1.6, "blick": 80, "geste": "jubel" }, "tilda": { "x": 4.6, "z": 1.6, "blick": -70 }, "flitz": { "x": 2.4, "z": -2.8, "blick": 0, "geste": "winken" } } },
     { "sek": 4, "text": "Eine Hütte auf der Gipfel-Alm. Ein bisschen Winter, nur für Rotpelz.", "setze": "alm", "klang": "zauber", "kamera": [2, 6.5, 137, 0, 2.4, 116], "bis": [1, 4.6, 133, 0, 1.8, 116], "leute": { "rotpelz": { "x": 0.4, "z": 119.4, "y": 0, "blick": 60, "geste": "winken" } } },
     { "sek": 3.4, "sagt": ["rotpelz", "Schnabel hoch, Füße rein und ... huiii!"], "klang": "piep", "kamera": [-1.6, 2, 125.6, 2.4, 1, 118], "bis": [-1, 1.8, 124.8, 2.6, 1, 118], "leute": { "rotpelz": { "geste": "jubel" } } },
-    { "sek": 4, "text": "Und unten im Tal? Da ist wieder Sommer.", "kamera": [1, 3.4, 130, 1, 1.8, 116], "bis": [1.6, 7.5, 141, 1, 3, 116] }
+    { "sek": 4, "text": "Hier oben bleibt es kühl. Genau richtig für Rotpelz.", "kamera": [1, 3.4, 130, 1, 1.8, 116], "bis": [1.6, 7.5, 141, 1, 3, 116] }
   ] },
   "b7": { "figuren": false, "schritte": [
     { "sek": 2.2, "text": "Ganz oben am Hang brummt etwas. Es ist groß, es ist weiß, und aus seinem Rücken ragt ein Auspuff.", "kamera": [8, 6, 20, 0, 4, -8], "bis": [4, 8, 4, 0, 8, -16] },

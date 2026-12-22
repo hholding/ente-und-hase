@@ -56,7 +56,7 @@
     { "art": ["anemone", "seestern", "muschel"], "n": 120, "b": 96, "t": 100, "saat": 13, "abstand": 1.2, "frei": 0.3, "gr": [0.8, 1.6], "steil": 0.8 }
   ],
   "dinge": [
-    { "typ": "portal", "ziel": "hof", "x": 0, "z": 49, "r": 1.3, "dreh": 180, "name": "Mühlenhof", "raus": [0, 44] },
+    { "typ": "portal", "ziel": "hof", "einseitig": true, "x": 0, "z": 49, "r": 1.3, "dreh": 180, "name": "Mühlenhof", "raus": [0, 44] },
     { "typ": "portal", "ziel": "b3", "x": 0, "z": -36.2, "r": 1.3, "form": "tuer", "eier": 5, "name": "Frostturm", "raus": [0, -31] },
     { "typ": "opabuddel", "x": -4.6, "z": 34, "dreh": 40, "tipps": "w3" },
     { "typ": "figur", "wer": "tilda", "x": 12, "z": 38.6, "dreh": -120, "text": "Tante Schildkröte trägt euch durch die Strömung. Steigt auf. Langsam ist manchmal schneller." },

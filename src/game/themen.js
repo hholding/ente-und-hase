@@ -46,7 +46,7 @@ export const THEMEN = {
   alm: {
     himmel: { oben: '#5a9fe0', unten: '#f0f7ff' }, nebel: ['#e4f0fa', 45, 165], wolken: '#ffffff',
     licht: { sonne: '#fff3dc', staerke: 1.35, himmel: '#eaf4ff', boden: '#a9bcd6', rund: 1.3, richtung: [0.5, 0.85, 0.4] },
-    boden: { felsArt: 'schicht', wiese: ['#f3f8fd', '#ffffff', '#e6eff8'], fels: ['#8f98a8', '#7e8798', '#a2abb9'], weg: '#cfd9e6', kante: '#ffffff', felsAb: 1.05 },
+    boden: { felsArt: 'schicht', felsSchnee: true, wiese: ['#f3f8fd', '#ffffff', '#e6eff8'], fels: ['#8f98a8', '#7e8798', '#a2abb9'], weg: '#cfd9e6', kante: '#ffffff', felsAb: 1.05 },
     gras: null, wasser: { flach: '#bfeaf6', tief: '#6fb4d8', schaum: '#ffffff' }, wetter: 'schnee',
   },
   stadt: {

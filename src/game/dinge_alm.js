@@ -49,7 +49,7 @@ Object.assign(DINGE, {
       x: ax, y: ah, z: az, d, solid: s, seilbahn: true, get ort() { return P; }, get fahrt() { return t; },
       step(dt) {
         const an = d.wenn === undefined || k.wenn(d.wenn); if (an !== strom) { strom = an; k.klang(an ? 'schalter' : 'schalteraus', ax, az); } const drin = k.figuren.some((g) => g.dabei && g.body.grounded && g.body.auf === s); leer = drin ? 0 : leer + dt;
-        const ziel = drin && an ? (d.tempo || 3.4) : !drin && leer > (t >= 1 ? 4 : 1.5) && t > 0 ? -(d.tempo || 3.4) : 0; v += (ziel - v) * Math.min(1, dt * 2.2); const alt = t; t = Math.max(0, Math.min(1, t + v * dt / lang)); if (t === alt) v = 0; else if ((tick += dt) > 0.5) { tick = 0; k.klang('surren', P[0], P[2]); } if (alt < 1 && t >= 1) k.klang('bergglocke', P[0], P[2]);
+        const ziel = drin && an ? (d.tempo || 3.4) : !drin && leer > (t >= 1 ? 4 : 1.5) && t > 0 ? -(d.tempo || 3.4) : 0; v += (ziel - v) * Math.min(1, dt * 2.2); const alt = t; t = Math.max(0, Math.min(1, t + v * dt / lang)); if (t === alt) v = 0; else if ((tick += dt) > 0.5) { tick = 0; k.klang('surren', P[0], P[2]); } if (alt < 1 && t >= 1) k.klang('bergglocke', P[0], P[2]); if (d.setzt && drin && t >= 1) k.setze(d.setzt, true);
         const sack = Math.sin(t * PI) * -0.8; P[0] = ax + (bx - ax) * t; P[1] = ah + (bh - ah) * t + sack; P[2] = az + (bz - az) * t; versetze(s, P[0], P[2], P[1]); versetze(dach, P[0], P[2], P[1] + 2.9); st.setze(n, P[0], P[1], P[2], w);
       },
       bild(zeit) { n.rotation.z = Math.sin(zeit * 1.6) * Math.min(0.05, Math.abs(v) * 0.02 + 0.006); st.farbe(la, strom ? '#8dff7a' : '#ff6a5a'); },

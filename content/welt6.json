@@ -120,7 +120,7 @@
     { "typ": "lichtpilz", "x": -34.5, "z": -15.5, "h": 7, "r": 1.25 },
     { "typ": "lichtpilz", "x": -38.5, "z": -15.3, "h": 7.7, "r": 1.25 },
     { "typ": "lichtpilz", "x": -42.2, "z": -13.7, "h": 8.4, "r": 1.25 },
-    { "typ": "wachuhu", "x": -36, "z": 38, "weit": 11, "heim": [-20,34.6], "lockt": "winken", "lock": [-23.4,44.4] },
+    { "typ": "wachuhu", "x": -36, "z": 38, "weit": 11, "heim": [-20,34.6], "lockt": "winken", "lock": [-23.4,44.4], "hort": [-40.6,41,4.4] },
     { "typ": "schalter", "art": "platte", "x": -23.4, "z": 44.4, "halten": true, "setzt": "winken", "farbe": "#ffb84d" },
     { "typ": "wettlauf", "wer": "flitz", "x": 5, "z": 38.6, "dreh": -40, "tempo": 5.3, "setzt": "wettlauf", "text": "@flitz.start", "weg": [[-2.4,29],[0.6,15],[2.6,2],[0.6,-9],[-3,-17]] },
     { "typ": "korb", "wer": "hund", "x": -10.4, "z": 29.4 },

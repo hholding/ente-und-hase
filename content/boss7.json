@@ -35,7 +35,7 @@
   ],
   "dinge": [
     { "typ": "tafel", "x": 3.8, "z": 13, "dreh": -20, "text": "@yeti.tafel" },
-    { "typ": "portal", "ziel": "w7", "x": -4.2, "z": 14.4, "r": 1.2, "dreh": 180, "name": "Zurück zur Gipfel-Alm", "raus": [0, -30], "wenn": "ei12" }
+    { "typ": "portal", "ziel": "w7", "x": -4.2, "z": 14.4, "r": 1.2, "dreh": 180, "name": "Zurück zur Gipfel-Alm", "raus": [4, -38.4], "wenn": "ei12" }
   ],
   "herzen": [ { "x": -8, "z": 13 }, { "x": 7.6, "z": 13 }, { "x": 9.6, "z": -11 } ],
   "eier": [ { "nr": 12, "name": "Frost-Yeti", "mission": "Läute dem Frost-Yeti die Glocken", "x": 0, "z": -9.6, "auf": 0.3, "wenn": "sieg" } ]

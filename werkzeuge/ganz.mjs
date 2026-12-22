@@ -1,6 +1,6 @@
 // Das ganze Spiel an einem Stück: Prolog, fünf Freunde, acht Welten mit allen Eiern, acht Bosse, Hof-Eier, Finale, Abspann.
 // Ein einziger Spielstand, der von null wächst. Jede Tür muss also wirklich aufgehen, alle Szenen laufen mit.
-//   node werkzeuge/ganz.mjs solo|duo [--ohne] [--bis=w3] [--ab=w4]    --ohne: ohne Browser (ohne.mjs), zum schnellen Ausprobieren
+//   node werkzeuge/ganz.mjs solo|duo [--ohne] [--bis=w3] [--ab=w4] [--stufe=hoch]    --ohne: ohne Browser (ohne.mjs), zum schnellen Ausprobieren
 // --ab überspringt den Anfang (Eier und Bosse davor gelten als geholt), nur zum Bauen. Der Beweis ist ein Lauf ohne --ab im Browser.
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -32,8 +32,8 @@ async function einer(p, wer) {
 function vorgeben(ab) { const st = window.__spiel.speicher.stand; st.freunde = ['freund1', 'freund2', 'freund3', 'freund4', 'freund5']; for (let i = 1; i < ab; i++) { st.bosse.push('w' + i); st.eier['w' + i] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; } st.gesehen.push('szene:prolog', 'szene:intro'); }
 
 let S = null, t = null, fehler, js, schlecht = 0, sek = 0, letzter = null; const t0 = Date.now();
-if (an('ohne')) { const o = await import('./ohne.mjs'); S = await o.ladeSpiel('?test=1&debug=1&start=ente&stufe=tv&level=hof'); fehler = o.fehler; js = (fn, ...a) => fn(...a); }
-else { const { starte } = await import('./browser.mjs'); t = await starte({}); fehler = t.fehler; await t.oeffne('/?test=1&debug=1&stufe=tv'); await t.bis('window.__spiel && window.__spiel.zustand() === "start"', 40000); await t.js('import("/werkzeuge/bot.js").then(() => 1)'); js = (fn, ...a) => t.js('(' + fn + ')(' + a.map((x) => JSON.stringify(x)).join(',') + ')'); }
+if (an('ohne')) { const o = await import('./ohne.mjs'); S = await o.ladeSpiel('?test=1&debug=1&start=ente&stufe=' + (an('stufe') || 'tv') + '&level=hof'); fehler = o.fehler; js = (fn, ...a) => fn(...a); }
+else { const { starte } = await import('./browser.mjs'); t = await starte({}); fehler = t.fehler; await t.oeffne('/?test=1&debug=1&stufe=' + (an('stufe') || 'tv')); await t.bis('window.__spiel && window.__spiel.zustand() === "start"', 40000); await t.js('import("/werkzeuge/bot.js").then(() => 1)'); js = (fn, ...a) => t.js('(' + fn + ')(' + a.map((x) => JSON.stringify(x)).join(',') + ')'); }
 try {
   await js(() => { const s = window.__spiel.speicher.stand; s.eier = {}; s.freunde = []; s.bosse = []; s.gesehen = []; return 1; });
   if (auftrag.ab) await js(vorgeben, auftrag.ab);

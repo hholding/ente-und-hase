@@ -18,15 +18,16 @@ Nächster Schritt: Freigabe von Lucas zum Pushen, danach die Messliste unten am 
 Auf dem Branch t3/upgrade-world-visuals (eigener Thread, nicht Teil dieses Auftrags) entsteht eine schönere Grafik für den Laptop.
 Er zweigt von einem älteren Stand ab (2b6d0f8), vor dem Mergen also erst "spiel" hineinholen und den Schlussbeweis wiederholen.
 
-Belegt am 22.12.2026 auf dem letzten Stand:
+Belegt am 23.12.2026 auf dem letzten Stand:
 
 - Durchlauf vom Prolog bis zum Abspann im Browser (werkzeuge/ganz.mjs), solo und zu zweit: je 120 von 120 Eiern (8 x 12 + 24), 8 Bosse,
-  5 Freunde, 0 Konsolenfehler, 62 und 61 Minuten Spielzeit (Bot). Szenen, Türen und Frosttürme laufen dabei echt mit.
+  5 Freunde, 0 Konsolenfehler, 61 und 62 Minuten Spielzeit (Bot). Szenen, Türen und Frosttürme laufen dabei echt mit.
 - Handy-Controller mit zwei Handy-Seiten (werkzeuge/handy.mjs): verbinden, Figurenwahl, Spielstand, Sticks zugleich, geteiltes Bild,
   alle Knöpfe, Pause, Neuladen der Handy-Seite.
 - Speichern, Laden, Pause und Lautstärke, solo und zu zweit (werkzeuge/ablauf.mjs).
 - Bilder aller Welten und Bosse angesehen und mit den Konzeptbildern verglichen.
 - Messtabelle unten.
+
 ## Leitung und Helfer (Ansage von Lucas, 22.12.2026)
 
 Die Leitung baut, bis zu 3 Subagenten arbeiten im Hintergrund. Nur die Leitung ändert gemeinsame Dateien (src/main.js, src/engine/,
@@ -102,36 +103,38 @@ Prüfen: `node werkzeuge/schnell.mjs LEVEL` (ohne Browser, Sekunden), `node werk
 
 ## Messwerte
 
-Gemessen am 22.12.2026 mit werkzeuge/messen.mjs auf dem Entwicklungsrechner (Intel Arc 140T, Bildschirm 120 Hz), schlechtester Wert
+Gemessen am 22. und 23.12.2026 mit werkzeuge/messen.mjs auf dem Entwicklungsrechner (Intel Arc 140T, Bildschirm 120 Hz), schlechtester Wert
 über mehrere Stellen je Level. TV: `?tv=1`, zu zweit weit auseinander (geteiltes Bild), Grenze 150 Draw Calls. Laptop: Stufe "hoch", solo, 1920x1080, Grenze 55 FPS.
 
 | Level | Draw Calls TV, geteilt | Dreiecke TV | FPS Laptop | Draw Calls Laptop |
 |---|---|---|---|---|
-| hof Mühlenhof | 90 | 299.106 | 119 | 118 |
-| haus Mühlenhaus | 16 | 60.934 | 120 | 12 |
-| w1 Sonnenblumenfeld | 109 | 595.264 | 119 | 138 |
-| w2 Riesen-Gemüsegarten | 117 | 533.440 | 120 | 130 |
-| w3 Korallenriff | 112 | 859.950 | 119 | 132 |
-| w4 Mango-Dschungel | 103 | 730.724 | 120 | 140 |
-| w5 Piratenbucht | 119 | 524.994 | 120 | 157 |
-| w6 Flüsterwald | 118 | 673.956 | 119 | 148 |
-| w7 Gipfel-Alm | 72 | 330.214 | 119 | 93 |
-| w8 Fuchsopolis | 102 | 553.204 | 119 | 123 |
-| b1 Kikeriki-Kaiser | 57 | 221.036 | 119 | 58 |
-| b2 Kartoffelkäfer-Panzer | 59 | 257.826 | 119 | 59 |
-| b3 Mecha-Krake | 77 | 405.134 | 120 | 72 |
-| b4 Affenkönig | 45 | 208.548 | 119 | 71 |
-| b5 Kapitän Pelikan | 55 | 149.688 | 120 | 67 |
-| b6 Uhu-Wächter | 74 | 246.964 | 119 | 70 |
-| b7 Frost-Yeti | 53 | 182.196 | 118 | 49 |
-| b8 Rotpelz, Finale | 68 | 128.820 | 120 | 72 |
+| hof Mühlenhof | 92 | 236.380 | 119 | 118 |
+| haus Mühlenhaus | 16 | 41.126 | 120 | 12 |
+| w1 Sonnenblumenfeld | 112 | 399.090 | 119 | 138 |
+| w2 Riesen-Gemüsegarten | 117 | 366.004 | 120 | 130 |
+| w3 Korallenriff | 112 | 517.367 | 119 | 132 |
+| w4 Mango-Dschungel | 103 | 533.098 | 120 | 140 |
+| w5 Piratenbucht | 119 | 406.016 | 120 | 157 |
+| w6 Flüsterwald | 118 | 454.369 | 119 | 148 |
+| w7 Gipfel-Alm | 72 | 310.558 | 119 | 93 |
+| w8 Fuchsopolis | 100 | 354.392 | 119 | 123 |
+| b1 Kikeriki-Kaiser | 57 | 153.620 | 119 | 58 |
+| b2 Kartoffelkäfer-Panzer | 59 | 192.976 | 119 | 59 |
+| b3 Mecha-Krake | 79 | 255.726 | 120 | 72 |
+| b4 Affenkönig | 45 | 144.078 | 119 | 71 |
+| b5 Kapitän Pelikan | 55 | 142.154 | 120 | 67 |
+| b6 Uhu-Wächter | 74 | 191.719 | 119 | 70 |
+| b7 Frost-Yeti | 53 | 171.684 | 118 | 49 |
+| b8 Rotpelz, Finale | 67 | 126.928 | 120 | 72 |
 | laptop/ (eigene Laptop-Version) | - | - | 80 | - |
 
-0 Konsolenfehler in allen Läufen. `?mess=1&level=w4` (Messlauf für den Stick) läuft durch. Am echten Fire TV Stick ist noch nichts davon gemessen.
+0 Konsolenfehler in allen Läufen. Auf dem Rechner liefen nebenher andere Agenten, ruhiger wird es also eher schneller. Am Fernseher baut maler.js runde
+Formen gröber (`new Maler(true)`), das spart je Welt rund ein Drittel der Dreiecke. `?mess=1&level=w4` (Messlauf für den Stick) läuft durch. Am echten Fire TV Stick ist noch nichts davon gemessen.
 
 ## Bekannte Lücken
 
 - Bildrate am echten Stick und Bedienung mit echten Handys sind ungeprüft (Messliste oben). Die Dreiecke liegen im geteilten Bild bei bis zu
-  860.000 (Korallenriff). Bremst das am Stick, zuerst dort die Deko ausdünnen.
+  533.000 (Mango-Dschungel), am Stick gemessen wurden bisher nur Szenen mit rund 80.000. Das ist das größte Risiko. Bremst es dort,
+  zuerst Deko ausdünnen (Dschungel, Riff) und Formen in grob() (maler.js) weiter vereinfachen.
 - Fuchsopolis ist weniger dicht bebaut als auf dem Konzeptbild.
 - Der Bot beweist, dass jedes Ei erreichbar ist, nicht wie schwer es sich für Menschen anfühlt.

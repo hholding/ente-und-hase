@@ -161,7 +161,7 @@ function hugo({ farbe = '#f6eedf', innen = '#f7aaa2', weste = '#f28a2c', schuh =
     const g = gelenk(kopf, s * 0.115, 0.47, -0.01);
     new Bau(g)
       .teil(kugel(0.1, 24), pelz, { pos: [0, 0.27, 0], scale: [0.95, 2.9, 0.42] })
-      .teil(kugel(0.075, 20), fell(innen, 'akzent'), { pos: [0, 0.26, 0.026], scale: [0.82, 2.9, 0.3] })
+      .teil(kugel(0.075, 20), glatt(innen, 'akzent'), { pos: [0, 0.26, 0.026], scale: [0.82, 2.9, 0.3] })
       .fertig();
     g.rotation.set(-0.1, 0, -s * 0.22);
     ohren.push(g);

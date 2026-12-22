@@ -29,7 +29,7 @@ const MALEN = `varying vec3 vD; uniform vec3 oben, unten, boden, sonne, glanz, w
 
 export function baueHimmel(renderer, S, thema, { ultra = false } = {}) {
   const C = (f) => new THREE.Color(f), H = S.himmel, richtung = new THREE.Vector3(...thema.licht.richtung).normalize(), art = { wolken: 0, wasser: 1, innen: 2 }[H.art] || 0;
-  const u = { oben: { value: C(thema.himmel.oben) }, unten: { value: C(thema.himmel.unten) }, boden: { value: C(thema.licht.boden) }, sonne: { value: richtung }, glanz: { value: C(thema.licht.sonne) }, wolke: { value: C(H.wolke || '#ffffff') }, schatten: { value: C(H.schatten || '#a9bfdc') }, bedeckung: { value: thema.wolken ? H.bedeckung : 1 }, art: { value: art }, hRauschA: G.hRauschA, hRauschB: G.hRauschB, hZeit: G.hZeit };
+  const u = { oben: { value: C(H.oben || thema.himmel.oben) }, unten: { value: C(H.unten || thema.himmel.unten) }, boden: { value: C(thema.licht.boden) }, sonne: { value: richtung }, glanz: { value: C(thema.licht.sonne) }, wolke: { value: C(H.wolke || '#ffffff') }, schatten: { value: C(H.schatten || '#a9bfdc') }, bedeckung: { value: thema.wolken ? H.bedeckung : 1 }, art: { value: art }, hRauschA: G.hRauschA, hRauschB: G.hRauschB, hZeit: G.hZeit };
   const kasten = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: u, vertexShader: RICHTUNG, fragmentShader: MALEN, defines: { SCHRITTE: ultra ? 64 : 44 } })); kasten.frustumCulled = false;
   const sz = new THREE.Scene(); sz.add(kasten);
   const wuerfel = new THREE.WebGLCubeRenderTarget(art ? 256 : ultra ? 1280 : 896, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), kam = new THREE.CubeCamera(0.1, 10, wuerfel);

@@ -133,7 +133,7 @@ export function createBewuchs({ scene, boden, groesse, weit, felder = [], blumen
   const blumenKacheln = new Kacheln(16);
   for (const b of blumen) {
     c.set(b.farbe);
-    blumenKacheln.dazu(b.x, boden.hoehe(b.x, b.z), b.z, rnd() * 6.283, b.g, b.g * (0.85 + rnd() * 0.3), c, 0.7);
+    blumenKacheln.dazu(b.x, boden.hoehe(b.x, b.z), b.z, rnd() * 6.283, b.g, b.g * (0.85 + rnd() * 0.3), c, 0.45);
   }
   const weichMat = (farbig) => windMaterial(new THREE.MeshStandardMaterial({ vertexColors: farbig, roughness: 0.75, side: THREE.DoubleSide }), { ausweichen: true, weich: true });
   const blumenMeshes = blumen.length ? blumenKacheln.fertig(scene, [bluete, gruen], [weichMat(false), weichMat(true)], { schatten: false }) : [];
@@ -141,10 +141,9 @@ export function createBewuchs({ scene, boden, groesse, weit, felder = [], blumen
   const alle = [[grasMeshes, 16, 52], [feldMeshes, 26, 80], [blumenMeshes, 22, 60]], v = new THREE.Vector3();
   return {
     // Weit weg reicht weniger: Je Kachel nur so viele Exemplare zeichnen, wie die Entfernung verlangt.
-    vorBild(kameras) {
+    vorBild(kamera) {
       for (const [meshes, nah, fern] of alle) for (const m of meshes) {
-        let d = Infinity;
-        for (const k of kameras) d = Math.min(d, v.copy(m.boundingSphere.center).distanceTo(k.position) - m.boundingSphere.radius);
+        const d = v.copy(m.boundingSphere.center).distanceTo(kamera.position) - m.boundingSphere.radius;
         m.count = Math.ceil(m.userData.alle * Math.max(0.3, Math.min(1, 1 - (0.7 * (d - nah)) / (fern - nah))));
       }
     },

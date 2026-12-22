@@ -34,9 +34,11 @@ export function platte(form, dicke, kante = 0.01) {
 }
 
 export class Bau {
-  constructor(gruppe) {
+  // feld: Kantenlänge in Metern. Große Bauten wie der Hof werden damit in Felder geteilt, gezeichnet wird nur, was im Bild ist.
+  constructor(gruppe, { feld = 0 } = {}) {
     this.gruppe = gruppe;
-    this.jeMaterial = new Map();
+    this.feld = feld;
+    this.jeMaterial = new Map(); // Schlüssel: Material und Feld
   }
 
   // geo: Geometrie, mat: Material, opt: { pos, rot, scale, wind }
@@ -57,14 +59,16 @@ export class Bau {
       if (wind) for (let i = 0; i < n; i++) w.set(wind, i * 4);
       g.setAttribute('wind', new THREE.BufferAttribute(w, 4));
     }
-    if (!this.jeMaterial.has(mat)) this.jeMaterial.set(mat, []);
-    this.jeMaterial.get(mat).push(g);
+    let key = mat.uuid;
+    if (this.feld) { g.computeBoundingBox(); g.boundingBox.getCenter(_p); key += Math.round(_p.x / this.feld) + ',' + Math.round(_p.z / this.feld); g.boundingBox = null; }
+    if (!this.jeMaterial.has(key)) this.jeMaterial.set(key, { mat, geos: [] });
+    this.jeMaterial.get(key).geos.push(g);
     return this;
   }
 
   // Fasst alles zusammen und hängt die Meshes ans Gelenk.
   fertig({ schatten = true } = {}) {
-    for (const [mat, geos] of this.jeMaterial) {
+    for (const { mat, geos } of this.jeMaterial.values()) {
       const g = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
       if (geos.length > 1) for (const x of geos) x.dispose();
       const mesh = new THREE.Mesh(g, mat);

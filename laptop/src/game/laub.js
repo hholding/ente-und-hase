@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { windMaterial } from '../engine/wind.js';
 import { zufall } from './hof.js';
 
-const FELD = 34; // Blätter liegen in Feldern dieser Kantenlänge, damit nur gezeichnet wird, was im Bild ist
+const FELD = 17; // Blätter liegen in Feldern dieser Kantenlänge, damit nur gezeichnet wird, was im Bild ist
 
 function blattForm() {
   const g = new THREE.BufferGeometry();
@@ -16,10 +16,10 @@ function blattForm() {
 }
 
 export function createLaub() {
-  const kugeln = [];
+  const kugeln = [], netze = [], v = new THREE.Vector3();
   return {
     // kugel: { x, y, z, r, sy (Höhe zu Breite), farbe, wind, dicht (Blätter je m²), gross (Blattgröße), gruppe, schnee (0 bis 1) }
-    kugel(k) { kugeln.push(Object.assign({ sy: 1, dicht: 15, gross: 0.34, gruppe: 0, schnee: 0 }, k)); },
+    kugel(k) { kugeln.push(Object.assign({ sy: 1, dicht: 20, gross: 0.29, gruppe: 0, schnee: 0 }, k)); },
 
     fertig(scene, { duenner = 1 } = {}) {
       const rnd = zufall(77), felder = new Map(), jeGruppe = new Map();
@@ -48,23 +48,33 @@ export function createLaub() {
           c.r *= 1 + rnd() * 0.22;
           if (k.schnee && ober > 0.55 - k.schnee * 0.7 + rnd() * 0.35) c.copy(weiss).multiplyScalar(0.92 + rnd() * 0.08);
           const feld = Math.round(p.x / FELD) + ',' + Math.round(p.z / FELD);
-          if (!felder.has(feld)) felder.set(feld, { m: [], c: [], w: [] });
-          const F = felder.get(feld);
-          F.m.push(...m.elements); F.c.push(c.r, c.g, c.b); F.w.push(...k.wind);
+          if (!felder.has(feld)) felder.set(feld, []);
+          felder.get(feld).push([m.elements.slice(), c.r, c.g, c.b, k.wind]);
         }
       }
       const mat = windMaterial(new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide }), { flattern: true, weich: true, durchsicht: true });
       const form = blattForm();
       for (const F of felder.values()) {
-        const zahl = F.c.length / 3, geo = form.clone();
-        geo.setAttribute('wind', new THREE.InstancedBufferAttribute(new Float32Array(F.w), 4));
+        // gemischt, damit vorBild() alle Kronen gleichmäßig ausdünnt
+        for (let i = F.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = F[i]; F[i] = F[j]; F[j] = t; }
+        const zahl = F.length, geo = form.clone(), farben = new Float32Array(zahl * 3), winde = new Float32Array(zahl * 4);
+        F.forEach((b, i) => { farben.set([b[1], b[2], b[3]], i * 3); winde.set(b[4], i * 4); });
+        geo.setAttribute('wind', new THREE.InstancedBufferAttribute(winde, 4));
         const mesh = new THREE.InstancedMesh(geo, mat, zahl);
-        mesh.instanceMatrix.array.set(F.m);
-        mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(F.c), 3);
+        F.forEach((b, i) => mesh.instanceMatrix.array.set(b[0], i * 16));
+        mesh.instanceColor = new THREE.InstancedBufferAttribute(farben, 3);
         mesh.receiveShadow = true; // den Schatten werfen die Kugeln darunter
         mesh.computeBoundingSphere(); mesh.boundingSphere.radius += 1;
-        mesh.name = 'laub';
+        mesh.name = 'laub'; mesh.userData.alle = zahl; netze.push(mesh);
         scene.add(mesh);
+      }
+    },
+
+    // Weit weg reicht weniger: ab 14 m vom Feldrand wird das Laub dünner, ab 45 m bleibt knapp die Hälfte.
+    vorBild(kamera) {
+      for (const m of netze) {
+        const d = v.copy(m.boundingSphere.center).distanceTo(kamera.position) - m.boundingSphere.radius;
+        m.count = Math.ceil(m.userData.alle * (1 - 0.55 * Math.max(0, Math.min(1, (d - 14) / 31))));
       }
     },
   };

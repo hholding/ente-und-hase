@@ -139,5 +139,5 @@ export function createArena({ scene, level }) {
 
   const start = {};
   for (const art of ['ente', 'hase']) start[art] = { x: level.start[art].x, y: 0, z: level.start[art].z };
-  return { solids, gelaende, hof: null, start, level, update(dt, zeit) { WIND.zeit.value = zeit; }, vorBild(kameras) { if (bewuchs) bewuchs.vorBild(kameras); } };
+  return { solids, gelaende, hof: null, start, level, update(dt, zeit) { WIND.zeit.value = zeit; }, vorBild(kamera) { if (laub) { laub.vorBild(kamera); bewuchs.vorBild(kamera); } } };
 }

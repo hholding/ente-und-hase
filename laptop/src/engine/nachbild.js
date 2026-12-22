@@ -13,8 +13,14 @@ const VERTEX = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(pos
 const ENTFERNUNG = 'float weite(float t) { return nah * fern / (fern - t * (fern - nah)); }';
 
 export function createNachbild(renderer) {
-  const bild = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, format: THREE.RGBFormat, internalFormat: 'R11F_G11F_B10F', samples: 4, stencilBuffer: false });
-  bild.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
+  // Das ganze Bild und die zwei Hälften des geteilten Bildes. Jede Hälfte hat ihr eigenes Zwischenbild: In einem
+  // gemeinsamen würde die Kantenglättung des ganzen Bildes zweimal verrechnet, das kostet mehr als eine Hälfte selbst.
+  const bilder = [0, 1, 2].map(() => {
+    const b = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, format: THREE.RGBFormat, internalFormat: 'R11F_G11F_B10F', samples: 4, stencilBuffer: false });
+    b.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
+    return b;
+  });
+  const bild = bilder[0];
   const flach = { type: THREE.HalfFloatType, depthBuffer: false };
   const halb = new THREE.WebGLRenderTarget(4, 4, flach);                         // Eingang für das Bloom
   const klein = [0, 1].map(() => new THREE.WebGLRenderTarget(4, 4, flach));      // weiches Bild der Ferne
@@ -26,10 +32,12 @@ export function createNachbild(renderer) {
   const halbiere = material({ bild: { value: bild.texture } }, 'uniform sampler2D bild; varying vec2 vUv; void main() { gl_FragColor = vec4(min(texture2D(bild, vUv).rgb, vec3(12.0)), 1.0); }');
   // Ferne: ein Viertel der Auflösung. Alpha merkt sich, wie viel davon wirklich fern ist, damit sich nahe Dinge
   // nicht als Schein in den Himmel verwischen.
-  const sammle = material({ bild: { value: halb.texture }, tiefe: { value: bild.depthTexture }, ...linsen }, `uniform sampler2D bild, tiefe; uniform float nah, fern; varying vec2 vUv; ${ENTFERNUNG}
+  const teil = { value: new THREE.Vector2(0, 1) }; // Anfang und Breite des Teils im ganzen Bild
+  const sammle = material({ bild: { value: halb.texture }, tiefe: { value: bild.depthTexture }, teil, ...linsen }, `uniform sampler2D bild, tiefe; uniform float nah, fern; varying vec2 vUv; ${ENTFERNUNG}
+    uniform vec2 teil; // das Zwischenbild halb zeigt beide Hälften, die Tiefe nur eine
     void main() {
       float a = smoothstep(34.0, 60.0, weite(texture2D(tiefe, vUv).r)) + 0.0005;
-      gl_FragColor = vec4(min(texture2D(bild, vUv).rgb, vec3(2.0)) * a, a);
+      gl_FragColor = vec4(min(texture2D(bild, vec2(teil.x + vUv.x * teil.y, vUv.y)).rgb, vec3(2.0)) * a, a);
     }`);
   const wische = material({ bild: { value: klein[0].texture }, schritt: { value: new THREE.Vector2() } }, `uniform sampler2D bild; uniform vec2 schritt; varying vec2 vUv;
     vec4 hol(float x, float y) { return texture2D(bild, vUv + vec2(x, y) * schritt); }
@@ -39,12 +47,13 @@ export function createNachbild(renderer) {
       c += (hol(2.2, -1.6) + hol(-2.2, 1.6) + hol(1.6, 2.2) + hol(-1.6, -2.2)) * 0.07;
       gl_FragColor = c;
     }`);
-  const fertig = material({ bild: { value: bild.texture }, ferne: { value: klein[1].texture }, tiefe: { value: bild.depthTexture }, schein: { value: bloom.renderTargetsHorizontal[0].texture }, ...linsen }, `uniform sampler2D bild, ferne, tiefe, schein; uniform float nah, fern; varying vec2 vUv; ${ENTFERNUNG}
+  const fertig = material({ bild: { value: bild.texture }, ferne: { value: klein[1].texture }, tiefe: { value: bild.depthTexture }, schein: { value: bloom.renderTargetsHorizontal[0].texture }, teil, ...linsen }, `uniform sampler2D bild, ferne, tiefe, schein; uniform vec2 teil; uniform float nah, fern; varying vec2 vUv; ${ENTFERNUNG}
     void main() {
       vec3 c = texture2D(bild, vUv).rgb;
+      vec2 ganz = vec2(teil.x + vUv.x * teil.y, vUv.y);
       float unscharf = smoothstep(40.0, 100.0, weite(texture2D(tiefe, vUv).r)) * 0.8;
-      if (unscharf > 0.0) { vec4 f = texture2D(ferne, vUv); c = mix(c, f.rgb / max(f.a, 0.0005), unscharf * smoothstep(0.02, 0.3, f.a)); }
-      c += texture2D(schein, vUv).rgb;
+      if (unscharf > 0.0) { vec4 f = texture2D(ferne, ganz); c = mix(c, f.rgb / max(f.a, 0.0005), unscharf * smoothstep(0.02, 0.3, f.a)); }
+      c += texture2D(schein, ganz).rgb;
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -52,6 +61,13 @@ export function createNachbild(renderer) {
   const flaeche = new FullScreenQuad(halbiere);
   let breite = 4, hoehe = 4;
   function male(mat, ziel) { flaeche.material = mat; renderer.setRenderTarget(ziel); flaeche.render(renderer); }
+  // Einen Teil (linke oder rechte Hälfte) in das passende Stück eines Zwischenbildes malen
+  function maleTeil(mat, ziel, t) {
+    const b = ziel.width, x = Math.round((t.x * b) / breite);
+    ziel.viewport.set(x, 0, Math.round(((t.x + t.breite) * b) / breite) - x, ziel.height);
+    male(mat, ziel);
+    ziel.viewport.set(0, 0, b, ziel.height);
+  }
 
   return {
     bloom, bild,
@@ -65,27 +81,38 @@ export function createNachbild(renderer) {
       wische.uniforms.schritt.value.set(4 / breite, 4 / hoehe);
     },
     // teile: [{ kamera, x, breite }] in Bildpunkten, beim ungeteilten Bild nur einer
-    zeichne(scene, teile) {
-      const auto = renderer.shadowMap.autoUpdate;
+    zeichne(scene, teile, vorBild = null) {
+      const auto = renderer.shadowMap.autoUpdate, putzen = renderer.autoClear, erstes = teile.length > 1 ? 1 : 0;
       for (let i = 0; i < teile.length; i++) {
         const t = teile[i];
-        bild.viewport.set(t.x, 0, t.breite, hoehe);
-        bild.scissor.set(t.x, 0, t.breite, hoehe);
-        bild.scissorTest = teile.length > 1;
+        const b = bilder[erstes + i];
+        if (b.width !== t.breite || b.height !== hoehe) b.setSize(t.breite, hoehe);
         renderer.shadowMap.autoUpdate = auto && i === 0; // die Schatten der linken Hälfte gelten auch rechts
-        renderer.setRenderTarget(bild);
+        renderer.setRenderTarget(b);
+        if (vorBild) vorBild(t.kamera);
         renderer.render(scene, t.kamera);
       }
       renderer.shadowMap.autoUpdate = auto;
-      bild.viewport.set(0, 0, breite, hoehe);
-      bild.scissorTest = false;
       linsen.nah.value = teile[0].kamera.near;
       linsen.fern.value = teile[0].kamera.far;
-      male(halbiere, halb);
-      male(sammle, klein[0]);
+      renderer.autoClear = false; // jeder Durchlauf füllt seine Fläche ganz
+      const stelle = (i) => {
+        const b = bilder[erstes + i];
+        teil.value.set(teile[i].x / breite, teile[i].breite / breite);
+        halbiere.uniforms.bild.value = fertig.uniforms.bild.value = b.texture;
+        sammle.uniforms.tiefe.value = fertig.uniforms.tiefe.value = b.depthTexture;
+      };
+      for (let i = 0; i < teile.length; i++) { stelle(i); maleTeil(halbiere, halb, teile[i]); maleTeil(sammle, klein[0], teile[i]); }
       male(wische, klein[1]);
       bloom.render(renderer, null, halb, 0, false);
-      male(fertig, null);
+      const p = renderer.getPixelRatio();
+      for (let i = 0; i < teile.length; i++) {
+        stelle(i);
+        renderer.setViewport(teile[i].x / p, 0, teile[i].breite / p, hoehe / p);
+        male(fertig, null);
+      }
+      renderer.setViewport(0, 0, breite / p, hoehe / p);
+      renderer.autoClear = putzen;
     },
   };
 }

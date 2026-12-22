@@ -200,7 +200,7 @@ export function baueBaum(b, solids, x, z, g, y, rnd, laub = null, fern = false, 
   b.teil(zylinder(0.2 * g, 0.34 * g, 1.9 * g, 10), wehend('#8a5f3c'), { pos: [x, y + 0.95 * g, z], wind });
   b.teil(zylinder(0.1 * g, 0.16 * g, 0.9 * g, 6), wehend('#8a5f3c'), { pos: [x + 0.3 * g, y + 1.9 * g, z], rot: [0, 0, -0.7], wind });
   const kern = laub ? 0.93 : 1; // die Kugel steckt etwas tiefer, damit die Blätter sie ganz bedecken
-  const krone = (px, py, pz, r, sy, farbe) => { if (laub) laub.kugel({ x: px, y: py, z: pz, r, sy, farbe, wind, dicht: fern ? 7 : 17, gross: fern ? 0.55 : 0.36, gruppe: 'b' + x + ',' + z, schnee }); };
+  const krone = (px, py, pz, r, sy, farbe) => { if (laub) laub.kugel({ x: px, y: py, z: pz, r, sy, farbe, wind, dicht: fern ? 8 : 22, gross: fern ? 0.5 : 0.31, gruppe: 'b' + x + ',' + z, schnee }); };
   const f = Math.floor(rnd() * GRUEN.length);
   b.teil(kugel(1.35 * g * kern, 14 + seg), wehend(GRUEN[f]), { pos: [x, y + 3.0 * g, z], scale: [1, 0.92, 1], wind });
   krone(x, y + 3.0 * g, z, 1.35 * g, 0.92, GRUEN[f]);
@@ -248,7 +248,7 @@ export function createHof({ scene, level, gelaende, solids, laub = null }) {
   const h = gelaende.hoehe, rnd = zufall(11);
   const welt = new THREE.Group();
   welt.name = 'hof';
-  const b = new Bau(welt);
+  const b = new Bau(welt, { feld: STIL.schick ? 24 : 0 });
 
   baueScheune(b, solids, level.scheune, h);
   const muehle = baueMuehle(b, solids, level.muehle, h, scene);

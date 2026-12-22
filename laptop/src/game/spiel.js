@@ -499,6 +499,7 @@ export function createSpiel({ scene, camera, renderer, eingabe, host, aussehen, 
     warWeiter = weiterJetzt;
     for (let i = spaeter.length - 1; i >= 0; i--) {
       const s = spaeter[i];
+      if (!s) continue; // ein Eintrag davor hat die Liste geleert (Schluss-Szene)
       if ((s.in -= dt) <= 0) { spaeter.splice(i, 1); s.tu(); }
     }
     if (zustand === 'start' || zustand === 'lobby') return;

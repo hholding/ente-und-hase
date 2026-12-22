@@ -113,8 +113,7 @@ const loop = createLoop({
     zeit += dt;
     buehne.render(dt, zeit, alpha);
     const haelften = buehne.haelften ? buehne.haelften() : null;
-    if (welt && welt.vorBild) welt.vorBild(haelften || [camera]);
-    zeichne(scene, camera, haelften);
+    zeichne(scene, camera, haelften, welt && welt.vorBild);
     if (buehne.nachBild) buehne.nachBild(dt);
     if (DEBUG) zeigeDebug();
   },

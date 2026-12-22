@@ -47,6 +47,6 @@ export function createWelt({ scene, level, renderer, low = false }) {
     solids, gelaende, hof, start, level,
     update(dt, zeit) { WIND.zeit.value = zeit; gelaende.update(zeit); hof.update(dt, zeit); if (natur) natur.update(dt, zeit); },
     // kurz vor dem Zeichnen, wenn die Kameras stehen
-    vorBild(kameras) { if (bewuchs) bewuchs.vorBild(kameras); },
+    vorBild(kamera) { if (bewuchs) bewuchs.vorBild(kamera); if (laub) laub.vorBild(kamera); },
   };
 }

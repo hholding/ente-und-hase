@@ -45,14 +45,16 @@ export function createRenderer(canvas, { low = false } = {}) {
   }
 
   // haelften: die zwei Kameras des geteilten Bildes (links, rechts), sonst leer.
-  function zeichne(scene, camera, haelften) {
+  // vorBild(kamera): kommt vor jedem Durchlauf dran, etwa um ferne Pflanzen auszudünnen.
+  function zeichne(scene, camera, haelften, vorBild = null) {
     renderer.info.reset();
     if (!fest) passeAn();
     if (nachbild) {
       const b = canvas.width, l = Math.floor(b / 2);
-      nachbild.zeichne(scene, haelften ? [{ kamera: haelften[0], x: 0, breite: l }, { kamera: haelften[1], x: l, breite: b - l }] : [{ kamera: camera, x: 0, breite: b }]);
+      nachbild.zeichne(scene, haelften ? [{ kamera: haelften[0], x: 0, breite: l }, { kamera: haelften[1], x: l, breite: b - l }] : [{ kamera: camera, x: 0, breite: b }], vorBild);
       return;
     }
+    if (vorBild) vorBild(haelften ? haelften[0] : camera);
     if (!haelften) { renderer.render(scene, camera); return; }
     const links = Math.floor(size.width / 2);
     renderer.setScissorTest(true);
@@ -62,6 +64,7 @@ export function createRenderer(canvas, { low = false } = {}) {
     renderer.setViewport(links, 0, size.width - links, size.height);
     renderer.setScissor(links, 0, size.width - links, size.height);
     renderer.shadowMap.autoUpdate = false; // die Schatten der linken Hälfte gelten auch rechts
+    if (vorBild) vorBild(haelften[1]);
     renderer.render(scene, haelften[1]);
     renderer.shadowMap.autoUpdate = true;
     renderer.setScissorTest(false);

@@ -17,6 +17,7 @@ import { baueFell, stelleFell } from './fell.js';
 import { createSchwung } from './schwung.js';
 import { createSpuren } from './spuren.js';
 import { baueKleinkram } from './kleinkram.js';
+import { baueWiese } from './wiese.js';
 import { setzeKunst, setzeFigurenMaterial } from '../game/bau.js';
 
 const NAH = 12, FERN = 62; // halbe Kantenlänge der zwei Schattenflächen (Meter)
@@ -72,7 +73,7 @@ export function createSchoen({ renderer, ultra = false }) {
         const s = licht[i], w = i ? FERN : NAH, r = w * 2 / s.shadow.mapSize.x; _p.set(x, y, z); const a = Math.round(_p.dot(rechts) / r) * r, b = Math.round(_p.dot(auf) / r) * r, c = _p.dot(richtung); _p.set(0, 0, 0).addScaledVector(rechts, a).addScaledVector(auf, b).addScaledVector(richtung, c);
         s.target.position.copy(_p); s.position.copy(_p).addScaledVector(richtung, i ? 130 : 65); s.target.updateMatrixWorld(); s.updateMatrixWorld(); s.shadow.needsUpdate = true;
       }
-      const spurArt = S.boden === 'schnee' || S.boden === 'sand' ? S.boden : 'gras'; let klein = null, felle = [];
+      const spurArt = S.boden === 'schnee' || S.boden === 'sand' ? S.boden : 'gras'; let klein = null, wiese = null, felle = [];
       function streue(offen) { // lose Blätter und Kleinkram: in Häufchen, nie auf Eiern, Türen oder Figuren
         const g = gel, wichtig = []; for (const v of Object.values(level)) if (Array.isArray(v)) for (const o of v) if (o && typeof o.x === 'number' && typeof o.z === 'number') wichtig.push(o); const haufen = [];
         const punkt = (r, rand, x, z) => { const h = offen(x, z); if (h === -Infinity) return null; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (Math.abs(offen(x + a * Math.max(rand, 0.15), z + b * Math.max(rand, 0.15)) - h) > 0.3) return null; if (rand > 0.1) for (const o of wichtig) if (Math.hypot(o.x - x, o.z - z) < 1.5) return null; return { x, y: h, z }; };
@@ -97,7 +98,7 @@ export function createSchoen({ renderer, ultra = false }) {
         faelle(teile, farben) { faelle = baueFaelle(teile, farben); return faelle; },
         // Nach allem Festen: Karten für Gras und Rücklicht. frei(x, z): wächst hier etwas?
         schliesse(mesh, frei, offen) {
-          umfeld = null; if (!gel) return; streue(offen); const g = gel, w = Math.round((g.x1 - g.x0) / (level.gelaende.raster || 1)) + 1, h = g.hoehen.length / w, d = new Float32Array(w * h * 4); for (let i = 0; i < w * h; i++) { d[i * 4] = g.hoehen[i]; d[i * 4 + 3] = 1; }
+          umfeld = null; if (!gel) return; streue(offen); wiese = baueWiese(S, { gelaende: gel, frei: frei || ((x, z) => gel.istFrei(x, z, 0.05) && offen(x, z) !== -Infinity), offen, ultra, scene }); const g = gel, w = Math.round((g.x1 - g.x0) / (level.gelaende.raster || 1)) + 1, h = g.hoehen.length / w, d = new Float32Array(w * h * 4); for (let i = 0; i < w * h; i++) { d[i * 4] = g.hoehen[i]; d[i * 4 + 3] = 1; }
           gelBild = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.FloatType); gelBild.minFilter = gelBild.magFilter = THREE.LinearFilter; gelBild.needsUpdate = true; bodenbild = boden.backe(renderer, mesh);
           if (frei) { maske = baueMaske(g, frei); gras = baueGras(g, S, maske, { ultra }); gras.aufBloecken(blockflaechen); scene.add(gras.mesh); } else if (blockflaechen.length) { maske = baueMaske(g, () => false, 4); gras = baueGras(g, S, maske, { ultra }); gras.aufBloecken(blockflaechen); scene.add(gras.mesh); }
         },
@@ -112,9 +113,9 @@ export function createSchoen({ renderer, ultra = false }) {
           const c = k.position; k.getWorldDirection(_p); const bx = _p.x, by = _p.y, bz = _p.z; let best = null, d0 = 1e9; for (const p of punkte) { const dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z, l = Math.hypot(dx, dy, dz), vorn = (dx * bx + dy * by + dz * bz) / Math.max(l, 0.01); const w = l * (vorn > 0.5 ? 1 : 3); if (w < d0) { d0 = w; best = p; } }
           if (best && d0 < 26) { let x = best.x, y = best.y, z = best.z; if (punkte.length > 1) { const o = punkte[0] === best ? punkte[1] : punkte[0]; if (Math.hypot(o.x - x, o.z - z) < 10) { x = (x + o.x) / 2; y = (y + o.y) / 2; z = (z + o.z) / 2; } } richte(0, x + bx * 2.5, y, z + bz * 2.5); } else richte(0, c.x + bx * 9, c.y + by * 9, c.z + bz * 9);
           if (i || bildNr % 3 === 0 || bildNr < 4) { const y = best ? best.y : c.y - 4, q = Math.hypot(bx, bz) || 1; richte(1, c.x + bx / q * 38, y, c.z + bz / q * 38); }
-          stelleFell(felle, k, ultra); if (gras) gras.fuerKamera(k); for (const m of kronennetze) { const b = m.boundingSphere, d = Math.hypot(b.center.x - c.x, b.center.y - c.y, b.center.z - c.z) - b.radius; m.geometry = m.userData.stufen[d < (ultra ? 34 : 16) ? 0 : 1]; }
+          stelleFell(felle, k, ultra); if (wiese) wiese.fuerKamera(k); if (gras) gras.fuerKamera(k); for (const m of kronennetze) { const b = m.boundingSphere, d = Math.hypot(b.center.x - c.x, b.center.y - c.y, b.center.z - c.z) - b.radius; m.geometry = m.userData.stufen[d < (ultra ? 34 : 16) ? 0 : 1]; }
         },
-        entsorge() { if (jetzt === W) jetzt = null; himmel.entsorge(); if (bodenbild) bodenbild.dispose(); if (gelBild) gelBild.dispose(); if (maske) maske.dispose(); if (gras) gras.entsorge(); for (const g of eigene) g.dispose(); for (const s of licht) if (s.shadow.map) { s.shadow.map.dispose(); s.shadow.map = null; } if (G.hBodenbild.value === (bodenbild && bodenbild.texture)) { G.hRueck.value = 0; } },
+        entsorge() { if (jetzt === W) jetzt = null; himmel.entsorge(); if (bodenbild) bodenbild.dispose(); if (gelBild) gelBild.dispose(); if (maske) maske.dispose(); if (gras) gras.entsorge(); if (wiese) wiese.entsorge(); for (const g of eigene) g.dispose(); for (const s of licht) if (s.shadow.map) { s.shadow.map.dispose(); s.shadow.map = null; } if (G.hBodenbild.value === (bodenbild && bodenbild.texture)) { G.hRueck.value = 0; } },
       };
       void C; void zeit; void sonnenfarbe; void faelle; return W;
     },

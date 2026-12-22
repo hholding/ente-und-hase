@@ -36,7 +36,77 @@ function folge(ziel, p, dt) {
 // Winkel auf den kürzesten Weg bringen (-Pi bis Pi)
 function kurz(winkel) { return Math.atan2(Math.sin(winkel), Math.cos(winkel)); }
 
-export function createFollowCamera(camera) {
+// Hält die Kamera vor Wänden: Steht etwas zwischen Figur und Kamera, schaut sie steiler von oben. Reicht das nicht,
+// rückt sie davor, schnell heran und langsam zurück. Eine je Kamera (gemeinsam, linke und rechte Hälfte).
+const STUFEN = [NEIGUNG, 0.68, 0.95, 1.2]; // mögliche Neigungen, von flach nach steil
+const GENUG = 3.6;                         // so viel freier Abstand reicht, steiler muss es dann nicht werden
+const ENG = 4.6;                           // weniger Platz als das: die Kamera weicht zur Seite aus
+const WEICHTEMPO = 0.9;                    // Radiant pro Sekunde
+const MINDEST = 1.3;                       // näher als so kommt die Kamera der Figur nie
+export function createWaechter(sicht) {
+  let neigung = NEIGUNG, anteil = 1, wahl = 0, halten = 0, dreht = 0;
+  const richtung = (n, yaw) => { r[0] = Math.sin(yaw) * Math.cos(n); r[1] = Math.sin(n); r[2] = Math.cos(yaw) * Math.cos(n); };
+  const r = [0, 0, 0];
+  return {
+    springe() { neigung = NEIGUNG; anteil = 1; wahl = 0; halten = -1; dreht = 0; },
+    // Steht die Figur dicht vor einer Wand, dreht sich die Kamera langsam zur freieren Seite.
+    // Gibt die Drehung für diesen Schritt zurück. Wer selbst dreht (camX), hat Vorrang.
+    ausweichen(p, yaw, dt, camX) {
+      if (!sicht || camX) { dreht = 0; return 0; }
+      const platz = (n, w) => { richtung(n, w); return sicht.frei(p.x, p.y + 1, p.z, r[0], r[1], r[2], NAH); };
+      const hier = platz(0.68, yaw);
+      if (dreht && hier > 6) dreht = 0;
+      else if (!dreht && hier < ENG) {
+        let best = hier + 1;
+        for (const w of [0.4, 0.8, 1.2, 1.6]) for (const s of [1, -1]) { const g = platz(0.68, yaw + w * s) - w; if (g > best) { best = g; dreht = s; } }
+      }
+      return dreht * WEICHTEMPO * dt;
+    },
+    // ziel: Blickpunkt am Boden, punkte: Figuren, die zu sehen sein sollen
+    stelle(camera, x, y, z, yaw, abstand, dt, punkte) {
+      if (!sicht) { stelle(camera, x, y, z, yaw, abstand); return; }
+      const oy = y + 1;
+      const gut = (n) => { // so viel vom Abstand bleibt bei dieser Neigung frei (0 bis 1)
+        richtung(n, yaw);
+        if (punkte.length > 1) {
+          const kx = x + r[0] * abstand, ky = y + r[1] * abstand, kz = z + r[2] * abstand;
+          if (sicht.drin(kx, ky, kz) !== null) return 0;
+          let frei = 1;
+          for (const p of punkte) if (!sicht.sieht(p.x, p.y + 0.8, p.z, kx, ky, kz)) frei -= 0.45;
+          return frei;
+        }
+        return sicht.frei(x, oy, z, r[0], r[1], r[2], abstand) / abstand;
+      };
+      halten -= dt;
+      const jetzt = gut(STUFEN[wahl]);
+      if (halten <= 0 || jetzt < 0.6) {
+        const ziel = punkte.length > 1 ? 0.9 : Math.min(0.9, GENUG / abstand);
+        let best = -1, neu = wahl;
+        for (let i = 0; i < STUFEN.length; i++) { const g = gut(STUFEN[i]); if (g > best + 0.08) { best = g; neu = i; } if (g > ziel) break; }
+        if (neu !== wahl) { wahl = neu; if (halten > -1) halten = 0.7; }
+      }
+      const sofort = halten < -0.9 && dt === 0;
+      neigung += (STUFEN[wahl] - neigung) * (sofort ? 1 : 1 - Math.exp(-dt * 5));
+      richtung(neigung, yaw);
+      let platz = sicht.frei(x, oy, z, r[0], r[1], r[2], abstand);
+      // Zu eng für den Mindestabstand: sofort so steil, bis es passt. Lieber von oben als durch die Wand.
+      while (platz < MINDEST && neigung < 1.5) { neigung = Math.min(1.5, neigung + 0.04); richtung(neigung, yaw); platz = sicht.frei(x, oy, z, r[0], r[1], r[2], abstand); }
+      const frei = platz / abstand;
+      anteil = frei < anteil ? Math.min(anteil, frei + (anteil - frei) * Math.exp(-dt * 30)) : anteil + (frei - anteil) * (1 - Math.exp(-dt * 2.5));
+      if (anteil > frei) anteil = frei; // nie in der Wand, auch nicht für ein Bild
+      const d = abstand * anteil, nah = 1 - anteil;
+      // vom Blickpunkt aus gemessen: bei vollem Abstand genau die alte Stellung
+      camera.position.set(x + r[0] * d, y + nah + r[1] * d, z + r[2] * d);
+      const oben = sicht.drin(camera.position.x, camera.position.y, camera.position.z, punkte.length > 1 ? undefined : 0);
+      if (oben !== null) camera.position.y = oben + 0.5;
+      camera.lookAt(x, y + 1, z);
+    },
+  };
+}
+
+// sicht: aus createSicht (sicht.js), ohne sie gibt es keine Wände
+export function createFollowCamera(camera, sicht = null) {
+  const waechter = createWaechter(sicht);
   const ziel = new THREE.Vector3();
   const mitte = new THREE.Vector3();
   const cam = { yaw: 0, abstand: NAH, ziel };
@@ -46,6 +116,7 @@ export function createFollowCamera(camera) {
   // maxStreuung deckelt den Zoom: weiter als bei diesem Abstand zur Mitte zoomt die Kamera nicht heraus.
   cam.update = function (dt, punkte, camX, maxStreuung = Infinity) {
     cam.yaw -= camX * DREHTEMPO * dt;
+    if (punkte.length === 1) cam.yaw += waechter.ausweichen(punkte[0], cam.yaw, dt, camX);
 
     mitte.set(0, 0, 0);
     for (const p of punkte) { mitte.x += p.x; mitte.y += p.y; mitte.z += p.z; }
@@ -58,6 +129,7 @@ export function createFollowCamera(camera) {
     const wunsch = Math.min(FERN, NAH + Math.min(streuung, maxStreuung) * ZOOM_JE_METER);
 
     if (erstesMal) {
+      waechter.springe();
       ziel.copy(mitte);
       cam.abstand = wunsch;
       erstesMal = false;
@@ -66,7 +138,7 @@ export function createFollowCamera(camera) {
       cam.abstand += (wunsch - cam.abstand) * (1 - Math.exp(-dt * 2.5));
     }
 
-    stelle(camera, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand);
+    waechter.stelle(camera, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand, dt, punkte);
   };
 
   cam.springe = function () { erstesMal = true; };
@@ -79,7 +151,8 @@ export function createFollowCamera(camera) {
 // Unter 12 m Abstand gibt es ein Bild, über 14 m zwei Hälften mit je einer eigenen Kamera.
 // teil.anteil läuft dabei in 0,4 s von 0 (ein Bild) nach 1 (ganz geteilt) und wieder zurück.
 // Solange anteil > 0 ist, zeichnet das Spiel die zwei Kameras teil.kameras (links, rechts).
-export function createSplitCamera(gemeinsam, camera) {
+export function createSplitCamera(gemeinsam, camera, sicht = null) {
+  const waechter = [createWaechter(sicht), createWaechter(sicht)], einer = [null];
   const kameras = [camera.clone(), camera.clone()];
   const ziele = [new THREE.Vector3(), new THREE.Vector3()]; // Blickpunkt je Figur
   const yaws = [0, 0];                                      // Drehung der eigenen Kamera je Figur
@@ -125,6 +198,7 @@ export function createSplitCamera(gemeinsam, camera) {
     if (!teil.geteilt) dreh0 = dreh1 = Math.max(-1, Math.min(1, camX0 + camX1));
     yaws[0] -= dreh0 * DREHTEMPO * dt;
     yaws[1] -= dreh1 * DREHTEMPO * dt;
+    if (teil.geteilt && s === 1) for (let h = 0; h < 2; h++) { const i = h === 0 ? teil.links : 1 - teil.links; yaws[i] += waechter[h].ausweichen(punkte[i], yaws[i], dt, i ? dreh1 : dreh0); }
     gemeinsam.update(dt, punkte, (dreh0 + dreh1) / 2, darfTeilen ? VEREINEN_AB / 2 : Infinity);
 
     const a = punkte[0], b = punkte[1];
@@ -133,6 +207,7 @@ export function createSplitCamera(gemeinsam, camera) {
       teil.geteilt = true;
       if (s === 0) {
         yaws[0] = yaws[1] = gemeinsam.yaw;
+        for (const w of waechter) w.springe();
         ziele[0].set(a.x, a.y, a.z);
         ziele[1].set(b.x, b.y, b.z);
         // Links ist, wer im gemeinsamen Bild gerade links steht. Das gilt, bis das Bild wieder eins ist.
@@ -159,13 +234,15 @@ export function createSplitCamera(gemeinsam, camera) {
       const i = h === 0 ? teil.links : 1 - teil.links;
       const z = ziele[i];
       folge(z, punkte[i], dt);
-      stelle(
+      einer[0] = punkte[i];
+      waechter[h].stelle(
         kameras[h],
         g.ziel.x + (z.x - g.ziel.x) * k,
         g.ziel.y + (z.y - g.ziel.y) * k,
         g.ziel.z + (z.z - g.ziel.z) * k,
         g.yaw + (yaws[i] - g.yaw) * k,
         g.abstand + (NAH - g.abstand) * k,
+        dt, einer,
       );
       const w = h === 0 ? breiteLinks : breite - breiteLinks;
       const rand = h === 0 ? 0 : breiteLinks;

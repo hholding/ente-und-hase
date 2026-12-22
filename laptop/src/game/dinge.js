@@ -2,6 +2,7 @@
 // goldenes Ei, Nest und ein weicher Lichtschein für alles, was leuchtet.
 import * as THREE from 'three';
 import { Bau, gelenk, kugel, kapsel, zylinder, ring, rundKasten, stoff, glanz, metall, leuchtend } from '../engine/bau.js';
+import { STIL } from '../engine/stil.js';
 
 const PI = Math.PI;
 export const KAEFIG_RADIUS = 0.95;
@@ -193,7 +194,7 @@ export function baueEi(groesse = 0.35, mitSchein = true) {
   ei.scale.set(1, 1.3, 1);
   ei.castShadow = true;
   g.add(ei);
-  if (mitSchein) g.add(baueSchein('#ffd870', groesse * 7));
+  if (mitSchein) g.add(baueSchein('#ffd870', groesse * (STIL.nachbild ? 4.5 : 7)));
   return g;
 }
 

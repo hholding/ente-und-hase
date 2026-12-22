@@ -64,7 +64,9 @@ Wer alle fünf befreit hat, bekommt dazu die Stockente und den schokobraunen Has
 ## Schalter in der Adresse
 
 - `?debug=1` zeigt FPS, Draw Calls und Dreiecke.
-- `?q=low` schaltet die Schatten ab.
+- `?q=low` schaltet Schatten, Bloom und Unschärfe ab und lässt weniger Gras und Laub wachsen.
+- `?q=high` hält die volle Auflösung fest. Sonst sinkt sie von selbst, wenn es drei Sekunden lang unter 55 FPS bleibt.
+- `?klassisch=1` zeigt den alten Look (ohne Wind, Gras, Laub, Partikel und Bloom) zum Vergleichen.
 - `?level=boss1` lädt die Arena.
 - `?spieler=ente`, `hase`, `beide` oder `tausch` (beide, Spieler 1 spielt Hugo) überspringt Startbild und Figurenwahl (zum Testen).
 - `?frei=1` schaltet alles Aussehen frei (zum Testen).
@@ -72,5 +74,5 @@ Wer alle fünf befreit hat, bekommt dazu die Stockente und den schokobraunen Has
 
 ## Was noch fehlt
 
-Siehe die offenen Kästchen in PLAN.md: Wasserfall und Wind, Staub und Spritzer, schönere Musik,
-FPS-Messung mit dem fertigen Level, Kamera durch Bäume.
+Siehe die offenen Kästchen in PLAN.md: schönere Musik aus echten Instrumenten, ein Durchlauf mit zwei echten Handys
+und die FPS-Messung auf Michelles Laptop.

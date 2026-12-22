@@ -3,6 +3,7 @@
 // Bodentextur und das Wasser. Die Kollision fragt dieselbe Formel ab (engine/collision.js, "fn").
 // Alle Maße kommen aus content/level1.json.
 import * as THREE from 'three';
+import { STIL } from '../engine/stil.js';
 
 const FLAECHE = 128;      // Kantenlänge des sichtbaren Geländes (Meter)
 const RASTER = 224;       // Unterteilungen des Geländes
@@ -23,13 +24,30 @@ export function abstandLinie(px, pz, punkte) {
   return best;
 }
 
+// Macht aus einem eckigen Linienzug eine Folge kurzer Stücke, die weich durch die Ecken schwingt
+function rundeLinie(p, stuecke = 5) {
+  const aus = [p[0]];
+  let von = p[0];
+  for (let i = 1; i < p.length - 1; i++) {
+    const ecke = p[i], n = p[i + 1], bis = i === p.length - 2 ? n : [(ecke[0] + n[0]) / 2, (ecke[1] + n[1]) / 2];
+    for (let k = 1; k <= stuecke; k++) {
+      const t = k / stuecke, u = 1 - t;
+      aus.push([0, 1].map((a) => u * u * von[a] + 2 * u * t * ecke[a] + t * t * bis[a]));
+    }
+    von = bis;
+  }
+  return aus;
+}
+
 function zufall(saat) { // immer dieselbe Zufallsfolge, damit der Hof bei jedem Start gleich aussieht
   let a = saat >>> 0;
   return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
 export function createGelaende(level, scene, { low = false } = {}) {
-  const T = level.teich, I = level.insel, B = level.bach, G = level.groesse;
+  const T = level.teich, I = level.insel, G = level.groesse;
+  // Neuer Look: Der Bach schwingt in Bögen statt in Knicken. Bett, Wasser und Ufer folgen derselben Linie.
+  const B = STIL.schick ? { ...level.bach, punkte: rundeLinie(level.bach.punkte) } : level.bach;
   const wasserY = T.wasserY;
   // Das Ufer ist kein glattes Oval, sondern leicht gewellt
   const ufer = (w) => 1 + 0.07 * Math.sin(3 * w + 1.3) + 0.045 * Math.sin(5 * w + 0.4) + 0.03 * Math.sin(8 * w + 2);
@@ -38,12 +56,23 @@ export function createGelaende(level, scene, { low = false } = {}) {
     return Math.hypot(dx, dz) / ufer(Math.atan2(dz, dx));
   }
 
+  // Neuer Look: Am westlichen Ende des Bachs steht eine Felskante mit Wasserfall. Davor bleibt das Tal flach.
+  // Das liegt außerhalb der Spielfläche, an den Wegen der Figuren ändert sich nichts.
+  const F = STIL.schick ? level.wasserfall : null;
+
   function hoehe(x, z) {
     let h = 0;
     for (const hg of level.huegel || []) h += hg.hoehe * glatt(hg.radius, hg.radius * 0.35, Math.hypot(x - hg.x, z - hg.z));
     const r = Math.hypot(x, z);
     if (r > G + 4) h += glatt(G + 4, G + 30, r) * (7 + 2.5 * Math.sin(x * 0.11 + 1) * Math.cos(z * 0.13));
-    const bach = -B.tiefe * glatt(B.breite / 2 + 0.5, B.breite / 2 - 0.7, abstandLinie(x, z, B.punkte));
+    const zumBach = abstandLinie(x, z, B.punkte);
+    let bach = -B.tiefe * glatt(B.breite / 2 + 0.5, B.breite / 2 - 0.7, zumBach);
+    if (F && x < -30) {
+      const hinten = glatt(F.x + 0.5, F.x - 1.3, x), quer = Math.abs(z - F.z);
+      h *= 1 - glatt(7.5, 3, zumBach) * (1 - hinten);
+      h += F.hoehe * hinten * glatt(16, 6, quer) * (0.92 + 0.08 * Math.sin(z * 0.9));
+      bach *= 1 - hinten;
+    }
     const teich = -T.tiefe * glatt(1.0, 0.72, teichMass(x, z));
     h += Math.min(bach, teich);
     const di = Math.hypot(x - I.x, z - I.z);
@@ -99,9 +128,25 @@ export function createGelaende(level, scene, { low = false } = {}) {
     c.strokeStyle = 'rgba(92,60,36,0.55)'; c.lineWidth = 0.22 * px;
     for (let zz = g.z - g.tiefe / 2 + 0.8; zz < g.z + g.tiefe / 2; zz += 1.0) { c.beginPath(); c.moveTo(X(g.x - g.breite / 2 + 0.4), Z(zz)); c.lineTo(X(g.x + g.breite / 2 - 0.4), Z(zz)); c.stroke(); }
   }
+  // Felder im neuen Look: Erde unter Weizen und Lavendel
+  if (STIL.schick) for (const f of level.felder || []) {
+    c.fillStyle = f.art === 'weizen' ? '#b08a4c' : '#8a6a48';
+    c.beginPath(); c.roundRect(X(f.x - f.breite / 2), Z(f.z - f.tiefe / 2), f.breite * px, f.tiefe * px, 1.1 * px); c.fill();
+  }
   // Wege aus hellem Sand, mit weichem Rand
   c.lineCap = 'round'; c.lineJoin = 'round';
-  const zieheLinie = (punkte) => { c.beginPath(); punkte.forEach((p, i) => (i ? c.lineTo(X(p[0]), Z(p[1])) : c.moveTo(X(p[0]), Z(p[1])))); c.stroke(); };
+  const zieheLinie = (punkte) => {
+    c.beginPath();
+    if (STIL.schick && punkte.length > 2) { // neuer Look: weiche Kurven statt Ecken
+      c.moveTo(X(punkte[0][0]), Z(punkte[0][1]));
+      for (let i = 1; i < punkte.length - 1; i++) {
+        const p = punkte[i], n = punkte[i + 1], ende = i === punkte.length - 2;
+        c.quadraticCurveTo(X(p[0]), Z(p[1]), X(ende ? n[0] : (p[0] + n[0]) / 2), Z(ende ? n[1] : (p[1] + n[1]) / 2));
+      }
+      c.stroke();
+      return;
+    }
+     punkte.forEach((p, i) => (i ? c.lineTo(X(p[0]), Z(p[1])) : c.moveTo(X(p[0]), Z(p[1])))); c.stroke(); };
   for (const [farbe, plus] of [['rgba(196,176,120,0.55)', 0.7], ['#e4d2a0', 0]]) {
     c.strokeStyle = farbe;
     for (const w of level.wege || []) { c.lineWidth = (w.breite + plus) * px; zieheLinie(w.punkte); }
@@ -135,6 +180,23 @@ export function createGelaende(level, scene, { low = false } = {}) {
   c.fillStyle = '#e3d39c'; c.beginPath(); c.arc(X(I.x), Z(I.z), (I.radius + 0.9) * px, 0, 7); c.fill();
   c.fillStyle = '#86c25a'; c.beginPath(); c.arc(X(I.x), Z(I.z), (I.radius - 0.1) * px, 0, 7); c.fill();
 
+  if (F) { // hinter der Kante ist wieder Wiese
+    c.fillStyle = '#7ab353';
+    c.fillRect(X(-FLAECHE / 2), Z(F.z - 5), X(F.x - 1.2) - X(-FLAECHE / 2), 10 * px);
+  }
+  // Farbe des Bodens zum Nachschlagen (Gras nimmt sie an), auf ein Achtel verkleinert
+  let farbeBei = null;
+  if (STIL.schick) {
+    const k = document.createElement('canvas'), N = k.width = k.height = 640, kc = k.getContext('2d', { willReadFrequently: true });
+    kc.imageSmoothingQuality = 'high';
+    kc.drawImage(cv, 0, 0, N, N);
+    const daten = kc.getImageData(0, 0, N, N).data, farbe = new THREE.Color();
+    farbeBei = (x, z) => {
+      const i = Math.max(0, Math.min(N - 1, Math.floor((x / FLAECHE + 0.5) * N))), j = Math.max(0, Math.min(N - 1, Math.floor((z / FLAECHE + 0.5) * N))), o = (j * N + i) * 4;
+      return farbe.setRGB(daten[o] / 255, daten[o + 1] / 255, daten[o + 2] / 255, THREE.SRGBColorSpace);
+    };
+  }
+
   const textur = new THREE.CanvasTexture(cv);
   textur.colorSpace = THREE.SRGBColorSpace;
   textur.anisotropy = 8;
@@ -152,7 +214,7 @@ export function createGelaende(level, scene, { low = false } = {}) {
 
   // ---------------------------------------------------------------- Wasser
   // Eine Fläche auf Wasserhöhe. Wo das Gelände höher liegt, verdeckt es sie von selbst.
-  const wx0 = -46, wx1 = T.x + T.rx * 1.25, wz0 = T.z - T.rz * 1.3, wz1 = T.z + T.rz * 1.3;
+  const wx0 = -46, wx1 = T.x + T.rx * 1.25, wz0 = T.z - T.rz * 1.3, wz1 = T.z + T.rz * 1.3 + (STIL.schick ? 1.6 : 0); // bis über das südliche Bachufer
   const tb = 384, th = 160, tiefen = new Uint8Array(tb * th);
   for (let j = 0; j < th; j++) for (let i = 0; i < tb; i++) {
     const x = wx0 + ((i + 0.5) / tb) * (wx1 - wx0), z = wz1 - ((j + 0.5) / th) * (wz1 - wz0);
@@ -209,12 +271,13 @@ export function createGelaende(level, scene, { low = false } = {}) {
   scene.add(wasser);
 
   return {
-    hoehe, wasserTiefe, wasserY, teichMass, boden, wasser, groesse: G,
+    hoehe, wasserTiefe, wasserY, teichMass, boden, wasser, farbeBei, groesse: G,
     // Ist hier Platz auf der Wiese (nicht im Wasser, nicht auf einem Weg)? Für Blumen und Gras.
     istWiese(x, z) {
       if (Math.abs(x) > G || Math.abs(z) > G) return false;
       if (teichMass(x, z) < 1.15 || abstandLinie(x, z, B.punkte) < B.breite / 2 + 0.9) return false;
       for (const w of level.wege || []) if (abstandLinie(x, z, w.punkte) < w.breite / 2 + 0.25) return false;
+      if (STIL.schick) for (const f of level.felder || []) if (Math.abs(x - f.x) < f.breite / 2 + 0.2 && Math.abs(z - f.z) < f.tiefe / 2 + 0.2) return false;
       const g = level.garten;
       if (g && Math.abs(x - g.x) < g.breite / 2 + 0.3 && Math.abs(z - g.z) < g.tiefe / 2 + 0.3) return false;
       return true;

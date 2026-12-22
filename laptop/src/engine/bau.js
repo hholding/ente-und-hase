@@ -4,6 +4,8 @@
 // obwohl sie aus vielen Teilen besteht.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { STIL } from './stil.js';
+import { windMaterial, windTiefe } from './wind.js';
 
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 
@@ -32,16 +34,19 @@ export function platte(form, dicke, kante = 0.01) {
 }
 
 export class Bau {
-  constructor(gruppe) {
+  // feld: Kantenlänge in Metern. Große Bauten wie der Hof werden damit in Felder geteilt, gezeichnet wird nur, was im Bild ist.
+  constructor(gruppe, { feld = 0 } = {}) {
     this.gruppe = gruppe;
-    this.jeMaterial = new Map();
+    this.feld = feld;
+    this.jeMaterial = new Map(); // Schlüssel: Material und Feld
   }
 
-  // geo: Geometrie, mat: Material, opt: { pos, rot, scale }
-  teil(geo, stoffart, { pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1] } = {}) {
+  // geo: Geometrie, mat: Material, opt: { pos, rot, scale, wind }
+  // wind (nur für laub()): [Stärke, Anker x, Anker z, Bodenhöhe], siehe wind.js
+  teil(geo, stoffart, { pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], wind = null } = {}) {
     const mat = stoffart.m, farbe = stoffart.c;
     const sk = typeof scale === 'number' ? [scale, scale, scale] : scale;
-    _m.compose(_p.set(pos[0], pos[1], pos[2]), _q.setFromEuler(_e.set(rot[0], rot[1], rot[2])), _s.set(sk[0], sk[1], sk[2]));
+    _m.compose(_p.set(pos[0], pos[1], pos[2]), _q.setFromEuler(_e.set(rot[0], rot[1], rot[2], rot[3] || 'XYZ')), _s.set(sk[0], sk[1], sk[2]));
     let g = geo.index ? geo.toNonIndexed() : geo;
     if (g !== geo) geo.dispose();
     g.applyMatrix4(_m);
@@ -49,19 +54,27 @@ export class Bau {
     const n = g.attributes.position.count, farben = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { farben[i * 3] = farbe.r; farben[i * 3 + 1] = farbe.g; farben[i * 3 + 2] = farbe.b; }
     g.setAttribute('color', new THREE.BufferAttribute(farben, 3));
-    if (!this.jeMaterial.has(mat)) this.jeMaterial.set(mat, []);
-    this.jeMaterial.get(mat).push(g);
+    if (mat.userData.wind) {
+      const w = new Float32Array(n * 4);
+      if (wind) for (let i = 0; i < n; i++) w.set(wind, i * 4);
+      g.setAttribute('wind', new THREE.BufferAttribute(w, 4));
+    }
+    let key = mat.uuid;
+    if (this.feld) { g.computeBoundingBox(); g.boundingBox.getCenter(_p); key += Math.round(_p.x / this.feld) + ',' + Math.round(_p.z / this.feld); g.boundingBox = null; }
+    if (!this.jeMaterial.has(key)) this.jeMaterial.set(key, { mat, geos: [] });
+    this.jeMaterial.get(key).geos.push(g);
     return this;
   }
 
   // Fasst alles zusammen und hängt die Meshes ans Gelenk.
   fertig({ schatten = true } = {}) {
-    for (const [mat, geos] of this.jeMaterial) {
+    for (const { mat, geos } of this.jeMaterial.values()) {
       const g = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
       if (geos.length > 1) for (const x of geos) x.dispose();
       const mesh = new THREE.Mesh(g, mat);
       mesh.castShadow = schatten;
       mesh.receiveShadow = schatten;
+      if (mat.userData.wind) mesh.customDepthMaterial = windTiefe();
       this.gruppe.add(mesh);
     }
     this.jeMaterial.clear();
@@ -88,6 +101,7 @@ const MAT = {
   glanz: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06 }),
   metall: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.85 }),
   licht: new THREE.MeshBasicMaterial({ vertexColors: true }),
+  laub: windMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }), { durchsicht: true }),
 };
 const _farben = new Map();
 function art(name, farbe) {
@@ -100,6 +114,15 @@ export const stoff = (farbe, rau = 0.8) => art(rau < 0.65 ? 'glatt' : 'stoff', f
 export const glanz = (farbe) => art('glanz', farbe);
 export const metall = (farbe) => art('metall', farbe);
 export const leuchtend = (farbe) => art('licht', farbe);
+// Alles, was sich im Wind wiegt (Bäume, Büsche, Schilf, Sonnenblumen). Im klassischen Look ganz normaler Stoff.
+export const laub = (farbe) => (STIL.klassisch ? stoff(farbe) : art('laub', farbe));
+// Leuchtet heller als Weiß, damit das Bloom anspringt (Laternen, Eier). Ohne Post-Processing einfach leuchtend.
+export function gluehend(farbe, staerke = 2.4) {
+  if (!STIL.nachbild) return leuchtend(farbe);
+  const key = 'glut' + staerke + farbe;
+  if (!_farben.has(key)) _farben.set(key, { m: MAT.licht, c: new THREE.Color(farbe).multiplyScalar(staerke) });
+  return _farben.get(key);
+}
 
 // Freundliches Knopfauge: dunkel, hochoval, mit zwei Glanzpunkten. Kein Weiß außen herum, das wirkte starr.
 // Sitzt an der Stelle (x, y, z) im Kopf-Gelenk und schaut vom Kopfmittelpunkt weg, aber vor allem nach vorn.

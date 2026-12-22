@@ -4,6 +4,7 @@
 // Mit Sprung- oder Aktionstaste geht es sofort zum nächsten Bild.
 import * as THREE from 'three';
 import { baueNest, baueEi, baueSchein } from './dinge.js';
+import { STIL } from '../engine/stil.js';
 import { baueFlugmaschine } from './tiere.js';
 import { animiere } from './animation.js';
 import { SAETZE } from './buddel.js';
@@ -210,8 +211,8 @@ export function createSzenen({ scene, camera, welt, licht, alle, text, weltSicht
     render(dt, zeit) {
       leuchten += (leuchtZiel - leuchten) * Math.min(1, dt * 0.9);
       blumenSchein.visible = leuchten > 0.01;
-      blumenSchein.scale.setScalar(leuchten * (6.5 + Math.sin(zeit * 2.4) * 0.7));
-      blumenLicht.intensity = leuchten * 26;
+      blumenSchein.scale.setScalar(leuchten * (STIL.nachbild ? 5 : 6.5) * (1 + Math.sin(zeit * 2.4) * 0.1));
+      blumenLicht.intensity = leuchten * (STIL.nachbild ? 9 : 26); // mit Bloom reicht weniger, sonst brennt die Blüte aus
       if (bilder) bilder[nr].lauf(t, dt, zeit);
     },
     // ohneFolge: abbrechen (Esc), ohne dass danach das Spiel beginnt

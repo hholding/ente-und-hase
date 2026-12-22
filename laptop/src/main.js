@@ -1,5 +1,6 @@
 // Einstieg der Laptop-Version: der Mühlenhof und, mit ?level=boss1, die Arena des Kikeriki-Kaisers.
 // URL-Schalter: ?debug=1 zeigt FPS, Draw Calls und Dreiecke. ?q=low ohne Schatten und Post-Processing.
+// ?klassisch=1 zeigt den alten Look zum Vergleichen (engine/stil.js).
 // ?probe=figuren zeigt Emmi und Hugo auf der Probebühne. ?level=boss1 lädt die Boss-Arena.
 // ?spieler=ente|hase|beide|tausch überspringt Startbild und Figurenwahl (zum Testen). ?frei=1 schaltet alles Aussehen frei.
 // Handys steuern wie in der TV-Version: QR-Code auf dem Startbild, die Handys öffnen pad.html (engine/netz.js).
@@ -40,12 +41,13 @@ function gehe(level) {
   if (params.get('frei') === '1') p.set('frei', '1');
   if (DEBUG) p.set('debug', '1');
   if (LOW) p.set('q', 'low');
+  if (params.get('klassisch') === '1') p.set('klassisch', '1');
   const anhang = p.toString();
   location.href = location.pathname + (anhang ? '?' + anhang : '');
 }
 
 const canvas = document.getElementById('spiel');
-const { renderer, size, zeichne, onResize } = createRenderer(canvas, { low: LOW });
+const { renderer, size, zeichne, nachbild, onResize } = createRenderer(canvas, { low: LOW });
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(PROBE ? 38 : 46, size.aspect, 0.1, 600);
 onResize((s) => { camera.aspect = s.aspect; camera.updateProjectionMatrix(); });
@@ -63,7 +65,7 @@ if (PROBE) {
   ]);
   fortschritt(0.6);
   const istBoss = !!level.boss;
-  welt = istBoss ? createArena({ scene, level }) : createWelt({ scene, level, low: LOW });
+  welt = istBoss ? createArena({ scene, level }) : createWelt({ scene, level, renderer, low: LOW });
   fortschritt(0.85);
   if (istBoss) {
     id('startlink').textContent = 'Zurück: Mühlenhof';
@@ -72,7 +74,7 @@ if (PROBE) {
     id('startlink').addEventListener('click', () => gehe('boss1'));
   }
   buehne = createSpiel({
-    scene, camera, eingabe, welt, figuren, dialoge, licht, size, gehe,
+    scene, camera, renderer, eingabe, welt, figuren, dialoge, licht, size, gehe,
     host: createHost(eingabe),
     aussehen: createAussehen(aussehenDaten, figuren, { allesFrei: params.get('frei') === '1' }),
     klang: createKlang(),
@@ -97,7 +99,7 @@ function zeigeDebug() {
   const jetzt = performance.now();
   if (jetzt - seit >= 500) { fps = Math.round((bilder * 1000) / (jetzt - seit)); bilder = 0; seit = jetzt; }
   const i = renderer.info.render;
-  debugEl.textContent = fps + ' FPS · ' + i.calls + ' Draw Calls · ' + i.triangles + ' Dreiecke';
+  debugEl.textContent = fps + ' FPS · ' + i.calls + ' Draw Calls · ' + i.triangles + ' Dreiecke' + (nachbild ? ' · ' + canvas.width + 'x' + canvas.height : '');
   debugEl.classList.toggle('rot', fps > 0 && fps < 50);
 }
 if (DEBUG) debugEl.hidden = false;
@@ -110,7 +112,8 @@ const loop = createLoop({
   render(alpha, dt) {
     zeit += dt;
     buehne.render(dt, zeit, alpha);
-    zeichne(scene, camera, buehne.haelften ? buehne.haelften() : null);
+    const haelften = buehne.haelften ? buehne.haelften() : null;
+    zeichne(scene, camera, haelften, welt && welt.vorBild);
     if (buehne.nachBild) buehne.nachBild(dt);
     if (DEBUG) zeigeDebug();
   },
@@ -118,4 +121,4 @@ const loop = createLoop({
 loop.start();
 requestAnimationFrame(() => { if (ladeEl) ladeEl.hidden = true; });
 
-if (DEBUG) window.__laptop = { THREE, renderer, scene, camera, licht, buehne, eingabe, welt };
+if (DEBUG) window.__laptop = { THREE, renderer, scene, camera, licht, buehne, eingabe, welt, nachbild };

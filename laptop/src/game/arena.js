@@ -5,6 +5,10 @@ import * as THREE from 'three';
 import { Bau, kugel, zylinder, rundKasten, stoff, metall } from '../engine/bau.js';
 import { addBox, addCylinder, addGelaende } from '../engine/collision.js';
 import { baueBaum, baueZaun, zufall, GRUEN } from './hof.js';
+import { createLaub } from './laub.js';
+import { createBewuchs } from './bewuchs.js';
+import { STIL } from '../engine/stil.js';
+import { WIND } from '../engine/wind.js';
 
 const PI = Math.PI;
 
@@ -56,7 +60,7 @@ export function createArena({ scene, level }) {
 
   const welt = new THREE.Group();
   welt.name = 'arena';
-  const b = new Bau(welt);
+  const b = new Bau(welt), laub = STIL.schick ? createLaub() : null; // Blätter, Gras und Wind nur im neuen Look
 
   // Zäune und unsichtbare Wände, damit niemand hinausläuft
   for (const z of level.bauten || []) if (z.art === 'zaun') baueZaun(b, solids, [z.x, z.z], [z.bis.x, z.bis.z], h);
@@ -91,7 +95,7 @@ export function createArena({ scene, level }) {
   // Bäume, Büsche, Steine am Rand, dahinter ein Kranz aus Bäumen und Hügeln
   for (const d of level.deko || []) {
     const g = d.groesse || 1;
-    if (d.art === 'baum') baueBaum(b, solids, d.x, d.z, g, 0, rnd);
+    if (d.art === 'baum') baueBaum(b, solids, d.x, d.z, g, 0, rnd, laub);
     else if (d.art === 'busch') {
       for (let i = 0; i < 3; i++) b.teil(kugel((0.55 + rnd() * 0.25) * g, 12), stoff(GRUEN[i % GRUEN.length]), { pos: [d.x + (i - 1) * 0.5 * g, 0.38 * g, d.z + (rnd() - 0.5) * 0.4], scale: [1, 0.85, 1] });
       addCylinder(solids, d.x, d.z, 0.7 * g, 0.8 * g, -1);
@@ -102,7 +106,7 @@ export function createArena({ scene, level }) {
   }
   for (let i = 0; i < 34; i++) {
     const w = (i / 34) * PI * 2 + rnd() * 0.12, d = 27 + rnd() * 16;
-    baueBaum(b, null, Math.cos(w) * d, Math.sin(w) * d, 1.2 + rnd() * 0.9, 0, rnd);
+    baueBaum(b, null, Math.cos(w) * d, Math.sin(w) * d, 1.2 + rnd() * 0.9, 0, rnd, laub, true);
   }
   for (let i = 0; i < 12; i++) {
     const w = (i / 12) * PI * 2 + 0.2, d = 70 + rnd() * 25, gr = 22 + rnd() * 14;
@@ -120,8 +124,20 @@ export function createArena({ scene, level }) {
   }
   b.fertig();
   scene.add(welt);
+  let bewuchs = null;
+  if (laub) {
+    laub.fertig(scene, { duenner: STIL.low ? 0.5 : 1 });
+    const blumenRnd = zufall(44), blumen = [], platz = (level.flaechen || []).map((f) => ({ x: f.x, z: f.z, r: (f.radius || 13) + 0.6 }));
+    const wiese = (x, z) => !platz.some((p) => Math.hypot(x - p.x, z - p.z) < p.r) && !(level.plattformen || []).some((p) => Math.abs(x - p.x) < (p.breite || 2.4) / 2 && Math.abs(z - p.z) < (p.tiefe || 2.4) / 2);
+    while (blumen.length < 190) {
+      const x = (blumenRnd() * 2 - 1) * 26, z = (blumenRnd() * 2 - 1) * 26;
+      if (wiese(x, z)) blumen.push({ x, z, g: 0.9 + blumenRnd() * 0.7, farbe: ['#ffffff', '#ffd84f', '#ff9ac1', '#ffb347', '#c9a0ff'][Math.floor(blumenRnd() * 5)] });
+    }
+    const gruen = new THREE.Color('#7fbf55');
+    bewuchs = createBewuchs({ scene, boden: { hoehe: h, farbe: () => gruen, frei: wiese }, groesse: 22, weit: 42, blumen });
+  }
 
   const start = {};
   for (const art of ['ente', 'hase']) start[art] = { x: level.start[art].x, y: 0, z: level.start[art].z };
-  return { solids, gelaende, hof: null, start, level, update() {} };
+  return { solids, gelaende, hof: null, start, level, update(dt, zeit) { WIND.zeit.value = zeit; }, vorBild(kamera) { if (laub) { laub.vorBild(kamera); bewuchs.vorBild(kamera); } } };
 }

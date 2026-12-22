@@ -23,7 +23,7 @@ export function yeti(d, k) {
     // Bauchplatte mit Fenster für den Frostkern
     m.rund(0.86, 0.94, 0.34, STAHL, [0, 1.35, 1.16], [PI / 2, 0, 0]); reif(m, 0.62, 0.1, BLAU, [0, 1.35, 1.36], undefined, undefined, 18); m.rund(0.6, 0.6, 0.04, '#20304c', [0, 1.35, 1.34], [PI / 2, 0, 0]); for (let i = 0; i < 6; i++) { const w = i / 6 * PI * 2; niete(m, 0.07, '#dfe8f4', [Math.sin(w) * 0.78, 1.35 + Math.cos(w) * 0.78, 1.34]); }
     m.rund(0.6, 0.72, 0.4, STAHL, [0, 2.75, 0]); for (const s of [-1, 1]) { m.kugel(0.56, STAHL, [s * 1.32, 2.2, 0], [1, 0.95, 1]); niete(m, 0.12, GOLD, [s * 1.82, 2.2, 0]); }
-    // Auspuff und Schlüssel am Rücken
+    // Auspuff am Rücken
     for (const s of [-1, 1]) { m.rund(0.15, 0.17, 1.1, STAHL, [s * 0.5, 2.5, -1.15], [-0.25, 0, 0]); reif(m, 0.16, 0.05, '#4b5670', [s * 0.5, 3.03, -1.28], [PI / 2 - 0.25, 0, 0], undefined, 10); }
   }));
   st.form('ye-kopf', () => male((m) => {

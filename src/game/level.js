@@ -96,7 +96,7 @@ export function createLevel(app, name, level) {
     const f = DINGE[d.typ]; if (!f) { console.warn('Unbekanntes Ding:', d.typ); continue; }
     k.dinge.push(f(d, k));
   }
-  const gegner = createGegner(k); k.gegner = gegner;
+  const gegner = createGegner(k); k.gegner = gegner; if (welt.S) welt.S.koerper = gegner.liste; // Stufe "hoch": auch Gegner biegen das Gras
   const eier = createEier(k); k.eier = eier;
   const leben = createLeben(k, document.getElementById('herzanzeige')); k.leben = leben;
   if (level.boss) k.boss = BOSSE[level.boss.art](level.boss, k);

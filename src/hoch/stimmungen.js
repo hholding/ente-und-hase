@@ -35,5 +35,7 @@ const WIESE = {
   stadt: [{ form: 'dolde', farben: ['#ff8ad8', '#7ff0ff', '#fff2a8'], tuffs: 60, je: [4, 10], weit: 1.1, gr: [0.42, 0.62] }, { form: 'kraut', farben: ['#5fae7a', '#6fbf6a'], tuffs: 90, je: [1, 3], weit: 0.7, gr: [0.4, 0.7] }, { form: 'halme', farben: ['#6fc08a'], tuffs: 90, je: [2, 5], weit: 0.7, gr: [0.45, 0.7], rand: 1 }],
 };
 for (const k in WIESE) WELTEN[k].wiese = WIESE[k];
+// Ranken an den Kanten der Blöcke: Farben und wie viele je Meter
+Object.entries({ hof: ['#6fae48', '#86bf54'], feld: ['#7fb848', '#9ac855'], garten: ['#6fb04a', '#8cc45c'], dschungel: ['#4fa04a', '#7cc04f', '#3f8f4c'], pirat: ['#7fb05a'], wald: ['#6f9f42', '#93ad48'], stadt: ['#7cc860', '#5fae6a', '#f0a0d0'] }).forEach(([k, f]) => { WELTEN[k].ranken = { farben: f, je: { dschungel: 2.6, wald: 2.4, stadt: 2.2 }[k] || 1.3 }; });
 const mische = (a, b) => { const e = { ...a }; for (const k in b) e[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) ? mische(a[k] || {}, b[k]) : b[k]; return e; };
 export function stimmungFuer(level) { const t = level.thema || 'hof', innen = level.stimmung && level.stimmung.schatten === false; return mische(mische(GRUND, WELTEN[innen ? 'haus' : t] || {}), level.hoch || {}); }

@@ -155,7 +155,7 @@ export function createAnzeige(camera, Vector3) {
     v.set(punkt.x, punkt.y + hoehe, punkt.z).project(cam);
     if (v.z > 1 || v.z < -1) return false;
     const links = Math.max(min, Math.min(max, anfang + (v.x * 0.5 + 0.5) * breite));
-    const oben = Math.max(14, Math.min(92, (-v.y * 0.5 + 0.5) * 100));
+    const oben = Math.max(e.was ? 11 + 4 * Math.ceil(e.was.length / 32) : 14, Math.min(92, /* lange Blasen wachsen nach oben, 5 % Rand bleiben frei */ (-v.y * 0.5 + 0.5) * 100));
     if (sparsam) {
       // Ganze Pixel: Steht die Figur still, ändert sich nichts und es wird nichts geschrieben.
       const x = Math.round((links * bw) / 100), y = Math.round((oben * bh) / 100);

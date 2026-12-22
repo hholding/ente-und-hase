@@ -12,21 +12,21 @@ Neue Sitzung: erst diese Datei, dann `git log`, dann beim ersten offenen Meilens
 | Phase B: Welten 2 bis 8, 8 Bosse, Finale, Abspann, Epilog | fertig |
 | Phase C: 12 Eier je Welt, 24 Hof-Eier, Hund und Katze | fertig, 120 Eier |
 | Phase D: Laptop-Glow-up | fertig und gemergt |
-| Phase D: Feinschliff, Balancing, Messungen, Schlussbeweis | in Arbeit |
+| Phase D: Feinschliff, Balancing, Messungen, Schlussbeweis | fertig (22.12.2026) |
 
-Nächster Schritt: Schlussbeweis. Offen sind, in dieser Reihenfolge:
+Nächster Schritt: Freigabe von Lucas zum Pushen, danach die Messliste unten am echten Stick und mit echten Handys.
+Auf dem Branch t3/upgrade-world-visuals (eigener Thread, nicht Teil dieses Auftrags) entsteht eine schönere Grafik für den Laptop.
+Er zweigt von einem älteren Stand ab (2b6d0f8), vor dem Mergen also erst "spiel" hineinholen und den Schlussbeweis wiederholen.
 
-1. Testrunde 3 (Welt 5 bis 8, Boss 8), schwere Befunde beheben, danach Durchlauf wiederholen
-2. Messtabelle auf ruhigem Rechner (werkzeuge/messen.mjs)
-3. Worktrees entfernen, letzte Sicherung
+Belegt am 22.12.2026 auf dem letzten Stand:
 
-Belegt am 22.12.2026:
-
-- Durchlauf vom Prolog bis zum Abspann im Browser (werkzeuge/ganz.mjs): solo 120 von 120 Eiern, 8 Bosse, 5 Freunde, 63 Minuten Spielzeit
-  (Bot), 0 Konsolenfehler. Zu zweit genauso. Szenen, Türen und Frosttürme laufen dabei echt mit.
+- Durchlauf vom Prolog bis zum Abspann im Browser (werkzeuge/ganz.mjs), solo und zu zweit: je 120 von 120 Eiern (8 x 12 + 24), 8 Bosse,
+  5 Freunde, 0 Konsolenfehler, 62 und 61 Minuten Spielzeit (Bot). Szenen, Türen und Frosttürme laufen dabei echt mit.
 - Handy-Controller mit zwei Handy-Seiten (werkzeuge/handy.mjs): verbinden, Figurenwahl, Spielstand, Sticks zugleich, geteiltes Bild,
   alle Knöpfe, Pause, Neuladen der Handy-Seite.
-
+- Speichern, Laden, Pause und Lautstärke, solo und zu zweit (werkzeuge/ablauf.mjs).
+- Bilder aller Welten und Bosse angesehen und mit den Konzeptbildern verglichen.
+- Messtabelle unten.
 ## Leitung und Helfer (Ansage von Lucas, 22.12.2026)
 
 Die Leitung baut, bis zu 3 Subagenten arbeiten im Hintergrund. Nur die Leitung ändert gemeinsame Dateien (src/main.js, src/engine/,
@@ -36,14 +36,16 @@ dinge.js, gegner.js, level.js, szenen.js, deko.js, themen.js, alle index.js, dia
 |---|---|---|---|
 | 1 Laptop | Phase D, Punkt 10 des Auftrags | spiel-laptop, .claude/worktrees/laptop | fertig, gemergt |
 | 2 Bosse | Bosse 4 bis 7 | spiel-bosse, .claude/worktrees/bosse | fertig, gemergt |
-| 3 Tester | spielt solo und zu zweit, vergleicht Bilder, höchstens 10 Befunde | .claude/worktrees/test (nur zum Lesen) | Runde 1 (Hof, Haus, W1, W2) und Runde 2 (W3, W4) abgearbeitet, Runde 3 (W5 bis W8) offen |
+| 3 Tester | spielt solo und zu zweit, vergleicht Bilder, höchstens 10 Befunde | .claude/worktrees/test (nur zum Lesen) | fertig: Runde 1 (Hof, Haus, W1, W2), Runde 2 (W3, W4), Runde 3 (W5 bis W8) abgearbeitet |
 
 - Helfer lesen zuerst docs/auftrag-spiel.md und diese Datei, committen klein auf ihrem Branch, pushen nie.
 - Jedes Ergebnis prüft die Leitung selbst im Browser, bevor sie es mergt.
 - Immer nur ein schwerer Lauf gleichzeitig (Ansage von Lucas): jeder Browser-, Test- oder Renderlauf geht über die gemeinsame Warteschlange
   `node ~/.ehtools/schwer.mjs <befehl>` (Zeitlimits dahinter). Ein Zeitlimit ist kein Codefehler, erst einzeln wiederholen. Nur eigene Läufe beenden.
   Leistungswerte sind vorläufig, bis sie auf ruhigem Rechner nachgemessen sind (EH_MESSUNG=1 vor dem Befehl).
-- Nach einer Unterbrechung hier weitermachen, nichts doppelt starten. Am Ende die Worktrees entfernen.
+- Alle Helfer sind fertig, ihre Worktrees und Branches sind entfernt.
+- Aus Testrunde 3: Alle Zusammenspiel-Eier in W5 bis W8 gingen anfangs auch mit einer Figur. Seitdem stecken sie im Eisblock (Feld `frost`),
+  der nur taut, wenn beide die Aufgabe wirklich lösen. Dazu friedliche Zonen an Türen, Tafeln, Glocken und Kran, und Bäume, die sich vor der Kamera ducken.
 
 ## Welten
 
@@ -100,6 +102,36 @@ Prüfen: `node werkzeuge/schnell.mjs LEVEL` (ohne Browser, Sekunden), `node werk
 
 ## Messwerte
 
-Dreiecke und Draw Calls mit ?tv=1, zu zweit am Start (ein Bild), 22.12.2026: hof 70 / 269.000, w1 74 / 446.000, w2 73 / 368.000,
-w3 77 / 636.000. Am Fernseher zeichnet welt.js nur Deko, die im Bild und vor dem Nebel liegt. Geteiltes Bild: noch messen.
-Laptop (1280x720, hoch): 95 bis 120 Bilder pro Sekunde in allen Leveln.
+Gemessen am 22.12.2026 mit werkzeuge/messen.mjs auf dem Entwicklungsrechner (Intel Arc 140T, Bildschirm 120 Hz), schlechtester Wert
+über mehrere Stellen je Level. TV: `?tv=1`, zu zweit weit auseinander (geteiltes Bild), Grenze 150 Draw Calls. Laptop: Stufe "hoch", solo, 1920x1080, Grenze 55 FPS.
+
+| Level | Draw Calls TV, geteilt | Dreiecke TV | FPS Laptop | Draw Calls Laptop |
+|---|---|---|---|---|
+| hof Mühlenhof | 90 | 299.106 | 119 | 118 |
+| haus Mühlenhaus | 16 | 60.934 | 120 | 12 |
+| w1 Sonnenblumenfeld | 109 | 595.264 | 119 | 138 |
+| w2 Riesen-Gemüsegarten | 117 | 533.440 | 120 | 130 |
+| w3 Korallenriff | 112 | 859.950 | 119 | 132 |
+| w4 Mango-Dschungel | 103 | 730.724 | 120 | 140 |
+| w5 Piratenbucht | 119 | 524.994 | 120 | 157 |
+| w6 Flüsterwald | 118 | 673.956 | 119 | 148 |
+| w7 Gipfel-Alm | 72 | 330.214 | 119 | 93 |
+| w8 Fuchsopolis | 102 | 553.204 | 119 | 123 |
+| b1 Kikeriki-Kaiser | 57 | 221.036 | 119 | 58 |
+| b2 Kartoffelkäfer-Panzer | 59 | 257.826 | 119 | 59 |
+| b3 Mecha-Krake | 77 | 405.134 | 120 | 72 |
+| b4 Affenkönig | 45 | 208.548 | 119 | 71 |
+| b5 Kapitän Pelikan | 55 | 149.688 | 120 | 67 |
+| b6 Uhu-Wächter | 74 | 246.964 | 119 | 70 |
+| b7 Frost-Yeti | 53 | 182.196 | 118 | 49 |
+| b8 Rotpelz, Finale | 68 | 128.820 | 120 | 72 |
+| laptop/ (eigene Laptop-Version) | - | - | 80 | - |
+
+0 Konsolenfehler in allen Läufen. `?mess=1&level=w4` (Messlauf für den Stick) läuft durch. Am echten Fire TV Stick ist noch nichts davon gemessen.
+
+## Bekannte Lücken
+
+- Bildrate am echten Stick und Bedienung mit echten Handys sind ungeprüft (Messliste oben). Die Dreiecke liegen im geteilten Bild bei bis zu
+  860.000 (Korallenriff). Bremst das am Stick, zuerst dort die Deko ausdünnen.
+- Fuchsopolis ist weniger dicht bebaut als auf dem Konzeptbild.
+- Der Bot beweist, dass jedes Ei erreichbar ist, nicht wie schwer es sich für Menschen anfühlt.

@@ -171,7 +171,7 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
 
   const stapel = createStapel(scene, { schatten: hoch });
   const statisch = [];   // Geometrien der festen Welt
-  const maler = new Maler();
+  const maler = new Maler(!hoch);
 
   // ---------- Blöcke ----------
   const gelaendeHoehe = (x, z) => { const h = gelaende ? gelaende.hoehe(x, z) : -Infinity; return h === -Infinity ? 0 : h; };
@@ -300,7 +300,7 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
   let blickPunkte = [], duckZeit = 0; // für die Bäume, die sich ducken
   const sparen = []; // Fernseher: je Kamera nur die Deko zeichnen, die im Bild und vor dem Nebel liegt
   for (const [art, liste] of jeArt) {
-    const m = new Maler(); if (S) S.vorDeko(art); (S && S.pflanzen[art] || DEKO[art].bau)(m);
+    const m = new Maler(!hoch); if (S) S.vorDeko(art); (S && S.pflanzen[art] || DEKO[art].bau)(m);
     if (S) { S.deko(art, m, liste, ([x, y, z, g, w]) => _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(HOCH, w), _s.set(g, g, g))); continue; }
     const mesh = new THREE.InstancedMesh(m.geometrie(), material, liste.length);
     mesh.name = 'deko-' + art; mesh.castShadow = hoch; mesh.receiveShadow = false;

@@ -19,6 +19,16 @@
   ],
   "steg": {"x":6,"z0":11.2,"z1":6.6,"breite":2,"hoehe":0.3},
   "bruecke": {"x":-14.2,"z":9.5,"breite":2.6,"laenge":6.4,"hoehe":0.75},
+  "wasserfall": {"x":-37.4,"z":12.1,"hoehe":5.8,"breite":3.4},
+  "felder": [
+    {"art":"weizen","x":25,"z":20.5,"breite":9.5,"tiefe":12},
+    {"art":"lavendel","x":-41,"z":-5,"breite":13,"tiefe":15}
+  ],
+  "deko": {
+    "faesser": [[8.1,-17.4],[7.3,-17.9],[23.9,-17.2],[-17.4,-18.6],[-17.9,-17.7,true]],
+    "kuebel": [[-3.4,16.9,"#ff9ac1"],[2.7,25.4,"#ffd84f"],[-2.7,25.4,"#c9a0ff"],[9.6,-16.1,"#ff9ac1"],[-16.6,14.2,"#ff7f8f"],[10.7,11.7,"#ffb347"],[-9.4,-12.2,"#c9a0ff"]],
+    "rosenbogen": [{"x":18.3,"z":-1.2,"weit":3.7,"tief":1.9}]
+  },
   "scheune": {"x":14,"z":-20,"breite":9,"tiefe":7,"anbauHoehe":3.4},
   "muehle": {"x":-13,"z":-19,"plattform":{"x":-8.2,"z":-17.2,"hoehe":2.1}},
   "garten": {"x":-25,"z":-12,"breite":9,"tiefe":8},

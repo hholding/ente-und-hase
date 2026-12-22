@@ -2,6 +2,7 @@
 // goldenes Ei, Nest und ein weicher Lichtschein für alles, was leuchtet.
 import * as THREE from 'three';
 import { Bau, gelenk, kugel, kapsel, zylinder, ring, rundKasten, stoff, glanz, metall, leuchtend } from '../engine/bau.js';
+import { STIL } from '../engine/stil.js';
 
 const PI = Math.PI;
 export const KAEFIG_RADIUS = 0.95;
@@ -187,13 +188,14 @@ export function baueKaiser(groesse = 3) {
 
 // ---------------------------------------------------------------- Goldenes Ei
 const eiMaterial = new THREE.MeshStandardMaterial({ color: '#ffd24a', emissive: '#ffae1a', emissiveIntensity: 0.85, roughness: 0.22, metalness: 0.35 });
+if (STIL.nachbild) eiMaterial.emissiveIntensity = 1.5; // heller als Weiß: das Ei leuchtet mit Bloom
 export function baueEi(groesse = 0.35, mitSchein = true) {
   const g = new THREE.Group();
   const ei = new THREE.Mesh(kugel(groesse, 24), eiMaterial);
   ei.scale.set(1, 1.3, 1);
   ei.castShadow = true;
   g.add(ei);
-  if (mitSchein) g.add(baueSchein('#ffd870', groesse * 7));
+  if (mitSchein) g.add(baueSchein('#ffd870', groesse * (STIL.nachbild ? 4.5 : 7)));
   return g;
 }
 

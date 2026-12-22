@@ -6,6 +6,7 @@ import { moveBody, groundHeightAt } from '../engine/collision.js';
 import { baueFigur } from './figuren.js';
 import { baueAccessoire } from './accessoires.js';
 import { animiere } from './animation.js';
+import { STIL } from '../engine/stil.js';
 
 const SCHWERKRAFT = 30;      // m/s²
 const BESCHL_BODEN = 50;     // wie schnell die Figur am Boden auf Tempo kommt
@@ -95,6 +96,7 @@ export class Spieler {
     this.imSprung = false; this.flattert = false; this.flatterRest = this.flatterMax;
     this.bodenZeit = 0; this.zaehler = 0; this.stauchung = 0; this.blinken = 0;
     this.aktionGedrueckt = false;
+    this.stauchTempo = 0; this.landeZeit = 9; this.landeWucht = 0; this.wendeZeit = 9; this.drehung = 0; this.letzterBlick = this.blick || 0; this.weg = 0;
     this.schwimmt = false; this.taucht = false; this.luft = this.luftMax; this.ringZeit = 0;
   }
 
@@ -113,6 +115,9 @@ export class Spieler {
     const tempo = this.tempo * (this.taucht ? UNTER_WASSER : this.schwimmt ? PADDELN : 1);
     const zielX = wx * tempo, zielZ = wz * tempo;
     const a = (b.grounded ? BESCHL_BODEN : BESCHL_LUFT) * dt;
+    // Kehrtwende im vollen Lauf: kurz rutschen (nur zu sehen, nicht zu spüren)
+    this.wendeZeit += dt;
+    if (b.grounded && staerke > 0.5 && this.wendeZeit > 0.4 && b.vx * wx + b.vz * wz < -this.tempo * 0.35) { this.wendeZeit = 0; this.ereignisse.push('wende'); }
     const dx = zielX - b.vx, dz = zielZ - b.vz, d = Math.hypot(dx, dz);
     if (d <= a) { b.vx = zielX; b.vz = zielZ; } else { b.vx += (dx / d) * a; b.vz += (dz / d) * a; }
 
@@ -186,9 +191,17 @@ export class Spieler {
     }
     if (!this.schwimmt) this.luft = Math.min(this.luftMax, this.luft + dt * 1.5);
 
+    // Schritte und Paddelzüge für Staub und Tropfen
+    this.weg += Math.hypot(b.vx, b.vz) * dt;
+    if (this.weg > (this.schwimmt ? 0.9 : 1.15)) {
+      this.weg = 0;
+      if (this.schwimmt && !this.taucht) this.ereignisse.push('paddeln');
+      else if (b.grounded && staerke > 0.7) this.ereignisse.push('schritt');
+    }
     if (b.grounded) {
       if (warInDerLuft && fallTempo < -4) {
         this.stauchung = -Math.min(0.35, -fallTempo * 0.02);
+        this.landeZeit = 0; this.landeWucht = Math.min(1, -fallTempo / 16);
         this.ereignisse.push('landen');
       }
       this.flatterRest = this.flatterMax;
@@ -233,13 +246,26 @@ export class Spieler {
     m.wurzel.rotation.y = this.blick;
 
     const tempo = Math.hypot(b.vx, b.vz);
-    animiere(m, {
+    // Wie schnell sich die Figur gerade dreht (geglättet), für die Neigung in die Kurve
+    let dreh = this.blick - this.letzterBlick;
+    dreh = Math.atan2(Math.sin(dreh), Math.cos(dreh));
+    this.letzterBlick = this.blick;
+    if (dt > 0) this.drehung += (Math.max(-9, Math.min(9, dreh / dt)) - this.drehung) * Math.min(1, dt * 9);
+    this.landeZeit += dt;
+    const haltung = {
       tempo: Math.min(1, tempo / this.tempo), amBoden: b.grounded, vy: b.vy,
       flattert: this.flattert, schwimmt: this.schwimmt, taucht: this.taucht,
-    }, zeit, dt);
+    };
+    if (STIL.schick) { haltung.drehung = this.drehung; haltung.landung = Math.max(0, 1 - this.landeZeit / 0.32) * (0.35 + this.landeWucht * 0.65); haltung.wende = Math.max(0, 1 - this.wendeZeit / 0.3); }
+    animiere(m, haltung, zeit, dt);
 
     // Stauchen beim Absprung und bei der Landung, federt zurück
-    this.stauchung *= Math.exp(-dt * 9);
+    // (neuer Look: eine Feder, die einmal nachschwingt)
+    if (STIL.schick) {
+      const h = Math.min(dt, 0.033);
+      this.stauchTempo += (-300 * this.stauchung - 17 * this.stauchTempo) * h;
+      this.stauchung += this.stauchTempo * h;
+    } else this.stauchung *= Math.exp(-dt * 9);
     const sy = 1 + this.stauchung, sxz = 1 - this.stauchung * 0.5;
     m.pose.scale.set(sxz, sy, sxz);
     if (m.dreht) m.dreht.rotation.y += dt * (5 + tempo * 4); // Propellermütze

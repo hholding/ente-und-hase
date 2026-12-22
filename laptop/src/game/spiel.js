@@ -16,6 +16,10 @@ import { createBoss } from './boss.js';
 import { createStart } from './start.js';
 import { createLobby } from './lobby.js';
 import { KAEFIG_HOEHE } from './dinge.js';
+import { createSicht } from '../engine/sicht.js';
+import { createPartikel } from '../engine/partikel.js';
+import { WIND } from '../engine/wind.js';
+import { STIL } from '../engine/stil.js';
 
 const blasenGeo = new THREE.SphereGeometry(0.085, 10, 8);
 const platschGeo = new THREE.RingGeometry(0.5, 0.64, 32).rotateX(-Math.PI / 2);
@@ -34,7 +38,7 @@ export function leseUebergabe(level) {
 
 // wahl: 'ente', 'hase', 'beide' oder 'tausch' aus der Adresse (?spieler=..., überspringt Start und Figurenwahl).
 // uebergabe: aus leseUebergabe(). gehe(level): lädt die Seite mit einem anderen Level neu.
-export function createSpiel({ scene, camera, eingabe, host, aussehen, welt, figuren, dialoge, licht, size, el, klang, wahl, uebergabe, gehe, levelName }) {
+export function createSpiel({ scene, camera, renderer, eingabe, host, aussehen, welt, figuren, dialoge, licht, size, el, klang, wahl, uebergabe, gehe, levelName }) {
   const g = welt.gelaende, level = welt.level;
   const istBoss = !!level.boss;
   const alle = {
@@ -43,8 +47,10 @@ export function createSpiel({ scene, camera, eingabe, host, aussehen, welt, figu
   };
   const liste = [alle.ente, alle.hase];
   for (const s of liste) aussehen.wendeAn(s, aussehen.standard(s.art));
-  const kamera = createFollowCamera(camera);
-  const teilung = createSplitCamera(kamera, camera);
+  const sicht = createSicht(welt.solids);
+  const kamera = createFollowCamera(camera, sicht);
+  const teilung = createSplitCamera(kamera, camera, sicht);
+  const partikel = STIL.schick ? createPartikel(scene, renderer) : null;
   const blasen = createBlasen(el.blasen, size);
 
   let zustand = 'start'; // 'start', 'lobby', 'intro', 'spiel', 'schluss', 'ende'
@@ -67,6 +73,7 @@ export function createSpiel({ scene, camera, eingabe, host, aussehen, welt, figu
     scene, welt, level,
     onBesiegt(h) {
       leben.lasseFallen(h.x, h.y, h.z);
+      if (partikel) { partikel.funken(h.x, h.y + 0.6, h.z, 14, '#ffe9a0', 0.9); if (h.fisch) partikel.spritzer(h.x, g.wasserY, h.z, 16, 0.9); else partikel.staub(h.x, h.y, h.z, 10, 0.9); }
       if (buddel && !h.fisch) spaeter.push({ in: 0.8, tu: () => buddel.melde('huhnBesiegt', punkte) });
     },
     onTreffer(s, h) { if (leben.schaden(s, h.fisch ? leben.regeln.hecht : leben.regeln.huhn)) ohnmacht(s); },
@@ -75,6 +82,7 @@ export function createSpiel({ scene, camera, eingabe, host, aussehen, welt, figu
     scene, welt, level, figuren,
     onBefreit(k, spieler) {
       klang.spiele('kaefig');
+      if (partikel) { partikel.funken(k.x, k.y + 1.1, k.z, 34, '#ffd24a', 1.25); partikel.staub(k.x, k.y, k.z, 12, 0.8); }
       spaeter.push({ in: 0.35, tu: () => klang.spiele('jubel') });
       sage(k.punkt, k.modell.hoehe + 0.75, k.name, (dialoge.freunde && dialoge.freunde[k.kennwort]) || 'Danke!', 4.5, k.farbe);
       const saetze = dialoge[spieler.art] || [];
@@ -92,12 +100,20 @@ export function createSpiel({ scene, camera, eingabe, host, aussehen, welt, figu
     },
   });
   const buddel = istBoss ? null : createBuddel({ scene, welt, level, sage: blasen.sage, funke: hinweis, klang });
-  const boss = createBoss({
+  let boss = null; // createBoss meldet schon beim Bauen einen Klang, da gibt es den Boss noch nicht
+  boss = createBoss({
     scene, welt, level, balkenEl: el.boss,
     onTreffer(s, menge) { if (leben.schaden(s, menge)) ohnmacht(s); },
     onHerz: (x, y, z) => leben.lasseFallen(x, y, z),
     onSage: (p, h, name, text, sek) => sage(p, h, name, text, sek, '#d64541'),
-    onKlang: (n) => klang.spiele(n),
+    onKlang(n) {
+      klang.spiele(n);
+      if (!partikel || !boss) return;
+      const p = boss.punkt;
+      if (n === 'rums') partikel.staub(p.x + Math.sin(boss.blick) * 2, p.y, p.z + Math.cos(boss.blick) * 2, 26, 1.6);
+      else if (n === 'bosstreffer') partikel.funken(p.x, p.y + 2.4, p.z, 40, '#ffd24a', 1.6);
+      else if (n === 'welle') partikel.staub(p.x, p.y, p.z, 14, 1.2);
+    },
     onSieg() {
       klang.spiele('sieg');
       zeigeEnde(level.boss.siegTitel || 'Gewonnen!', level.boss.siegText || '');
@@ -172,6 +188,24 @@ export function createSpiel({ scene, camera, eingabe, host, aussehen, welt, figu
     }
   }
 
+  // --- Staub, Tropfen und Funken zu den Ereignissen einer Figur (nur im neuen Look) ---
+  // Auf Wegen staubt es hell, auf der Wiese fliegen dazu ein paar Halme, im Schnee stiebt es weiß.
+  function wirble(s, e) {
+    const b = s.body, tief = g.wasserTiefe(b.x, b.z), nass = tief > 0.05 && b.y < g.wasserY + 0.1;
+    if (e === 'platsch') { partikel.spritzer(s.platschOrt.x, g.wasserY, s.platschOrt.z, 30, 1.15); return; }
+    if (e === 'paddeln') { partikel.spritzer(b.x - Math.sin(s.blick) * 0.35, g.wasserY, b.z - Math.cos(s.blick) * 0.35, 4, 0.45); return; }
+    if (e === 'flattern') { partikel.federn(b.x, b.y + 0.4, b.z, 4, s.farbe); return; }
+    if (e === 'autsch') { partikel.funken(b.x, b.y + 0.9, b.z, 10, '#ff8a5c', 0.8); return; }
+    if (nass) { if (e === 'schritt' || e === 'landen' || e === 'wende') partikel.spritzer(b.x, g.wasserY, b.z, e === 'schritt' ? 5 : 14, e === 'schritt' ? 0.5 : 0.8); return; }
+    const boden = g.farbeBei ? g.farbeBei(b.x, b.z) : null;
+    const schnee = boden && boden.b > 0.5, wiese = boden && !schnee && boden.g > boden.r * 1.3 && b.y < g.hoehe(b.x, b.z) + 0.1;
+    const farbe = schnee ? '#ffffff' : wiese ? '#e4ecc0' : '#f0e2bd';
+    if (e === 'landen') { partikel.staub(b.x, b.y, b.z, 12, 0.4 + s.landeWucht * 0.6, farbe); if (wiese) partikel.federn(b.x, b.y, b.z, 4, '#8fd062'); }
+    else if (e === 'sprung') partikel.staub(b.x, b.y, b.z, 6, 0.4, farbe);
+    else if (e === 'wende') partikel.staub(b.x + Math.sin(s.blick) * 0.3, b.y, b.z + Math.cos(s.blick) * 0.3, 9, 0.6, farbe);
+    else if (e === 'schritt') partikel.staub(b.x - Math.sin(s.blick) * 0.25, b.y, b.z - Math.cos(s.blick) * 0.25, wiese ? 1 : 2, 0.22, farbe);
+  }
+
   // --- Ringe auf dem Wasser, wenn jemand hineinplatscht ---
   const platscher = [];
   for (let i = 0; i < 6; i++) {
@@ -212,6 +246,7 @@ export function createSpiel({ scene, camera, eingabe, host, aussehen, welt, figu
     if (szenen) szenen.zuruecksetzen();
     if (boss) boss.zuruecksetzen();
     blasen.schweige();
+    if (partikel) partikel.leere();
     spaeter = [];
     for (const s of liste) { s.ring.visible = false; s.huhnSchutz = 0; s.ereignisse.length = 0; }
   }
@@ -482,7 +517,10 @@ export function createSpiel({ scene, camera, eingabe, host, aussehen, welt, figu
     freunde.step(dt, aktive);
     gegner.step(dt, aktive);
     if (boss) boss.step(dt, aktive);
-    if (leben.step(dt, aktive).length) klang.spiele('herz');
+    for (const s of leben.step(dt, aktive)) {
+      klang.spiele('herz');
+      if (partikel) partikel.funken(s.body.x, s.body.y + 0.8, s.body.z, 14, '#ff6f86', 0.8);
+    }
 
     // Allein: Gamepad Y oder Aktion lange halten wechselt die Figur (am Handy gibt es kein X)
     if (aktive.length === 1) {
@@ -522,14 +560,21 @@ export function createSpiel({ scene, camera, eingabe, host, aussehen, welt, figu
     // Ereignisse der Figuren: Klang, Wasserringe, Herzen
     for (const s of liste) {
       for (const e of s.ereignisse) {
+        if (partikel) wirble(s, e);
         if (e === 'platsch') { platsch(s.platschOrt.x, s.platschOrt.z, 0); platsch(s.platschOrt.x, s.platschOrt.z, 0.22); }
         else if (e === 'zurueck') {
           hinweis(s.name + ' kann nicht schwimmen. Über das tiefe Wasser kommt nur ' + alle.ente.name + '.', 4.5);
           if (leben.schaden(s, leben.regeln.wasser)) ohnmacht(s);
         }
-        klang.spiele(e);
+        if (e !== 'schritt' && e !== 'paddeln' && e !== 'wende') klang.spiele(e);
       }
       s.ereignisse.length = 0;
+    }
+    if (partikel) partikel.update(dt);
+    // Gras weicht den Füßen aus, Laub zwischen Kamera und Figur wird durchsichtig
+    for (let i = 0; i < 2; i++) {
+      const s = liste[i], an = s.dabei && s.modell.wurzel.visible && zustand !== 'start' && zustand !== 'lobby';
+      if (an) WIND.figuren.value[i].copy(s.modell.wurzel.position); else if (!s.dabei || zustand === 'start' || zustand === 'lobby') WIND.figuren.value[i].set(0, -99, 0);
     }
     for (const p of platscher) {
       if (p.t >= 1) { p.m.visible = false; continue; }

@@ -6,9 +6,9 @@ import { umbau, setze, FIGUREN } from './gemeinsam.js';
 
 export const ART = { matt: 0, holz: 1, stein: 2, metall: 3, laub: 4, fell: 5, stoff: 6, licht: 7, glanz: 8, eis: 9, schnee: 10, stroh: 11, erde: 12, gold: 13, bluete: 14, haut: 15, ziegel: 16 };
 //            Rauheit, Metall, Buckel, Randschimmer
-const WERTE = [[0.62, 0, 0.25, 0.05], [0.72, 0, 0.9, 0.05], [0.88, 0, 1.3, 0.05], [0.34, 0.75, 0.22, 0], [0.62, 0, 0.5, 0.18], [0.9, 0, 0.5, 0.75], [0.86, 0, 0.55, 0.4], [0.7, 0, 0, 0], [0.16, 0, 0, 0.05], [0.12, 0, 0.35, 0.4], [0.72, 0, 0.7, 0.22], [0.86, 0, 1.2, 0.3], [0.95, 0, 1.2, 0.05], [0.2, 0.55, 0, 0.3], [0.55, 0, 0.35, 0.35], [0.46, 0, 0.12, 0.22], [0.76, 0, 0.8, 0.05]];
+const WERTE = [[0.62, 0, 0.25, 0.05], [0.72, 0, 0.9, 0.05], [0.88, 0, 1.3, 0.05], [0.34, 0.75, 0.22, 0], [0.62, 0, 0.5, 0.18], [0.9, 0, 0.5, 0.75], [0.86, 0, 0.55, 0.4], [0.7, 0, 0, 0], [0.16, 0, 0, 0.05], [0.12, 0, 0.35, 0.4], [0.72, 0, 0.7, 0.22], [0.86, 0, 1.2, 0.3], [0.95, 0, 1.2, 0.05], [0.24, 0.9, 0, 0.5], [0.55, 0, 0.35, 0.35], [0.46, 0, 0.12, 0.22], [0.76, 0, 0.8, 0.05]];
 //            Maßstab für Rauschen A (Wolken) und B (Zellen), je [quer, längs]
-const MASS = [[1.1, 1.1, 2, 2], [1.7, 0.2, 7, 0.45], [0.55, 0.55, 0.9, 0.9], [1.2, 1.2, 5, 0.6], [1.6, 1.6, 2.2, 2.2], [4, 4, 9, 9], [3, 3, 14, 14], [1, 1, 1, 1], [1, 1, 1, 1], [0.7, 0.7, 0.8, 0.8], [0.7, 0.7, 2.4, 2.4], [2.6, 0.5, 6, 0.7], [1.1, 1.1, 1.8, 1.8], [1, 1, 1, 1], [2.4, 0.7, 5, 0.8], [1, 1, 2, 2], [1.2, 1.2, 2.2, 2.2]];
+const MASS = [[1.1, 1.1, 2, 2], [1.3, 0.16, 4.2, 0.3], [0.55, 0.55, 0.9, 0.9], [1.2, 1.2, 5, 0.6], [1.6, 1.6, 2.2, 2.2], [4, 4, 9, 9], [3, 3, 14, 14], [1, 1, 1, 1], [1, 1, 1, 1], [0.7, 0.7, 0.8, 0.8], [0.7, 0.7, 2.4, 2.4], [2.6, 0.5, 6, 0.7], [1.1, 1.1, 1.8, 1.8], [1, 1, 1, 1], [2.4, 0.7, 5, 0.8], [1, 1, 2, 2], [1.2, 1.2, 2.2, 2.2]];
 const vec = (l) => l.map((w) => 'vec4(' + w.map((v) => v.toFixed(3)).join(',') + ')').join(',');
 
 // ---------- Aus der Farbe auf den Stoff schließen (für Bauten und Deko, die nur Farben nennen) ----------
@@ -70,7 +70,7 @@ ${GLITZER}${BUCKEL}
 const FFARBE = `
   gArt = int(vArt + 0.5); gGlanz = 0.0;
   { vec4 M = MASS[gArt]; gA = texture(hRauschA, vOrt * M.xyx); gB = texture(hRauschB, vOrt * M.zwz + gA.r * 0.06); vec3 c = diffuseColor.rgb; float a = gA.r, z = gB.r, k = gB.g; gH = a;
-    if (gArt == 1) { float ring = 0.5 + 0.5 * sin(a * 46.0 + vOrt.x * 9.0); c *= mix(0.74, 1.16, a) * (0.86 + 0.2 * z + 0.1 * ring); c = mix(c * vec3(0.6, 0.5, 0.44), c, smoothstep(0.0, 0.1, k)); gH = z * 0.55 + ring * 0.2 + smoothstep(0.0, 0.12, k) * 0.35; }
+    if (gArt == 1) { float ring = 0.5 + 0.5 * sin(a * 46.0 + vOrt.x * 9.0); c *= mix(0.84, 1.12, a) * (0.91 + 0.12 * z + 0.06 * ring); c = mix(c * vec3(0.6, 0.5, 0.44), c, smoothstep(0.0, 0.1, k)); gH = z * 0.55 + ring * 0.2 + smoothstep(0.0, 0.12, k) * 0.35; }
     else if (gArt == 2) { c *= mix(0.72, 1.24, a); c *= 0.94 + 0.12 * gB.a; c = mix(c * 0.62, c, smoothstep(0.0, 0.07, k)); c = mix(c, c * vec3(1.06, 1.0, 0.92), gB.b); gH = a * 0.9 + smoothstep(0.0, 0.09, k) * 0.35 + gB.a * 0.04; }
     else if (gArt == 3) { c *= 0.9 + 0.18 * a; gH = z; }
     else if (gArt == 4) { c *= mix(vec3(0.78, 0.9, 0.74), vec3(1.2, 1.1, 0.84), a); c *= 0.9 + 0.2 * z; gH = z; }
@@ -99,7 +99,7 @@ const FNORMAL = `
     if (gArt == 2 && uMoos > 0.0) { float hoch = inverseTransformDirection(normal, viewMatrix).y, m = smoothstep(0.62, 0.86, hoch + (gA.r - 0.5) * 0.7) * uMoos; diffuseColor.rgb = mix(diffuseColor.rgb, uMoosfarbe * (0.7 + 0.6 * gA.r), m); roughnessFactor = mix(roughnessFactor, 0.95, m); } }`;
 const FLICHT = `
   if (gArt == 7) { totalEmissiveRadiance += diffuseColor.rgb * uGlut; diffuseColor.rgb *= 0.25; }
-  else if (gArt == 13) totalEmissiveRadiance += diffuseColor.rgb * uGlut * 0.42;`;
+  else if (gArt == 13) totalEmissiveRadiance += diffuseColor.rgb * uGlut * 0.2;`;
 // Nach dem Licht: Samtrand für Fell, Stoff und Blätter, Sonne scheint durch Laub, Schnee funkelt
 const FENDE = `
   { vec4 W = WERTE[gArt]; float nv = saturate(dot(normal, geometryViewDir)), rand = pow(1.0 - nv, 3.0); vec3 himmel = (hemisphereLights[0].skyColor + hSonnenfarbe * 0.35 * (0.35 + 0.65 * gSchatten)) * RECIPROCAL_PI;
@@ -109,7 +109,7 @@ const FENDE = `
     else if (gArt == 10) outgoingLight += hSonnenfarbe * glitzer(vWelt, vWelt - cameraPosition, 0.5) * gSchatten * 3.0;
     else if (gArt == 9) outgoingLight += mix(vec3(0.1, 0.32, 0.5), vec3(0.6, 0.85, 1.0), rand) * 0.32;
     #ifdef NASS
-    if (gArt != 7 && vNormalW.y > 0.9) { // nasse Straße: Pfützen spiegeln klar, der Rest glänzt verwischt
+    if (gArt != 7 && gArt != 4 && gArt != 12 && vNormalW.y > 0.9) { // nasse Straße: Pfützen spiegeln klar, der Rest glänzt verwischt
       float p1 = texture(hRauschA, vec3(vWelt.x * 0.045, 0.2, vWelt.z * 0.045)).r, pf = smoothstep(0.5, 0.6, p1 + (texture(hRauschA, vWelt.xzy * 0.21).r - 0.5) * 0.18); vec3 v = normalize(vWelt - cameraPosition); vec2 w = (texture(hRauschA, vec3(vWelt.xz * 0.5, hZeit * 0.06)).ga - 0.5) * mix(0.16, 0.03, pf); for (int i = 0; i < 2; i++) { vec2 q = vWelt.xz - hFigur[i].xz; float d = length(q), da = smoothstep(2.6, 0.2, d) * step(abs(vWelt.y - hFigur[i].y), 0.6) * pf; w += q / max(d, 0.05) * cos(d * 11.0 - hZeit * 8.0) * da * 0.09; }
       vec3 n = normalize(vec3(w.x, 1.0, w.y)), r = reflect(v, n); r.y = abs(r.y); float fr = mix(0.05, 1.0, pow(1.0 - max(0.0, dot(n, -v)), 4.0)); vec4 s = spiegelung(vWelt + vec3(0.0, 0.03, 0.0), r, fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))))); vec3 h = mix(hemisphereLights[0].skyColor * 0.3, s.rgb, s.a); outgoingLight = mix(outgoingLight * mix(0.94, 0.66, pf), h, clamp(fr * mix(0.4, 1.0, pf) + pf * 0.2, 0.0, 0.85)); }
     #endif

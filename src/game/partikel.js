@@ -89,7 +89,7 @@ export function createWetter(scene, art, faktor = 1) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { zeit: { value: 0 }, gr: { value: w.gr }, hoehe: { value: 540 }, w: { value: new THREE.Vector4(w.fall, w.quer, w.wirbel, w.blink || 0) } },
+    uniforms: { zeit: { value: 0 }, gr: { value: faktor > 1 ? w.gr * 0.72 : w.gr }, hoehe: { value: 540 }, w: { value: new THREE.Vector4(w.fall, w.quer, w.wirbel, w.blink || 0) } },
     vertexShader: `uniform float zeit, gr, hoehe; uniform vec4 w; attribute vec3 color; varying vec4 vC;
       void main() {
         vec3 p = position;
@@ -105,7 +105,7 @@ export function createWetter(scene, art, faktor = 1) {
         if (w.w > 0.0) a *= 1.0 - w.w + w.w * (sin(zeit * 2.3 + position.x * 9.0) * 0.5 + 0.5);
         vC = vec4(color, a);
       }`,
-    fragmentShader: `varying vec4 vC; void main() { vec2 d = gl_PointCoord - 0.5; if (dot(d, d) > 0.25) discard; gl_FragColor = vC;\n#include <colorspace_fragment>\n }`,
+    fragmentShader: faktor > 1 ? `varying vec4 vC; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; float a = 1.0 - d; gl_FragColor = vec4(vC.rgb, vC.a * a * a * (3.0 - 2.0 * a) * 0.85);\n#include <colorspace_fragment>\n }` : `varying vec4 vC; void main() { vec2 d = gl_PointCoord - 0.5; if (dot(d, d) > 0.25) discard; gl_FragColor = vC;\n#include <colorspace_fragment>\n }`,
   });
   const punkte = new THREE.Points(geo, mat);
   punkte.frustumCulled = false; punkte.renderOrder = 6; punkte.name = 'wetter';

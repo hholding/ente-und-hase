@@ -19,7 +19,7 @@ function kachel(anzahl, voll, glieder, saat) {
   return { pos, halm, idx };
 }
 const KOPF = (n) => `
-attribute vec4 halm; attribute vec2 zelle; varying vec3 vOrtG; varying vec2 vHalm; uniform vec4 uGras, uGras2; uniform sampler2D uMaske; uniform vec3 uBluete[3];
+attribute vec4 halm; attribute vec2 zelle; varying vec3 vOrtG; varying vec2 vHalm; uniform vec4 uGras, uGras2; uniform sampler2D uMaske; uniform vec3 uBluete[3]; uniform vec3 uWiese;
 vec2 bieg(vec3 p, float h, out float druck) { vec2 b = vec2(0.0); druck = 0.0; for (int i = 0; i < ${FIGUREN}; i++) { vec2 w = p.xz - hFigur[i].xz; float d = length(w), r = hFigur[i].w, n = (1.0 - smoothstep(r * 0.4, r * 1.9, d)) * step(abs(p.y - hFigur[i].y), 1.0); b += w / max(d, 0.06) * n; druck = max(druck, n); } vec4 s = spurBei(p); b += (s.rg - 0.5) * 2.6 * s.b * s.a; druck = max(druck, s.b * s.a * 0.75); return b; }
 float gHoeheG(ivec2 i) { ivec2 m = textureSize(hGelaende, 0) - 1; return texelFetch(hGelaende, clamp(i, ivec2(0), m), 0).r; }
 #define GRAS_N ${n}
@@ -47,8 +47,9 @@ const RECHNE = `
     #else
       vec3 grund = textureLod(hBodenbild, u, 1.0).rgb;
     #endif
+    { float gruen = smoothstep(-0.02, 0.1, grund.g - max(grund.r, grund.b)); vec3 wi2 = uWiese * (0.5 + 1.2 * dot(grund, vec3(0.3, 0.6, 0.1))); grund = mix(mix(wi2, grund, 0.25), grund, gruen); } // auch am Wegrand wächst grünes Gras
     float tau = tauSchnee(fuss, vec3(0.0, 1.0, 0.0)); vec3 spitz = grund * vec3(1.3, 1.24, 0.92) + vec3(0.03, 0.04, 0.0); spitz = mix(spitz, spitz * vec3(1.22, 1.02, 0.6), smoothstep(0.72, 1.0, fract(r2 * 13.7)) * 0.7);
-    gF = mix(grund * mix(0.62, 0.9, smoothstep(10.0, 40.0, weit)), spitz, smoothstep(0.0, 1.0, gY)); gF = mix(gF, vec3(0.92, 0.96, 1.0), tau * smoothstep(0.1, 0.8, gY)); gP.y -= tau * h * 0.55 * gY; vHalm = vec2(gY, r2); vOrtG = gP;
+    gF = mix(grund * mix(0.74, 0.96, smoothstep(10.0, 40.0, weit)), spitz, smoothstep(0.0, 1.0, gY)); gF = mix(gF, vec3(0.92, 0.96, 1.0), tau * smoothstep(0.1, 0.8, gY)); gP.y -= tau * h * 0.55 * gY; vHalm = vec2(gY, r2); vOrtG = gP;
   }`;
 
 function material(def, uniforms, name) {
@@ -57,20 +58,20 @@ function material(def, uniforms, name) {
     Object.assign(sh.uniforms, uniforms); let v = sh.vertexShader; v = setze(v, '#include <common>', '#include <common>\nvarying vec3 vGras;' + (def.FEST ? '\nattribute vec3 color;' : '') + KOPF(1));
     v = setze(v, '#include <beginnormal_vertex>', RECHNE + '\nvGras = gF; vec3 objectNormal = gN;'); v = setze(v, '#include <begin_vertex>', 'vec3 transformed = gP;'); v = setze(v, '#include <worldpos_vertex>', 'vec4 worldPosition = vec4(gP, 1.0);'); v = setze(v, '#include <project_vertex>', 'vec4 mvPosition = viewMatrix * vec4(gP, 1.0); gl_Position = projectionMatrix * mvPosition;'); sh.vertexShader = v;
     let f = sh.fragmentShader; f = setze(f, '#include <common>', '#include <common>\n#define HOCH_ORT vOrtG\nvarying vec3 vGras, vOrtG; varying vec2 vHalm;'); f = setze(f, '#include <color_fragment>', 'diffuseColor.rgb = vGras;'); f = setze(f, '#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
-    f = setze(f, '#include <opaque_fragment>', `{ vec3 l = directionalLights[0].direction; float durch = pow(saturate(dot(-l, geometryViewDir) * 0.5 + 0.5), 3.0) * vHalm.x; outgoingLight += material.diffuseColor * vec3(1.1, 1.1, 0.5) * hSonnenfarbe * RECIPROCAL_PI * durch * gSchatten * 1.1; outgoingLight *= mix(0.78, 1.06, smoothstep(0.0, 0.7, vHalm.x)); }\n#include <opaque_fragment>`); sh.fragmentShader = f;
+    f = setze(f, '#include <opaque_fragment>', `{ vec3 l = directionalLights[0].direction; float durch = pow(saturate(dot(-l, geometryViewDir) * 0.5 + 0.5), 3.0) * vHalm.x; outgoingLight += material.diffuseColor * vec3(1.1, 1.1, 0.5) * hSonnenfarbe * RECIPROCAL_PI * durch * gSchatten * 1.1; outgoingLight *= mix(0.86, 1.1, smoothstep(0.0, 0.7, vHalm.x)); }\n#include <opaque_fragment>`); sh.fragmentShader = f;
   });
   return m;
 }
 export function baueGras(gelaende, S, maske, { ultra = false } = {}) {
   const gr = S.gras, n0 = Math.round(gr.dichte * K * K * (ultra ? 1.5 : 1)), weit = ultra ? 120 : STUFEN[2][0], gruppe = new THREE.Group(); gruppe.name = 'gras'; gruppe.matrixAutoUpdate = false;
-  const uniforms = { uGras: { value: new THREE.Vector4(gr.hoehe, gr.breite, 0, gr.flecken || 0) }, uGras2: { value: new THREE.Vector4(STUFEN[1][1], STUFEN[2][1], 0, weit) }, uMaske: { value: maske }, uBluete: { value: [0, 1, 2].map((i) => new THREE.Color((gr.blueten || [])[i] || '#ffffff')) } };
+  const uniforms = { uGras: { value: new THREE.Vector4(gr.hoehe, gr.breite, 0, gr.flecken || 0) }, uGras2: { value: new THREE.Vector4(STUFEN[1][1], STUFEN[2][1], 0, weit) }, uMaske: { value: maske }, uWiese: { value: new THREE.Color(gr.farbe || (gelaende && gelaende.wiesenFarbe) || '#7fb84a') }, uBluete: { value: [0, 1, 2].map((i) => new THREE.Color((gr.blueten || [])[i] || '#ffffff')) } };
   const mat = material({}, uniforms, 'gras'), netze = STUFEN.map(([, anteil, glieder], s) => {
     const t = kachel(Math.round(n0 * anteil), n0, glieder, 91), g = new THREE.InstancedBufferGeometry(); // gleiche Saat: dieselben Halme, nur weniger
     g.setAttribute('position', new THREE.BufferAttribute(t.pos, 3)); g.setAttribute('halm', new THREE.BufferAttribute(t.halm, 4)); g.setIndex(t.idx); const z = new THREE.InstancedBufferAttribute(new Float32Array(2 * 700), 2); z.setUsage(THREE.DynamicDrawUsage); g.setAttribute('zelle', z); g.instanceCount = 0;
     const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.receiveShadow = true; m.castShadow = false; m.name = 'gras' + s; m.matrixAutoUpdate = false; gruppe.add(m); return m;
   });
   // Welche Kacheln haben überhaupt Gras, und wie hoch liegen sie?
-  const zellen = [], G0 = gelaende; for (let z = Math.floor(G0.z0 / K) * K; z < G0.z1; z += K) for (let x = Math.floor(G0.x0 / K) * K; x < G0.x1; x += K) {
+  const zellen = [], G0 = gelaende || { x0: 0, x1: 0, z0: 0, z1: 0 }; for (let z = Math.floor(G0.z0 / K) * K; z < G0.z1; z += K) for (let x = Math.floor(G0.x0 / K) * K; x < G0.x1; x += K) {
     let da = false, y0 = 1e9, y1 = -1e9; const M = maske.image; for (let j = 0; j <= 8; j++) for (let i = 0; i <= 8; i++) { const px = x + i, pz = z + j, h = G0.hoehe(px, pz); if (h === -Infinity) continue; if (h < y0) y0 = h; if (h > y1) y1 = h; const u = Math.round((px - G0.x0) / (G0.x1 - G0.x0) * (M.width - 1)), v = Math.round((pz - G0.z0) / (G0.z1 - G0.z0) * (M.height - 1)); if (M.data[v * M.width + u] > 60) da = true; }
     if (da) zellen.push({ x, z, k: new THREE.Sphere(new THREE.Vector3(x + K / 2, (y0 + y1) / 2 + 0.2, z + K / 2), Math.hypot(K / 2, K / 2, (y1 - y0) / 2 + 0.4)) });
   }

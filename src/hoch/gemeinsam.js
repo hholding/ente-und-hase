@@ -89,10 +89,10 @@ float freieSicht(vec3 p, float breit) { vec3 zu = p - cameraPosition; float s = 
 vec4 spurBei(vec3 p) { if (hSpurOrt.w <= 0.0) return vec4(0.5, 0.5, 0.0, 0.0); vec2 u = (p.xz - hSpurOrt.xy) * hSpurOrt.z + 0.5; vec2 r = abs(u - 0.5); float an = smoothstep(0.5, 0.46, max(r.x, r.y)); if (an <= 0.0) return vec4(0.5, 0.5, 0.0, 0.0); vec4 s = textureLod(hSpur, fract(p.xz * hSpurOrt.z), 0.0); return vec4(s.rg, s.b, an); }
 // Spiegelung: dem Strahl im letzten Bild folgen, bis er hinter etwas verschwindet. rgb = Farbe, a = wie sicher
 vec4 spiegelung(vec3 p, vec3 r, float k) {
-  if (hBildAn <= 0.0) return vec4(0.0); float s = 0.22 * (1.0 + 0.35 * k), vor = 0.0;
-  for (int i = 0; i < 15; i++) { vec4 c = hBildPV * vec4(p + r * s, 1.0); if (c.w <= 0.1) break; vec2 u = c.xy / c.w * 0.5 + 0.5; if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) break; float d = c.w - textureLod(hBild, u, 0.0).a;
-    if (d > 0.0) { if (d > (s - vor) * 1.6 + 0.25) { vor = s; s *= 1.38; continue; } float a = vor, b = s; for (int j = 0; j < 4; j++) { float m = (a + b) * 0.5; c = hBildPV * vec4(p + r * m, 1.0); u = c.xy / c.w * 0.5 + 0.5; if (c.w > textureLod(hBild, u, 0.0).a) b = m; else a = m; } vec2 e = smoothstep(vec2(0.0), vec2(0.12, 0.1), u) * smoothstep(vec2(1.0), vec2(0.88, 0.9), u); return vec4(textureLod(hBild, u, 0.0).rgb, e.x * e.y); }
-    vor = s; s *= 1.38; }
+  if (hBildAn <= 0.0) return vec4(0.0); float s = 0.2 * (1.0 + 0.1 * k), vor = 0.0;
+  for (int i = 0; i < 22; i++) { vec4 c = hBildPV * vec4(p + r * s, 1.0); if (c.w <= 0.1) break; vec2 u = c.xy / c.w * 0.5 + 0.5; if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) break; float d = c.w - textureLod(hBild, u, 0.0).a;
+    if (d > 0.0) { if (d > (s - vor) * 1.6 + 0.25) { vor = s; s *= 1.23; continue; } float a = vor, b = s; for (int j = 0; j < 4; j++) { float m = (a + b) * 0.5; c = hBildPV * vec4(p + r * m, 1.0); u = c.xy / c.w * 0.5 + 0.5; if (c.w > textureLod(hBild, u, 0.0).a) b = m; else a = m; } vec2 e = smoothstep(vec2(0.0), vec2(0.12, 0.1), u) * smoothstep(vec2(1.0), vec2(0.88, 0.9), u); return vec4(textureLod(hBild, u, 0.0).rgb, e.x * e.y); }
+    vor = s; s *= 1.23; }
   return vec4(0.0);
 }
 // Lichtnetze unter Wasser: zwei Zellmuster, die durch die Zeit wandern
@@ -105,10 +105,10 @@ const SCHATTEN = `
   float sonnenschatten() {
     vec3 n = vDirectionalShadowCoord[0].xyz, r = abs(n - 0.5) * 2.0; float weit = max(r.x, r.y);
     DirectionalLightShadow s0 = directionalLightShadows[0], s1 = directionalLightShadows[1];
-    if (weit < 0.9) return getShadow(directionalShadowMap[0], s0.shadowMapSize, s0.shadowIntensity, s0.shadowBias, 1.0, vDirectionalShadowCoord[0]);
-    float fern = getShadow(directionalShadowMap[1], s1.shadowMapSize, s1.shadowIntensity, s1.shadowBias, 1.0, vDirectionalShadowCoord[1]);
-    if (weit < 1.0) return mix(getShadow(directionalShadowMap[0], s0.shadowMapSize, s0.shadowIntensity, s0.shadowBias, 1.0, vDirectionalShadowCoord[0]), fern, (weit - 0.9) * 10.0);
-    vec3 f = abs(vDirectionalShadowCoord[1].xyz - 0.5) * 2.0; return mix(fern, 1.0, smoothstep(0.85, 1.0, max(f.x, f.y)));
+    float an = 1.0, nahS = 1.0, k = clamp((weit - 0.9) * 10.0, 0.0, 1.0);
+    if (k < 1.0) nahS = getShadow(directionalShadowMap[0], s0.shadowMapSize, s0.shadowIntensity, s0.shadowBias, 1.0, vDirectionalShadowCoord[0]);
+    if (k > 0.0) { vec3 f = abs(vDirectionalShadowCoord[1].xyz - 0.5) * 2.0; an = mix(getShadow(directionalShadowMap[1], s1.shadowMapSize, s1.shadowIntensity, s1.shadowBias, 1.0, vDirectionalShadowCoord[1]), 1.0, smoothstep(0.85, 1.0, max(f.x, f.y))); }
+    return mix(nahS, an, k);
   }
 #endif
 `;

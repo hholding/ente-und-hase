@@ -43,8 +43,10 @@ function material(steif) {
 }
 // tuffs: [{ form, farben, tuffs, je: [von, bis], weit, gr: [von, bis], rand (am Wegrand) }]
 export function baueWiese(S, { gelaende: g, frei, offen, ultra, scene, bloecke = [] }) {
-  const plan = S.wiese || []; if (!plan.length && !S.ranken) return null; const r = zufall(77), felder = new Map(), c = new THREE.Color(), weiche = [], fl = Math.min(1.6, (g.x1 - g.x0) * (g.z1 - g.z0) / 14000);
-  for (const p of plan) { let n = Math.round(p.tuffs * fl * (ultra ? 1.5 : 1)); for (let v = n * 14; v > 0 && n > 0; v--) {
+  const plan = S.wiese || []; if (!plan.length && !S.ranken) return null; const r = zufall(77), felder = new Map(), c = new THREE.Color(), weiche = [], fl = g ? Math.min(1.6, (g.x1 - g.x0) * (g.z1 - g.z0) / 14000) : 0;
+  // Ohne Gelände (Fuchsopolis) wachsen die Pflanzen auf den bewachsenen Blöcken
+  if (!g) for (const f of bloecke) for (const p of plan) { const n = Math.round(f.b * f.t / 190 * p.tuffs / 6 + r() * 0.6); for (let v = 0; v < n; v++) { const x = f.x + (r() - 0.5) * (f.b - 1), z = f.z + (r() - 0.5) * (f.t - 1), je = p.je[0] + Math.floor(r() * (p.je[1] - p.je[0] + 1)), fa = p.farben[Math.floor(r() * p.farben.length)]; for (let i = 0; i < je; i++) { const w = r() * TAU, l = i ? Math.sqrt(r()) * p.weit : 0, a = x + Math.sin(w) * l, b = z + Math.cos(w) * l; if (Math.abs(a - f.x) > f.b / 2 - 0.15 || Math.abs(b - f.z) > f.t / 2 - 0.15) continue; const key = p.form + '|' + Math.floor(a / FELD) + ',' + Math.floor(b / FELD); if (!felder.has(key)) felder.set(key, []); c.set(fa).multiplyScalar(0.84 + r() * 0.3); felder.get(key).push([a, f.y - 0.02, b, r() * TAU, c.r, c.g, c.b, p.gr[0] + r() * (p.gr[1] - p.gr[0])]); } } }
+  if (g) for (const p of plan) { let n = Math.round(p.tuffs * fl * (ultra ? 1.5 : 1)); for (let v = n * 14; v > 0 && n > 0; v--) {
     let x = g.x0 + r() * (g.x1 - g.x0), z = g.z0 + r() * (g.z1 - g.z0); const darf = (a, b) => (p.ueberall ? offen(a, b) !== -Infinity : frei(a, b)); if (!darf(x, z)) continue;
     if (p.rand) { let k = null; for (let i = 0; i < 8 && !k; i++) { const w = i / 8 * TAU; for (const l of [0.5, 1.1]) if (!darf(x + Math.sin(w) * l, z + Math.cos(w) * l) && offen(x + Math.sin(w) * l, z + Math.cos(w) * l) !== -Infinity) { k = 1; break; } } if (!k) continue; }
     n--; const je = p.je[0] + Math.floor(r() * (p.je[1] - p.je[0] + 1)), f = p.farben[Math.floor(r() * p.farben.length)];

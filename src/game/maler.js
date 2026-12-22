@@ -51,7 +51,7 @@ export class Maler {
   kapsel(r, l, farbe, pos, rot, scale) { return this.teil(kapsel(r, l, 10), farbe, { pos, rot, scale }); }
   platte(form, dicke, farbe, pos, rot, scale) { return this.teil(platte(form, dicke, Math.min(0.02, dicke * 0.3)), farbe, { pos, rot, scale }); }
   // kantiger Brocken (Fels, Kristall)
-  brocken(r, farbe, pos, scale, rot) { return this.teil(new THREE.DodecahedronGeometry(r, 0), farbe, { pos, scale, rot, flach: true }); }
+  brocken(r, farbe, pos, scale, rot) { if (kunst) return this.teil(kunst.fels(r), farbe, { pos, scale, rot, art: 'stein' }); return this.teil(new THREE.DodecahedronGeometry(r, 0), farbe, { pos, scale, rot, flach: true }); }
   // Balken (oder mit rund: Rohr, Seil) von A nach B
   balken(a, b, dicke, farbe, breite, rund) {
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 0.01;

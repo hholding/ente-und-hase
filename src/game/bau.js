@@ -172,4 +172,4 @@ export function baueAuge(kopf, mitte, stelle, { groesse = 0.075, farbe = '#3b241
 // Runder Fake-Schatten unter Figuren (am Fernseher statt echter Schatten)
 const schattenGeo = new THREE.CircleGeometry(0.45, 18); schattenGeo.rotateX(-Math.PI / 2);
 const schattenMat = new THREE.MeshBasicMaterial({ color: '#1d2a18', transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-export function baueSchatten(r = 1) { const m = new THREE.Mesh(schattenGeo, schattenMat); m.renderOrder = 1; m.userData.r = r; m.scale.setScalar(r); return m; }
+export function baueSchatten(r = 1) { const m = new THREE.Mesh(kunst ? kunst.scheibe[0] : schattenGeo, kunst ? kunst.scheibe[1] : schattenMat); m.renderOrder = 1; m.userData.r = r; m.scale.setScalar(r); return m; }

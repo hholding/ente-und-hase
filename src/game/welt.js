@@ -249,7 +249,7 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
     if (!f) { console.warn('Unbekannter Bau:', d.art); continue; }
     const x = zahl(d.x, 0), z = zahl(d.z, 0), y = d.y === undefined ? gelaendeHoehe(x, z) : d.y, w = (d.dreh || 0) * Math.PI / 180, g = d.gr || 1;
     const c = Math.round(Math.cos(w)), s = Math.round(Math.sin(w));
-    maler.ab(x, y, z, w, g);
+    maler.ab(x, y, z, w, g); if (S) S.vorBau(d.art, maler);
     const ort = (dx, dz) => [x + (dx * Math.cos(w) + dz * Math.sin(w)) * g, z + (-dx * Math.sin(w) + dz * Math.cos(w)) * g];
     f(maler, d, {
       stapel, scene, jedesBild, faelle, holzzaun: level.thema !== 'hof', zuf: zufall(Math.floor(x * 31 + z * 17)), pal, hoch, x, y, z, w, ort, hoehe: gelaendeHoehe,
@@ -257,7 +257,7 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
       box(dx, dz, b, t, ob, un, mehr) { const [px, pz] = ort(dx, dz), quer = Math.abs(s) > Math.abs(c); return Object.assign(addBox(solids, px, pz, (quer ? t : b) * g, (quer ? b : t) * g, y + ob * g, y + un * g), mehr); },
       saeule(dx, dz, r, ob, un, mehr) { const [px, pz] = ort(dx, dz); return Object.assign(addCylinder(solids, px, pz, r * g, y + ob * g, y + un * g), mehr); },
     });
-    maler.ab();
+    maler.ab(); if (S) S.nachBau();
   }
 
   // ---------- Deko ----------
@@ -398,9 +398,9 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
     schliesse() {
       const teile = maler.t.concat(statisch);
       const felder = new Map(); // in Kacheln, damit nur gezeichnet wird, was vor der Kamera liegt
-      for (const g of teile) { g.computeBoundingSphere(); const c = g.boundingSphere, key = gelaende && c.radius < 24 ? Math.floor((c.center.x + 22) / 44) + ',' + Math.floor((c.center.z + 22) / 44) : ''; if (!felder.has(key)) felder.set(key, []); felder.get(key).push(g); }
+      for (const g of teile) { g.computeBoundingSphere(); const c = g.boundingSphere, key = (gelaende || S) && c.radius < 24 ? Math.floor((c.center.x + 22) / 44) + ',' + Math.floor((c.center.z + 22) / 44) : ''; if (!felder.has(key)) felder.set(key, []); felder.get(key).push(g); }
       for (const l of felder.values()) {
-        const mesh = new THREE.Mesh(fuege(l), material);
+        const mesh = new THREE.Mesh(S ? S.schweisse(fuege(l)) : fuege(l), material);
         mesh.name = 'welt'; mesh.castShadow = hoch; mesh.receiveShadow = hoch;
         scene.add(mesh);
       }

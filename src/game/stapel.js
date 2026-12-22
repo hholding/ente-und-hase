@@ -8,7 +8,7 @@
 // Bewegte Dinge: bewege(k) einmal anmelden. Dann merkt sich vorher() die Lage vor dem Logikschritt, und
 // render(alpha) zeigt sie dazwischen: So läuft alles bei 30, 60 und 120 Bildern gleich weich.
 import * as THREE from 'three';
-import { figurenMaterial } from './bau.js';
+import { figurenMaterial, kunst } from './bau.js';
 
 
 export function createStapel(scene, { schatten = false } = {}) {
@@ -19,6 +19,7 @@ export function createStapel(scene, { schatten = false } = {}) {
   const st = {
     form(name, baue, material) {
       if (!formen.has(name)) formen.set(name, { geo: typeof baue === 'function' ? baue() : baue, material: material || figurenMaterial, knoten: [], mesh: null, bunt: false });
+      if (kunst && !formen.get(name).geschweisst) { const f = formen.get(name); f.geschweisst = true; kunst.schweisse(f.geo); }
       return name;
     },
     hat: (name) => formen.has(name),

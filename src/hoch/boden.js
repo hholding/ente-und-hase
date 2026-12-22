@@ -15,7 +15,7 @@ vec3 bodenfarbe(vec3 c) {
   vec3 p = vWo; vec4 a1 = texture(hRauschA, p * 0.055), a2 = texture(hRauschA, p * 0.31 + 0.37), a3 = texture(hRauschA, p * 1.35 + 0.11), b1 = texture(hRauschB, vec3(p.x * 0.55, p.y * 0.3, p.z * 0.55)); gFunkel = 0.0; gRauh = 0.93;
   #if GRUND == 0
     c *= mix(vec3(0.74, 0.88, 0.72), vec3(1.16, 1.08, 0.82), smoothstep(0.3, 0.72, a1.r)); c *= 0.82 + 0.34 * a2.r; c *= 0.86 + 0.28 * a3.r;
-    float klee = smoothstep(0.62, 0.78, a2.g) * smoothstep(0.35, 0.6, a1.b); c = mix(c, c * vec3(0.72, 1.02, 0.78), klee * 0.6);
+    c = mix(c, c * vec3(1.12, 1.1, 0.8), smoothstep(0.55, 0.8, a2.b) * 0.5); float klee = smoothstep(0.62, 0.78, a2.g) * smoothstep(0.35, 0.6, a1.b); c = mix(c, c * vec3(0.72, 1.02, 0.78), klee * 0.6);
     float erde = smoothstep(0.7, 0.8, a1.a * 0.55 + a2.r * 0.5); c = mix(c, uWeg * (0.62 + 0.3 * a3.r), erde * 0.55);
     gHoehe = a2.r * 0.5 + a3.r * 0.35 + b1.r * 0.15;
   #elif GRUND == 1
@@ -33,9 +33,9 @@ vec3 bodenfarbe(vec3 c) {
     vec4 k1 = texture(hRauschB, vec3(p.x * 0.34, 0.2, p.z * 0.34)), k2 = texture(hRauschB, vec3(p.x * 0.95, 0.7, p.z * 0.95)); float w = vWeg + (a2.r - 0.5) * 0.9 + (a3.r - 0.5) * 0.36;
     float k = smoothstep(0.34, 0.06, w), saum = smoothstep(0.85, 0.2, w) * (1.0 - k), spur = smoothstep(-0.35, -1.0, vWeg + (a2.g - 0.5) * 0.6);
     vec3 f = uWeg * mix(vec3(0.8, 0.77, 0.72), vec3(1.1, 1.07, 1.02), a2.r) * (0.9 + 0.2 * a3.r); f *= mix(1.0, 1.06, spur); f *= 0.96 + 0.08 * texture(hRauschB, p * 2.7).a;
-    float s1 = smoothstep(0.34, 0.2, k1.r) * step(0.66, k1.b), s2 = smoothstep(0.32, 0.2, k2.r) * step(0.6, k2.b); vec3 st = mix(uWeg, vec3(dot(uWeg, vec3(0.34))) * vec3(1.02, 1.0, 0.98), 0.55);
-    f = mix(f, st * (0.74 + 0.6 * fract(k2.b * 7.0)), s2 * 0.75); f = mix(f, st * (0.8 + 0.5 * fract(k1.b * 9.0)), s1 * 0.9); f *= 1.0 - 0.22 * (smoothstep(0.42, 0.34, k1.r) * step(0.66, k1.b) - s1);
-    c = mix(c, c * vec3(0.72, 0.66, 0.58) , saum * 0.75); c = mix(c, f, k); gHoehe = mix(gHoehe, a2.r * 0.35 + a3.r * 0.25 + s1 * 0.55 + s2 * 0.26 - 0.2, k); gRauh = mix(gRauh, 0.9, k); gFunkel *= 1.0 - k; gWegK = k;
+    float dort = smoothstep(0.42, 0.7, a1.b + (a2.a - 0.5) * 0.5), nahK = smoothstep(26.0, 10.0, distance(p, cameraPosition)), s1 = smoothstep(0.36, 0.16, k1.r) * step(0.84 - dort * 0.12, k1.b) * smoothstep(0.1, 0.3, k1.g) * nahK, s2 = smoothstep(0.34, 0.14, k2.r) * step(0.86 - dort * 0.3, k2.b) * smoothstep(0.1, 0.3, k2.g) * nahK; vec3 st = mix(uWeg, vec3(dot(uWeg, vec3(0.34))) * vec3(1.02, 1.0, 0.98), 0.55);
+    f = mix(f, st * (0.74 + 0.6 * fract(k2.b * 7.0)), s2 * 0.75); f = mix(f, st * (0.8 + 0.5 * fract(k1.b * 9.0)), s1 * 0.9); 
+    c = mix(c, c * vec3(0.72, 0.66, 0.58) , saum * 0.75); c = mix(c, f, k); gHoehe = mix(gHoehe, a2.r * 0.35 + a3.r * 0.25 + s1 * 0.3 + s2 * 0.12, k); gRauh = mix(gRauh, 0.9, k); gFunkel *= 1.0 - k; gWegK = k;
   }
   // Fels: ab einer Steigung, mit Noise ausgefranst, oben hängt der Bewuchs über
   gFels = 0.0;

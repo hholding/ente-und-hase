@@ -5,6 +5,8 @@
 import * as THREE from 'three';
 import { G, richteEin, FIGUREN } from './gemeinsam.js';
 import { portalStoff } from './portal.js';
+import { fels } from './felsen.js';
+import { schweisse } from './schweissen.js';
 import { ART, artAus, ortVorher, ortNachher, allstoff, STOFF_U } from './stoffe.js';
 import { createNachbild } from './nachbild.js';
 import { baueHimmel } from './himmel.js';
@@ -12,7 +14,7 @@ import { baueBoden } from './boden.js';
 import { baueGras, baueMaske } from './gras.js';
 import { laubMaterial, laubTiefe, zweige } from './laub.js';
 import { baueWasser, baueFaelle } from './wasser.js';
-import { baueFerne } from './fern.js';
+import { baueFerne, baueVorland } from './fern.js';
 import { stimmungFuer } from './stimmungen.js';
 import { baueFell, stelleFell } from './fell.js';
 import { createSchwung } from './schwung.js';
@@ -25,34 +27,50 @@ import { setzeKunst, setzeFigurenMaterial } from '../game/bau.js';
 const NAH = 12, FERN = 62; // halbe Kantenlänge der zwei Schattenflächen (Meter)
 const KRONEN = new Set(['baum', 'apfelbaum', 'herbstbaum', 'waldbaum', 'waldriese', 'mangobaum', 'urwaldriese', 'hibiskus', 'busch', 'beerenbusch']), TANNEN = new Set(['tanne', 'schneetanne']);
 const WEICH = new Set(['sonnenblume', 'weizen', 'schilf', 'margerite', 'mohn', 'glockenblume', 'farn', 'grossblatt', 'helikonie', 'bananenstaude', 'kelp', 'anemone', 'faecher', 'tomatenbusch']), PALMEN = new Set(['palme', 'bambus']);
+const BAUKRONEN = new Set(['stadtbaum', 'stadtblock', 'eiche', 'altbaum', 'werkstattbaum', 'stumpfhaus', 'moosast', 'lianenast', 'riesenmango', 'stufentempel', 'tempelbogen', 'becken', 'frostomatturm']);
+const ERSETZT = new Set(['margerite', 'mohn', 'glockenblume']); // dafür wächst die feinere Wiese (wiese.js)
 const UMFELD = { wiese: 'fels', sand: 'fels', schnee: 'fels', fels: 'fels', stein: 'fels', tempel: 'fels', erde: 'erde', ziegel: 'ziegel', heu: 'stroh', blech: 'blech', neon: 'neon' };
 
+// Weiche runde Scheibe unter Figuren: zeigt beim Springen, wo man landet
+function scheibe() {
+  const g = new THREE.CircleGeometry(0.6, 24); g.rotateX(-Math.PI / 2); const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexShader: 'varying vec2 vP; void main() { vP = position.xz / 0.6; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'varying vec2 vP; void main() { float a = 1.0 - smoothstep(0.15, 1.0, length(vP)); gl_FragColor = vec4(vec3(0.02, 0.028, 0.02), a * 0.5); }' }); return [g, m];
+}
 export function createSchoen({ renderer, ultra = false }) {
   richteEin(); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   if (!renderer.extensions.has('OES_texture_float_linear')) console.warn('Grafikchip ohne weiche Höhenkarten');
-  const nachbild = createNachbild(renderer, { ultra }), figuren = allstoff({ name: 'figur', defines: { OHNE_SCHNEE: 1 } }), welt = allstoff({ name: 'welt' }); const deko = allstoff({ name: 'deko', defines: { DURCHSICHT: 1 }, alphaToCoverage: true }); const weich = allstoff({ name: 'dekoweich', defines: { DURCHSICHT: 1, WIEGT: '0.035' }, alphaToCoverage: true }), palme = allstoff({ name: 'dekopalme', defines: { DURCHSICHT: 1, WIEGT: '0.013' }, alphaToCoverage: true }), strasse = allstoff({ name: 'strasse', defines: { NASS: 1 } }); weich.userData.bleibt = palme.userData.bleibt = strasse.userData.bleibt = deko.userData.bleibt = figuren.userData.bleibt = welt.userData.bleibt = true; setzeFigurenMaterial(figuren);
+  const nachbild = createNachbild(renderer, { ultra }), figuren = allstoff({ name: 'figur', defines: { OHNE_SCHNEE: 1 } }), welt = allstoff({ name: 'welt' }); const deko = allstoff({ name: 'deko', defines: { DURCHSICHT: 1 }, alphaToCoverage: true }); const weich = allstoff({ name: 'dekoweich', defines: { DURCHSICHT: 1, WIEGT: '0.035' }, alphaToCoverage: true }), palme = allstoff({ name: 'dekopalme', defines: { DURCHSICHT: 1, WIEGT: '0.013' }, alphaToCoverage: true }), strasse = allstoff({ name: 'strasse', defines: { NASS: 1 } }); weich.userData.bleibt = palme.userData.bleibt = strasse.userData.bleibt = deko.userData.bleibt = figuren.userData.bleibt = welt.userData.bleibt = true;
+  // Dieselben Stoffe ohne Durchsicht: Die Grafikkarte verwirft Verdecktes, bevor sie es malt. Durchsichtig wird Deko nur, wo sie die Sicht stört
+  const dicht = new Map([[deko, allstoff({ name: 'dekod' })], [weich, allstoff({ name: 'dekoweichd', defines: { WIEGT: '0.035' } })], [palme, allstoff({ name: 'dekopalmed', defines: { WIEGT: '0.013' } })]]); for (const m of dicht.values()) m.userData.bleibt = true;
+  // Von vorn nach hinten zeichnen, dann Gelände, Ferne und Himmel: was verdeckt ist, kostet fast nichts
+  const auge = new THREE.Vector3(), weite = (o) => { if (o.userData.z !== undefined) return o.userData.z; const e = o.matrixWorld.elements; return Math.hypot(e[12] - auge.x, e[13] - auge.y, e[14] - auge.z); };
+  const SPAET = { gelaende: 4000, vorland: 5000, himmel: 9000 }; const stufe = (z) => (z < 4 ? 0 : z < 12 ? 1 : z < 26 ? 2 : z < 60 ? 3 : z < 3000 ? 4 : z); // in Zonen, darin nach Stoff: weniger Umschalten
+  renderer.setOpaqueSort((a, b) => { const x = weite(a.object), y = weite(b.object); return a.groupOrder - b.groupOrder || stufe(x) - stufe(y) || a.material.id - b.material.id || x - y || a.id - b.id; });
+  function reihe(scene, k) { auge.setFromMatrixPosition(k.matrixWorld); scene.traverse((o) => { if (!o.isMesh) return; if (SPAET[o.name]) { o.userData.z = SPAET[o.name]; return; } if (o.parent && o.parent.name === 'ferne') { o.userData.z = 6000; return; } if (o.isSkinnedMesh || (o.matrixAutoUpdate && !o.isInstancedMesh && o.name !== 'welt')) return; const s = o.boundingSphere || o.geometry.boundingSphere; if (s && s.radius < 60) o.userData.z = Math.max(0, Math.hypot(s.center.x - auge.x, s.center.y - auge.y, s.center.z - auge.z) - s.radius) + (o.name === 'laub' ? 0.5 : 0); else if (o.name.startsWith('gras')) o.userData.z = o.name === 'gras0' ? 3 : o.name === 'gras1' ? 16 : 37; }); }
+  setzeFigurenMaterial(figuren);
   const laub = { rund: [laubMaterial('rund'), laubTiefe('rund')], nadel: [laubMaterial('nadel'), laubTiefe('nadel')] };
 
   // ---------- Woraus besteht ein Teil? (von Bau und Maler gerufen) ----------
-  let umfeld = null, sammeln = null, thema = '';
+  let umfeld = null, sammeln = null, thema = '', blume = false, rasen = null;
   const _p = new THREE.Vector3(), _c = new THREE.Color(), HOLZIG = new Set(['BoxGeometry', 'ExtrudeGeometry']);
   function artFuer(farbe, geo, wunsch) {
-    if (wunsch !== undefined && ART[wunsch] !== undefined) return ART[wunsch]; let a = artAus(farbe, umfeld); const h = {}; _c.set(farbe).getHSL(h, THREE.SRGBColorSpace);
+    if (wunsch !== undefined && ART[wunsch] !== undefined) return ART[wunsch]; let a = artAus(farbe, umfeld); const h = {}; if (a === ART.holz && geo.type === 'CylinderGeometry' && geo.parameters.height < geo.parameters.radiusTop * 0.55) a = ART.erde; if (a === ART.holz && blume) a = ART.erde; // runde braune Scheiben sind Blütenmitten, kein Holz
+    _c.set(farbe).getHSL(h, THREE.SRGBColorSpace);
     if (thema === 'stadt' && h.s > 0.8 && h.l > 0.5 && ((h.h > 0.46 && h.h < 0.56) || (h.h > 0.83 && h.h < 0.94))) return ART.licht;
     if (a === ART.matt && h.s > 0.5 && (h.h < 0.05 || h.h > 0.93) && h.l < 0.68) a = HOLZIG.has(geo.type) ? ART.holz : ART.haut;
     if (geo.type === 'DodecahedronGeometry' && a !== ART.eis && a !== ART.laub) a = ART.stein; return a;
   }
   const spuren = createSpuren(renderer);
   setzeKunst({
-    schwung: createSchwung(), portal: portalStoff,
-    fertig(mesh, wurzel) { const f = baueFell(mesh, { schalen: ultra ? 22 : 14 }); if (f) wurzel.add(f); },
+    schwung: createSchwung(), portal: portalStoff, fels, scheibe: scheibe(),
+    schweisse,
+    fertig(mesh, wurzel) { schweisse(mesh.geometry, mesh.userData.rollen || []); const f = baueFell(mesh, { schalen: ultra ? 22 : 14 }); if (f) wurzel.add(f); },
     figur(geo, g, art, sk) { const a = art.stoff !== undefined ? ART[art.stoff] : artFuer(art.farbe, geo); return ortVorher(g, a, sk) || a; },
     figurDanach(g, o) { return typeof o === 'number' ? ortNachher(g, o) : o; },
     vorher(m, geo, g, farbe, opt, sk) { const a = artFuer(farbe, geo, opt.art); let krone = null; if (sammeln) { const P = geo.parameters || {}; if (sammeln === 'kugel' && geo.type === 'SphereGeometry' && P.radius * Math.max(sk[0], sk[2]) > 0.4 && sk[1] > 0.45 && P.thetaLength > 3 && a !== ART.holz) krone = { art: 'kugel', r: P.radius * Math.max(sk[0], sk[2]), h: P.radius * sk[1] }; if (sammeln === 'kegel' && geo.type === 'ConeGeometry' && P.radius > 0.3) krone = { art: 'kegel', r: P.radius, h: P.height, schnee: _c.set(farbe).getHSL({}).l > 0.8 }; }
       return { o: ortVorher(g, krone ? ART.laub : a, sk, m.f), a: krone ? ART.laub : a, krone }; },
     nachher(m, g, e, farbe) {
-      g.setAttribute('ort', new THREE.BufferAttribute(e.o || ortNachher(g, e.a), 4)); const k = e.krone; if (!k) return; g.computeBoundingBox(); g.boundingBox.getCenter(_p); k.x = _p.x; k.y = _p.y; k.z = _p.z; k.farbe = new THREE.Color(farbe); (m.kronen = m.kronen || []).push(k);
-      const p = g.attributes.position.array, c = g.attributes.color.array; for (let i = 0; i < p.length; i += 3) { for (let j = 0; j < 3; j++) { const q = j ? (j === 1 ? k.y : k.z) : k.x; p[i + j] = q + (p[i + j] - q) * 0.86; } c[i] *= 0.6; c[i + 1] *= 0.66; c[i + 2] *= 0.6; } // Innenkugel: kleiner und dunkler, davor sitzen die Zweige
+      g.setAttribute('ort', new THREE.BufferAttribute(e.o || ortNachher(g, e.a), 4)); const k = e.krone; if (!k) { if (rasen && e.a === ART.laub && g.attributes.position.count === 36) { g.computeBoundingBox(); const b = g.boundingBox; if (b.max.y - b.min.y < 0.12 && b.max.x - b.min.x > 1.5 && b.max.z - b.min.z > 1.5) rasen.push({ x: (b.min.x + b.max.x) / 2, y: b.max.y, z: (b.min.z + b.max.z) / 2, b: b.max.x - b.min.x, t: b.max.z - b.min.z, r: 0, farbe }); g.boundingBox = null; } return; } if (m.f !== 1) { k.r *= m.f; k.h *= m.f; } g.computeBoundingBox(); g.boundingBox.getCenter(_p); k.x = _p.x; k.y = _p.y; k.z = _p.z; k.farbe = new THREE.Color(farbe); (m.kronen = m.kronen || []).push(k);
+      const p = g.attributes.position.array, c = g.attributes.color.array; for (let i = 0; i < p.length; i += 3) { for (let j = 0; j < 3; j++) { const q = j ? (j === 1 ? k.y : k.z) : k.x; p[i + j] = q + (p[i + j] - q) * 0.86; } c[i] *= 0.74; c[i + 1] *= 0.8; c[i + 2] *= 0.7; } // Innenkugel: kleiner und dunkler, davor sitzen die Zweige
     },
     fuege(teile, n) { const o = new Float32Array(n * 4); let i = 0; for (const t of teile) { const a = t.attributes.ort, z = t.attributes.position.count; if (a) o.set(a.array, i * 4); else for (let j = 0; j < z; j++) o[(i + j) * 4 + 3] = 1; i += z; } return new THREE.BufferAttribute(o, 4); },
   });
@@ -69,31 +87,40 @@ export function createSchoen({ renderer, ultra = false }) {
       const licht = [0, 1].map((i) => { const s = new THREE.DirectionalLight(L.sonne, i ? 0 : L.staerke * S.sonne), k = s.shadow.camera, w = i ? FERN : NAH; s.castShadow = schattig; s.shadow.mapSize.setScalar(i ? 2048 : ultra ? 4096 : 2048); k.left = k.bottom = -w; k.right = k.top = w; k.near = 1; k.far = i ? 260 : 130; s.shadow.bias = i ? -0.0006 : -0.0004; s.shadow.normalBias = i ? 0.09 : 0.022; s.shadow.autoUpdate = false; s.shadow.needsUpdate = true; s.shadow.intensity = 1; scene.add(s, s.target); return s; }); scene.add(halb);
       const E = nachbild.einstellung, N = S.nachbild, werte = { ao: 1, strahlen: 0.05, schein: 0.5, schwelle: 1.45, unschaerfe: 0.55, unscharfAb: 70, belichtung: 1, saettigung: 1.06, kontrast: 1.06, rand: 0.16, strahlenweit: 45, strahlenmuster: 0, spiegel: S.nass || (level.wasser || []).some((w) => !w.unsichtbar) ? 1 : 0, ...N }; delete werte.tief; delete werte.hell; delete werte.strahlenfarbe;
       if (S.fern.length) { const f = baueFerne(S, th.nebel[0]); scene.add(f); }
-      let gel = null, boden = null, bodenbild = null, gelBild = null, gras = null, maske = null, wasser = null, faelle = null, zeit = 0, bildNr = 0; const spiel = [], blockflaechen = [], kronennetze = [], bereich = new THREE.Vector4(0, 0, 0, 0), punkte = [], sonnenfarbe = new THREE.Color(L.sonne).multiplyScalar(L.staerke * S.sonne), eigene = [];
+      let gel = null, boden = null, bodenbild = null, gelBild = null, gras = null, maske = null, wasser = null, faelle = null, zeit = 0, bildNr = 0; const dekonetze = []; const spiel = [], blockflaechen = [], kronennetze = [], bereich = new THREE.Vector4(0, 0, 0, 0), punkte = [], sonnenfarbe = new THREE.Color(L.sonne).multiplyScalar(L.staerke * S.sonne), eigene = [];
       let nass = -999; for (const w of level.wasser || []) if (!w.unsichtbar) nass = Math.max(nass, w.y); if (level.unterwasser) nass = -999;
       const rechts = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), richtung).normalize(), auf = new THREE.Vector3().crossVectors(richtung, rechts);
       function richte(i, x, y, z) { // Schattenfläche in ganzen Bildpunkten verschieben: Kanten flimmern nicht
-        const s = licht[i], w = i ? FERN : NAH, r = w * 2 / s.shadow.mapSize.x; _p.set(x, y, z); const a = Math.round(_p.dot(rechts) / r) * r, b = Math.round(_p.dot(auf) / r) * r, c = _p.dot(richtung); _p.set(0, 0, 0).addScaledVector(rechts, a).addScaledVector(auf, b).addScaledVector(richtung, c);
-        s.target.position.copy(_p); s.position.copy(_p).addScaledVector(richtung, i ? 130 : 65); s.target.updateMatrixWorld(); s.updateMatrixWorld(); s.shadow.needsUpdate = true;
+        const s = licht[i], w = i ? FERN : NAH, r = w * 2 / s.shadow.mapSize.x; _p.set(x, y, z); const st = i ? r * 48 : r, a = Math.round(_p.dot(rechts) / st) * st, b = Math.round(_p.dot(auf) / st) * st, c = _p.dot(richtung); _p.set(0, 0, 0).addScaledVector(rechts, a).addScaledVector(auf, b).addScaledVector(richtung, c);
+        s.target.position.copy(_p); s.position.copy(_p).addScaledVector(richtung, i ? 130 : 65); s.target.updateMatrixWorld(); s.updateMatrixWorld(); if (i) { const k = a + '|' + b; if (k === s.userData.ort && bildNr - s.userData.nr < 20) return; s.userData.ort = k; s.userData.nr = bildNr; } s.shadow.needsUpdate = true;
       }
-      const spurArt = S.boden === 'schnee' || S.boden === 'sand' ? S.boden : 'gras'; let klein = null, wiese = null, schwarm = null, felle = [];
+      const spurArt = S.boden === 'schnee' || S.boden === 'sand' ? S.boden : 'gras'; let klein = null, wiese = null, schwarm = null, felle = [], bauMaler = null;
       function streue(offen) { // lose Blätter und Kleinkram: in Häufchen, nie auf Eiern, Türen oder Figuren
         const g = gel, wichtig = []; for (const v of Object.values(level)) if (Array.isArray(v)) for (const o of v) if (o && typeof o.x === 'number' && typeof o.z === 'number') wichtig.push(o); const haufen = [];
         const punkt = (r, rand, x, z) => { const h = offen(x, z); if (h === -Infinity) return null; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (Math.abs(offen(x + a * Math.max(rand, 0.15), z + b * Math.max(rand, 0.15)) - h) > 0.3) return null; if (rand > 0.1) for (const o of wichtig) if (Math.hypot(o.x - x, o.z - z) < 1.5) return null; return { x, y: h, z }; };
         klein = baueKleinkram(thema, { scene, material: welt, ultra, hoehe: offen, orte(r, rand) { for (let i = 0; i < 12; i++) { let x, z; if (haufen.length > 14 && r() < 0.75) { const h = haufen[Math.floor(r() * haufen.length)], w = r() * 6.28, l = Math.sqrt(r()) * 2.2; x = h.x + Math.sin(w) * l; z = h.z + Math.cos(w) * l; } else { x = g.x0 + r() * (g.x1 - g.x0); z = g.z0 + r() * (g.z1 - g.z0); } const p = punkt(r, rand, x, z); if (p) { if (haufen.length < 60) haufen.push(p); return p; } } return null; } });
       }
+      // Steht etwas aus diesem Feld zwischen Kamera und Figur oder direkt vor der Kamera?
+      function stoert(m, c) {
+        const s = m.boundingSphere; if (Math.hypot(s.center.x - c.x, s.center.y - c.y, s.center.z - c.z) > s.radius + 32) return false; const b = m.geometry.boundingBox, rb = Math.max(b.max.x, -b.min.x, b.max.z, -b.min.z);
+        for (const [x, y, z, g] of m.userData.wo) { const r = rb * g + 1.8, u = y + b.min.y * g, o = y + b.max.y * g, dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz < (r + 1.3) * (r + 1.3) && c.y > u - 3 && c.y < o + 3) return true; for (let i = 0; i < 2 && i < punkte.length; i++) { const p = punkte[i], fx = p.x - c.x, fz = p.z - c.z, l = fx * fx + fz * fz, t = l > 0.01 ? Math.max(0, Math.min(1, (dx * fx + dz * fz) / l)) : 0; if (l > 900) continue; const ex = dx - fx * t, ez = dz - fz * t, h = c.y + (p.y + 0.7 - c.y) * t; if (ex * ex + ez * ez < r * r && h > u - 1.8 && h < o + 1.8) return true; } }
+        return false;
+      }
+      // Kronen an Bauten: in Feldern von 20 m, jede Krone nur dort, wo sie steht
+      function baueBaukronen(alle) { const felder = new Map(); for (const k of alle) { const q = Math.floor(k.x / 20) + ',' + Math.floor(k.z / 20); if (!felder.has(q)) felder.set(q, []); felder.get(q).push(k); } for (const l of felder.values()) { const L1 = zweige(l, { dicht: ultra ? 1.7 : 1.3, wind: 0.01 }), L2 = zweige(l, { dicht: 0.75, gross: 1.32, wind: 0.01 }); eigene.push(L1, L2); const b = new THREE.Mesh(L1, laub.rund[0]); b.customDepthMaterial = laub.rund[1]; b.name = 'laub'; b.castShadow = b.receiveShadow = true; for (const g of [L1, L2]) g.computeBoundingSphere(); b.boundingSphere = L1.boundingSphere; b.userData.stufen = [L1, L2]; b.matrixAutoUpdate = false; scene.add(b); kronennetze.push(b); } }
       spuren.neu();
       const W = jetzt = {
-        S, licht, himmel, material: S.nass ? strasse : welt, sonne: licht[0], halb, umfeldFuer(stil) { umfeld = UMFELD[stil] || null; }, umfeldBau() { umfeld = null; },
-        boden(g, tau) { gel = g; boden = baueBoden(g, S, { unterwasser: !!level.unterwasser }); bereich.set(g.x0, g.z0, 1 / (g.x1 - g.x0), 1 / (g.z1 - g.z0)); void tau; return boden.material; },
+        S, licht, himmel, werte, schweisse, material: S.nass ? strasse : welt, sonne: licht[0], halb, umfeldFuer(stil) { umfeld = UMFELD[stil] || null; }, umfeldBau() { umfeld = null; },
+        boden(g, tau) { if (!S.gras.farbe) S.gras.farbe = th.gras || undefined; gel = g; boden = baueBoden(g, S, { unterwasser: !!level.unterwasser }); bereich.set(g.x0, g.z0, 1 / (g.x1 - g.x0), 1 / (g.z1 - g.z0)); void tau; return boden.material; },
         blockGras(f) { if (S.boden === 'gras' || thema === 'pirat' || thema === 'stadt') blockflaechen.push(f); },
-        vorDeko(art) { sammeln = KRONEN.has(art) ? 'kugel' : TANNEN.has(art) ? 'kegel' : null; umfeld = null; },
+        vorBau(art, m) { sammeln = BAUKRONEN.has(art) ? 'kugel' : null; rasen = blockflaechen; bauMaler = m; }, nachBau() { sammeln = null; rasen = null; },
+        vorDeko(art) { blume = art === 'sonnenblume'; sammeln = KRONEN.has(art) ? 'kugel' : TANNEN.has(art) ? 'kegel' : null; umfeld = null; },
         // Deko einer Art: in Feldern von 30 m, damit Bild und Schatten nur zeichnen, was in der Nähe ist. Bäume bekommen Laub
         deko(art, m, liste, matrix) {
-          sammeln = null; const kronen = m.kronen, geo = m.geometrie(), dreiecke = geo.attributes.position.count / 3 * liste.length, felder = new Map(), F = dreiecke > 50000 || kronen ? 30 : 1000; for (const o of liste) { const k = Math.floor(o[0] / F) + ',' + Math.floor(o[2] / F); if (!felder.has(k)) felder.set(k, []); felder.get(k).push(o); }
-          const nadel = TANNEN.has(art), L1 = kronen && zweige(kronen, { dicht: ultra ? 1.35 : 1, wind: 0.014 }), L2 = kronen && zweige(kronen, { dicht: 0.42, gross: 1.5, wind: 0.014 }); if (kronen) eigene.push(L1, L2);
+          sammeln = null; blume = false; if (ERSETZT.has(art)) return; const kronen = m.kronen, geo = m.geometrie(), dreiecke = geo.attributes.position.count / 3 * liste.length; schweisse(geo); const felder = new Map(), F = dreiecke > 6000 || kronen ? 26 : 1000; for (const o of liste) { const k = Math.floor(o[0] / F) + ',' + Math.floor(o[2] / F); if (!felder.has(k)) felder.set(k, []); felder.get(k).push(o); }
+          const nadel = TANNEN.has(art), L1 = kronen && zweige(kronen, { dicht: ultra ? 1.8 : 1.4, wind: 0.014 }), L2 = kronen && zweige(kronen, { dicht: 0.8, gross: 1.32, wind: 0.014 }); if (kronen) eigene.push(L1, L2);
           for (const l of felder.values()) {
-            const mesh = new THREE.InstancedMesh(geo, WEICH.has(art) ? weich : PALMEN.has(art) ? palme : deko, l.length); l.forEach((o, i) => mesh.setMatrixAt(i, matrix(o))); mesh.name = 'deko-' + art; mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); scene.add(mesh);
+            const mesh = new THREE.InstancedMesh(geo, WEICH.has(art) ? weich : PALMEN.has(art) ? palme : deko, l.length); l.forEach((o, i) => mesh.setMatrixAt(i, matrix(o))); mesh.name = 'deko-' + art; mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); scene.add(mesh); mesh.userData.durch = mesh.material; mesh.userData.dicht = dicht.get(mesh.material); mesh.userData.wo = l.map((o) => { const p = matrix(o).elements; return [p[12], p[13], p[14], Math.hypot(p[0], p[1], p[2])]; }); if (!geo.boundingBox) geo.computeBoundingBox(); dekonetze.push(mesh);
             if (kronen) { const b = new THREE.InstancedMesh(L1, laub[nadel ? 'nadel' : 'rund'][0], l.length); b.instanceMatrix.array.set(mesh.instanceMatrix.array); b.customDepthMaterial = laub[nadel ? 'nadel' : 'rund'][1]; b.name = 'laub'; b.castShadow = b.receiveShadow = true; b.computeBoundingSphere(); b.userData.stufen = [L1, L2]; scene.add(b); kronennetze.push(b); }
           }
         },
@@ -102,8 +129,11 @@ export function createSchoen({ renderer, ultra = false }) {
         // Nach allem Festen: Karten für Gras und Rücklicht. frei(x, z): wächst hier etwas?
         schliesse(mesh, frei, offen) {
           umfeld = null; if (S.himmel.art !== 'innen') { const g = gel; let b = g ? [g.x0, g.z0, g.x1, g.z1] : null; if (!b) { const k = new THREE.Box3().setFromObject(scene); b = [Math.max(-90, k.min.x), Math.max(-90, k.min.z), Math.min(90, k.max.x), Math.min(90, k.max.z)]; } schwarm = baueSchwarm(thema, { scene, bereich: b, boden: (x, z) => (g ? g.hoehe(x, z) : 0), ultra }); }
-          if (!gel) return; streue(offen); wiese = baueWiese(S, { gelaende: gel, frei: frei || ((x, z) => gel.istFrei(x, z, 0.05) && offen(x, z) !== -Infinity), offen, ultra, scene, bloecke: blockflaechen }); const g = gel, w = Math.round((g.x1 - g.x0) / (level.gelaende.raster || 1)) + 1, h = g.hoehen.length / w, d = new Float32Array(w * h * 4); for (let i = 0; i < w * h; i++) { d[i * 4] = g.hoehen[i]; d[i * 4 + 3] = 1; }
+          if (bauMaler && bauMaler.kronen) baueBaukronen(bauMaler.kronen); if (!gel) { if (blockflaechen.length) { gras = baueGras(null, S, null, { ultra }); gras.aufBloecken(blockflaechen); scene.add(gras.mesh); wiese = baueWiese(S, { gelaende: null, ultra, scene, bloecke: blockflaechen }); } return; } if (S.vorland !== 0 && S.himmel.art === 'wolken') scene.add(baueVorland(S, th.nebel[0], gel, S.vorland || S.gras.farbe || th.gras || '#8fb85a')); streue(offen);
+          const g = gel, w = Math.round((g.x1 - g.x0) / (level.gelaende.raster || 1)) + 1, h = g.hoehen.length / w, d = new Float32Array(w * h * 4); for (let i = 0; i < w * h; i++) { d[i * 4] = g.hoehen[i]; d[i * 4 + 3] = 1; }
           gelBild = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.FloatType); gelBild.minFilter = gelBild.magFilter = THREE.LinearFilter; gelBild.needsUpdate = true; bodenbild = boden.backe(renderer, mesh);
+           if (S.gras.grund === 'gruen') { const p = mesh.geometry.attributes.position, c = mesh.geometry.attributes.color, wg = mesh.geometry.attributes.weg, q = new Float32Array(w * h).fill(0), ras = level.gelaende.raster || 1; for (let i = 0; i < p.count; i++) { const k = Math.round((p.getZ(i) - g.z0) / ras) * w + Math.round((p.getX(i) - g.x0) / ras); q[k] = c.getY(i) > c.getX(i) * 1.06 && c.getY(i) > c.getZ(i) * 1.3 && wg.getX(i) > 0.3 ? 1 : 0; } frei = (x, z) => { const a = (x - g.x0) / ras, b = (z - g.z0) / ras, i = Math.min(w - 2, Math.floor(a)), j = Math.min(h - 2, Math.floor(b)), u = a - i, v = b - j; return (q[j * w + i] * (1 - u) + q[j * w + i + 1] * u) * (1 - v) + (q[(j + 1) * w + i] * (1 - u) + q[(j + 1) * w + i + 1] * u) * v > 0.5 && offen(x, z) !== -Infinity; }; }
+         wiese = baueWiese(S, { gelaende: gel, frei: frei || ((x, z) => gel.istFrei(x, z, 0.05) && offen(x, z) !== -Infinity), offen, ultra, scene, bloecke: blockflaechen });
           if (frei) { maske = baueMaske(g, frei); gras = baueGras(g, S, maske, { ultra }); gras.aufBloecken(blockflaechen); scene.add(gras.mesh); } else if (blockflaechen.length) { maske = baueMaske(g, () => false, 4); gras = baueGras(g, S, maske, { ultra }); gras.aufBloecken(blockflaechen); scene.add(gras.mesh); }
         },
         dazu(fn) { spiel.push(fn); },
@@ -118,7 +148,8 @@ export function createSchoen({ renderer, ultra = false }) {
         vorKamera(k, i) {
           const c = k.position; k.getWorldDirection(_p); const bx = _p.x, by = _p.y, bz = _p.z; let best = null, d0 = 1e9; for (const p of punkte) { const dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z, l = Math.hypot(dx, dy, dz), vorn = (dx * bx + dy * by + dz * bz) / Math.max(l, 0.01); const w = l * (vorn > 0.5 ? 1 : 3); if (w < d0) { d0 = w; best = p; } }
           if (best && d0 < 26) { let x = best.x, y = best.y, z = best.z; if (punkte.length > 1) { const o = punkte[0] === best ? punkte[1] : punkte[0]; if (Math.hypot(o.x - x, o.z - z) < 10) { x = (x + o.x) / 2; y = (y + o.y) / 2; z = (z + o.z) / 2; } } richte(0, x + bx * 2.5, y, z + bz * 2.5); } else richte(0, c.x + bx * 9, c.y + by * 9, c.z + bz * 9);
-          if (i || bildNr % 3 === 0 || bildNr < 4) { const y = best ? best.y : c.y - 4, q = Math.hypot(bx, bz) || 1; richte(1, c.x + bx / q * 38, y, c.z + bz / q * 38); }
+          if (i || bildNr % 2 === 0 || bildNr < 4) { const y = best ? best.y : c.y - 4, q = Math.hypot(bx, bz) || 1; richte(1, c.x + bx / q * 38, y, c.z + bz / q * 38); }
+          reihe(scene, k); for (const m of dekonetze) m.material = stoert(m, c) ? m.userData.durch : m.userData.dicht;
           stelleFell(felle, k, ultra); if (wiese) wiese.fuerKamera(k); if (gras) gras.fuerKamera(k); for (const m of kronennetze) { const b = m.boundingSphere, d = Math.hypot(b.center.x - c.x, b.center.y - c.y, b.center.z - c.z) - b.radius; m.geometry = m.userData.stufen[d < (ultra ? 34 : 16) ? 0 : 1]; }
         },
         entsorge() { if (jetzt === W) jetzt = null; himmel.entsorge(); if (bodenbild) bodenbild.dispose(); if (gelBild) gelBild.dispose(); if (maske) maske.dispose(); if (gras) gras.entsorge(); if (wiese) wiese.entsorge(); for (const g of eigene) g.dispose(); for (const s of licht) if (s.shadow.map) { s.shadow.map.dispose(); s.shadow.map = null; } if (G.hBodenbild.value === (bodenbild && bodenbild.texture)) { G.hRueck.value = 0; } },

@@ -72,7 +72,7 @@
     { "art": "seerose", "n": 14, "b": 92, "t": 22, "z": 10, "nass": true, "hoehe": [-9, -5], "saat": 4, "abstand": 3, "gr": [1, 1.4] }
   ],
   "dinge": [
-    { "typ": "portal", "ziel": "haus", "x": 0, "z": 49.4, "r": 1.3, "dreh": 180, "name": "Haus", "raus": [0, 45] },
+    { "typ": "portal", "ziel": "haus", "einseitig": true, "x": 0, "z": 49.4, "r": 1.3, "dreh": 180, "name": "Haus", "raus": [0, 45] },
     { "typ": "portal", "ziel": "b4", "x": -30, "z": -34.2, "r": 1.3, "form": "tuer", "eier": 5, "name": "Frostturm", "raus": [-30, -29] },
     { "typ": "opabuddel", "x": -4.4, "z": 36, "dreh": 40, "tipps": "w4" },
     { "typ": "voegel", "x": 8, "z": 6, "hoch": 9, "r": 11, "n": 6 }, { "typ": "voegel", "x": 0, "z": -36, "y": 19, "hoch": 0, "r": 9, "n": 4, "tempo": 0.5 },

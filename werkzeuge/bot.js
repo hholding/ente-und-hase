@@ -217,14 +217,18 @@ export async function schritt(s) {
   }
   else if (was === 'feder') { // auf die Feder (a, b) springen und in der Luft zu c = [x, z, y] steuern
     let gut = false; for (let v = 0; v < 4 && !gut; v++) { await springe(a, b, undefined, { sek: 2, nurOben: () => B().vy > 14 && Math.hypot(B().x - a, B().z - b) < 1.6 }); gut = await springe(c[0], c[1], c[2], { sofort: false, spaet: true }); if (!gut) for (let i = 0; i < 40; i++) tick(); } if (!gut) fehlt('Feder wirft nicht ans Ziel'); }
+  else if (was === 'laser') { // geradeaus zu (a, b), über drehende Laser hüpfen
+    for (let t = 0; Math.hypot(a - B().x, b - B().z) > 0.6; t += DT) { if (c && B().grounded && Math.abs((B().x - c[0]) * (b - c[1]) - (B().z - c[1]) * (a - c[0])) / Math.hypot(a - c[0], b - c[1]) > 1.4) { still(); await geh(c[0], c[1]); } if (t > 90) fehlt('Laser: kein Durchkommen'); const kommt = k().dinge.some((q) => q.laserArme && q.kommt(B())), E = e(); stick(a - B().x, b - B().z, 1); if (kommt && B().grounded) { E.jump = !E.jump; E.jumpDruck = E.jump; } else if (B().grounded || B().vy < 0) E.jump = false; tick(); await lang(); } still();
+  }
   else if (was === 'boss') await boss(a || 240);
   else if (was === 'kampf') await kampf(a, b, c, d);
   else if (was === 'huckepack') await huckepack();
   else if (was === 'abspringen') await abspringen(a, b, c);
   else if (was === 'mit') { const d = c; // auf eine Plattform warten, aufspringen und mitfahren, bis sie am Ziel [x, z, y] ist
     const o = ding(a), P = () => o.ort || [o.x, o.y, o.z]; for (let t = 0; Math.hypot(P()[0] - B().x, P()[2] - B().z) > (d && d.ab || 4) || P()[1] - B().y > (d && d.hoch || 1.4); t += DT) { if (t > 30) fehlt('Plattform kommt nicht'); tick(); await lang(); }
-    let gut = false; for (let i = 0; i < 4 && !gut; i++) gut = await springe(0, 0, 0, { ziel: P }); if (!gut) fehlt('Nicht auf die Plattform gekommen');
-    for (let t = 0; Math.hypot(P()[0] - b[0], P()[1] - (b[2] === undefined ? P()[1] : b[2]), P()[2] - b[1]) > (d && d.nah || 0.5); t += DT) { if (t > 40) fehlt('Plattform fährt nicht ans Ziel'); const p = P(), dx = p[0] - B().x, dz = p[2] - B().z; if (Math.hypot(dx, dz) > 0.3) stick(dx, dz, 0.4); else still(); tick(); await lang(); } still();
+    const los = [B().x, B().z, B().y], fern = () => Math.hypot(P()[0] - B().x, P()[2] - B().z) > (d && d.ab || 4) || P()[1] - B().y > (d && d.hoch || 1.4) || (o.solid && Math.abs(o.solid.dy) > 0.02);
+    let gut = false; for (let i = 0; i < 6 && !gut; i++) { if (i) { for (let j = 0; j < 30; j++) tick(); if (B().grounded && Math.hypot(B().x - los[0], B().z - los[1]) > 1 && Math.abs(B().y - los[2]) < 1) await geh(los[0], los[1], los[2]).catch(() => {}); for (let t = 0; fern() && t < 12; t += DT) { tick(); await lang(); } } gut = await springe(0, 0, 0, { ziel: P }); } if (!gut) fehlt('Nicht auf die Plattform gekommen');
+    for (let t = 0; Math.hypot(P()[0] - b[0], P()[1] - (b[2] === undefined ? P()[1] : b[2]), P()[2] - b[1]) > (d && d.nah || 0.5); t += DT) { if (t > 40) fehlt('Plattform fährt nicht ans Ziel'); const p = P(), dx = p[0] - B().x, dz = p[2] - B().z; if (Math.hypot(dx, dz) > 3 && (d && d.mal || 0) < 4) { still(); return schritt(['mit', a, b, { ...d, mal: (d && d.mal || 0) + 1 }]); } if (Math.hypot(dx, dz) > 0.3) stick(dx, dz, 0.4); else still(); tick(); await lang(); } still();
   }
   else if (was === 'greif') { // Liane anspringen und schwingen, dann nach (x, z, y) abspringen
     const o = ding(a); const g = ich(); let ok = false; for (let v = 0; v < 4 && !ok; v++) { await springe(o.x, o.z, o.d.h - Math.min(3, o.d.l - 1.2) - 0.9 + 0.3, { sek: 1.6, nurOben: () => g.modus === 'griff' }); ok = g.modus === 'griff'; if (!ok) for (let i = 0; i < 40; i++) tick(); } if (!ok) fehlt('Liane nicht erwischt');

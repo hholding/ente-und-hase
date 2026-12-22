@@ -46,11 +46,12 @@ export function baueWasser(zonen, gelaende, farben, { fein = false, nebel } = {}
         vec3 c = mix(flach, dunkel, t);
         float a = sin(vP.x * 1.7 + zeit * 0.9 + sin(vP.z * 1.3 + zeit * 0.6) * 1.4);
         float b = sin(vP.z * 1.9 - zeit * 0.8 + sin(vP.x * 1.1 - zeit * 0.5) * 1.5);
-        float netz = smoothstep(0.82, 1.0, a * b);
+        float fern = length(cameraPosition - vP), wolke = 0.5 + 0.5 * sin(vP.x * 0.11 + sin(vP.z * 0.09 + zeit * 0.1) * 2.0 + zeit * 0.12);
+        float netz = smoothstep(0.86, 1.0, a * b) * smoothstep(0.35, 0.8, wolke) * (1.0 - smoothstep(26.0, 75.0, fern));
         float ufer = 1.0 - smoothstep(0.0, 0.32 + 0.12 * a, vT);
         float ring = smoothstep(0.06, 0.0, abs(fract(vT * 0.9 + zeit * 0.12 + a * 0.05) - 0.5) - 0.02) * (1.0 - smoothstep(0.4, 1.5, vT));
         float weiss = max(max(netz * 0.55, ufer * 0.85), ring * 0.4) * (1.0 - eis);
-        c = mix(c, schaum, weiss);
+        c = mix(c, flach, wolke * 0.16 * smoothstep(1.5, 4.0, vT) * (1.0 - eis)); c = mix(c, schaum, weiss);
         float riss = smoothstep(0.96, 1.0, abs(sin(vP.x * 0.8 + sin(vP.z * 1.7) * 1.2) )) * 0.35;
         c = mix(c, mix(vec3(0.72, 0.88, 0.97), vec3(1.0), riss), eis);
         gl_FragColor = vec4(c, mix(mix(0.62, 0.93, t) + weiss * 0.3, 0.97, eis));

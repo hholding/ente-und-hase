@@ -8,6 +8,9 @@ import './leute.js';
 import './dinge_riff.js';
 import './dinge_dschungel.js';
 import './dinge_bucht.js';
+import './dinge_wald.js';
+import './dinge_alm.js';
+import './dinge_stadt.js';
 import { createGegner } from './gegner.js';
 import { createEier } from './eier.js';
 import { createLeben, MAX_HERZEN, STURZ } from './leben.js';
@@ -221,6 +224,8 @@ export function createLevel(app, name, level) {
         if (f.wirbelSperre > 0) f.wirbelSperre -= dt;
         if (f.festSeit > 0) { f.festSeit -= dt; ein = null; }
         if (f.modus === 'szene') { f.px = f.body.x; f.py = f.body.y; f.pz = f.body.z; continue; }
+        // Im Wasser neben einem Seil oder Pult: Aktion greift danach, statt zu tauchen
+        if (ein && f.schwimmt) { if (!ein.action) f.greiftStatt = false; else if (!f.warAktion && !f.taucht) f.greiftStatt = !!moeglich(f); } else f.greiftStatt = false;
         f.step(dt, ein, a ? yawFuer(i) : 0);
         if (a && ein && f.aktionGedrueckt) aktion(f);
         ereignisse(f, !!a);

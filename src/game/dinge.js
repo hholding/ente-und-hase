@@ -58,7 +58,7 @@ export const DINGE = {
             if (art === 'platte') { if (b.grounded && drin(b, x, z, r + 0.15, y - 0.3, y + 0.45)) { auf = true; wer = g; } }
             else if (g.stampfLandung && drin(b, x, z, r + 0.35, y - 0.2, y + 0.7)) { auf = true; wer = g; }
           }
-          for (const t of k.traglinge) if (art === 'platte' && !t.wer && Math.hypot(t.x - x, t.z - z) < r + 0.3 && Math.abs(t.y - y) < 0.6) auf = true;
+          if (!d.nurFiguren) for (const t of k.traglinge) if (art === 'platte' && !t.wer && Math.hypot(t.x - x, t.z - z) < r + 0.3 && Math.abs(t.y - y) < 0.6) auf = true;
           if (auf) { rest = d.zeit || 0; setze(true, wer); }
           else if (an) {
             if (art === 'platte' && d.halten) setze(false);
@@ -111,7 +111,7 @@ export const DINGE = {
       x: d.x, y, z: d.z, d,
       step(dt) {
         const soll = (war && d.bleibt !== false && !d.zu) || k.wenn(d.wenn);
-        if (soll && !war) { war = true; k.klang('tor', d.x, d.z); if (d.gelesen !== false) k.zeigeOrt(d.x, y + 1, d.z, d.blick); }
+        if (soll && !war) { war = true; if (d.setzt) k.setze(d.setzt, true); k.klang('tor', d.x, d.z); if (d.gelesen !== false) k.zeigeOrt(d.x, y + 1, d.z, d.blick); }
         if (!soll && war) { war = false; k.klang('tor', d.x, d.z); }
         const alt = auf; auf = Math.max(0, Math.min(1, auf + (soll ? dt / 0.7 : -dt / 0.5)));
         if (alt !== auf || s.dy) versetze(s, d.x, d.z, y + h - auf * (h + 0.4));
@@ -388,6 +388,8 @@ export const DINGE = {
       else if (form === 'perle') { m.kugel(0.24, '#fdf0ff', [0, 0, 0]); m.kugel(0.07, '#ffffff', [0.08, 0.1, 0.18]); }
       else if (form === 'schraube') { m.teil(new THREE.CylinderGeometry(0.22, 0.22, 0.12, 6), '#e8b84a', { pos: [0, 0.16, 0], flach: true }); m.rund(0.09, 0.07, 0.4, '#c9a040', [0, -0.08, 0]); }
       else if (form === 'mango') { m.teil(new THREE.SphereGeometry(0.3, 14, 10), '#ffb52e', { pos: [0, 0, 0], scale: [0.86, 1.12, 0.82], unten: '#e8452c' }); m.kugel(0.06, '#fff0c0', [0.1, 0.12, 0.2]); m.rund(0.025, 0.03, 0.12, '#5a8a3c', [0, 0.36, 0]); m.teil(new THREE.SphereGeometry(0.16, 7, 4), '#6fae4a', { pos: [0.12, 0.4, 0], rot: [0, 0, 0.4], scale: [1, 0.2, 0.5] }); }
+      else if (form === 'muenze') { m.rund(0.32, 0.32, 0.09, '#ffcf3a', [0, 0, 0], [PI / 2, 0, 0]); m.ring(0.3, 0.05, '#e8a92e', [0, 0, 0]); for (const s of [-1, 1]) { m.kugel(0.1, '#fff0a8', [0, 0.03, s * 0.04], [1.1, 0.9, 0.4]); m.teil(new THREE.ConeGeometry(0.08, 0.12, 4), '#fff0a8', { pos: [-0.14, 0.03, s * 0.045], rot: [0, 0, -PI / 2], scale: [1, 1, 0.3] }); } }
+      else if (form === 'flocke') { for (let i = 0; i < 6; i++) { const w = i * PI / 3, x = Math.sin(w), y = Math.cos(w); m.balken([0, 0, 0], [x * 0.36, y * 0.36, 0], 0.07, '#7fd0f4', 0.07); for (const s of [-0.6, 0.6]) m.balken([x * 0.22, y * 0.22, 0], [x * 0.22 + Math.sin(w + s) * 0.14, y * 0.22 + Math.cos(w + s) * 0.14, 0], 0.05, '#c4ecfb', 0.05); } m.kugel(0.09, '#ffffff', [0, 0, 0]); }
       else if (form === 'chip') { m.rundkasten(0.42, 0.42, 0.1, 0.03, '#38e8a0', [0, 0, 0]); m.rundkasten(0.2, 0.2, 0.14, 0.02, '#1f3a4a', [0, 0, 0]); }
       else { m.kugel(0.24, '#3b2c22', [0, 0, 0], [0.75, 1.15, 0.45]); for (const s of [-0.4, 0.4]) m.kugel(0.2, '#fff1c4', [s * 0.14, 0, 0.03], [0.22, 1.1, 0.5]); }
     }));
@@ -463,7 +465,8 @@ export const DINGE = {
     const fu = st.neu('laserfuss'); fu.position.set(d.x, y + hoch - 1, d.z); const arme = Array.from({ length: d.arme || 1 }, () => st.neu('laserstrahl')); addCylinder(k.solids, d.x, d.z, 0.4, y + hoch + 0.2, y - 0.2).luftig = true;
     let w = (d.dreh || 0) * PI / 180, t = d.versatz || 0, an = true;
     return {
-      x: d.x, y, z: d.z, d,
+      x: d.x, y, z: d.z, d, laserArme: d.arme || 1,
+      kommt(b) { const dx = b.x - d.x, dz = b.z - d.z; if (!an || Math.hypot(dx, dz) > l + 0.6 || Math.abs(b.y - y) > 1) return false; const v = (d.dreht || 0) * PI / 180; for (let i = 0; i < arme.length; i++) { const q = Math.atan2(dx, dz) - w - i * PI * 2 / arme.length, r = Math.atan2(Math.sin(q), Math.cos(q)) * Math.sign(v || 1); if (r > -0.12 && r < Math.abs(v) * 0.24 + 0.25) return true; } return false; }, // für den Test-Bot
       step(dt) {
         w += (d.dreht || 0) * PI / 180 * dt; t += dt; an = (d.wenn === undefined || k.wenn(d.wenn)) && (!d.takt || t % (d.takt[0] + d.takt[1]) < d.takt[0]); if (!an) return;
         for (let i = 0; i < arme.length; i++) { const a = w + i * PI * 2 / arme.length, sx = Math.sin(a), sz = Math.cos(a); for (const g of k.figuren) { if (!g.dabei || g.wartet) continue; const b = g.body, dx = b.x - d.x, dz = b.z - d.z, q = dx * sx + dz * sz; if (q > 0.3 && q < l && Math.abs(dx * sz - dz * sx) < b.r + 0.05 && b.y < y + hoch + 0.05 && b.y + b.h > y + hoch - 0.05) { if (k.schaden(g, d.schaden || 10, b.x - sx * 0.1 + (dx * sz - dz * sx > 0 ? -sz : sz), b.z - sz * 0.1 + (dx * sz - dz * sx > 0 ? sx : -sx))) k.klang('laser', b.x, b.z); } } }
@@ -508,7 +511,7 @@ export const DINGE = {
     for (const s of [-0.5, 0.5]) m.rund(0.06, 0.08, 1.3, HOLZ_DUNKEL, [s, 0.6, -0.06]); m.rundkasten(1.5, 0.9, 0.12, 0.05, f, [0, 1.2, 0]); m.rundkasten(1.6, 0.14, 0.18, 0.04, HOLZ, [0, 1.68, 0]);
     if (d.falsch) { for (const s of [-1, 1]) m.teil(new THREE.ConeGeometry(0.12, 0.24, 4), '#fff1dc', { pos: [s * 0.17, 1.42, 0.07], scale: [1, 1, 0.3], rot: [0, PI / 4, 0] }); m.kugel(0.22, '#fff1dc', [0, 1.2, 0.06], [1.1, 0.8, 0.2]); m.kugel(0.05, '#3b2416', [0, 1.13, 0.12]); }
     else { m.kugel(0.2, '#8a5a34', [0, 1.22, 0.05], [1.1, 0.9, 0.25]); m.kugel(0.07, '#f4a7a0', [0, 1.18, 0.11], [1, 0.8, 0.6]); for (const s of [-1, 1]) m.ring(0.07, 0.018, '#5a3a22', [s * 0.09, 1.29, 0.1]); }
-    m.ab(); const s = addBox(k.solids, d.x, d.z, Math.abs(Math.cos(w)) * 1.3 + 0.3, Math.abs(Math.sin(w)) * 1.3 + 0.3, y + 4.3, y - 0.2); s.luftig = true; s.glatt = true; // höher als das Brett: Schilder sind keine Stufen
+    m.ab(); const s = addBox(k.solids, d.x, d.z, Math.abs(Math.cos(w)) * 1.3 + 0.3, Math.abs(Math.sin(w)) * 1.3 + 0.3, y + 1.8, y - 0.2); s.luftig = s.glatt = s.keinBoden = true; // Schilder sind keine Stufen
     const p = { x: d.x, y, z: d.z }; return { x: d.x, y, z: d.z, d, tafel: true, step() { for (const a of k.aktive) if (drin(a.spieler.body, d.x, d.z, 2.3, y - 1, y + 2) && a.spieler.modus !== 'szene') { k.sage(p, 2.1, d.falsch ? 'Tafel (übermalt)' : 'Tafel', k.text(d.text), 0.25); break; } } };
   },
   // Portal in eine andere Welt oder zum Boss. eier: so viele Eier dieser Welt (oder gesamt: true) öffnen es.

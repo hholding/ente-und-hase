@@ -12,7 +12,7 @@ const weich = (t) => t * t * (3 - 2 * t), kurz = (w) => Math.atan2(Math.sin(w), 
 
 export function createSzene(k, szene, app, fertig) {
   const O = szene.ort === 'start' ? [(k.welt.start.ente.x + k.welt.start.hase.x) / 2, k.welt.start.ente.z] : szene.ort || null;
-  const oy = O ? k.welt.hoeheBei(O[0], O[1]) : 0, ox = O ? O[0] : 0, oz = O ? O[1] : 0;
+  const oy = szene.y !== undefined ? szene.y : O ? k.welt.hoeheBei(O[0], O[1]) : 0, ox = O ? O[0] : 0, oz = O ? O[1] : 0;
   const cam = app.camera, leute = {}, P = new THREE.Vector3(), Z = new THREE.Vector3();
   let nr = -1, t = 0, S = null, ende = false, warSprung = true, warAktion = true, gesamt = 0;
   const boden = (x, z, y) => (y === undefined ? k.boden(x, z, oy + 3) : y + oy);

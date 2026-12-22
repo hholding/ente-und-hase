@@ -47,11 +47,11 @@ export function bossBasis(d, k, { name, leben = 3, hoehe = 3, start = 'los' } = 
       B.punkt.x = B.x; B.punkt.y = B.y; B.punkt.z = B.z;
       if (B.hp <= 0) { B.siegZeit += dt; if (B.siegZeit > (d.siegNach || 1.6) && !B.gemeldet) { B.gemeldet = true; k.setze('sieg', true); k.app.onSieg(k, B); } }
       for (let i = wellen.length - 1; i >= 0; i--) {
-        const w = wellen[i]; w.r += w.tempo * dt; if (w.r > w.max) { st.entferne(w.n); wellen.splice(i, 1); continue; }
+        const w = wellen[i]; if (!w) continue; w.r += w.tempo * dt; if (w.r > w.max) { st.entferne(w.n); wellen.splice(i, 1); continue; }
         for (const g of k.figuren) { if (!g.dabei || g.wartet || w.tot.has(g)) continue; const b = g.body, l = Math.hypot(b.x - w.x, b.z - w.z); if (Math.abs(l - w.r) > 0.36) continue; if (w.hoch ? b.y + b.h > w.y + 0.8 && b.y < w.y + 1.2 : b.y < w.y + 0.42 && b.y > w.y - 1) { if (k.schaden(g, w.schaden, w.x, w.z)) w.tot.add(g); } }
       }
       for (let i = schuesse.length - 1; i >= 0; i--) {
-        const s = schuesse[i]; if (s.liegt !== undefined) { s.liegt -= dt; if (s.liegt <= 0) { k.partikel.puff(s.puff, s.x, s.y, s.z); B.entferneSchuss(s); } continue; } if (s.gehalten) continue;
+        const s = schuesse[i]; if (!s) continue; /* ein Treffer kann mehrere auf einmal wegräumen */ if (s.liegt !== undefined) { s.liegt -= dt; if (s.liegt <= 0) { k.partikel.puff(s.puff, s.x, s.y, s.z); B.entferneSchuss(s); } continue; } if (s.gehalten) continue;
         s.t += dt; s.vy -= s.g * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; st.setze(s.n, s.x, s.y, s.z, s.t * s.dreh);
         let weg = false; if (s.frei) { if (s.frei(s, dt)) weg = true; else if (s.y < k.boden(s.x, s.z, s.y + 1) || s.t > 4) weg = true; if (weg) { k.partikel.puff(s.puff, s.x, s.y, s.z); B.entferneSchuss(s); } continue; }
         if (s.t >= s.dauer) { s.y = s.y1; k.klang(s.klang, s.x, s.z); k.partikel.puff(s.puff, s.x, s.y1 + 0.1, s.z); if (s.schaden) for (const g of k.figuren) if (g.dabei && !g.wartet && Math.hypot(g.body.x - s.x, g.body.z - s.z) < s.r + 0.2 && Math.abs(g.body.y - s.y1) < 1.6) k.schaden(g, s.schaden, s.x + 0.01, s.z); if (s.aufschlag) s.aufschlag(s); if (s.m) { st.entferne(s.m); s.m = null; } if (s.bleibt) { s.liegt = s.bleibt; st.setze(s.n, s.x, s.y1 + s.r * 0.4, s.z, 0); } else B.entferneSchuss(s); }

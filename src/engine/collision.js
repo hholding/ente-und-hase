@@ -7,6 +7,7 @@
 //   off      zählt gerade nicht            luftig   verdeckt die Kamera nicht
 //   einweg   nur von oben fest             glatt    kein Wandsprung, kein Festhalten
 //   belag    'eis' | 'band' | ...          kletter  'alle' oder 'katze': hier kann man hochklettern
+//   keinBoden seitlich fest, aber niemand kann darauf stehen (Tafeln)
 //   dx,dy,dz Bewegung in diesem Schritt (bewegte Körper): Wer draufsteht, fährt mit.
 //   dreh     Drehung in diesem Schritt um (x, z) in Radiant
 
@@ -92,7 +93,7 @@ export function groundHeightAt(solids, x, z, maxY = Infinity) {
   const liste = nahe(solids, x, z);
   for (let i = 0; i < liste.length; i++) {
     const s = liste[i];
-    if (s.off || s.top > maxY || s.top <= best) continue;
+    if (s.off || s.keinBoden || s.top > maxY || s.top <= best) continue;
     if (contains(s, x, z)) { best = s.top; _boden = s; }
   }
   if (solids.zellen && solids.bewegte) {

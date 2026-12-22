@@ -616,7 +616,7 @@ export class Spieler {
     this.schwimmt = true;
     if (!war) { this.platschOrt = { x: b.x, y: w.y, z: b.z }; this.ereignisse.push('platsch'); this.stauchung = -0.2; if (this.stampf < 0) this.stampf = 0; this.luft = welt.luft || 8; }
     const boden = groundHeightAt(this.solids, b.x, b.z, b.y + STUFE);
-    const will = inp.action && this.luft > 0 && this.art === 'ente';
+    const will = inp.action && !this.greiftStatt && this.luft > 0 && this.art === 'ente';
     if (will) {
       this.taucht = true; this.luft -= dt;
       if (!this.warTauchen) this.ereignisse.push('tauchen');
@@ -681,8 +681,8 @@ export class Spieler {
     u.tempo = Math.min(1, tempo / this.tempo); u.schnell = this.sprint; u.vy = b.vy;
     u.amBoden = b.grounded || !!t; u.flattert = this.flattert; u.schwimmt = this.schwimmt || (!!this.welt && this.welt.unterwasser && !b.grounded && this.kann.schwimmen);
     u.taucht = this.taucht; u.duckt = this.geduckt; u.stampft = this.stampf !== 0; u.weit = this.weit; u.wand = this.rutschtWand;
-    u.klettert = this.modus === 'klettern' ? Math.hypot(b.vx, b.vy) : -1; u.haengt = this.modus === 'griff';
-    u.traegt = !!this.traegt || !!this.traegtDing; u.sitzt = !!t; u.wendet = this.wende > 0; u.salto = this.drehung || 0;
+    u.klettert = this.modus === 'klettern' ? Math.hypot(b.vx, b.vy) : -1; u.haengt = this.modus === 'griff' && !this.griff.sitzt;
+    u.traegt = !!this.traegt || !!this.traegtDing; u.sitzt = !!t || (this.modus === 'griff' && !!this.griff.sitzt); u.wendet = this.wende > 0; u.salto = this.drehung || 0;
     u.geste = this.geste; u.gesteT = this.geste ? 1 - this.gesteZeit / this.gesteDauer : 0;
     animiere(m, u, zeit, dt);
 

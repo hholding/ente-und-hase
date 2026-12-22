@@ -66,11 +66,18 @@ Dinge setzen Signale (`setzt`) und hören darauf (`wenn`). Sprache für `wenn`: 
 | floss | Ente zieht es am Seil |
 | kiste | art kiste, eis, fass, fels, heu · gr, setzt, herz |
 | buddel | setzt, herz (nur der Hund) |
-| sammel | orte, form kern, nuss, perle, schraube, chip · name, setzt |
+| sammel | orte, form kern, nuss, perle, schraube, chip, muenze · name, setzt |
 | rennen | ringe [[x, z, y]], sek, setzt, hinweis |
 | tragling | form schluessel, kaltesei, zahnrad, hut, nuss, tomate, bombe, samen · ziel [x, z], zielR, zielY, setzt, sek (Zeit ab dem Aufheben), zuSpaet, verschwindet |
 | laser, band, roller | l, hoch, takt, dreht, arme · l, b, tempo, gegen · bis, form (fass, kastanie ...), r, n, tempo, versatz |
 | lianenfalle, voegel | h, wenn (Netz fällt) · n, r, hoch (Papageien kreisen, nur Zierde) |
+| schwimmfass | quer, bis [x, z] und tempo (treibt hin und her), sinkt (Sekunden mit Hase drauf) |
+| kran | arm, von, nach (Grad), tief, hoch, pult [x, z]: einer steuert, einer fährt mit |
+| leuchtfeuer | y, l: zwei drehende Lichtkegel (nur Zierde) |
+| federpilz | h, r, hoehe (so hoch federt er), mehr (dazu beim Stampfen), farbe |
+| drehlampe, lichtpilz | von, nach, halb (Grad), weit, steigt · h (absolut), r, nach (Sekunden, die er offen bleibt): trägt nur im Licht einer Drehlampe |
+| wachuhu | weit, heim [x, z] (dorthin pustet er), lockt (Signal), lock [x, z] (dorthin schaut er dann) |
+| wettlauf | wer, weg [[x, z]], tempo, setzt, text, danach: Wer ihn anspricht, muss vor ihm am Ziel sein |
 | ranke | h (absolut), unten, art ranke, tomate, stange, kratz, leiter · nur (katze) |
 | zone | r, setzt, szene (einmal beim Betreten) |
 | portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z], hoch |

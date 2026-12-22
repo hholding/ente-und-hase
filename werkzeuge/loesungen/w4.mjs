@@ -7,7 +7,7 @@ export default {
     1: [['figur', 'hase'], ['zu', 28, 21.6], ['greif', { typ: 'liane' }, [28, 9, 1.6]], ['zu', 28.6, 9, 1.6], ['greif', { typ: 'liane', nr: 1 }, [40.8, 9, 2.4]]],
     2: [['figur', 'hase'], ['zu', 0, -31.9, 11.6]],
     3: [['zu', 16.6, 40.6], ['bisJs', NACH(0, 0.93, 0.99)], ['lauf', 18.4, 38.4], ['lauf', 28.6, 38.4], ['lauf', 29, 41.4], ['bisJs', NACH(0, 0.62, 0.7)], ['lauf', 29.2, 38.4], ['lauf', 41, 38]],
-    4: [['zu', 19, -7], ['figur', 'hase'], ['zu', 20.4, -12], ['mit', { typ: 'plattform' }, [23.7, -12, 9.6]], ['zu', 27.4, -12.6, 9.6], ['figur', 'ente'], ['zu', 18.8, -16], ['mit', { typ: 'plattform', nr: 1 }, [16.6, -17.4, 11.6]], ['ei', 4]],
+    4: [['zu', 19, -7], ['figur', 'hase'], ['zu', 20.4, -12], ['mit', { typ: 'plattform' }, [23.7, -12, 9.6]], ['zu', 27.4, -12.6, 9.6], ['figur', 'ente'], ['zu', 18.8, -16], ['mit', { typ: 'plattform', nr: 1 }, [16.6, -17.4, 15]], ['ei', 4]],
     5: [['zu', -22.4, -8], ['auf', -22.2, -5.6], ['figur', 'hase'], ['zu', -18.4, -8], ['auf', -18.5, -5.6], ['warte', 1.4], ['stampf', -18.5, -5.6], ['figur', 'ente'], ['auf', -25, -5.6, 8, { sofort: false }]],
     6: SCHEIBEN,
     7: [...SCHEIBEN, ['js', "S.app.tausche(S.aktive[bot.i].spieler, 'katze')"], ['zu', 32, -24.8], ['kletter', 32, -27, 8.4], ['zu', 32, -30.6, 8.4], ['kletter', 32, -33, 14.4], ['zu', 34, -34.4, 14.4], ['kletter', 38, -34.4, 19]],

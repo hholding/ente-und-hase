@@ -61,6 +61,7 @@ export function createEier(k) {
         else if (!soll && g.da && g.d.fluechtig) g.da = false;
         if (!g.da) continue; g.t += dt;
         if (g.d.mit) { const o = k.ding(g.d.mit); if (o && o.ort) { g.x = o.ort[0]; g.y = o.ort[1] + 0.35; g.z = o.ort[2]; } }
+        if (g.d.nimmWenn && !k.wenn(g.d.nimmWenn)) continue; // zum Beispiel nur, solange die Muschel offen ist
         for (const f of k.figuren) if (f.dabei && !f.wartet && f.modus !== 'szene' && Math.hypot(f.body.x - g.x, f.body.z - g.z) < 0.95 && f.body.y < g.y + 1.3 && f.body.y + f.body.h > g.y - 0.3) { g.weg = true; k.partikel.puff('gold', g.x, g.y + 0.5, g.z); k.nimmEi(g, f); break; }
       }
       // Gefolge

@@ -5,7 +5,7 @@
   "boss": { "art": "krake", "x": 0, "z": 0, "becken": 8.4, "radius": 15, "ring": 0.5, "schaden": 10, "siegTitel": "Ausgekrakt!" },
   "gelaende": {
     "breite": 84, "tiefe": 84, "raster": 1, "basis": 0.5,
-    "formen": [ { "typ": "see", "x": 0, "z": 0, "rx": 8.8, "rz": 8.8, "tiefe": 3.6, "kern": 0.75, "wellig": 0 }, { "typ": "rand", "ab": 17, "weite": 2, "h": 3.4, "zack": 0.4, "rund": true }, { "typ": "rand", "ab": 24, "weite": 15, "h": 11, "zack": 4, "rund": true } ],
+    "formen": [ { "typ": "see", "x": 0, "z": 0, "rx": 8.8, "rz": 8.8, "tiefe": 3.6, "kern": 0.75, "wellig": 0 }, { "typ": "rand", "ab": 17, "weite": 2, "h": 1.5, "zack": 0.4, "rund": true }, { "typ": "rand", "ab": 24, "weite": 15, "h": 11, "zack": 4, "rund": true } ],
     "farben": [ { "punkte": [[0, 22], [0, 15]], "breite": 4 }, { "x": 0, "z": 0, "r": 10.4 } ]
   },
   "wasser": [ { "x": 0, "z": 0, "breite": 17.6, "tiefe": 17.6, "y": 0.1 } ],
@@ -16,7 +16,7 @@
     { "art": "saeule", "x": -6, "z": 21, "h": 5 }, { "art": "saeule", "x": 6, "z": 21, "h": 5 }
   ],
   "streu": [
-    { "art": ["koralle", "korallepink", "korallegelb", "korallelila", "roehrenlila", "roehrenpink"], "n": 90, "b": 78, "t": 78, "innen": 19, "saat": 3, "abstand": 2.2, "frei": 1, "gr": [1, 2.2], "steil": 1.4 },
+    { "art": ["koralle", "korallepink", "korallegelb", "korallelila", "roehrenlila", "roehrenpink"], "n": 90, "b": 78, "t": 78, "innen": 23, "saat": 3, "abstand": 2.2, "frei": 1, "gr": [1, 2.2], "steil": 1.4 },
     { "art": "kelp", "n": 60, "b": 78, "t": 78, "innen": 21, "saat": 5, "abstand": 2.4, "gr": [1.4, 2.8], "steil": 1.4 },
     { "art": ["seestern", "muschel", "anemone"], "n": 26, "b": 33, "t": 33, "innen": 15.2, "saat": 7, "abstand": 1.4, "gr": [0.9, 1.5] }
   ],

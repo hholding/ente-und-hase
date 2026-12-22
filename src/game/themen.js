@@ -32,16 +32,16 @@ export const THEMEN = {
     gras: '#5cb04a', wasser: { flach: '#7fe0c8', tief: '#2b9a92', schaum: '#f3fff8' }, wetter: 'blaetter',
   },
   pirat: {
-    himmel: { oben: '#2f9fe8', unten: '#fff0d4' }, nebel: ['#d6f1f2', 70, 210], wolken: '#ffffff',
+    himmel: { oben: '#2391e6', unten: '#e2f6fb' }, nebel: ['#cdeef6', 70, 230], wolken: '#ffffff',
     licht: { sonne: '#fff0c4', staerke: 1.65, himmel: '#eafcff', boden: '#c9a96a', rund: 1.2, richtung: [0.55, 0.85, -0.3] },
     boden: { felsArt: 'schicht', wiese: ['#ecd79a', '#f3e2ae', '#e2ca8b'], fels: ['#a98f73', '#97806a', '#bba486'], weg: '#d8bb80', kante: '#8fc25a' },
     gras: '#8fc25a', wasser: { flach: '#7ff0e4', tief: '#1f9fc4', schaum: '#ffffff' }, wetter: null,
   },
   wald: {
-    himmel: { oben: '#2b3f72', unten: '#8fa7b8' }, nebel: ['#6f8ca0', 26, 105], wolken: null,
-    licht: { sonne: '#cfe0ff', staerke: 0.95, himmel: '#a9c4e8', boden: '#3f5a48', rund: 1.35, richtung: [-0.4, 0.9, 0.35] },
-    boden: { wiese: ['#4b7f52', '#568c58', '#40704a'], fels: ['#6d6a72', '#5d5a66', '#7c7a80'], weg: '#a58f6a', kante: '#639a5e' },
-    gras: '#4f8a55', wasser: { flach: '#8fd6e8', tief: '#2f6f9f', schaum: '#eaf8ff' }, wetter: 'gluehwuermchen',
+    himmel: { oben: '#56a4e0', unten: '#fbe9b8' }, nebel: ['#dde2ae', 36, 135], wolken: '#fff3d8',
+    licht: { sonne: '#ffdf9a', staerke: 1.8, himmel: '#fff4d2', boden: '#9a9a5c', rund: 1.75, richtung: [-0.5, 0.8, 0.4] },
+    boden: { felsArt: 'schicht', wiese: ['#6fa046', '#7eb04e', '#5f903e'], fels: ['#8a8172', '#786f64', '#9c9382'], weg: '#b98f5e', kante: '#a4cc56' },
+    gras: '#78ab48', wasser: { flach: '#8fe6de', tief: '#2b86a8', schaum: '#f4fffa' }, wetter: 'gluehwuermchen',
   },
   alm: {
     himmel: { oben: '#5a9fe0', unten: '#f0f7ff' }, nebel: ['#e4f0fa', 45, 165], wolken: '#ffffff',
@@ -50,9 +50,9 @@ export const THEMEN = {
     gras: null, wasser: { flach: '#bfeaf6', tief: '#6fb4d8', schaum: '#ffffff' }, wetter: 'schnee',
   },
   stadt: {
-    himmel: { oben: '#1c1548', unten: '#7a3f9a' }, nebel: ['#4a2c78', 34, 140], wolken: null,
-    licht: { sonne: '#d9c4ff', staerke: 1.0, himmel: '#a99bff', boden: '#3d6a7a', rund: 1.45, richtung: [0.4, 0.9, 0.5] },
-    boden: { felsArt: 'schicht', wiese: ['#4d5a7a', '#56648a', '#445070'], fels: ['#3f4a68', '#36405c', '#4a5678'], weg: '#6b78a8', kante: '#5f6f98' },
-    gras: null, wasser: { flach: '#6ff0e8', tief: '#2a6fc0', schaum: '#eaffff' }, wetter: 'neon',
+    himmel: { oben: '#4a7cf0', unten: '#f0c4f4' }, nebel: ['#d3b4ee', 50, 190], wolken: '#ffe6f6',
+    licht: { sonne: '#fff0dc', staerke: 1.5, himmel: '#e8dcff', boden: '#a87fd0', rund: 1.55, richtung: [0.5, 0.85, 0.5] },
+    boden: { felsArt: 'schicht', wiese: ['#9ad24e', '#a8dc5c', '#8cc444'], fels: ['#a69fb4', '#8d87a0', '#b8b2c4'], weg: '#8a90b0', kante: '#b4e46a' },
+    gras: null, wasser: { flach: '#7ff4ee', tief: '#2f7fe0', schaum: '#f2ffff' }, wetter: 'neon',
   },
 };

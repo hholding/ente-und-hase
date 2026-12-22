@@ -35,7 +35,7 @@
     { "art": "walgerippe", "x": -37, "z": -8, "l": 20, "r": 3 },
     { "art": "balkendach", "x": -17, "z": -10, "b": 8, "t": 7, "h": 4.6 },
     { "art": "saeule", "x": -22.6, "z": -4.4, "h": 5 }, { "art": "saeule", "x": -11.4, "z": -4.4, "h": 5 }, { "art": "saeule", "x": -23, "z": -10, "h": 3.4, "kaputt": true }, { "art": "saeule", "x": -11, "z": -11, "h": 4.4, "kaputt": true }, { "art": "saeule", "x": -22, "z": -15.6, "h": 5 },
-    { "art": "ruinenbogen", "x": 1.4, "z": 14, "b": 5, "h": 5.4 }, { "art": "saeule", "x": -4.6, "z": 14.4, "h": 3, "kaputt": true }, { "art": "saeule", "x": 7.4, "z": 14, "h": 4.2, "kaputt": true },
+    { "art": "ruinenbogen", "x": 9.4, "z": 11, "b": 5, "h": 5.4 }, { "art": "saeule", "x": -4.6, "z": 14.4, "h": 3, "kaputt": true }, { "art": "saeule", "x": 6, "z": 15.6, "h": 3.2, "kaputt": true },
     { "art": "roehren", "x": -5.4, "z": 26, "rohre": [[0, 0, 1.6, 0.8], [1.3, -0.8, 2.4, 0.7], [-1.1, -0.9, 0.9, 0.6]] }, { "art": "roehren", "x": 8, "z": -20.4, "farbe": "#ff9a4a", "rohre": [[0, 0, 2.2, 0.9], [1.5, 0.6, 1.3, 0.7], [-1.3, 0.7, 3, 0.7]] }, { "art": "roehren", "x": -30, "z": 30, "rohre": [[0, 0, 2.8, 1], [1.7, 0.4, 1.7, 0.8], [-0.6, 1.6, 1.1, 0.7]] }, { "art": "roehren", "x": 40, "z": 24, "rohre": [[0, 0, 3.4, 1], [-1.6, 0.8, 2.1, 0.8], [0.6, 1.6, 1.3, 0.7]] },
     { "art": "korallenbaum", "x": -6.6, "z": 37, "g": 2.6, "farbe": "#ff7f9e" }, { "art": "korallenbaum", "x": 8, "z": 38, "g": 3, "farbe": "#ff9a4a" }, { "art": "korallenbaum", "x": 13, "z": 10, "g": 2.6, "farbe": "#f25f8a" }, { "art": "korallenbaum", "x": -26, "z": 14, "g": 3, "farbe": "#ffc94e" }, { "art": "korallenbaum", "x": -6, "z": -13, "g": 2.8, "farbe": "#b07be0" }, { "art": "korallenbaum", "x": 22, "z": -34, "g": 3.4, "farbe": "#ff7f9e" }, { "art": "korallenbaum", "x": -13, "z": -40, "g": 2.8, "farbe": "#ff9a4a" }, { "art": "korallenbaum", "x": 33.6, "z": 3, "g": 2.6, "farbe": "#ff9a4a" }, { "art": "korallenbaum", "x": 44, "z": -6, "g": 3, "farbe": "#b07be0" }
   ],
@@ -48,7 +48,7 @@
     { "art": "roehrenlila", "orte": [[4.4, 37, 1.6], [5.4, 36, 1.2], [-3.8, 44, 1.5], [22, 3, 1.6], [-20, 26, 1.6], [2, 20.6, 1.3]] }
   ],
   "streu": [
-    { "art": ["kelp"], "n": 90, "x": -28, "z": 28, "b": 34, "t": 34, "saat": 4, "abstand": 1.9, "frei": 1, "gr": [1.2, 2.6], "steil": 0.9 },
+    { "art": ["kelp"], "n": 64, "x": -28, "z": 28, "b": 36, "t": 36, "saat": 4, "abstand": 2.4, "frei": 1.8, "gr": [0.8, 1.9], "steil": 0.9 },
     { "art": ["kelp"], "n": 70, "b": 112, "t": 112, "saat": 9, "abstand": 3.4, "frei": 1.6, "gr": [1.2, 2.8], "steil": 1.2 },
     { "art": ["koralle", "korallepink", "korallegelb", "korallelila"], "n": 150, "b": 108, "t": 110, "saat": 2, "abstand": 2, "frei": 0.9, "gr": [0.8, 1.9], "steil": 1.2 },
     { "art": ["roehrenlila", "roehrenpink", "faecher"], "n": 110, "b": 108, "t": 110, "saat": 6, "abstand": 2, "frei": 0.8, "gr": [0.8, 2], "steil": 1.2 },
@@ -71,9 +71,9 @@
     { "typ": "schildkroete", "weg": [[15.4, 1.7, 36.6], [24, 3.6, 37.4], [33, 5.4, 39.4], [42, 3.6, 41]], "tempo": 3.6, "ruf": "Hopp, auf den Panzer. Ich kenne die Strömung." },
     { "typ": "stroemung", "x": 26, "z": 43, "y": 0, "b": 8, "t": 38, "h": 22, "schub": [-8.5, 0], "striche": 26 }, { "typ": "stroemung", "x": 42, "z": 27, "y": 0, "b": 40, "t": 8, "h": 22, "schub": [0, -8.5], "striche": 26 },
     { "typ": "stroemung", "x": -37, "z": -8, "b": 6.4, "t": 22, "h": 5, "schub": [0, 7.6], "takt": [2.4, 2.6], "striche": 12 },
-    { "typ": "schalter", "art": "platte", "x": -25.4, "z": -6, "halten": true, "setzt": "p1" }, { "typ": "schalter", "art": "platte", "x": -8.6, "z": -9, "halten": true, "setzt": "p2" },
+    { "typ": "schalter", "art": "platte", "x": -25.4, "z": -6, "halten": true, "nurFiguren": true, "setzt": "p1" }, { "typ": "schalter", "art": "platte", "x": -8.6, "z": -9, "halten": true, "nurFiguren": true, "setzt": "p2" },
     { "typ": "tor", "x": -17, "z": -6.6, "y": 0, "b": 2.6, "hoch": 4.6, "wenn": ["p1", "p2"], "bleibt": true },
-    { "typ": "schalter", "art": "platte", "x": -20.6, "z": 30, "halten": true, "setzt": "gaehnen" }, { "typ": "riesenmuschel", "x": -31.4, "z": 21, "r": 2.1, "dreh": 60, "wenn": "gaehnen" },
+    { "typ": "schalter", "art": "platte", "x": -20.6, "z": 30, "halten": true, "nurFiguren": true, "setzt": "gaehnen" }, { "typ": "riesenmuschel", "x": -31.4, "z": 21, "r": 2.1, "dreh": 60, "wenn": "gaehnen" },
     { "typ": "rennen", "x": -4.6, "z": 21.6, "sek": 30, "setzt": "ringe", "ringe": [[-9, 24, 4.4], [-18, 16, 7], [-12, 5, 8.6], [-1, -3, 9.6], [11, -9, 8.6], [19, 1, 7.6], [15, 14, 8.6], [6, 22, 6.6], [0, 31, 3.4]], "hinweis": "Tauchrennen starten" },
     { "typ": "sammel", "form": "perle", "name": "Perlen", "setzt": "perlen", "orte": [[-16, 33], [-21, 39], [-29, 42], [-36, 35], [-41, 27], [-37, 17], [-26, 18.6], [-40, 40, 4.6]] },
     { "typ": "tragling", "form": "schluessel", "x": 30, "z": -23, "y": 0.1, "ziel": [-15.4, 24.6], "zielR": 2.8, "setzt": "schatz", "verschwindet": true, "hinweis": "Schlüssel aufheben" }, { "typ": "truhe", "x": -15.4, "z": 26, "dreh": 165, "wenn": "schatz" },
@@ -95,7 +95,7 @@
     { "nr": 3, "name": "Tante Schildkröte", "mission": "Reite durch die Strömung", "x": 47, "z": 43, "y": 5 },
     { "nr": 4, "name": "Warme Quelle", "mission": "Bring drei kalte Eier schnell zur warmen Quelle", "x": 4, "z": 7, "auf": 0.6, "wenn": ["k1", "k2", "k3"] },
     { "nr": 5, "name": "Der versunkene Tempel", "mission": "Zu zweit: öffnet den Tempel", "x": -17, "z": -11, "y": 0.6 },
-    { "nr": 6, "name": "Riesenmuschel", "mission": "Zu zweit: Einer steht, einer taucht", "x": -31.4, "z": 21, "y": 0.95 },
+    { "nr": 6, "name": "Riesenmuschel", "mission": "Zu zweit: Einer steht, einer taucht", "x": -31.4, "z": 21, "y": 0.95, "nimmWenn": "gaehnen" },
     { "nr": 7, "name": "Perlen im Tang", "mission": "Sammle alle Perlen im Tangwald", "x": -27, "z": 30, "auf": 0.5, "wenn": "perlen" },
     { "nr": 8, "name": "Schatztruhe", "mission": "Finde den Schlüssel im Wrack", "x": -14.6, "z": 23.4, "auf": 0.5, "wenn": "schatz" },
     { "nr": 9, "name": "Im Bauch des Wals", "mission": "Schwimm in den Wal, wenn er Luft holt", "x": -37, "z": -16.4, "auf": 0.6 },

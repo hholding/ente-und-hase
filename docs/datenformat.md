@@ -13,12 +13,12 @@ Alles Spielbare steht als JSON in content/. x zeigt nach Osten, z nach Süden (p
 
 ## Kopf eines Levels
 
-`name`, `kurz`, `motto`, `thema` (hof, feld, garten, riff, dschungel, pirat, wald, alm, stadt), `musik` (hof, w1 bis w8, boss, finale),
+`name`, `kurz`, `motto`, `thema` (hof, feld, garten, riff, dschungel, pirat, wald, alm, stadt, nordsee), `musik` (hof, w1 bis w8, boss, finale, `false`: keine Musik),
 `zurueck` (Level dahinter), `start {x, z, blick}`, `gras` (Halme am Fernseher), `sicht` (so weit zeichnen bewegte Dinge),
 `merke` (Signale, die der Spielstand behält), `speicher` (Schlüssel für Eier, wenn anders als der Levelname),
 `szenen [{name, wenn, immer}]` (beim Betreten), `nachSzene` (nach dem Boss-Ei, spielt draußen in der Welt), `danach: "abspann"`,
 `kamera {abstand, neigung, zonen [{x, z, b, t, y, blick}] (dort schaut sie von selbst in Richtung blick), fokus (false: hält den Boss nicht im Bild)}`, `stimmung` (überschreibt das Thema: himmel, nebel, licht, schatten), `fallHoehe`, `zaunRand`,
-`unterwasser`, `luft` (Sekunden), `decke` (höher schwimmt niemand), `tau` (nur Hof: Schneeradius), `friede [[x, z, r]]` (dort greifen Gegner nicht an, gilt von selbst am Start, vor Türen und bei Tafeln, Freunden, Körben), `belaege [{belag, x, z, b, t | r}]`.
+`unterwasser`, `luft` (Sekunden), `decke` (höher schwimmt niemand), `tau` (nur Hof: Schneeradius), `friede [[x, z, r]]` (dort greifen Gegner nicht an, gilt von selbst am Start, vor Türen und bei Tafeln, Freunden, Körben), `belaege [{belag, x, z, b, t | r}]`, `friedlich` (kein Herzverlust, keine Herzanzeige, kein Eierzähler).
 
 ## Gelände
 
@@ -88,7 +88,8 @@ Dinge setzen Signale (`setzt`) und hören darauf (`wenn`). Sprache für `wenn`: 
 | ufos, lichtsaeule | n, r, hoch · r, h (nur Zierde) |
 | ranke | h (absolut), unten, art ranke, tomate, stange, kratz, leiter · nur (katze) |
 | zone | r, setzt, szene (einmal beim Betreten) |
-| portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z] (hier kommt man heraus, wenn man aus "ziel" zurückkehrt; in Boss-Arenen geht es immer am Start los), hoch, einseitig (von hinten unsichtbar, für Tore hinter dem Start) |
+| gemaelde | wie der Bau gemaelde, hängt aber nur, wenn `wenn` beim Betreten gilt |
+| portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z] (hier kommt man heraus, wenn man aus "ziel" zurückkehrt; in Boss-Arenen geht es immer am Start los), hoch, einseitig (von hinten unsichtbar, für Tore hinter dem Start), still (sagt nichts, solange es zu ist) |
 | tafel, figur, opabuddel | text, falsch · wer, text, nah, geste · tipps |
 | kaefig, korb, laterne, kuekenwiese | freund, dann · wer hund, katze |
 
@@ -96,6 +97,22 @@ Gegner (`gegner`): blechhuhn, moehrenrakete, panzerschnecke, plumpsballen, schna
 stachelkastanie, frostling, schneemann, kugelfisch, krabbe, blechhecht mit bis, r, tempo, sicht, leine, takt, hoch, gr, setzt, herz, einmal.
 
 Eier (`eier`): nr (1 bis 12, im Hof 1 bis 24), name, mission, x, z, `y` oder `auf`, wenn, `nimmWenn` (nur dann greifbar, z. B. solange die Muschel offen ist). `frost`: Bedingung. Bis sie einmal gilt, steckt das Ei im Eisblock (`frostText` sagt, was fehlt, `frostLos: true`: nur offen, solange sie gilt). So lassen sich Zusammenspiel-Eier nicht allein erreichen. Unter Dächern immer `y` angeben. Nr. 12 ist das Boss-Ei.
+
+## Nordlicht (content/nordlicht.json, src/game/dinge_nordsee.js)
+
+Der Strand an der Nordsee: keine Gegner, keine Eier, die zählen, kein Scheitern. Norden (-z) ist die offene See.
+
+| Ding | Felder |
+|---|---|
+| nordsee | muss als Erstes in `dinge` stehen. stufe (Wind am Anfang, 0 Brise bis 4 Sturm), warten (so viele Sekunden sitzt man bei Sturm, bis das Polarlicht kommt), gischt [[x, z]] (hier spritzen Wellen hoch), frei [[x, z, r]] (kein Strandhafer), texte.licht. Setzt das Signal polarlicht |
+| windfahne | Aktion dreht den Wind eine Stufe weiter. Nach dem ersten Polarlicht gibt es hier eine sechste Stufe dafür |
+| strandkorb | dreh, texte.sitzen. Zwei Plätze, Springen steht auf |
+| kate | y (Fußboden), texte sessel, kandis, sahne, dank. Zwei Sessel, im Sitzen führt Aktion durch die Teestunde |
+| robbe | dreh, ei (Bedingung, ab der das goldene Ei bei ihr liegt), texte kraulen, moin. Wer das Ei wärmt, setzt das Signal kueken |
+| boje | ziel, text, name, r, raus [x, z, y], versunken (steht am Meeresgrund). Aktion läutet und reist, zu zweit nur zusammen |
+
+Meer und siebte Welle: src/game/meer.js. Himmel, Regen, Strandhafer: nordwetter.js. Kate: nordkate.js. Alle Geräusche entstehen aus Code
+(src/engine/geraeusche.js), `node werkzeuge/horch.mjs [ORDNER]` prüft sie ohne Browser und schreibt sie auf Wunsch als WAV.
 
 ## Boss
 

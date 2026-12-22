@@ -65,7 +65,7 @@ export function baueMeer(gelaende, { hoch = false, breite = 40, bis = 9, weit = 
         c = mix(c, himmel, blick * blick * 0.62 + 0.04); c += schein * blick * (0.6 + 0.4 * r1 * r2 * fein);
         float muster = r1 * r2 * 0.5 + sin(p.x * 4.1 + r2 * 1.4) * sin(p.y * 3.7 + r1 * 1.6 - zeit * 0.5) * 0.5;
         float kronen = smoothstep(0.42, 1.0, vH + muster * 0.24) * sturm * 0.75;
-        float brecher = smoothstep(0.1, 0.42, vB + muster * 0.1);
+        float brecher = smoothstep(0.1, 0.42, vB + muster * 0.12) * (0.66 + 0.34 * smoothstep(-0.35, 0.45, muster + r2 * 0.35 - max(0.0, vB - 0.5) * 0.4));
         float saum = 1.0 - smoothstep(0.03, 0.2 + sturm * 0.12, vT + muster * 0.05);
         float netz = smoothstep(0.35, 0.8, muster) * smoothstep(1.7, 0.2, vT) * 0.5;
         float streifen = smoothstep(0.8, 1.0, sin(p.x * 0.9 - p.y * 0.35 + sin(p.y * 0.16 + zeit * 0.1) * 3.0)) * smoothstep(0.1, 0.9, sin(p.y * 0.55 + p.x * 0.31 + sin(p.x * 0.6) * 1.7 - zeit * 0.2) + muster * 0.5) * sturm * 0.16 * fein;

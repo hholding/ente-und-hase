@@ -1,0 +1,134 @@
+// Der "Allstoff": EIN Material für Figuren, Dinge, Bauten und Deko. Woraus ein Teil besteht, steht je Ecke im Attribut
+// "ort" (x, y, z im Maß des Teils, w = Art + 1; fehlt es, setzt WebGL w = 1, also "matt"). Holz hat Maserung längs, Stein Körnung und Risse, Fell einen weichen Rand.
+// So bleibt es bei einem Draw Call je Form, obwohl jede Fläche ihre eigene Oberfläche hat.
+import * as THREE from 'three';
+import { umbau, setze } from './gemeinsam.js';
+
+export const ART = { matt: 0, holz: 1, stein: 2, metall: 3, laub: 4, fell: 5, stoff: 6, licht: 7, glanz: 8, eis: 9, schnee: 10, stroh: 11, erde: 12, gold: 13, bluete: 14, haut: 15, ziegel: 16 };
+//            Rauheit, Metall, Buckel, Randschimmer
+const WERTE = [[0.62, 0, 0.25, 0.05], [0.72, 0, 0.9, 0.05], [0.88, 0, 1.3, 0.05], [0.34, 0.75, 0.22, 0], [0.62, 0, 0.5, 0.18], [0.9, 0, 0.5, 0.75], [0.86, 0, 0.55, 0.4], [0.7, 0, 0, 0], [0.16, 0, 0, 0.05], [0.12, 0, 0.35, 0.4], [0.72, 0, 0.7, 0.22], [0.86, 0, 1.2, 0.3], [0.95, 0, 1.2, 0.05], [0.2, 0.55, 0, 0.3], [0.55, 0, 0.35, 0.35], [0.46, 0, 0.12, 0.22], [0.76, 0, 0.8, 0.05]];
+//            Maßstab für Rauschen A (Wolken) und B (Zellen), je [quer, längs]
+const MASS = [[1.1, 1.1, 2, 2], [1.7, 0.2, 7, 0.45], [0.55, 0.55, 0.9, 0.9], [1.2, 1.2, 5, 0.6], [1.6, 1.6, 2.2, 2.2], [4, 4, 9, 9], [3, 3, 14, 14], [1, 1, 1, 1], [1, 1, 1, 1], [0.7, 0.7, 0.8, 0.8], [0.7, 0.7, 2.4, 2.4], [2.6, 0.5, 6, 0.7], [1.1, 1.1, 1.8, 1.8], [1, 1, 1, 1], [2.4, 0.7, 5, 0.8], [1, 1, 2, 2], [1.2, 1.2, 2.2, 2.2]];
+const vec = (l) => l.map((w) => 'vec4(' + w.map((v) => v.toFixed(3)).join(',') + ')').join(',');
+
+// ---------- Aus der Farbe auf den Stoff schließen (für Bauten und Deko, die nur Farben nennen) ----------
+const _c = new THREE.Color(), _h = { h: 0, s: 0, l: 0 };
+export function artAus(farbe, umfeld) {
+  _c.set(farbe); _c.getHSL(_h, THREE.SRGBColorSpace); const h = _h.h * 360, { s, l } = _h;
+  if (umfeld === 'stroh' && h > 30 && h < 56) return ART.stroh;
+  if (s > 0.9 && l > 0.73 && l < 0.93 && h > 34 && h < 56) return ART.licht;
+  if (h > 66 && h < 165 && s > 0.2) return ART.laub;
+  if (h > 184 && h < 212 && l > 0.72 && s > 0.35 && umfeld !== 'figur') return ART.eis;
+  if (l > 0.9 && s < 0.6) return umfeld === 'schnee' ? ART.schnee : ART.matt;
+  if (h > 205 && h < 275 && s < 0.32 && l > 0.3 && l < 0.92) return umfeld === 'fels' ? ART.stein : ART.metall;
+  if (s < 0.2 && l > 0.22 && l < 0.9) return ART.stein;
+  if (h > 12 && h < 42 && s > 0.18 && s < 0.68 && l > 0.14 && l < 0.7) return umfeld === 'fels' ? ART.stein : umfeld === 'erde' ? ART.erde : umfeld === 'ziegel' ? ART.ziegel : ART.holz;
+  if (h > 36 && h < 52 && s > 0.6) return umfeld === 'blech' ? ART.gold : ART.bluete;
+  return ART.matt;
+}
+
+// ---------- Attribut "ort" ----------
+const _v = new THREE.Vector3(), _g = new THREE.Vector3();
+let teilNr = 0;
+// Vor dem Verschieben eines Teils aufrufen: seine eigenen Maße, längs = y. Jedes Brett bekommt so seine eigene Maserung.
+export function ortVorher(g, art, sk, f = 1) {
+  if (art !== ART.holz && art !== ART.stroh && art !== ART.bluete && art !== ART.metall) return null;
+  g.computeBoundingBox(); g.boundingBox.getSize(_g); g.boundingBox = null; const m = [_g.x * Math.abs(sk[0]), _g.y * Math.abs(sk[1]), _g.z * Math.abs(sk[2])], l = m[0] > m[1] && m[0] >= m[2] ? 0 : m[2] > m[1] ? 2 : 1;
+  const p = g.attributes.position, n = p.count, o = new Float32Array(n * 4), z = ++teilNr * 0.618, zz = (z % 1) * 7, zy = (z * 1.7 % 1) * 5, q = [[1, 0, 2], [0, 1, 2], [0, 2, 1]][l];
+  for (let i = 0; i < n; i++) { _v.fromBufferAttribute(p, i); const a = [_v.x * sk[0] * f, _v.y * sk[1] * f, _v.z * sk[2] * f]; o[i * 4] = a[q[0]] + zz; o[i * 4 + 1] = a[q[1]] + zy; o[i * 4 + 2] = a[q[2]] - zz; o[i * 4 + 3] = art + 1; }
+  return o;
+}
+// Alle anderen Stoffe: der Ort nach dem Verschieben, dann laufen Risse und Flecken über Teile hinweg weiter
+export function ortNachher(g, art) {
+  const p = g.attributes.position.array, n = p.length / 3, o = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { o[i * 4] = p[i * 3]; o[i * 4 + 1] = p[i * 3 + 1]; o[i * 4 + 2] = p[i * 3 + 2]; o[i * 4 + 3] = art + 1; }
+  return o;
+}
+
+// ---------- Shader ----------
+export const GLITZER = `
+// Schnee und Sand funkeln: winzige Spiegel in zufälliger Lage, sichtbar nur nah und im Sonnenlicht
+float glitzer(vec3 p, vec3 blick, float dichte) {
+  float l = length(blick); vec3 q = p * 26.0, z = floor(q); vec3 h = fract(sin(vec3(dot(z, vec3(127.1, 311.7, 74.7)), dot(z, vec3(269.5, 183.3, 246.1)), dot(z, vec3(113.5, 271.9, 124.6)))) * 43758.5453);
+  vec3 n = normalize(h * 2.0 - 1.0 + vec3(0.0, 0.6, 0.0)), r = normalize(hSonne - normalize(blick)); float g = pow(max(dot(n, r), 0.0), 90.0) * step(1.0 - dichte, h.x);
+  return g * smoothstep(0.5, 0.12, length(fract(q) - 0.5)) * smoothstep(26.0, 6.0, l);
+}`;
+export const BUCKEL = `
+vec3 buckel(vec3 p, vec3 n, float h, float st, float fd) {
+  vec2 d = vec2(dFdx(h), dFdy(h)) * st; vec3 sx = dFdx(p), sy = dFdy(p), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1) * fd;
+  return normalize(abs(det) * n - sign(det) * (d.x * r1 + d.y * r2));
+}`;
+const FKOPF = `
+varying vec3 vOrt, vWelt, vRueck, vNormalW; flat varying float vArt; float gTauA = 0.0;
+#define HOCH_ORT vWelt
+const vec4 WERTE[17] = vec4[17](${vec(WERTE)});
+const vec4 MASS[17] = vec4[17](${vec(MASS)});
+uniform float uGlut, uMoos; uniform vec3 uMoosfarbe;
+float gH; vec4 gA, gB; int gArt; float gGlanz;
+${GLITZER}${BUCKEL}
+`;
+const FFARBE = `
+  gArt = int(vArt + 0.5); gGlanz = 0.0;
+  { vec4 M = MASS[gArt]; gA = texture(hRauschA, vOrt * M.xyx); gB = texture(hRauschB, vOrt * M.zwz + gA.r * 0.06); vec3 c = diffuseColor.rgb; float a = gA.r, z = gB.r, k = gB.g; gH = a;
+    if (gArt == 1) { float ring = 0.5 + 0.5 * sin(a * 46.0 + vOrt.x * 9.0); c *= mix(0.74, 1.16, a) * (0.86 + 0.2 * z + 0.1 * ring); c = mix(c * vec3(0.6, 0.5, 0.44), c, smoothstep(0.0, 0.1, k)); gH = z * 0.55 + ring * 0.2 + smoothstep(0.0, 0.12, k) * 0.35; }
+    else if (gArt == 2) { c *= mix(0.72, 1.24, a); c *= 0.94 + 0.12 * gB.a; c = mix(c * 0.62, c, smoothstep(0.0, 0.07, k)); c = mix(c, c * vec3(1.06, 1.0, 0.92), gB.b); gH = a * 0.9 + smoothstep(0.0, 0.09, k) * 0.35 + gB.a * 0.04; }
+    else if (gArt == 3) { c *= 0.9 + 0.18 * a; gH = z; }
+    else if (gArt == 4) { c *= mix(vec3(0.78, 0.9, 0.74), vec3(1.2, 1.1, 0.84), a); c *= 0.9 + 0.2 * z; gH = z; }
+    else if (gArt == 5) { c *= 0.9 + 0.2 * z; gH = z * 0.6 + a * 0.4; }
+    else if (gArt == 6) { float w = sin(vOrt.x * 260.0) * sin(vOrt.y * 260.0 + vOrt.z * 260.0); c *= 0.95 + 0.1 * a; c *= 1.0 + 0.05 * w; gH = a * 0.5; }
+    else if (gArt == 9) { c = mix(c * vec3(0.72, 0.9, 1.0), c * 1.1, a); c = mix(vec3(1.0), c, smoothstep(0.0, 0.05, k) * 0.35 + 0.65); gH = a + z * 0.4; }
+    else if (gArt == 10) { c *= mix(vec3(0.88, 0.93, 1.0), vec3(1.0), a); gH = a * 0.8 + z * 0.15; }
+    else if (gArt == 11) { c *= mix(0.62, 1.22, z); c *= 0.88 + 0.24 * a; c = mix(c * vec3(0.55, 0.42, 0.3), c, smoothstep(0.0, 0.16, k)); gH = z * 0.8 + smoothstep(0.0, 0.2, k) * 0.4; }
+    else if (gArt == 12) { c *= mix(0.7, 1.2, a) * (0.86 + 0.28 * z); gH = a * 0.6 + z * 0.5; }
+    else if (gArt == 14) { c *= 0.9 + 0.2 * a; c = mix(c * vec3(0.92, 0.72, 0.5), c, smoothstep(0.0, 0.2, k) * 0.5 + 0.5); gH = z * 0.6; }
+    else if (gArt == 15) { c *= 0.94 + 0.12 * a; }
+    else if (gArt == 16) { c *= mix(0.8, 1.16, a) * (0.92 + 0.16 * gB.b); gH = a + smoothstep(0.0, 0.1, k) * 0.3; }
+    else { c *= 0.96 + 0.08 * a; }
+    #ifndef OHNE_SCHNEE
+    c = mix(c, vec3(0.9, 0.95, 1.0), gTauA = gArt == 7 ? 0.0 : tauSchnee(vWelt, vNormalW));
+    #endif
+    diffuseColor.rgb = c; }`;
+const FNORMAL = `
+  { vec4 W = WERTE[gArt]; if (W.z > 0.0) { float weit = length(vViewPosition); normal = buckel(-vViewPosition, normal, gH, 0.035 * W.z * smoothstep(60.0, 8.0, weit), faceDirection); }
+    roughnessFactor = clamp(W.x + (gA.r - 0.5) * 0.16, 0.05, 1.0); metalnessFactor = W.y;
+    if (gArt == 3) roughnessFactor = clamp(0.3 + gB.r * 0.22 + (gA.r - 0.5) * 0.3, 0.12, 0.8);
+    // Moos oder Schnee auf der Oberseite von Stein
+    if (gArt == 2 && uMoos > 0.0) { float hoch = inverseTransformDirection(normal, viewMatrix).y, m = smoothstep(0.62, 0.86, hoch + (gA.r - 0.5) * 0.7) * uMoos; diffuseColor.rgb = mix(diffuseColor.rgb, uMoosfarbe * (0.7 + 0.6 * gA.r), m); roughnessFactor = mix(roughnessFactor, 0.95, m); } }`;
+const FLICHT = `
+  if (gArt == 7) { totalEmissiveRadiance += diffuseColor.rgb * uGlut; diffuseColor.rgb *= 0.25; }
+  else if (gArt == 13) totalEmissiveRadiance += diffuseColor.rgb * uGlut * 0.42;`;
+// Nach dem Licht: Samtrand für Fell, Stoff und Blätter, Sonne scheint durch Laub, Schnee funkelt
+const FENDE = `
+  { vec4 W = WERTE[gArt]; float nv = saturate(dot(normal, geometryViewDir)), rand = pow(1.0 - nv, 3.0); vec3 himmel = (hemisphereLights[0].skyColor + hSonnenfarbe * 0.35 * (0.35 + 0.65 * gSchatten)) * RECIPROCAL_PI;
+    outgoingLight += (material.diffuseColor * 0.75 + 0.12) * himmel * rand * W.w * 1.4;
+    if (gArt == 4 || gArt == 14) { vec3 l = directionalLights[0].direction; float durch = pow(saturate(dot(-l, geometryViewDir) * 0.6 + 0.4), 2.0) * saturate(0.55 - dot(normal, l) * 0.7); outgoingLight += material.diffuseColor * vec3(1.1, 1.05, 0.5) * hSonnenfarbe * RECIPROCAL_PI * durch * gSchatten * 0.8; }
+    else if (gArt == 10) outgoingLight += hSonnenfarbe * glitzer(vWelt, vWelt - cameraPosition, 0.5) * gSchatten * 3.0;
+    else if (gArt == 9) outgoingLight += mix(vec3(0.1, 0.32, 0.5), vec3(0.6, 0.85, 1.0), rand) * 0.32; }`;
+const VKOPF = 'attribute vec4 ort; varying vec3 vOrt, vWelt, vRueck, vNormalW; flat varying float vArt;\n';
+// Rücklicht: Wer nah über dem Boden ist, bekommt von unten die Farbe der Wiese, des Schnees, des Sands ab
+export const RUECK = `
+  { vec2 u = (wP.xz - hBereich.xy) * hBereich.zw; float ab = max(0.0, wP.y - textureLod(hGelaende, u, 0.0).r), nah = exp(-ab * 0.55) * step(0.0, min(min(u.x, u.y), min(1.0 - u.x, 1.0 - u.y)));
+    float unten = 0.5 - 0.5 * wN.y; vRueck = textureLod(hBodenbild, u, 2.0).rgb * hSonnenfarbe * hRueck * nah * unten * unten; }`;
+export function schatteVert(s) {
+  s = VKOPF + s;
+  s = setze(s, '#include <worldpos_vertex>', '#include <worldpos_vertex>\n  vOrt = ort.xyz; vArt = ort.w - 1.0; { vec3 wP = worldPosition.xyz, wN = inverseTransformDirection(transformedNormal, viewMatrix); vWelt = wP; vNormalW = wN;' + RUECK + ' }');
+  return s;
+}
+export function schatteFrag(s, { farbe = '', ende = '' } = {}) {
+  s = setze(s, '#include <common>', '#include <common>' + FKOPF);
+  s = setze(s, '#include <color_fragment>', '#include <color_fragment>' + FFARBE + farbe);
+  s = setze(s, '#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + FNORMAL);
+  s = setze(s, '#include <emissivemap_fragment>', FLICHT);
+  s = setze(s, '#include <lights_fragment_maps>', 'irradiance += vRueck;\n#include <lights_fragment_maps>');
+  return setze(s, '#include <opaque_fragment>', FENDE + ende + '\n#include <opaque_fragment>');
+}
+
+export const STOFF_U = { uGlut: { value: 2.1 }, uMoos: { value: 0 }, uMoosfarbe: { value: new THREE.Color('#6f9a3c') } };
+// mehr: { name, vert(s), frag(s), farbe, ende } für Abwandlungen (Tau-Schnee auf dem Hof, Wind in Deko)
+export function allstoff({ name = '', vert, farbe, ende, uniforms, defines, ...rest } = {}) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, ...rest });
+  Object.assign(m.defines, defines); umbau(m, 'stoff' + name, (sh) => {
+    Object.assign(sh.uniforms, STOFF_U, uniforms); sh.vertexShader = schatteVert(vert ? vert(sh.vertexShader) : sh.vertexShader); sh.fragmentShader = schatteFrag(sh.fragmentShader, { farbe, ende });
+  });
+  m.userData.allstoff = true; return m;
+}

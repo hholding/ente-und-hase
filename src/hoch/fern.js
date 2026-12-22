@@ -1,0 +1,50 @@
+// Ferne: Silhouetten hinter dem Rand der Welt, je Eintrag aus stimmungen.js ein geschlossener Ring. Ohne Schatten,
+// mit Sonnenseite, Muster und Luftperspektive: weiter hinten heller und blauer. Eine Reihe = ein Draw Call.
+import * as THREE from 'three';
+import { KOPF } from './gemeinsam.js';
+import { zufall, rauschen } from '../game/gelaende.js';
+
+const PROFIL = {
+  huegel: (w, r, s) => 0.45 + 0.4 * rauschen(w * 3.1 + s, s) + 0.18 * rauschen(w * 8 + s, 4.2),
+  berge: (w, r, s) => { let h = 0, a = 0.62, f = 2.3; for (let i = 0; i < 5; i++) { h += a * (1 - Math.abs(rauschen(w * f + s * 3.7, i * 7.1 + s))); a *= 0.46; f *= 2.15; } return Math.pow(h * 0.92, 2.1); },
+  wald: (w, r, s) => 0.62 + 0.24 * rauschen(w * 4 + s, s), hecke: (w, r, s) => 0.6 + 0.2 * rauschen(w * 5 + s, s), riff: (w, r, s) => { const h = 0.5 + 0.5 * rauschen(w * 6 + s, s) + 0.25 * rauschen(w * 17, s); return h * h * 0.9; },
+  inseln: (w, r, s) => Math.max(-0.08, (rauschen(w * 2.4 + s, s) - 0.22) * 1.25 + 0.12 * rauschen(w * 9, s)), skyline: () => 0.05,
+};
+function ring(e) {
+  const n = 256, zeilen = 10, pos = [], nor = [], hoehe = [], idx = [], S = e.saat || 1, P = PROFIL[e.art] || PROFIL.huegel, prof = []; const um = Math.PI * 2;
+  for (let i = 0; i < n; i++) { const w = i / n * um, t = Math.min(1, i / (n * 0.12)), a = P(w, e.r, S), b = P(w + um, e.r, S); prof.push(a * t + b * (1 - t)); } // Anfang und Ende passen zusammen
+  for (let j = 0; j <= zeilen; j++) for (let i = 0; i <= n; i++) { const k = i % n, w = k / n * um, t = j / zeilen, h = prof[k] * e.h, rund = e.art === 'berge' && !e.rund ? 1 : 0, form = rund ? t : Math.sin(t * Math.PI / 2), tief = e.r * (1 + t * (rund ? 0.22 : 0.3)) + (rund ? rauschen(w * 30, t * 5) * e.r * 0.03 : 0); pos.push(Math.sin(w) * tief, -14 + (h + 14) * form, Math.cos(w) * tief); hoehe.push(t); }
+  for (let j = 0; j < zeilen; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('t', new THREE.Float32BufferAttribute(hoehe, 1)); g.setIndex(idx); g.computeVertexNormals(); void nor; return g;
+}
+// Bäume, Sträucher oder Türme auf dem Ring: viele Kugeln oder Kästen in einem Netz
+function besatz(e) {
+  const r = zufall((e.saat || 1) * 77), teile = [], P = PROFIL[e.art]; const S = e.saat || 1;
+  const dazu = (g, x, y, z, sx, sy, sz, t0, dr = 0) => { g.scale(sx, sy, sz); if (dr) g.rotateY(dr); g.translate(x, y, z); const q = g.index ? g.toNonIndexed() : g, p = q.attributes.position, t = new Float32Array(p.count); for (let i = 0; i < p.count; i++) t[i] = t0 + (p.getY(i) - y + sy) / (2 * sy) * 0.4; q.setAttribute('t', new THREE.BufferAttribute(t, 1)); q.deleteAttribute('uv'); teile.push(q); };
+  if (e.art === 'wald' || e.art === 'hecke') for (let i = 0; i < 520; i++) { const w = r() * 6.2832, d = e.r * (1.0 + r() * 0.26), y = P(w, e.r, S) * e.h * Math.sin(Math.min(1, (d / e.r - 1) / 0.3 + 0.35) * 1.57), g = e.h * (0.13 + r() * 0.15); dazu(new THREE.IcosahedronGeometry(1, 2), Math.sin(w) * d, y + g * 0.35, Math.cos(w) * d, g * 1.15, g * (0.85 + r() * 0.5), g * 1.15, 0.6); }
+  if (e.art === 'huegel') for (let i = 0; i < 150; i++) { const w = Math.floor(r() * 26) / 26 * 6.2832 + (r() - 0.5) * 0.14, d = e.r * (1.06 + r() * 0.16), y = P(w, e.r, S) * e.h * Math.sin((d / e.r - 1) / 0.3 * 1.57), g = e.h * (0.07 + r() * 0.07); dazu(new THREE.IcosahedronGeometry(1, 2), Math.sin(w) * d, y + g * 0.5, Math.cos(w) * d, g, g * 1.15, g, 0.5); }
+  if (e.art === 'skyline') for (let i = 0; i < 90; i++) { const w = i / 90 * 6.2832 + (r() - 0.5) * 0.05, d = e.r * (1 + r() * 0.25), b = e.h * (0.07 + r() * 0.08), h = e.h * (0.3 + r() * r() * 0.8), x = Math.sin(w) * d, z = Math.cos(w) * d; dazu(new THREE.BoxGeometry(2, 2, 2), x, h / 2 - 40, z, b, h / 2 + 40, b, 0.3, w); if (r() < 0.6) dazu(new THREE.BoxGeometry(2, 2, 2), x, h + e.h * 0.05, z, b * 0.62, e.h * 0.09, b * 0.62, 0.6, w); if (r() < 0.35) dazu(new THREE.ConeGeometry(1, 2, 8), x, h + e.h * 0.24, z, b * 0.3, e.h * 0.12, b * 0.3, 0.7); }
+  if (!teile.length) return null; let n = 0; for (const t of teile) n += t.attributes.position.count; const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), tt = new Float32Array(n); let o = 0; for (const t of teile) { pos.set(t.attributes.position.array, o * 3); nor.set(t.attributes.normal.array, o * 3); tt.set(t.attributes.t.array, o); o += t.attributes.position.count; t.dispose(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('t', new THREE.BufferAttribute(tt, 1)); return g;
+}
+const MUSTER = { huegel: 0, felder: 1, berge: 2, wald: 3, hecke: 3, riff: 4, inseln: 5, skyline: 6 };
+export function baueFerne(S, dunst) {
+  const gruppe = new THREE.Group(); gruppe.name = 'ferne'; const n = S.fern.length, D = new THREE.Color(dunst);
+  S.fern.forEach((e, i) => {
+    const mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { farbe: { value: new THREE.Color(e.farbe) }, dunst: { value: D }, luft: { value: e.luft === undefined ? Math.min(0.72, 0.22 + i / Math.max(1, n) * 0.5 + e.r / 1500) : e.luft }, art: { value: MUSTER[e.muster || e.art] || 0 }, schnee: { value: e.schnee || 9 }, hoehe: { value: e.h } },
+      vertexShader: `${KOPF} attribute float t; varying vec3 vN, vP; varying float vT; void main() { vN = normal; vP = position; vT = t; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `${KOPF} uniform vec3 farbe, dunst; uniform float luft, schnee, hoehe; uniform int art; varying vec3 vN, vP; varying float vT;
+        void main() { vec3 n = normalize(gl_FrontFacing ? vN : -vN), c = farbe; if (dot(n, vP) > 0.0) n = -n; vec4 a = texture(hRauschA, vP * 0.011), b = texture(hRauschA, vP * 0.05); c *= 0.8 + 0.4 * a.r;
+          float w = atan(vP.x, vP.z);
+          if (art == 1) { float f = floor(w * 26.0 + a.r * 2.0) + floor(length(vP.xz) * 0.055 + b.r * 0.4) * 5.0, z = fract(sin(f * 12.99) * 43758.5), r = 0.5 + 0.5 * sin(vP.x * 1.1 + vP.z * 0.7); c = mix(c, z < 0.3 ? vec3(0.86, 0.68, 0.16) * (0.85 + 0.2 * r) : z < 0.55 ? c * vec3(0.72, 0.9, 0.6) : c, smoothstep(0.3, 0.5, vT) * 0.0 + 0.75); }
+          if (art == 2) { n = normalize(n + (b.gba - 0.5) * 1.1); c *= 0.75 + 0.5 * b.r; float s = smoothstep(schnee - 0.12, schnee + 0.12, vP.y / hoehe + (b.r - 0.5) * 0.5 + n.y * 0.25); c = mix(c, vec3(0.93, 0.96, 1.0), s); }
+          if (art == 3) { n = normalize(n + (b.gba - 0.5) * 1.3); c *= 0.7 + 0.6 * b.r; }
+          if (art == 4) { n = normalize(n + (b.gba - 0.5) * 1.4); c *= 0.7 + 0.6 * b.r; }
+          if (art == 5) { n = normalize(n + (b.gba - 0.5) * 1.2); c = mix(vec3(0.62, 0.52, 0.42), c, smoothstep(0.12, 0.3, vP.y / hoehe + (b.r - 0.5) * 0.3)); }
+          vec3 l = c * (hSonnenfarbe * max(0.0, dot(n, hSonne)) * 0.34 + dunst * 0.34);
+          if (art == 6) { vec2 f = vec2(w * length(vP.xz) * 0.32, vP.y * 0.3), i = floor(f), q = fract(f) - 0.5; float z = fract(sin(dot(i, vec2(12.99, 78.23))) * 43758.5); float an = step(0.62, z) * smoothstep(0.32, 0.26, max(abs(q.x), abs(q.y))) * step(abs(n.y), 0.5); l += mix(vec3(1.0, 0.75, 0.36), mix(vec3(1.0, 0.36, 0.8), vec3(0.36, 0.95, 1.0), step(0.85, z)), step(0.74, z)) * an * 1.1; }
+          float d = clamp(luft + (1.0 - luft) * smoothstep(0.55, -0.1, vT) * 0.7, 0.0, 0.96); vec3 r = normalize(vP - cameraPosition); float s = pow(max(0.0, dot(r, hSonne)), 6.0); gl_FragColor = vec4(mix(l, dunst + hSonnenfarbe * s * 0.05, d), 1.0); }` });
+    if (e.art !== 'skyline') { const m = new THREE.Mesh(ring(e), mat); m.frustumCulled = false; m.renderOrder = -8 + (n - i) * -0.01; gruppe.add(m); } const g = besatz(e); if (g) { const m = new THREE.Mesh(g, mat); m.frustumCulled = false; gruppe.add(m); }
+  });
+  return gruppe;
+}

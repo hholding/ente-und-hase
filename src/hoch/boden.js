@@ -1,0 +1,97 @@
+// Boden für "hoch": Wiese, Sand oder Schnee mit Struktur, Wege mit Kieseln, Felswände aus runden Steinen oder Schichten.
+// Die Form kommt unverändert aus src/game/gelaende.js (Attribute weg und fels), hier wird nur gemalt.
+// Dieselbe Farbrechnung malt auch das "Bodenbild" (von oben), aus dem Gras und Rücklicht ihre Farbe nehmen.
+import * as THREE from 'three';
+import { G, umbau, setze } from './gemeinsam.js';
+import { GLITZER, BUCKEL, RUECK } from './stoffe.js';
+
+const ARTEN = { gras: 0, sand: 1, schnee: 2 };
+const FARBE = `
+uniform vec3 uWeg, uF1, uF2, uF3, uMoosfarbe; uniform float uFelsAb;
+varying float vWeg, vFels; varying vec3 vWo, vWn;
+float gHoehe, gRauh, gFunkel, gFels, gWegK, gTau;
+float zuf(float k) { return fract(sin(k * 12.9898) * 43758.5); }
+vec3 bodenfarbe(vec3 c) {
+  vec3 p = vWo; vec4 a1 = texture(hRauschA, p * 0.055), a2 = texture(hRauschA, p * 0.31 + 0.37), a3 = texture(hRauschA, p * 1.35 + 0.11), b1 = texture(hRauschB, vec3(p.x * 0.55, p.y * 0.3, p.z * 0.55)); gFunkel = 0.0; gRauh = 0.93;
+  #if GRUND == 0
+    c *= mix(vec3(0.74, 0.88, 0.72), vec3(1.16, 1.08, 0.82), smoothstep(0.3, 0.72, a1.r)); c *= 0.82 + 0.34 * a2.r; c *= 0.86 + 0.28 * a3.r;
+    float klee = smoothstep(0.62, 0.78, a2.g) * smoothstep(0.35, 0.6, a1.b); c = mix(c, c * vec3(0.72, 1.02, 0.78), klee * 0.6);
+    float erde = smoothstep(0.7, 0.8, a1.a * 0.55 + a2.r * 0.5); c = mix(c, uWeg * (0.62 + 0.3 * a3.r), erde * 0.55);
+    gHoehe = a2.r * 0.5 + a3.r * 0.35 + b1.r * 0.15;
+  #elif GRUND == 1
+    float lage = dot(p.xz, vec2(0.62, 0.78)) * 6.2 + a1.r * 13.0 + a2.r * 2.6, r = 0.5 + 0.5 * sin(lage); r = r * r * (3.0 - 2.0 * r); float wo = smoothstep(0.38, 0.62, a1.g + (a2.b - 0.5) * 0.4);
+    c *= mix(vec3(0.9, 0.86, 0.8), vec3(1.07, 1.05, 1.0), a1.r); c *= 0.93 + 0.1 * a2.r; c *= mix(1.0, 0.9 + 0.13 * r, wo); c *= 0.95 + 0.1 * texture(hRauschB, p * 3.1).a;
+    float k = texture(hRauschB, vec3(p.x * 0.7, 0.5, p.z * 0.7)).b, kf = texture(hRauschB, vec3(p.x * 0.7, 0.5, p.z * 0.7)).r; float mus = step(0.93, k) * smoothstep(0.2, 0.13, kf); c = mix(c, vec3(1.0, 0.93, 0.86), mus * 0.8);
+    gHoehe = r * 0.42 * wo + a2.r * 0.6 + a3.r * 0.12 + mus * 0.5; gFunkel = 0.22; gRauh = 0.88;
+  #else
+    float d = a1.r * 0.7 + a2.r * 0.3; c *= mix(vec3(0.8, 0.88, 1.0), vec3(1.0), smoothstep(0.28, 0.62, d)); c *= 0.965 + 0.05 * a3.r; float weh = 0.5 + 0.5 * sin(dot(p.xz, vec2(0.8, -0.35)) * 3.1 + a1.r * 11.0 + a2.r * 3.0);
+    gHoehe = d * 1.3 + a3.r * 0.16 + weh * 0.16 * smoothstep(0.45, 0.65, a1.g); gFunkel = 0.42; gRauh = 0.66;
+  #endif
+  // Weg: festgetreten, mit Kieseln, der Rand franst in die Wiese aus
+  gWegK = 0.0;
+  if (vWeg < 1.6) {
+    vec4 k1 = texture(hRauschB, vec3(p.x * 0.34, 0.2, p.z * 0.34)), k2 = texture(hRauschB, vec3(p.x * 0.95, 0.7, p.z * 0.95)); float w = vWeg + (a2.r - 0.5) * 0.9 + (a3.r - 0.5) * 0.36;
+    float k = smoothstep(0.34, 0.06, w), saum = smoothstep(0.85, 0.2, w) * (1.0 - k), spur = smoothstep(-0.35, -1.0, vWeg + (a2.g - 0.5) * 0.6);
+    vec3 f = uWeg * mix(vec3(0.8, 0.77, 0.72), vec3(1.1, 1.07, 1.02), a2.r) * (0.9 + 0.2 * a3.r); f *= mix(1.0, 1.06, spur); f *= 0.96 + 0.08 * texture(hRauschB, p * 2.7).a;
+    float s1 = smoothstep(0.34, 0.2, k1.r) * step(0.66, k1.b), s2 = smoothstep(0.32, 0.2, k2.r) * step(0.6, k2.b); vec3 st = mix(uWeg, vec3(dot(uWeg, vec3(0.34))) * vec3(1.02, 1.0, 0.98), 0.55);
+    f = mix(f, st * (0.74 + 0.6 * fract(k2.b * 7.0)), s2 * 0.75); f = mix(f, st * (0.8 + 0.5 * fract(k1.b * 9.0)), s1 * 0.9); f *= 1.0 - 0.22 * (smoothstep(0.42, 0.34, k1.r) * step(0.66, k1.b) - s1);
+    c = mix(c, c * vec3(0.72, 0.66, 0.58) , saum * 0.75); c = mix(c, f, k); gHoehe = mix(gHoehe, a2.r * 0.35 + a3.r * 0.25 + s1 * 0.55 + s2 * 0.26 - 0.2, k); gRauh = mix(gRauh, 0.9, k); gFunkel *= 1.0 - k; gWegK = k;
+  }
+  // Fels: ab einer Steigung, mit Noise ausgefranst, oben hängt der Bewuchs über
+  gFels = 0.0;
+  if (vFels > uFelsAb - 0.45) {
+    bool quer = abs(vWn.x) > abs(vWn.z); float u = quer ? p.z : p.x, y = p.y + (a1.r - 0.5) * 0.9; float kante = vFels + (a2.r - 0.5) * 0.55 + (a3.r - 0.5) * 0.22; float k = smoothstep(uFelsAb - 0.05, uFelsAb + 0.07, kante); vec3 stein; float h, dunkel = 1.0;
+    #ifdef MAUER
+      float reihe = floor(y / 0.95), v = fract(y / 0.95), b = 1.25 + zuf(reihe + 3.0) * 0.7, q = u / b + zuf(reihe) * 7.0 + (a2.g - 0.5) * 0.16, nr = floor(q) + reihe * 17.0, e = fract(q); vec2 m = vec2(min(e, 1.0 - e) * b, min(v, 1.0 - v) * 0.95) + (a3.r - 0.5) * 0.07;
+      float rund = min(m.x, m.y) - 0.11 * smoothstep(0.34, 0.0, max(m.x, m.y)), z = zuf(nr); h = smoothstep(0.0, 0.3, rund); float fuge = smoothstep(0.015, 0.085, rund); h = h * 0.9 + (zuf(nr + 9.0) - 0.5) * 0.2 * fuge;
+      stein = mix(mix(uF1, uF2, step(0.55, z)), uF3, step(0.8, z)) * (0.84 + zuf(nr + 5.0) * 0.3); stein *= mix(vec3(0.8, 0.8, 0.84), vec3(1.14, 1.1, 1.0), a2.r) * (0.9 + 0.2 * a3.r); stein = mix(uF2 * 0.3, stein, fuge); h += a3.r * 0.16 + a2.r * 0.12; dunkel = fuge;
+    #else
+      float s = y * 0.85 + (a2.r - 0.5) * 0.8 + sin(u * 0.33) * 0.4, lage = floor(s), f = fract(s), z = zuf(lage); float bauch = smoothstep(0.0, 0.16, f) * (1.0 - 0.55 * f), riss = texture(hRauschB, vec3(u * 0.21 + z * 3.0, lage * 0.37, 0.4)).g;
+      stein = mix(mix(uF1, uF2, step(0.4, z)), uF3, step(0.75, z)) * (0.86 + 0.24 * f); stein *= mix(vec3(0.76, 0.77, 0.82), vec3(1.18, 1.13, 1.02), a2.r) * (0.88 + 0.24 * a3.r); float rs = smoothstep(0.0, 0.07, riss); stein *= 0.6 + 0.4 * rs; stein *= 0.66 + 0.34 * smoothstep(0.0, 0.13, f);
+      h = bauch * 0.9 + rs * 0.3 + a3.r * 0.3 + a2.r * 0.4; dunkel = smoothstep(0.0, 0.1, f);
+    #endif
+    float moos = smoothstep(0.55, 0.75, a1.g * 0.45 + a2.b * 0.5 + (1.0 - dunkel) * 0.16) * smoothstep(uFelsAb + 1.6, uFelsAb + 0.2, vFels); stein = mix(stein, uMoosfarbe * (0.6 + 0.5 * a3.r), moos * 0.85);
+    k *= smoothstep(hNass - 0.2, hNass + 0.2, p.y); c = mix(c * (1.0 - 0.35 * smoothstep(uFelsAb - 0.4, uFelsAb, kante) * (1.0 - k)), stein, k); gHoehe = mix(gHoehe, h * 1.9, k); gRauh = mix(gRauh, 0.86, k); gFunkel *= 1.0 - k; gFels = k;
+  }
+  // Tauender Schnee (Hof), weich und mit Noise am Rand
+  gTau = tauSchnee(p, vWn) * (1.0 - gWegK * 0.0); if (gTau > 0.0) { c = mix(c, vec3(0.9, 0.95, 1.0) * (0.92 + 0.1 * a2.r), gTau); gHoehe = mix(gHoehe, a1.r * 1.2 + a2.r * 0.35, gTau); gFunkel = max(gFunkel, gTau * 0.4); gRauh = mix(gRauh, 0.68, gTau); }
+  // Nasses Ufer
+  float nass = smoothstep(hNass + 0.42 + (a2.r - 0.5) * 0.3, hNass + 0.02, p.y); c *= 1.0 - nass * 0.34; gRauh = mix(gRauh, 0.32, nass * 0.8);
+  return c;
+}`;
+export function baueBoden(gelaende, S, { unterwasser = false } = {}) {
+  const g = gelaende, F = g.felsFarben, C = (f) => new THREE.Color(f);
+  const u = { uWeg: { value: C(g.wegFarbe) }, uF1: { value: C(F[0]) }, uF2: { value: C(F[1]) }, uF3: { value: C(F[2] || F[0]) }, uMoosfarbe: { value: C(S.moosfarbe) }, uFelsAb: { value: g.felsAb } };
+  const defines = { GRUND: ARTEN[S.boden] ?? 0 }; if (g.felsArt === 'mauer') defines.MAUER = 1; if (unterwasser) defines.UNTERWASSER = 1;
+  const name = 'boden' + defines.GRUND + (defines.MAUER || 0) + (unterwasser ? 'u' : ''), vert = (s) => 'attribute float weg, fels; varying float vWeg, vFels; varying vec3 vWo, vWn;\n' + setze(s, '#include <project_vertex>', 'vWeg = weg; vFels = fels; vWo = position; vWn = normal;\n#include <project_vertex>');
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }); Object.assign(m.defines, defines);
+  umbau(m, name, (sh) => {
+    Object.assign(sh.uniforms, u); sh.vertexShader = 'varying vec3 vRueck;\n' + setze(vert(sh.vertexShader), '#include <worldpos_vertex>', '#include <worldpos_vertex>\n vRueck = vec3(0.0); { vec2 q = (position.xz - hBereich.xy) * hBereich.zw; float st = 1.0 - normal.y; vRueck = textureLod(hBodenbild, q, 5.0).rgb * hSonnenfarbe * hRueck * st * 0.4; }'); let f = sh.fragmentShader;
+    f = setze(f, '#include <common>', '#include <common>\n#define HOCH_ORT vWo\nvarying vec3 vRueck;' + GLITZER + BUCKEL + FARBE);
+    f = setze(f, '#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = bodenfarbe(diffuseColor.rgb); vec4 gS = spurBei(vWo); if (gS.a > 0.0) { gHoehe -= gS.b * 1.5 * (GRUND == 0 ? 0.4 : 1.6); diffuseColor.rgb *= 1.0 - gS.b * (GRUND == 2 ? 0.12 : 0.2) * (1.0 - gFels); }');
+    f = setze(f, '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { float weit = length(vViewPosition); normal = buckel(-vViewPosition, normal, gHoehe, 0.085 * smoothstep(75.0, 6.0, weit), faceDirection); roughnessFactor = gRauh; }');
+    f = setze(f, '#include <lights_fragment_maps>', 'irradiance += vRueck;\n#include <lights_fragment_maps>');
+    f = setze(f, '#include <opaque_fragment>', `{ float nv = saturate(dot(normal, geometryViewDir)); if (gFunkel > 0.0) outgoingLight += hSonnenfarbe * glitzer(vWo, vWo - cameraPosition, gFunkel) * gSchatten * 2.6;
+      #if GRUND == 2
+      outgoingLight += material.diffuseColor * vec3(0.32, 0.5, 0.85) * pow(1.0 - nv, 2.0) * 0.16;
+      #endif
+      #ifdef UNTERWASSER
+      outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * saturate(normal.y * 0.8 + 0.3) * 0.55;
+      #else
+      if (vWo.y < hNass) outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * smoothstep(0.0, 0.5, hNass - vWo.y) * 0.4;
+      #endif
+      }\n#include <opaque_fragment>`);
+    sh.fragmentShader = f;
+  });
+  // Bodenbild: die Farbe von oben, 1024 Punkte, mit Verkleinerungen für das Rücklicht
+  function backe(renderer, mesh) {
+    const bild = new THREE.WebGLRenderTarget(1024, 1024, { type: THREE.UnsignedByteType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, colorSpace: THREE.LinearSRGBColorSpace }), b = g.x1 - g.x0, t = g.z1 - g.z0, kam = new THREE.OrthographicCamera(-b / 2, b / 2, -t / 2, t / 2, 1, 900);
+    kam.position.set((g.x0 + g.x1) / 2, 400, (g.z0 + g.z1) / 2); kam.up.set(0, 0, 1); kam.lookAt(kam.position.x, 0, kam.position.z); // z wächst im Bild nach oben (v = z)
+    const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false }); mat.defines = { ...defines };
+    umbau(mat, name + 'b', (sh) => { Object.assign(sh.uniforms, u); sh.vertexShader = vert(sh.vertexShader); sh.fragmentShader = setze(setze(sh.fragmentShader, '#include <common>', '#include <common>' + FARBE), '#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = bodenfarbe(diffuseColor.rgb);'); });
+    const sz = new THREE.Scene(), k = new THREE.Mesh(mesh.geometry, mat); k.frustumCulled = false; sz.add(k); const tau = G.hTau.value.w; G.hTau.value.w = 0; kam.left = -b / 2; kam.right = b / 2; kam.top = t / 2; kam.bottom = -t / 2; kam.updateProjectionMatrix();
+    const ziel = renderer.getRenderTarget(), ton = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(bild); renderer.render(sz, kam); renderer.setRenderTarget(ziel); renderer.toneMapping = ton; G.hTau.value.w = tau; mat.dispose(); return bild;
+  }
+  return { material: m, backe };
+}
+void RUECK;

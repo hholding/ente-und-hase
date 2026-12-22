@@ -26,6 +26,8 @@ export function createDebug(el, renderer) {
   let seit = performance.now();
   const werte = { fps: 0, drawCalls: 0, dreiecke: 0 };
   el.hidden = false;
+  const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info'), name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); // Welcher Grafikchip rechnet hier?
+  const chip = werte.chip = ((/ANGLE \([^,]+, ([^(]+(?:\(TM\)[^(]*)?)/.exec(name) || [])[1] || name).trim();
   return {
     werte,
     bild(jetzt) {
@@ -34,7 +36,7 @@ export function createDebug(el, renderer) {
       werte.fps = Math.round((bilder * 1000) / (jetzt - seit));
       werte.drawCalls = renderer.info.render.calls;
       werte.dreiecke = renderer.info.render.triangles;
-      el.textContent = werte.fps + ' FPS · ' + werte.drawCalls + ' Draw Calls · ' + werte.dreiecke + ' Dreiecke';
+      el.textContent = werte.fps + ' FPS · ' + werte.drawCalls + ' Draw Calls · ' + werte.dreiecke + ' Dreiecke · ' + chip;
       el.classList.toggle('zuviel', werte.drawCalls > MAX_DRAW_CALLS);
       bilder = 0;
       seit = jetzt;

@@ -21,7 +21,7 @@ const HOLEN = 0.5; // so lange Wechseln halten, bis die andere Figur herkommt (S
 
 // app: { klang, anzeige, speicher, spiel, texte, sag, reise, kamera(), geteilt(), duo, hoch, onEi, onBefreit, szeneFertig, seed }
 export function createLevel(app, name, level) {
-  const welt = baueWelt(level, { hoch: app.hoch });
+  const welt = baueWelt(level, { hoch: app.hoch, schoen: app.schoen });
   const signale = new Set();
   const stand = app.speicher;
   const welche = level.speicher || name; // unter diesem Kennwort liegen die Eier

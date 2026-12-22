@@ -68,7 +68,7 @@ export function createStapel(scene, { schatten = false } = {}) {
           f.mesh = new THREE.InstancedMesh(f.geo, f.material, f.platz);
           f.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
           f.mesh.frustumCulled = false; f.mesh.matrixAutoUpdate = false;
-          f.mesh.castShadow = schatten; f.mesh.receiveShadow = false;
+          f.mesh.castShadow = schatten; f.mesh.receiveShadow = !!schatten && !!f.material.userData.allstoff;
           scene.add(f.mesh);
         }
         if (f.bunt && !f.mesh.instanceColor) f.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(f.platz * 3).fill(1), 3);

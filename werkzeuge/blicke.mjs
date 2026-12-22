@@ -1,5 +1,5 @@
 // Vergleichsbilder und Messwerte: je Level dieselben 4 Kamerablicke in 1920x1080, dazu Bildrate und Zeit auf dem Grafikchip.
-//   node werkzeuge/blicke.mjs ORDNER [w1,w2,...] [--stufe=tv|hoch|ultra] [--messen] [--geteilt] [--tv] [--nvidia] [--wurzel=PFAD] [--blick=1,3] [--png]
+//   node werkzeuge/blicke.mjs ORDNER [w1,w2,...] [--stufe=tv|hoch|ultra] [--messen] [--geteilt] [--tv] [--nvidia] [--wurzel=PFAD] [--blick=1,3] [--png] [--datei=ANDERE.json]
 //   node werkzeuge/blicke.mjs ORDNER --finde [level]     Blicke neu suchen (schreibt werkzeuge/blicke.json)
 //   node werkzeuge/blicke.mjs ORDNER --laptop            vier Blicke vom Hof in laptop/
 // Die Blicke stehen in blicke.json: figur [x, y, z, Grad] und kamera [x, y, z, zielX, zielY, zielZ]. --wurzel misst einen anderen Stand des Repos.
@@ -12,7 +12,7 @@ if (an('wurzel')) process.env.EH_WURZEL = path.resolve(an('wurzel'));
 if (an('nvidia')) process.env.EH_GPU = 'stark';
 if (an('messen')) process.env.EH_FREI = '1';
 const { starte, warte } = await import('./browser.mjs');
-const DATEI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'blicke.json'), ALLE = 'hof,haus,w1,w2,w3,w4,w5,w6,w7,w8,b1,b2,b3,b4,b5,b6,b7,b8';
+const DATEI = an('datei') || path.join(path.dirname(fileURLToPath(import.meta.url)), 'blicke.json'), ALLE = 'hof,haus,w1,w2,w3,w4,w5,w6,w7,w8,b1,b2,b3,b4,b5,b6,b7,b8';
 let B = {}; try { B = JSON.parse(await readFile(DATEI, 'utf8')); } catch (e) { /* noch keine */ }
 const liste = (rest.find((r) => !r.startsWith('--')) || ALLE).split(','), nur = an('blick') ? an('blick').split(',').map(Number) : null, endung = an('png') ? 'png' : 'jpg', gemessen = {};
 await mkdir(ordner, { recursive: true });

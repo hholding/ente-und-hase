@@ -89,7 +89,8 @@ function mitBoden(material, g, lichtnetz) {
 }
 
 const _pv = new THREE.Matrix4(), _fr = new THREE.Frustum();
-export function baueWelt(level, { hoch = false } = {}) {
+// schoen: Grafikstufe "hoch" (src/hoch/index.js). S ist ihre Hälfte dieser Welt, am Fernseher gibt es sie nicht.
+export function baueWelt(level, { hoch = false, schoen = null } = {}) {
   const thema = Object.assign({}, THEMEN[level.thema || 'hof'], level.stimmung);
   const scene = new THREE.Scene();
   scene.matrixWorldAutoUpdate = false; // level.js rechnet die Lagen einmal pro Bild, nicht einmal je Bildhälfte
@@ -98,21 +99,22 @@ export function baueWelt(level, { hoch = false } = {}) {
   const windZeit = { value: 0 };
   const tau = { value: new THREE.Vector4(0, 0, 9999, 0) };
   const mitTau = !!level.tau;
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const dingMaterial = mitTau ? new THREE.MeshLambertMaterial({ vertexColors: true }) : material;
-  if (mitTau) { mitSchnee(material, { tau }); mitSchnee(dingMaterial, { tau }); }
+  const S = schoen ? schoen.welt(level, thema, scene) : null;
+  const material = S ? S.material : new THREE.MeshLambertMaterial({ vertexColors: true });
+  const dingMaterial = mitTau && !S ? new THREE.MeshLambertMaterial({ vertexColors: true }) : material;
+  if (mitTau && !S) { mitSchnee(material, { tau }); mitSchnee(dingMaterial, { tau }); }
 
   // ---------- Himmel und Licht ----------
   const unten = new THREE.Color(thema.himmel.unten), oben = new THREE.Color(thema.himmel.oben);
   scene.background = unten;
-  scene.fog = new THREE.Fog(thema.nebel[0], thema.nebel[1], thema.nebel[2]);
+  if (!S) scene.fog = new THREE.Fog(thema.nebel[0], thema.nebel[1], thema.nebel[2]);
   const L = thema.licht;
   const halb = new THREE.HemisphereLight(L.himmel, L.boden, L.rund * 1.15);
-  const sonne = new THREE.DirectionalLight(L.sonne, L.staerke * 1.25);
+  const sonne = S ? S.sonne : new THREE.DirectionalLight(L.sonne, L.staerke * 1.25);
   const richtung = new THREE.Vector3(...L.richtung).normalize();
   sonne.position.copy(richtung).multiplyScalar(40);
-  scene.add(halb, sonne, sonne.target);
-  if (hoch) {
+  if (!S) scene.add(halb, sonne, sonne.target);
+  if (hoch && !S) {
     sonne.castShadow = thema.schatten !== false;
     sonne.shadow.mapSize.set(2048, 2048);
     const c = sonne.shadow.camera; c.left = c.bottom = -26; c.right = c.top = 26; c.near = 1; c.far = 110;
@@ -131,9 +133,9 @@ export function baueWelt(level, { hoch = false } = {}) {
       }`,
   }));
   himmel.name = 'himmel'; himmel.renderOrder = -10; himmel.frustumCulled = false;
-  scene.add(himmel);
+  if (!S) scene.add(himmel);
   let wolken = null;
-  if (thema.wolken && level.wolken !== 0) {
+  if (thema.wolken && level.wolken !== 0 && !S) {
     const m = new Maler(), z = zufall(77);
     for (let i = 0; i < 11; i++) {
       const w = z() * 6.283, r = 95 + z() * 60, y = 30 + z() * 30, g = 4 + z() * 6;
@@ -149,9 +151,9 @@ export function baueWelt(level, { hoch = false } = {}) {
   if (level.gelaende) {
     gelaende = baueGelaende(level.gelaende, thema);
     solids.gelaende = gelaende;
-    const bodenMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
-    if (mitTau) mitSchnee(bodenMaterial, { tau });
-    mitBoden(bodenMaterial, gelaende, level.unterwasser ? windZeit : null);
+    const bodenMaterial = S ? S.boden(gelaende) : new THREE.MeshLambertMaterial({ vertexColors: true });
+    if (mitTau && !S) mitSchnee(bodenMaterial, { tau });
+    if (!S) mitBoden(bodenMaterial, gelaende, level.unterwasser ? windZeit : null);
     gelaendeMesh = new THREE.Mesh(gelaende.geometrie, bodenMaterial);
     gelaendeMesh.name = 'gelaende'; gelaendeMesh.receiveShadow = hoch; gelaendeMesh.castShadow = false;
     scene.add(gelaendeMesh);
@@ -178,7 +180,9 @@ export function baueWelt(level, { hoch = false } = {}) {
     if (p.stil !== 'unsichtbar') {
       const st = STILE[p.stil || 'wiese'];
       if (!st) { console.warn('Unbekannter Stil:', p.stil); return null; }
+      if (S) S.umfeldFuer(p.stil || 'wiese');
       (wo || maler).ab(x, h, z); st(wo || maler, s); (wo || maler).ab();
+      if (S) { S.umfeldBau(); if (!wo && (p.stil || 'wiese') === 'wiese') S.blockGras({ x, y: h, z, b: s.b, t: s.t, r: rund ? p.r : 0, farbe: s.farbe || pal.kante || pal.wiese[1] }); }
     }
     if (p.fest === false) return null;
     const o = rund ? addCylinder(solids, x, z, p.r, h, h - d) : addBox(solids, x, z, s.b, s.t, h, h - d);
@@ -290,7 +294,8 @@ export function baueWelt(level, { hoch = false } = {}) {
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), HOCH = new THREE.Vector3(0, 1, 0);
   const sparen = []; // Fernseher: je Kamera nur die Deko zeichnen, die im Bild und vor dem Nebel liegt
   for (const [art, liste] of jeArt) {
-    const m = new Maler(); DEKO[art].bau(m);
+    const m = new Maler(); if (S) S.vorDeko(art); DEKO[art].bau(m);
+    if (S) { S.deko(art, m, liste, ([x, y, z, g, w]) => _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(HOCH, w), _s.set(g, g, g))); continue; }
     const mesh = new THREE.InstancedMesh(m.geometrie(), material, liste.length);
     mesh.name = 'deko-' + art; mesh.castShadow = hoch; mesh.receiveShadow = false;
     liste.forEach(([x, y, z, g, w], i) => mesh.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(HOCH, w), _s.set(g, g, g))));
@@ -300,7 +305,7 @@ export function baueWelt(level, { hoch = false } = {}) {
 
   // ---------- Gras ----------
   const grasZahl = thema.gras && gelaende && level.gras !== 0 ? Math.round(zahl(level.gras, 1600) * (hoch ? 4 : 1)) : 0;
-  if (grasZahl) {
+  if (grasZahl && !S) {
     const dunkel = ton(thema.gras, 0.84), hell = ton(thema.gras, 1.16), halme = 4;
     const ecken = [], farben = [], normalen = [];
     for (let h = 0; h < halme; h++) {
@@ -343,7 +348,7 @@ export function baueWelt(level, { hoch = false } = {}) {
 
   // ---------- Wasser ----------
   const zonen = level.wasser || [];
-  const wasser = zonen.filter((w) => !w.unsichtbar).length ? baueWasser(zonen.filter((w) => !w.unsichtbar), gelaende, Object.assign({}, thema.wasser, level.wasserFarben), { fein: hoch }) : null;
+  const wasser = zonen.filter((w) => !w.unsichtbar).length ? (S ? S.wasser : baueWasser)(zonen.filter((w) => !w.unsichtbar), gelaende, Object.assign({}, thema.wasser, level.wasserFarben), { fein: hoch }) : null;
   if (wasser) scene.add(wasser.mesh);
 
   const partikel = createPartikel(scene, hoch ? 260 : 130);
@@ -358,7 +363,7 @@ export function baueWelt(level, { hoch = false } = {}) {
   const flaechen = level.belaege || []; // [{ belag: 'eis', x, z, b, t | r }]: Belag auf dem Gelände
   let faelleBild = null;
   const welt = {
-    level, thema, scene, solids, gelaende, material, dingMaterial, figurenMaterial, stapel, partikel, statisch, maler, start, hoch, sonne, faelle, tau: tau.value, pal, jedesBild, wasser,
+    level, thema, scene, S, solids, gelaende, material, dingMaterial, figurenMaterial, stapel, partikel, statisch, maler, start, hoch, sonne, faelle, tau: tau.value, pal, jedesBild, wasser,
     fallHoehe: zahl(level.fallHoehe, gelaende && level.gelaende.abgrund === undefined ? -30 : -12),
     unterwasser: !!level.unterwasser, luft: zahl(level.luft, 8), decke: level.decke,
     hoeheBei, block, gelaendeHoehe,
@@ -380,8 +385,9 @@ export function baueWelt(level, { hoch = false } = {}) {
         mesh.name = 'welt'; mesh.castShadow = hoch; mesh.receiveShadow = hoch;
         scene.add(mesh);
       }
+      if (S) S.schliesse(gelaendeMesh, grasZahl ? (x, z) => { if (!gelaende.istFrei(x, z, 0.05)) return false; const h = gelaende.hoehe(x, z); return !(level.grasBis !== undefined && h > level.grasBis) && groundHeightAt(solids, x, z) <= h + 0.02; } : null);
       maler.t = []; statisch.length = 0;
-      if (faelle.length) { faelleBild = baueFaelle(faelle, Object.assign({}, thema.wasser, level.wasserFarben)); scene.add(faelleBild.mesh); }
+      if (faelle.length) { faelleBild = (S ? S.faelle : baueFaelle)(faelle, Object.assign({}, thema.wasser, level.wasserFarben)); scene.add(faelleBild.mesh); }
       baueSuche(solids);
     },
     setzeTau(x, z, radius, an = 1) { tau.value.set(x, z, radius, an); },
@@ -407,7 +413,8 @@ export function baueWelt(level, { hoch = false } = {}) {
       if (faelleBild) faelleBild.render(zeit);
       if (wetter) wetter.render(zeit, hoehePixel);
       for (const f of jedesBild) f(zeit, dt);
-      if (hoch && punkte.length) { // Schatten dort rechnen, wo die Figuren sind
+      if (S) S.bild(zeit, dt, punkte, mitTau ? tau.value : null);
+      else if (hoch && punkte.length) { // Schatten dort rechnen, wo die Figuren sind
         let x = 0, y = 0, z = 0;
         for (const p of punkte) { x += p.x / punkte.length; y += p.y / punkte.length; z += p.z / punkte.length; }
         const weit = Math.max(26, ...punkte.map((p) => Math.hypot(p.x - x, p.z - z) + 20)), c = sonne.shadow.camera;
@@ -418,12 +425,12 @@ export function baueWelt(level, { hoch = false } = {}) {
       partikel.render(dt);
     },
     entsorge() {
-      stapel.entsorge();
+      stapel.entsorge(); if (S) S.entsorge();
       scene.traverse((o) => {
         if (o.geometry && !o.userData.geteilt) o.geometry.dispose();
         if (o.isInstancedMesh) o.dispose();
         if (o.isSkinnedMesh) o.skeleton.dispose();
-        if (o.material && o.material !== figurenMaterial && !o.userData.geteilt) o.material.dispose();
+        if (o.material && o.material !== figurenMaterial && !o.material.userData.bleibt && !o.userData.geteilt) o.material.dispose();
       });
       if (sonne.shadow && sonne.shadow.map) sonne.shadow.map.dispose();
       scene.clear();

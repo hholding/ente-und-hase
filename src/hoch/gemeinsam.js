@@ -1,0 +1,149 @@
+// Stufe "hoch" und "ultra" (nur Laptop): was sich alle Shader teilen. Dieses Verzeichnis wird am Fernseher nie geladen.
+// - G: gemeinsame Uniforms. Jedes Material bekommt sie von selbst (richteEin), im Shader heißen sie wie hier.
+// - Zwei Raum-Texturen mit Rauschen (kachelbar): daraus entstehen Holz, Stein, Fell, Boden, Wolkenschatten.
+// - Geänderte Three.js-Bausteine: zwei Schattenkarten (nah scharf, fern weich), Dunst mit Höhe und Sonnenfarbe.
+import * as THREE from 'three';
+import { zufall } from '../game/gelaende.js';
+
+const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const leer = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); leer.needsUpdate = true;
+export const FIGUREN = 6; // so viele Körper drücken Gras zur Seite (zwei Figuren, dazu die nächsten Gegner)
+export const G = {
+  hZeit: { value: 0 },
+  hWind: { value: new THREE.Vector4(0.86, 0.5, 1, 0) },      // Richtung x, z, Stärke, frei
+  hRauschA: { value: null },                                  // Höhe, Gefälle x, y, z
+  hRauschB: { value: null },                                  // Zellabstand, Zellkante, Zellwert, feines Korn
+  hSonne: { value: v3(0, 1, 0) },                             // Richtung zur Sonne (Welt)
+  hSonnenfarbe: { value: new THREE.Color('#fff') },           // Farbe mal Stärke
+  hBodenbild: { value: leer }, hGelaende: { value: leer },    // Farbe des Bodens von oben; Höhe, Gras, Weg, Nässe
+  hBereich: { value: new THREE.Vector4(0, 0, 1, 1) },         // x0, z0, 1/Breite, 1/Tiefe des Geländes
+  hRueck: { value: 0 },                                       // Stärke des Rücklichts vom Boden
+  hWolken: { value: new THREE.Vector4(0, 0.02, 0.5, 0) },     // Wolkenschatten: Stärke, Maßstab, Bedeckung
+  hDunst: { value: new THREE.Vector4(0, 0.1, 0, 0) },         // Bodendunst: Dichte, Abnahme je Meter, Höhe, Sonnenglut im Nebel
+  hFigur: { value: Array.from({ length: FIGUREN }, () => new THREE.Vector4(0, -99, 0, 0.5)) }, // x, y, z, Radius
+  hSpur: { value: leer }, hSpurOrt: { value: new THREE.Vector4(0, 0, 1 / 48, 0) }, // Spurenkarte: Mitte x, z, 1/Kantenlänge, an
+  hTau: { value: new THREE.Vector4(0, 0, 9999, 0) },          // Schnee ab diesem Abstand von (x, z): x, z, Radius, an
+  hNass: { value: -999 },                                     // Wasserhöhe (für Lichtnetze und nasse Ufer)
+  hBildmass: { value: new THREE.Vector2(1920, 1080) },
+};
+
+// ---------- Rauschen im Raum ----------
+const N = 64;
+function perlin(per, saat) { // glattes Rauschen mit "per" Zellen je Kachel
+  const r = zufall(saat), gr = new Float32Array(per * per * per * 3);
+  for (let i = 0; i < gr.length; i += 3) { const z = r() * 2 - 1, w = r() * 6.2832, s = Math.sqrt(1 - z * z); gr[i] = Math.cos(w) * s; gr[i + 1] = Math.sin(w) * s; gr[i + 2] = z; }
+  const f = (t) => t * t * t * (t * (t * 6 - 15) + 10), aus = new Float32Array(N * N * N), sch = per / N;
+  for (let k = 0, o = 0; k < N; k++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++, o++) {
+    const x = i * sch, y = j * sch, z = k * sch, ix = x | 0, iy = y | 0, iz = z | 0, fx = x - ix, fy = y - iy, fz = z - iz, u = f(fx), v = f(fy), w = f(fz); let s = 0;
+    for (let c = 0; c < 8; c++) { const a = c & 1, b = (c >> 1) & 1, d = c >> 2, q = (((iz + d) % per) * per * per + ((iy + b) % per) * per + ((ix + a) % per)) * 3; s += (gr[q] * (fx - a) + gr[q + 1] * (fy - b) + gr[q + 2] * (fz - d)) * (a ? u : 1 - u) * (b ? v : 1 - v) * (d ? w : 1 - w); }
+    aus[o] = s;
+  }
+  return aus;
+}
+function textur3(daten) {
+  const t = new THREE.Data3DTexture(daten, N, N, N); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping;
+  t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.unpackAlignment = 1; t.anisotropy = 4; t.needsUpdate = true; return t;
+}
+function baueRauschen() {
+  const a = perlin(4, 11), b = perlin(8, 12), c = perlin(16, 13), h = new Float32Array(N * N * N); let mi = 9, ma = -9;
+  for (let i = 0; i < h.length; i++) { h[i] = a[i] + b[i] * 0.5 + c[i] * 0.26; if (h[i] < mi) mi = h[i]; if (h[i] > ma) ma = h[i]; }
+  const A = new Uint8Array(N * N * N * 4), B = new Uint8Array(N * N * N * 4), an = (i, j, k) => h[((k + N) % N) * N * N + ((j + N) % N) * N + ((i + N) % N)], by = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
+  for (let k = 0, o = 0; k < N; k++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++, o += 4) {
+    A[o] = by((an(i, j, k) - mi) / (ma - mi)); A[o + 1] = by(0.5 + (an(i + 1, j, k) - an(i - 1, j, k)) * 2); A[o + 2] = by(0.5 + (an(i, j + 1, k) - an(i, j - 1, k)) * 2); A[o + 3] = by(0.5 + (an(i, j, k + 1) - an(i, j, k - 1)) * 2);
+  }
+  // Zellen: 8 x 8 x 8 Punkte je Kachel
+  const Z = 8, r = zufall(21), p = new Float32Array(Z * Z * Z * 4), kern = N / Z; for (let i = 0; i < p.length; i++) p[i] = r();
+  for (let k = 0, o = 0; k < N; k++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++, o += 4) {
+    const x = i / kern, y = j / kern, z = k / kern, ix = x | 0, iy = y | 0, iz = z | 0; let f1 = 9, f2 = 9, wert = 0;
+    for (let c = -1; c < 2; c++) for (let q = -1; q < 2; q++) for (let e = -1; e < 2; e++) {
+      const s = (((iz + c + Z) % Z) * Z * Z + ((iy + q + Z) % Z) * Z + ((ix + e + Z) % Z)) * 4, dx = ix + e + p[s] - x, dy = iy + q + p[s + 1] - y, dz = iz + c + p[s + 2] - z, d = dx * dx + dy * dy + dz * dz;
+      if (d < f1) { f2 = f1; f1 = d; wert = p[s + 3]; } else if (d < f2) f2 = d;
+    }
+    f1 = Math.sqrt(f1); f2 = Math.sqrt(f2); B[o] = by(f1); B[o + 1] = by((f2 - f1) * 1.4); B[o + 2] = by(wert); B[o + 3] = Math.floor(r() * 256);
+  }
+  G.hRauschA.value = textur3(A); G.hRauschB.value = textur3(B);
+}
+
+// ---------- Bausteine ----------
+export const KOPF = `
+#ifndef HOCH_KOPF
+#define HOCH_KOPF
+uniform highp sampler3D hRauschA, hRauschB;
+uniform float hZeit, hRueck, hNass; uniform vec4 hTau, hWind, hBereich, hWolken, hDunst, hSpurOrt; uniform vec3 hSonne, hSonnenfarbe; uniform sampler2D hBodenbild, hSpur; uniform highp sampler2D hGelaende; uniform vec4 hFigur[${FIGUREN}]; uniform vec2 hBildmass;
+float gSchatten = 1.0;
+float wolkenschatten(vec3 p) { if (hWolken.x <= 0.0) return 1.0; vec2 q = (p.xz - hSonne.xz / max(0.2, hSonne.y) * p.y) * hWolken.y + hZeit * vec2(0.006, 0.0035); float n = texture(hRauschA, vec3(q, 0.37)).r; return 1.0 - hWolken.x * smoothstep(hWolken.z, hWolken.z + 0.16, n); }
+// Wind: breite Böen laufen über das Land, überall dieselben
+vec2 windBei(vec2 p) {
+  float b = 0.5 + 0.5 * sin(dot(p, vec2(0.13, 0.08)) - hZeit * 0.85); b = 0.25 + b * b * 0.9 + 0.22 * sin(dot(p, vec2(-0.29, 0.21)) - hZeit * 1.6);
+  return hWind.xy * (b + 0.3 * sin(hZeit * 2.3 + p.x * 0.9 + p.y * 1.3)) * hWind.z;
+}
+// Schnee auf allem, was nach oben zeigt und weiter als hTau.z von (x, z) weg ist
+float tauSchnee(vec3 p, vec3 n) {
+  if (hTau.w <= 0.0) return 0.0; float r = texture(hRauschA, p * 0.23).r, d = distance(p.xz, hTau.xy) + sin(p.x * 0.31) * 3.0 + sin(p.z * 0.27 + p.x * 0.13) * 3.0 + (r - 0.5) * 3.0;
+  return smoothstep(hTau.z - 1.6, hTau.z + 1.6, d) * smoothstep(0.32, 0.6, n.y + (r - 0.5) * 0.4) * hTau.w;
+}
+// Spurenkarte: xy = Richtung, z = Tiefe, w = innerhalb der Karte
+vec4 spurBei(vec3 p) { if (hSpurOrt.w <= 0.0) return vec4(0.5, 0.5, 0.0, 0.0); vec2 u = (p.xz - hSpurOrt.xy) * hSpurOrt.z + 0.5; vec2 r = abs(u - 0.5); float an = smoothstep(0.5, 0.46, max(r.x, r.y)); if (an <= 0.0) return vec4(0.5, 0.5, 0.0, 0.0); vec4 s = textureLod(hSpur, fract(p.xz * hSpurOrt.z), 0.0); return vec4(s.rg, s.b, an); }
+// Lichtnetze unter Wasser: zwei Zellmuster, die durch die Zeit wandern
+float lichtnetz(vec3 p) { vec3 a = vec3(p.x * 0.11 + p.y * 0.03, hZeit * 0.021, p.z * 0.11), b = vec3(p.z * 0.083 - 0.3, 0.5 - hZeit * 0.017, p.x * 0.083 + p.y * 0.03); a.xz += (texture(hRauschA, a * 0.8).rg - 0.5) * 0.09; float x = 1.0 - smoothstep(0.0, 0.3, textureLod(hRauschB, a, 0.0).g), y = 1.0 - smoothstep(0.0, 0.36, textureLod(hRauschB, b, 0.0).g); return x * x * 0.7 + y * y * 0.45 + x * y * 1.6; }
+#endif
+`;
+// Weicher Schatten aus zwei Karten: um die Figuren fein und scharf, weiter weg grob und weich
+const SCHATTEN = `
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS == 2
+  float sonnenschatten() {
+    vec3 n = vDirectionalShadowCoord[0].xyz, r = abs(n - 0.5) * 2.0; float weit = max(r.x, r.y);
+    DirectionalLightShadow s0 = directionalLightShadows[0], s1 = directionalLightShadows[1];
+    if (weit < 0.9) return getShadow(directionalShadowMap[0], s0.shadowMapSize, s0.shadowIntensity, s0.shadowBias, 1.0, vDirectionalShadowCoord[0]);
+    float fern = getShadow(directionalShadowMap[1], s1.shadowMapSize, s1.shadowIntensity, s1.shadowBias, 1.0, vDirectionalShadowCoord[1]);
+    if (weit < 1.0) return mix(getShadow(directionalShadowMap[0], s0.shadowMapSize, s0.shadowIntensity, s0.shadowBias, 1.0, vDirectionalShadowCoord[0]), fern, (weit - 0.9) * 10.0);
+    vec3 f = abs(vDirectionalShadowCoord[1].xyz - 0.5) * 2.0; return mix(fern, 1.0, smoothstep(0.85, 1.0, max(f.x, f.y)));
+  }
+#endif
+`;
+let fertig = false;
+export function richteEin() {
+  if (fertig) return; fertig = true; baueRauschen(); const C = THREE.ShaderChunk;
+  C.common = C.common + KOPF;
+  C.shadowmap_pars_fragment = C.shadowmap_pars_fragment + SCHATTEN;
+  const von = C.lights_fragment_begin.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'), bis = C.lights_fragment_begin.indexOf('#if ( NUM_RECT_AREA_LIGHTS > 0 )'), alt = C.lights_fragment_begin.slice(von, bis);
+  C.lights_fragment_begin = C.lights_fragment_begin.slice(0, von) + `
+#if ( NUM_DIR_LIGHTS == 2 ) && ( NUM_DIR_LIGHT_SHADOWS == 2 ) && defined( RE_Direct ) && defined( USE_SHADOWMAP )
+  { getDirectionalLightInfo(directionalLights[0], directLight); gSchatten = receiveShadow ? sonnenschatten() : 1.0;
+    #ifdef HOCH_ORT
+    gSchatten *= wolkenschatten(HOCH_ORT);
+    #endif
+    directLight.color *= gSchatten; RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); }
+#else
+` + alt + '\n#endif\n' + C.lights_fragment_begin.slice(bis);
+  // Dunst: Entfernung wie bisher, dazu liegt er unten dichter und glüht zur Sonne hin
+  C.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth; varying vec3 vDunst;\n#endif';
+  C.fog_vertex = '#ifdef USE_FOG\nvFogDepth = - mvPosition.z; vDunst = mvPosition.xyz * mat3(viewMatrix);\n#endif';
+  C.fog_pars_fragment = KOPF + `#ifdef USE_FOG
+  uniform vec3 fogColor; varying float vFogDepth; varying vec3 vDunst;
+  #ifdef FOG_EXP2
+    uniform float fogDensity;
+  #else
+    uniform float fogNear, fogFar;
+  #endif
+  vec4 dunst() {
+    float l = length(vDunst); vec3 r = vDunst / max(l, 0.001);
+    float f = smoothstep(fogNear, fogFar, l) * 0.94;
+    float y0 = cameraPosition.y - hDunst.z, dy = vDunst.y, k = hDunst.y; // Dichte fällt mit der Höhe: Weg durch den Bodendunst
+    float weg = abs(dy) < 0.01 ? exp(-k * y0) : (exp(-k * y0) - exp(-k * (y0 + dy))) / (k * dy);
+    f = 1.0 - (1.0 - f) * exp(-hDunst.x * max(0.0, l - 4.0) * clamp(weg, 0.0, 3.0));
+    float s = max(0.0, dot(r, hSonne)); s = s * s; s = s * s;
+    return vec4(fogColor + hSonnenfarbe * (s * hDunst.w), clamp(f, 0.0, 1.0));
+  }
+#endif`;
+  C.fog_fragment = '#ifdef USE_FOG\n{ vec4 d = dunst(); gl_FragColor.rgb = mix(gl_FragColor.rgb, d.rgb, d.a); }\n#endif';
+  // Jedes Material ohne eigenen Umbau bekommt die gemeinsamen Uniforms von selbst
+  THREE.Material.prototype.onBeforeCompile = function (sh) { Object.assign(sh.uniforms, G); };
+}
+// Für Materialien mit eigenem Umbau: erst die gemeinsamen Uniforms, dann der Umbau. name: gleiche Shader werden geteilt.
+export function umbau(material, name, fn) {
+  material.onBeforeCompile = (sh, r) => { Object.assign(sh.uniforms, G); fn(sh, r); };
+  material.customProgramCacheKey = () => 'hoch-' + name;
+  return material;
+}
+export const setze = (s, a, b) => { if (!s.includes(a)) throw new Error('Baustein fehlt: ' + a); return s.replace(a, () => b); };

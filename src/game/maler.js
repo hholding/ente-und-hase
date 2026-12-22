@@ -1,7 +1,7 @@
 // Maler: sammelt eingefärbte Formen und macht daraus EINE Geometrie (Welt, Deko, Dinge). Wie Bau in bau.js, nur
 // ohne Gelenke. Runde Formen behalten weiche Normalen, Kästen bleiben kantig.
 import * as THREE from 'three';
-import { kugel, zylinder, kegel, ring, kasten, kapsel, rundKasten, platte } from './bau.js';
+import { kunst, kugel, zylinder, kegel, ring, kasten, kapsel, rundKasten, platte } from './bau.js';
 
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _c = new THREE.Color(), _d = new THREE.Color();
 
@@ -11,10 +11,11 @@ export class Maler {
   ab(x = 0, y = 0, z = 0, w = 0, f = 1) { this.ox = x; this.oy = y; this.oz = z; this.w = w; this.f = f; return this; }
 
   // opt: pos, rot, scale, unten (Farbe am Fuß: Faktor 0..1 oder Farbe), wert (Zufallston 0..1), flach (kantige Normalen)
-  teil(geo, farbe, { pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], unten, flach } = {}) {
+  teil(geo, farbe, { pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], unten, flach, art } = {}) {
     const sk = typeof scale === 'number' ? [scale, scale, scale] : scale;
     let g = geo.index ? geo.toNonIndexed() : geo;
     if (g !== geo) geo.dispose();
+    const stoff = kunst ? kunst.vorher(this, geo, g, farbe, { art: art || this.art }, sk) : null; // nur Stufe "hoch"
     _m.compose(_p.fromArray(pos), _q.setFromEuler(_e.set(rot[0], rot[1], rot[2], rot[3] || 'XYZ')), _s.fromArray(sk));
     g.applyMatrix4(_m);
     if (this.f !== 1 || this.w || this.ox || this.oy || this.oz) {
@@ -37,6 +38,7 @@ export class Maler {
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     if (g.attributes.uv) g.deleteAttribute('uv');
+    if (stoff) kunst.nachher(this, g, stoff, farbe);
     this.t.push(g);
     return this;
   }
@@ -63,6 +65,7 @@ export class Maler {
 export function fuege(teile) {
   let n = 0;
   for (const t of teile) n += t.attributes.position.count;
+  const ort = kunst ? kunst.fuege(teile, n) : null;
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
   let o = 0;
   for (const t of teile) {
@@ -71,6 +74,7 @@ export function fuege(teile) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (ort) g.setAttribute('ort', ort);
   g.computeBoundingSphere();
   return g;
 }

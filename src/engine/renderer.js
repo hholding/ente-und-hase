@@ -18,10 +18,10 @@ export const TV_BREITE = 960;
 export const TV_HOEHE = 540;
 
 // high: volle Fenstergröße mit Kantenglättung. schutz: Auflösung senken, wenn es ruckelt (nur mit high).
-export function createRenderer(canvas, { high = false, schutz = false, breite = BREITE, hoehe = HOEHE } = {}) {
+export function createRenderer(canvas, { high = false, schutz = false, glatt = high, breite = BREITE, hoehe = HOEHE } = {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: high,
+    antialias: glatt, // die Stufe "hoch" glättet selbst (src/hoch/nachbild.js)
     powerPreference: 'high-performance',
     stencil: false,
   });
@@ -82,9 +82,11 @@ export function createRenderer(canvas, { high = false, schutz = false, breite = 
   // Ein Bild zeichnen. haelften: die zwei Kameras des geteilten Bildes (links, rechts), sonst leer.
   // Geteilt sind es zwei Durchläufe im selben Canvas, jede Hälfte halb so breit (640x720, am Fernseher 480x540).
   // vorKamera(kamera): wird vor jedem Durchlauf gerufen (der Himmel sitzt um die Kamera).
+  let maler = null; // Stufe "hoch": src/hoch/index.js zeichnet, mit Nachbild
   function zeichne(scene, camera, haelften, vorKamera) {
     if (high && schutz) pruefeTempo(performance.now());
     renderer.info.reset();
+    if (maler) { maler(scene, camera, haelften, vorKamera); return; }
     if (!haelften) {
       if (vorKamera) vorKamera(camera);
       renderer.render(scene, camera);
@@ -108,6 +110,7 @@ export function createRenderer(canvas, { high = false, schutz = false, breite = 
     renderer,
     size,
     zeichne,
+    setzeMaler(fn) { maler = fn; },
     // Interne Auflösung von Hand setzen. Nur für den Messlauf (?mess=1), das CSS skaliert weiter auf Vollbild.
     setzeAufloesung(b, h) { setze(Math.max(1, Math.round(b)), Math.max(1, Math.round(h))); },
     onResize(fn) { listeners.push(fn); fn(size); },

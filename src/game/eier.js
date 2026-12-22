@@ -12,7 +12,7 @@ const WURF_MAX = 5, NACHWUCHS = 1.3, WEITE = 14;
 
 export function createEier(k) {
   const st = k.stapel, welt = k.welt;
-  st.form('goldei', () => male((m) => { m.kugel(0.42, '#ffcf3a', [0, 0.5, 0], [0.84, 1.14, 0.84], '#f0a322'); m.kugel(0.1, '#fff6c8', [-0.14, 0.72, 0.27], [1, 1.4, 0.5]); for (let i = 0; i < 6; i++) { const w = i * 1.05; m.kugel(0.055, '#fff0a0', [Math.sin(w) * 0.34, 0.42 + (i % 3) * 0.14, Math.cos(w) * 0.34], [1, 1, 0.5]); } }));
+  st.form('goldei', () => male((m) => { m.art = 'gold'; m.kugel(0.42, '#ffcf3a', [0, 0.5, 0], [0.84, 1.14, 0.84], '#f0a322'); m.kugel(0.1, '#fff6c8', [-0.14, 0.72, 0.27], [1, 1.4, 0.5]); for (let i = 0; i < 6; i++) { const w = i * 1.05; m.kugel(0.055, '#fff0a0', [Math.sin(w) * 0.34, 0.42 + (i % 3) * 0.14, Math.cos(w) * 0.34], [1, 1, 0.5]); } }));
   st.form('goldblass', () => male((m) => { m.kugel(0.42, '#c9d6ea', [0, 0.5, 0], [0.84, 1.14, 0.84], '#9fb2d2'); m.kugel(0.1, '#ffffff', [-0.14, 0.72, 0.27], [1, 1.4, 0.5]); }));
   st.form('eistern', () => male((m) => { for (let i = 0; i < 8; i++) { const w = i / 8 * Math.PI * 2, l = i % 2 ? 0.75 : 1.05; m.teil(new THREE.ConeGeometry(0.09, l * 0.6, 4), '#fff2a8', { pos: [Math.sin(w) * l * 0.72, Math.cos(w) * l * 0.72, 0], rot: [0, 0, -w], scale: [1, 1, 0.2] }); } }), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
   st.form('wurfei', () => formAus(eiBau('#fffbea', '#7cc58a')));

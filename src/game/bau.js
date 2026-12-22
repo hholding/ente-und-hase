@@ -9,6 +9,9 @@ const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quatern
 // Feinheit der Rundungen: 1 am Fernseher, mehr am Laptop (setzeFeinheit, vor dem Bauen aufrufen)
 let fein = 1;
 export function setzeFeinheit(f) { fein = f; }
+// Stufe "hoch" (src/hoch/index.js): merkt sich zu jedem Teil, woraus es besteht. Am Fernseher bleibt kunst leer.
+export let kunst = null;
+export function setzeKunst(k) { kunst = k; }
 // Einzelne Figuren etwas gröber runden, damit jede am Fernseher unter 5.000 Dreiecken bleibt
 export function mitFeinheit(f, bau) { const vorher = fein; fein *= f; try { return bau(); } finally { fein = vorher; } }
 export const seg = (n, min = 6) => Math.max(min, Math.round(n * fein * 0.62));
@@ -35,10 +38,10 @@ export function platte(form, dicke, kante = 0.01) {
 
 // Farben. Die Namen sagen, was gemeint ist; im Bild sind alle dasselbe Toon-Material.
 // rolle: 'fell' | 'kopf' | 'akzent': Diese Teile färbt ein Skin um (faerbe).
-export const fell = (farbe, rolle) => ({ farbe, rolle });
+export const fell = (farbe, rolle) => ({ farbe, rolle, stoff: 'fell' });
 export const stoff = (farbe) => ({ farbe });
-export const glanz = stoff, metall = stoff, leuchtend = stoff;
-export const mitRolle = (art, rolle) => ({ farbe: art.farbe, rolle });
+export const glanz = (farbe) => ({ farbe, stoff: 'glanz' }), metall = (farbe) => ({ farbe, stoff: 'metall' }), leuchtend = (farbe) => ({ farbe, stoff: 'licht' });
+export const mitRolle = (art, rolle) => ({ farbe: art.farbe, rolle, stoff: art.stoff });
 
 export class Bau {
   constructor(gelenk) { this.g = gelenk; if (!gelenk.userData.teile) gelenk.userData.teile = []; }
@@ -47,8 +50,10 @@ export class Bau {
     _m.compose(_p.fromArray(pos), _q.setFromEuler(_e.set(rot[0], rot[1], rot[2])), _s.fromArray(sk));
     const g = geo.index ? geo.toNonIndexed() : geo;
     if (g !== geo) geo.dispose();
+    let ort = kunst ? kunst.figur(geo, g, art, sk) : null;
     g.applyMatrix4(_m);
-    this.g.userData.teile.push({ g, farbe: art.farbe, rolle: art.rolle || null });
+    if (kunst) ort = kunst.figurDanach(g, ort);
+    this.g.userData.teile.push({ g, farbe: art.farbe, rolle: art.rolle || null, ort });
     return this;
   }
   fertig() { return this.g; }
@@ -61,7 +66,8 @@ export function gelenk(eltern, x = 0, y = 0, z = 0) {
   return g;
 }
 
-export const figurenMaterial = new THREE.MeshToonMaterial({ vertexColors: true });
+export let figurenMaterial = new THREE.MeshToonMaterial({ vertexColors: true });
+export function setzeFigurenMaterial(m) { figurenMaterial = m; }
 
 // Sammelt alle Formen unter wurzel ein. Gibt { knochen, geo, rollen } zurück oder null.
 function sammle(wurzel) {
@@ -82,7 +88,7 @@ function sammle(wurzel) {
   let n = 0;
   for (const t of teile) n += t.g.attributes.position.count;
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), idx = new Uint8Array(n * 4), wgt = new Float32Array(n * 4);
-  const rollen = [];
+  const rollen = [], ort = kunst ? new Float32Array(n * 4) : null;
   let o = 0;
   for (const t of teile) {
     const m = t.g.attributes.position.count;
@@ -90,6 +96,7 @@ function sammle(wurzel) {
     _c.set(t.farbe);
     for (let i = 0; i < m; i++) { col[(o + i) * 3] = _c.r; col[(o + i) * 3 + 1] = _c.g; col[(o + i) * 3 + 2] = _c.b; idx[(o + i) * 4] = t.k; wgt[(o + i) * 4] = 1; }
     if (t.rolle) rollen.push({ rolle: t.rolle, von: o, zahl: m });
+    if (ort) ort.set(t.ort, o * 4);
     o += m;
     t.g.dispose();
   }
@@ -97,6 +104,7 @@ function sammle(wurzel) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (ort) geo.setAttribute('ort', new THREE.BufferAttribute(ort, 4));
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(idx, 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(wgt, 4));
   geo.computeBoundingSphere();
@@ -153,8 +161,8 @@ export function baueAuge(kopf, mitte, stelle, { groesse = 0.075, farbe = '#3b241
   auge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), r.normalize());
   const g = groesse;
   new Bau(auge)
-    .teil(kugel(g, 16), stoff(farbe), { scale: [0.8, 1.12, 0.38] })
-    .teil(kugel(g * 0.62, 12), stoff('#120b08'), { pos: [0, -g * 0.05, g * 0.15], scale: [0.8, 1.12, 0.38] })
+    .teil(kugel(g, 16), glanz(farbe), { scale: [0.8, 1.12, 0.38] })
+    .teil(kugel(g * 0.62, 12), glanz('#120b08'), { pos: [0, -g * 0.05, g * 0.15], scale: [0.8, 1.12, 0.38] })
     .teil(kugel(g * 0.27, 9), stoff('#ffffff'), { pos: [g * 0.2, g * 0.42, g * 0.34], scale: [1, 1.1, 0.4] })
     .teil(kugel(g * 0.13, 8), stoff('#ffffff'), { pos: [-g * 0.2, -g * 0.32, g * 0.38], scale: [1, 1, 0.4] });
   return auge;

@@ -41,16 +41,18 @@ export function mitSchnee(material, u) {
 }
 // Gelände: Wege mit weicher, leicht ausgefranster Kante und Felswände, beides unabhängig vom Raster gemalt.
 // Wände bestehen je nach Welt aus runden Mauersteinen ("mauer") oder aus Gesteinsschichten ("schicht").
-function mitBoden(material, g) {
+function mitBoden(material, g, lichtnetz) {
   const vorher = material.onBeforeCompile;
   material.defines = { MIT_WEG: 1 };
   if (g.felsArt === 'mauer') material.defines.MAUER = 1;
+  if (lichtnetz) material.defines.LICHTNETZ = 1;
   const F = g.felsFarben;
   material.onBeforeCompile = (sh) => {
     vorher(sh);
     Object.assign(sh.uniforms, { uWeg: { value: new THREE.Color(g.wegFarbe) }, uF1: { value: new THREE.Color(F[0]) }, uF2: { value: new THREE.Color(F[1]) }, uF3: { value: new THREE.Color(F[2] || F[0]) }, uFelsAb: { value: g.felsAb }, uNass: { value: g.wasserY === undefined ? -999 : g.wasserY } });
+    if (lichtnetz) sh.uniforms.uZeit = lichtnetz;
     sh.vertexShader = 'attribute float weg; attribute float fels; varying float vWeg, vFels; varying vec3 vWo, vWn; float sSchnee = 0.0;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vWeg = weg + sSchnee * 6.0; vFels = fels; vWo = position; vWn = normal;\n#include <project_vertex>');
-    sh.fragmentShader = 'uniform vec3 uWeg, uF1, uF2, uF3; uniform float uFelsAb, uNass; varying float vWeg, vFels; varying vec3 vWo, vWn;\nfloat zuf(float k) { return fract(sin(k * 12.9898) * 43758.5); }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    sh.fragmentShader = 'uniform vec3 uWeg, uF1, uF2, uF3; uniform float uFelsAb, uNass;\n#ifdef LICHTNETZ\nuniform float uZeit;\n#endif\nvarying float vWeg, vFels; varying vec3 vWo, vWn;\nfloat zuf(float k) { return fract(sin(k * 12.9898) * 43758.5); }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       if (vWeg < 1.0) { float r = sin(vWo.x * 2.3 + sin(vWo.z * 1.7)) * 0.12 + sin(vWo.z * 3.1 + vWo.x * 0.9) * 0.1;
         float k = floor(vWo.x * 0.9 + sin(vWo.z * 0.8)) + floor(vWo.z * 1.1 + sin(vWo.x * 0.7)) * 7.0;
         diffuseColor.rgb = mix(diffuseColor.rgb, uWeg * 0.86, smoothstep(0.34, 0.26, vWeg + r));
@@ -76,18 +78,24 @@ function mitBoden(material, g) {
         float k = smoothstep(uFelsAb - 0.04, uFelsAb + 0.04, rand) * smoothstep(uNass - 0.2, uNass + 0.2, vWo.y);
         diffuseColor.rgb = mix(diffuseColor.rgb, stein, k);
         diffuseColor.rgb *= 1.0 - 0.2 * smoothstep(uFelsAb - 0.16, uFelsAb - 0.02, rand) * (1.0 - k);
-      }`);
+      }
+      #ifdef LICHTNETZ
+      { vec2 p = vWo.xz * 0.42 + vWo.y * 0.13; float a = sin(p.x * 2.1 + uZeit * 0.7 + sin(p.y * 1.7 + uZeit * 0.5) * 1.7), b = sin(p.y * 2.3 - uZeit * 0.6 + sin(p.x * 1.5 - uZeit * 0.45) * 1.8);
+        float n = 1.0 - abs(a * b); n *= n; n *= n; diffuseColor.rgb *= 0.95 + n * n * 0.42 * smoothstep(0.0, 0.7, vWn.y); }
+      #endif`);
   };
-  const s = material.customProgramCacheKey(); material.customProgramCacheKey = () => 'boden' + g.felsArt + (s.length < 20 ? s : '');
+  const s = material.customProgramCacheKey(); material.customProgramCacheKey = () => 'boden' + (lichtnetz ? 'L' : '') + g.felsArt + (s.length < 20 ? s : '');
   return material;
 }
 
+const _pv = new THREE.Matrix4(), _fr = new THREE.Frustum();
 export function baueWelt(level, { hoch = false } = {}) {
   const thema = Object.assign({}, THEMEN[level.thema || 'hof'], level.stimmung);
   const scene = new THREE.Scene();
   scene.matrixWorldAutoUpdate = false; // level.js rechnet die Lagen einmal pro Bild, nicht einmal je Bildhälfte
   const solids = [];
   const jedesBild = [];
+  const windZeit = { value: 0 };
   const tau = { value: new THREE.Vector4(0, 0, 9999, 0) };
   const mitTau = !!level.tau;
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -143,7 +151,7 @@ export function baueWelt(level, { hoch = false } = {}) {
     solids.gelaende = gelaende;
     const bodenMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
     if (mitTau) mitSchnee(bodenMaterial, { tau });
-    mitBoden(bodenMaterial, gelaende);
+    mitBoden(bodenMaterial, gelaende, level.unterwasser ? windZeit : null);
     gelaendeMesh = new THREE.Mesh(gelaende.geometrie, bodenMaterial);
     gelaendeMesh.name = 'gelaende'; gelaendeMesh.receiveShadow = hoch; gelaendeMesh.castShadow = false;
     scene.add(gelaendeMesh);
@@ -261,7 +269,7 @@ export function baueWelt(level, { hoch = false } = {}) {
     for (let v = 0; v < d.n * 14 && n > 0; v++) {
       let x, z;
       if (d.r) { const w = z0() * 6.283, r = Math.sqrt(z0()) * d.r; x = (d.x || 0) + Math.sin(w) * r; z = (d.z || 0) + Math.cos(w) * r; if (d.innen && r < d.innen) continue; }
-      else { x = (d.x || 0) + (z0() - 0.5) * d.b; z = (d.z || 0) + (z0() - 0.5) * d.t; }
+      else { x = (d.x || 0) + (z0() - 0.5) * d.b; z = (d.z || 0) + (z0() - 0.5) * d.t; if (d.innen && Math.hypot(x - (d.x || 0), z - (d.z || 0)) < d.innen) continue; }
       const g = gr[0] + z0() * (gr[1] - gr[0]), a = arten[Math.floor(z0() * arten.length)], w = z0() * 6.283;
       if (!DEKO[a]) { console.warn('Unbekannte Deko:', a); break; }
       const h = gelaende ? gelaende.hoehe(x, z) : 0;
@@ -275,12 +283,13 @@ export function baueWelt(level, { hoch = false } = {}) {
     }
   }
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), HOCH = new THREE.Vector3(0, 1, 0);
-  const windZeit = { value: 0 };
+  const sparen = []; // Fernseher: je Kamera nur die Deko zeichnen, die im Bild und vor dem Nebel liegt
   for (const [art, liste] of jeArt) {
     const m = new Maler(); DEKO[art].bau(m);
     const mesh = new THREE.InstancedMesh(m.geometrie(), material, liste.length);
     mesh.name = 'deko-' + art; mesh.castShadow = hoch; mesh.receiveShadow = false;
     liste.forEach(([x, y, z, g, w], i) => mesh.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(HOCH, w), _s.set(g, g, g))));
+    if (!hoch) { mesh.frustumCulled = false; mesh.geometry.computeBoundingSphere(); const bs = mesh.geometry.boundingSphere; sparen.push({ mesh, n: liste.length, alle: mesh.instanceMatrix.array.slice(), r: liste.map((o) => (bs.radius + bs.center.length()) * o[3]) }); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); }
     scene.add(mesh);
   }
 
@@ -359,8 +368,10 @@ export function baueWelt(level, { hoch = false } = {}) {
     // Nach allen Dingen: feste Geometrie zusammenfassen, Suchzellen füllen
     schliesse() {
       const teile = maler.t.concat(statisch);
-      if (teile.length) {
-        const mesh = new THREE.Mesh(fuege(teile), material);
+      const felder = new Map(); // in Kacheln, damit nur gezeichnet wird, was vor der Kamera liegt
+      for (const g of teile) { g.computeBoundingSphere(); const c = g.boundingSphere, key = gelaende && c.radius < 24 ? Math.floor((c.center.x + 22) / 44) + ',' + Math.floor((c.center.z + 22) / 44) : ''; if (!felder.has(key)) felder.set(key, []); felder.get(key).push(g); }
+      for (const l of felder.values()) {
+        const mesh = new THREE.Mesh(fuege(l), material);
         mesh.name = 'welt'; mesh.castShadow = hoch; mesh.receiveShadow = hoch;
         scene.add(mesh);
       }
@@ -370,7 +381,19 @@ export function baueWelt(level, { hoch = false } = {}) {
     },
     setzeTau(x, z, radius, an = 1) { tau.value.set(x, z, radius, an); },
     // Einmal je Kamera: der Himmel sitzt immer um die Kamera
-    fuerKamera(kamera) { himmel.position.copy(kamera.position); himmel.updateMatrixWorld(); if (wolken) { wolken.position.set(kamera.position.x, 0, kamera.position.z); wolken.updateMatrixWorld(); } },
+    fuerKamera(kamera) { himmel.position.copy(kamera.position); himmel.updateMatrixWorld(); if (wolken) { wolken.position.set(kamera.position.x, 0, kamera.position.z); wolken.updateMatrixWorld(); }
+      if (!sparen.length) return;
+      kamera.updateMatrixWorld(); _pv.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse); _fr.setFromProjectionMatrix(_pv); const P = _fr.planes, c = kamera.position, weit = scene.fog.far;
+      for (const s of sparen) {
+        const a = s.alle, z = s.mesh.instanceMatrix.array; let n = 0;
+        for (let i = 0; i < s.n; i++) {
+          const o = i * 16, x = a[o + 12], y = a[o + 13], q = a[o + 14], r = s.r[i], dx = x - c.x, dy = y - c.y, dz = q - c.z; if (dx * dx + dy * dy + dz * dz > (weit + r) * (weit + r)) continue;
+          let da = true; for (let j = 0; j < 4; j++) { const p = P[j]; if (p.normal.x * x + p.normal.y * y + p.normal.z * q + p.constant < -r) { da = false; break; } } if (!da) continue;
+          for (let j = 0; j < 16; j++) z[n * 16 + j] = a[o + j]; n++;
+        }
+        s.mesh.count = n; s.mesh.visible = n > 0; s.mesh.instanceMatrix.needsUpdate = true;
+      }
+    },
     bild(zeit, dt, punkte, hoehePixel) {
       windZeit.value = zeit;
       if (wolken) wolken.rotation.y = zeit * 0.004;

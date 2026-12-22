@@ -301,13 +301,13 @@ export const DINGE = {
       bild(zeit) { ringe.forEach((o, i) => { const q = ((i / ringe.length + zeit * 0.35) % 1); o.position.set(d.x, y + q * h, d.z); o.rotation.y = zeit * 3 + i; const s = r * (0.75 + 0.25 * Math.sin(q * PI)); o.scale.set(s, 1, s); o.visible = an && q > 0.02 && q < 0.96; }); },
     };
   },
-  // Strömung oder Wind: schiebt in Richtung [x, z] mit m/s
+  // Strömung oder Wind: schiebt in Richtung [x, z] mit m/s. takt: [an, aus] Sekunden
   stroemung(d, k) {
     const y = k.y(d); k.stapel.form('stroemung', () => male((m) => { m.kapsel(0.03, 0.9, '#e8fbff', [0, 0, 0], [PI / 2, 0, 0]); }));
-    const n = Array.from({ length: d.striche || 7 }, () => k.stapel.neu('stroemung')), w = Math.atan2(d.schub[0], d.schub[1]), z0 = zufall(d.x * 7 + 1), L = n.map(() => [z0(), z0(), z0()]), v = Math.hypot(d.schub[0], d.schub[1]), quer = Math.abs(d.schub[0]) > Math.abs(d.schub[1]); let an = true;
+    const n = Array.from({ length: d.striche || 7 }, () => k.stapel.neu('stroemung')), w = Math.atan2(d.schub[0], d.schub[1]), z0 = zufall(d.x * 7 + 1), L = n.map(() => [z0(), z0(), z0()]), v = Math.hypot(d.schub[0], d.schub[1]), quer = Math.abs(d.schub[0]) > Math.abs(d.schub[1]); let an = true, t = d.versatz || 0;
     return {
-      x: d.x, y, z: d.z, d,
-      step() { an = d.wenn === undefined || k.wenn(d.wenn); if (an) for (const g of k.figuren) { const b = g.body; if (g.dabei && !g.wartet && Math.abs(b.x - d.x) < d.b / 2 && Math.abs(b.z - d.z) < d.t / 2 && b.y > y - 0.5 && b.y < y + (d.h || 3)) { g.schubX = (g.schubX || 0) + d.schub[0]; g.schubZ = (g.schubZ || 0) + d.schub[1]; } } },
+      x: d.x, y, z: d.z, d, get an() { return an; },
+      step(dt) { t += dt; an = (d.wenn === undefined || k.wenn(d.wenn)) && (!d.takt || t % (d.takt[0] + d.takt[1]) < d.takt[0]); if (an) for (const g of k.figuren) { const b = g.body; if (g.dabei && !g.wartet && !(b.auf && b.auf.windschatten) && Math.abs(b.x - d.x) < d.b / 2 && Math.abs(b.z - d.z) < d.t / 2 && b.y > y - 0.5 && b.y < y + (d.h || 3)) { g.schubX = (g.schubX || 0) + d.schub[0]; g.schubZ = (g.schubZ || 0) + d.schub[1]; } } },
       bild(zeit) { n.forEach((o, i) => { const q = (L[i][0] + zeit * v / (quer ? d.b : d.t)) % 1, a = (q - 0.5) * Math.sign(quer ? d.schub[0] : d.schub[1]), e = L[i][1] - 0.5; o.position.set(d.x + (quer ? a : e) * d.b, y + 0.3 + L[i][2] * (d.h || 3) * 0.8, d.z + (quer ? e : a) * d.t); o.rotation.y = w; o.visible = an; }); },
     };
   },
@@ -435,12 +435,13 @@ export const DINGE = {
       else if (form === 'bombe') { m.kugel(0.42, '#3b3f55', [0, 0.42, 0]); m.rund(0.1, 0.12, 0.16, '#8a90a8', [0, 0.86, 0]); m.kugel(0.08, '#ffb03a', [0, 1.0, 0]); }
       else { m.kugel(0.4, '#c98a4a', [0, 0.45, 0], [0.8, 1.1, 0.8], 0.8); m.teil(new THREE.SphereGeometry(0.22, 8, 5), '#7dc85a', { pos: [0.12, 0.98, 0], rot: [0, 0, 0.5], scale: [1, 0.3, 0.6] }); }
     }));
-    const n = st.bewege(st.neu('trag-' + form)), y0 = k.y(d); n.scale.setScalar(G);
+    const n = st.bewege(st.neu('trag-' + form)), y0 = k.y(d); let uhr = 0; n.scale.setScalar(G);
     const o = {
       x: d.x, y: y0, z: d.z, d, wer: null, vy: 0, fertigDa: false, weg: false,
-      nutzbar(g) { if (o.fertigDa || o.weg || (d.wenn !== undefined && !k.wenn(d.wenn))) return null; if (o.wer === g) return 'Ablegen'; return !o.wer && !g.traegt && !g.traegtDing && !g.getragenVon && drin(g.body, o.x, o.z, 1.3, o.y - 0.8, o.y + 1.2) ? d.hinweis || 'Aufheben' : null; },
-      nutze(g) { if (o.wer) { o.wer.traegtDing = null; o.wer = null; o.x = g.body.x + Math.sin(g.blick) * 0.8; o.z = g.body.z + Math.cos(g.blick) * 0.8; o.vy = 0; k.klang('absetzen', o.x, o.z); } else { o.wer = g; g.traegtDing = o; k.klang('greifen', o.x, o.z); } },
+      nutzbar(g) { if (o.fertigDa || o.weg || (d.wenn !== undefined && !k.wenn(d.wenn))) return null; if (o.wer === g) return 'Ablegen'; return !o.wer && !g.traegt && !g.traegtDing && !g.getragenVon && drin(g.body, o.x, o.z, k.welt.unterwasser ? 1.8 : 1.3, o.y - (k.welt.unterwasser ? 1.4 : 0.8), o.y + (k.welt.unterwasser ? 1.8 : 1.2)) ? d.hinweis || 'Aufheben' : null; },
+      nutze(g) { if (o.wer) { o.wer.traegtDing = null; o.wer = null; o.x = g.body.x + Math.sin(g.blick) * 0.8; o.z = g.body.z + Math.cos(g.blick) * 0.8; o.vy = 0; k.klang('absetzen', o.x, o.z); } else { o.wer = g; g.traegtDing = o; k.klang('greifen', o.x, o.z); if (d.sek && !uhr) uhr = d.sek; } },
       step(dt) {
+        if (uhr > 0 && !o.fertigDa) { const v = Math.ceil(uhr); uhr -= dt; if (Math.ceil(uhr) !== v) { k.uhr(Math.ceil(uhr)); if (uhr < 6) k.klang('tick'); } if (uhr <= 0) { uhr = 0; k.uhr(null); if (o.wer) { o.wer.traegtDing = null; o.wer = null; } k.partikel.puff('eis', o.x, o.y + 0.5, o.z); o.x = d.x; o.y = y0; o.z = d.z; o.vy = 0; k.klang('schalteraus'); k.sage({ x: d.x, y: y0, z: d.z }, 1.6, '', d.zuSpaet || 'Zu langsam! Nochmal?', 2.5); } } else if (uhr && o.fertigDa) { uhr = 0; k.uhr(null); }
         if (o.fertigDa) return; const war = d.wenn === undefined || k.wenn(d.wenn); n.visible = war;
         if (o.wer) { const g = o.wer; if (!g.dabei || g.schutz > 1.3) { g.traegtDing = null; o.wer = null; } else { o.x = g.body.x; o.z = g.body.z; o.y = g.body.y + 1.05; } }
         else { const b = groundHeightAt(k.solids, o.x, o.z, o.y + 0.5); o.vy -= 25 * dt; o.y += o.vy * dt; if (o.y <= b) { o.y = b; o.vy = 0; } const w = k.welt.wasserAn(o.x, o.z); if (o.y < k.welt.fallHoehe || (w && b < w.y - 1 && o.y < w.y - 0.3 && !k.welt.unterwasser)) { o.x = d.x; o.y = y0; o.z = d.z; o.vy = 0; k.partikel.puff('glitzer', o.x, o.y + 0.5, o.z); } }

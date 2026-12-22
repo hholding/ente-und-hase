@@ -220,6 +220,23 @@
         "wenn": "boss:w2",
         "text": "Kartoffelkäfer besiegt! Heute Abend gibt es Bratkartoffeln. Ich lade euch ein. Ihr bringt die Kartoffeln."
       }
+    ],
+    "w3": [
+      {
+        "text": "Unter Wasser sehe ich noch schlechter. Ich verlass mich auf euch. Blubb."
+      },
+      {
+        "wenn": "w3>=3",
+        "text": "Kalte Eier müssen schnell zur warmen Quelle. Sonst frieren sie wieder ein. Wie meine Füße."
+      },
+      {
+        "wenn": "w3>=5",
+        "text": "Im Frostturm sitzt was mit acht Armen. Die Düse mag keine warmen Eier. Also: werfen!"
+      },
+      {
+        "wenn": "boss:w3",
+        "text": "Acht Arme, und keiner davon konnte klatschen für euch. Ich schon. Klatsch, klatsch!"
+      }
     ]
   },
   "texte": {
@@ -245,6 +262,14 @@
       "eins": "Aua, mein Bauch! Mehr Kartoffeln!",
       "zwei": "Jetzt gibt es Püree!",
       "besiegt": "Brumm ... ich werd ... Kompost."
+    },
+    "krake": {
+      "intro": "Blubb! Wer stört mein Bad?",
+      "strahl": "Zeit zum Zufrieren!",
+      "offen": "Hatschi! Meine Düse klemmt!",
+      "eins": "Heiß! Heiß! Heiß!",
+      "zwei": "Alle Arme! ALLE!",
+      "besiegt": "Mir ist ... ganz warm ... ums Blech."
     }
   }
 }

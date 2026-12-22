@@ -188,8 +188,9 @@ async function start() {
     speicher.sichere(); await betrete(ziel, von).catch(fehler);
   }
   function nachBoss(k) {
-    const l = k.welt.level, geh = () => { if (l.danach === 'abspann') zeigeAbspann(); else reise(l.zurueck || 'hof'); };
-    if (l.nachSzene && !app.ohneSzenen) spieleSzene(l.nachSzene, geh); else geh();
+    const l = k.welt.level, s = l.nachSzene && !app.ohneSzenen ? l.nachSzene : null;
+    if (l.danach === 'abspann') { if (s) spieleSzene(s, zeigeAbspann); else zeigeAbspann(); return; }
+    reise(l.zurueck || 'hof').then(() => { if (s && zustand === 'spiel') spieleSzene(s); }); // die Szene spielt draußen in der Welt
   }
 
   // ---------- Start, Figurenwahl, Spielstand ----------

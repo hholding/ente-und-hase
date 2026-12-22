@@ -20,9 +20,9 @@ export const THEMEN = {
     gras: '#6fae46', wasser: { flach: '#8ce6df', tief: '#2f9fb8', schaum: '#f2fffd' }, wetter: 'blaetter',
   },
   riff: {
-    himmel: { oben: '#1c6fae', unten: '#1f8fbf' }, nebel: ['#1f86b8', 14, 78], wolken: null,
-    licht: { sonne: '#c9f3ff', staerke: 1.15, himmel: '#9fe4ff', boden: '#2f5f92', rund: 1.5, richtung: [0.2, 1, 0.2] },
-    boden: { felsArt: 'schicht', wiese: ['#e2d3a0', '#ecdfb0', '#d4c492'], fels: ['#5d6bb0', '#6b5aa3', '#4f7fb5'], weg: '#f3e8c2', kante: '#efe2b4' },
+    himmel: { oben: '#1c6fae', unten: '#1f8fbf' }, nebel: ['#2b96c8', 16, 84], wolken: null,
+    licht: { sonne: '#fff6dc', staerke: 1.35, himmel: '#d4f4ff', boden: '#7a8fb8', rund: 1.75, richtung: [0.2, 1, 0.2] },
+    boden: { felsArt: 'schicht', wiese: ['#e2d3a0', '#ecdfb0', '#d4c492'], felsAb: 0.62, fels: ['#6474bb', '#7563ad', '#5688bd'], weg: '#f3e8c2', kante: '#efe2b4' },
     gras: '#3fae8a', wasser: { flach: '#8fe6f0', tief: '#2a7fc0', schaum: '#ffffff' }, wetter: 'blasen',
   },
   dschungel: {

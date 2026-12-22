@@ -13,6 +13,8 @@ const SPRUNG = {
   hund: [[-1.5, 6], [0.3, 5], [1.3, 4], [2.1, 3.2], [2.6, 2.4]],
   katze: [[-1.5, 6], [0.5, 5], [1.6, 4], [2.6, 3.2], [3.0, 2.6]],
 };
+const NASS = { ente: SPRUNG.ente, hase: [[-1.5, 8], [0.5, 7], [2, 6], [3.3, 5], [4.1, 4]], hund: [[-1.5, 7], [0.5, 6], [1.8, 5], [2.6, 3.6]], katze: [[-1.5, 7], [0.5, 6], [2, 5], [3, 4]] };
+const sprungTab = (art) => (S.L.welt.unterwasser ? NASS : SPRUNG)[art];
 let gerechnet = 0;
 export const bot = { ein: [leer(), leer()], i: 0, log: [], spur: false, faktor: 1 };
 const L = () => S.L, k = () => S.k;
@@ -86,7 +88,7 @@ const frei = (x, y, z, r = 0.36) => !k().koerperBei(x, y + 0.32, z, r) && !k().k
 const schlecht = new Map(); // Sprünge, die nicht geklappt haben
 // Sucht einen Weg zu (x, z) auf Höhe y (weglassen: egal). hoch: so weit darf das Ziel über dem letzten Stand sein (Ei in der Luft)
 export function weg(x, z, y, { hoch = 0, nah = 0.7, max = 90000, springen = true } = {}) {
-  const f = ich(), b = B(), tab = SPRUNG[f.art], maxHoch = tab[tab.length - 1][0], sx = Math.round(b.x / R), sz = Math.round(b.z / R);
+  const f = ich(), b = B(), tab = sprungTab(f.art), maxHoch = tab[tab.length - 1][0], sx = Math.round(b.x / R), sz = Math.round(b.z / R);
   const offen = heap(), wert = new Map(); const h = (px, pz, py) => Math.hypot(px - x, pz - z) + (y === undefined ? 0 : Math.abs(py - y) * 0.6);
   const start = { ix: sx, iz: sz, x: b.x, z: b.z, y: b.y, g: 0, f: h(b.x, b.z, b.y), von: null, art: 'los' }; offen.push(start); wert.set(KEY(sx, sz, b.y), 0); let n = 0, best = start, bd = 1e9;
   while (offen.n && n < max) {
@@ -245,7 +247,7 @@ async function holeEi(nr, opt) {
   for (let t = 0; !g.da && t < 4; t += DT) tick(); if (!g.da) fehlt('Ei ' + nr + ' ist noch nicht erschienen'); if (da()) return;
   if (opt.tauch) await laufe(g.x, g.z, { nah: 0.1, sek: 6, tauch: true });
   else if (L().welt.unterwasser && ich().kann.schwimmen) { await schwimm(g.x, g.z, g.y - 0.2, { fertig: da }); }
-  else { const tab = SPRUNG[ich().art]; await geh(g.x, g.z, g.y - 0.35, { hoch: opt.hoch === undefined ? tab[tab.length - 1][0] + 0.6 : opt.hoch, nah: 0.7, fertig: da }); }
+  else { const tab = sprungTab(ich().art); await geh(g.x, g.z, g.y - 0.35, { hoch: opt.hoch === undefined ? tab[tab.length - 1][0] + 0.6 : opt.hoch, nah: 0.7, fertig: da }); }
   if (!da()) await laufe(g.x, g.z, { nah: 0.15, sek: 2 }); if (!da()) for (let i = 0; i < 3 && !da(); i++) await springe(g.x, g.z, g.y, { nurOben: da, sek: 2.5 }); for (let i = 0; i < 140; i++) tick(); if (!da()) fehlt('Ei ' + nr + ' nicht erreicht');
 }
 // Ein Level von vorn, dann die Schritte. Gibt { ok, fehler, sek } zurück.

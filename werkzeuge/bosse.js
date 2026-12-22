@@ -42,3 +42,12 @@ TAKTIK.kaefer = (o) => {
   const dx = zx - b.x, dz = zz - b.z, dq = Math.hypot(q.x - b.x, q.z - b.z), vor = (dx * (q.x - b.x) + dz * (q.z - b.z)); // um den Kürbis herum laufen
   if (vor > 0 && dq < 3.2) { const s = Math.sign(dx * (q.z - b.z) - dz * (q.x - b.x)) || 1; return o.zu(b.x - (q.z - b.z) * s * -2, b.z + (q.x - b.x) * s * -2); } o.zu(zx, zz);
 };
+// Vor den Armen zur Seite laufen, bei offener Düse werfen (Ente) oder ein warmes Ei holen und werfen (Hase)
+TAKTIK.krake = (o) => {
+  const { b, boss, f } = o, z = boss.zustand; if (wellen(o)) return; const w = Math.atan2(b.x - boss.x, b.z - boss.z), l = Math.hypot(b.x - boss.x, b.z - boss.z), auf = (a, r = 11.4) => o.zu(boss.x + Math.sin(a) * r, boss.z + Math.cos(a) * r);
+  const da = boss.arme.filter((a) => a.z === 'hoch' || a.z === 'schlag'); for (const a of da) { const q = Math.atan2(Math.sin(w - a.ziel), Math.cos(w - a.ziel)); if (Math.abs(q) * l < 2.3) return auf(w + (q >= 0 ? 0.35 : -0.35)); }
+  if (z === 'offen') { o.m.t = (o.m.t || 0) + 1;
+    if (f.kann.wurf) { const m = boss.mund(), q = Math.atan2(m.x - boss.x, m.z - boss.z), dq = Math.atan2(Math.sin(q - w), Math.cos(q - w)); if (Math.abs(dq) > 0.4) return auf(w + Math.sign(dq) * 0.35, 10.6); if (o.m.t % 40 === 0) o.tat(); else if (o.m.t % 40 > 34) o.zu(m.x, m.z, 0.3); return; }
+    const e = boss.eier.filter((q) => q.t > 0.4).sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z))[0]; if (e) { const de = Math.hypot(e.x - b.x, e.z - b.z); if (de < 1.2) { if (o.m.t % 12 === 0) o.tat(); return; } const we = Math.atan2(e.x - boss.x, e.z - boss.z), dq = Math.atan2(Math.sin(we - w), Math.cos(we - w)); return Math.abs(dq) > 0.4 ? auf(w + Math.sign(dq) * 0.35, 11) : o.zu(e.x, e.z); } return; }
+  if (l < 10 || l > 13) auf(w);
+};

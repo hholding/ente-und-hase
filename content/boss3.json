@@ -1,0 +1,26 @@
+{
+  "name": "Becken der Mecha-Krake", "thema": "riff", "musik": "boss", "speicher": "w3", "zurueck": "w3", "szenen": [ { "name": "b3" } ], "nachSzene": "nach3",
+  "gras": 500, "kamera": { "abstand": 10.5, "neigung": 24 }, "sicht": 60, "luft": 14,
+  "start": { "x": 0, "z": 12, "blick": 180 },
+  "boss": { "art": "krake", "x": 0, "z": 0, "becken": 8.4, "radius": 15, "ring": 0.5, "schaden": 10, "siegTitel": "Ausgekrakt!" },
+  "gelaende": {
+    "breite": 84, "tiefe": 84, "raster": 1, "basis": 0.5,
+    "formen": [ { "typ": "see", "x": 0, "z": 0, "rx": 8.8, "rz": 8.8, "tiefe": 3.6, "kern": 0.75, "wellig": 0 }, { "typ": "rand", "ab": 17, "weite": 2, "h": 3.4, "zack": 0.4, "rund": true }, { "typ": "rand", "ab": 24, "weite": 15, "h": 11, "zack": 4, "rund": true } ],
+    "farben": [ { "punkte": [[0, 22], [0, 15]], "breite": 4 }, { "x": 0, "z": 0, "r": 10.4 } ]
+  },
+  "wasser": [ { "x": 0, "z": 0, "breite": 17.6, "tiefe": 17.6, "y": 0.1 } ],
+  "bauten": [
+    { "art": "oberflaeche", "y": 22, "strahlen": 9 }, { "art": "frostturm", "x": 0, "z": -34, "h": 10, "farbe": "#7f9fc0" },
+    { "art": "riffpilz", "x": -23, "z": -9, "r": 3.4, "h": 5 }, { "art": "riffpilz", "x": 23, "z": -12, "r": 3, "h": 7 }, { "art": "riffpilz", "x": -21, "z": 12, "r": 2.8, "h": 4 }, { "art": "riffpilz", "x": 22, "z": 9, "r": 3.2, "h": 5.4 },
+    { "art": "korallenbaum", "x": -18, "z": -17, "g": 3.4, "farbe": "#ff7f9e" }, { "art": "korallenbaum", "x": 19, "z": -18, "g": 3.6, "farbe": "#ff9a4a" }, { "art": "korallenbaum", "x": -26, "z": 2, "g": 3, "farbe": "#b07be0" }, { "art": "korallenbaum", "x": 26, "z": -1, "g": 3.2, "farbe": "#f25f8a" }, { "art": "korallenbaum", "x": 7, "z": -24, "g": 3.4, "farbe": "#ffc94e" }, { "art": "korallenbaum", "x": -8, "z": -25, "g": 3, "farbe": "#f25f8a" },
+    { "art": "saeule", "x": -6, "z": 21, "h": 5 }, { "art": "saeule", "x": 6, "z": 21, "h": 5 }
+  ],
+  "streu": [
+    { "art": ["koralle", "korallepink", "korallegelb", "korallelila", "roehrenlila", "roehrenpink"], "n": 90, "b": 78, "t": 78, "innen": 19, "saat": 3, "abstand": 2.2, "frei": 1, "gr": [1, 2.2], "steil": 1.4 },
+    { "art": "kelp", "n": 60, "b": 78, "t": 78, "innen": 21, "saat": 5, "abstand": 2.4, "gr": [1.4, 2.8], "steil": 1.4 },
+    { "art": ["seestern", "muschel", "anemone"], "n": 26, "b": 33, "t": 33, "innen": 15.2, "saat": 7, "abstand": 1.4, "gr": [0.9, 1.5] }
+  ],
+  "dinge": [ { "typ": "portal", "ziel": "w3", "x": 0, "z": 16.4, "r": 1.2, "dreh": 180, "name": "Zurück ins Riff", "raus": [0, -31], "wenn": "ei12" } ],
+  "herzen": [ { "x": -14.6, "z": 5 }, { "x": 14.6, "z": 5 }, { "x": 0, "z": -15 } ],
+  "eier": [ { "nr": 12, "name": "Mecha-Krake", "mission": "Besiege die Mecha-Krake", "x": 0, "z": 10.6, "auf": 0.3, "wenn": "sieg" } ]
+}

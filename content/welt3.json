@@ -1,0 +1,105 @@
+{
+  "name": "Korallenriff", "kurz": "Welt 3", "motto": "Tief unter der blauen Seerose", "thema": "riff", "musik": "w3", "zurueck": "hof",
+  "gras": 1100, "sicht": 62, "unterwasser": true, "luft": 45, "decke": 17, "szenen": [ { "name": "w3" } ],
+  "merke": ["tempel", "perlen", "ringe", "schatz", "k1", "k2", "k3", "minen"],
+  "start": { "x": 0, "z": 40, "blick": 180 },
+  "gelaende": {
+    "breite": 124, "tiefe": 124, "raster": 1,
+    "formen": [
+      { "typ": "wellen", "h": 0.5, "laenge": 13 },
+      { "typ": "rand", "ab": 45, "weite": 21, "h": 17, "zack": 6 },
+      { "typ": "plateau", "x": 0, "z": -37, "b": 32, "t": 24, "h": 3, "ecke": 5, "kante": 0.9, "wellig": 1.6 },
+      { "typ": "rampe", "von": [0, 0, -16], "nach": [0, 3, -25.4], "breite": 5 },
+      { "typ": "plateau", "x": 37, "z": 8, "b": 17, "t": 18, "h": 8, "ecke": 5, "kante": 0.9, "wellig": 1.6 },
+      { "typ": "plateau", "x": 40, "z": 8, "b": 9, "t": 10, "h": 10.4, "ecke": 3, "kante": 0.9, "wellig": 1 },
+      { "typ": "plateau", "x": -42, "z": 8, "b": 12, "t": 12, "h": 5, "ecke": 4, "kante": 0.9, "wellig": 1.4 },
+      { "typ": "huegel", "x": -8, "z": 20, "r": 9, "kern": 0.2, "h": 1.4 }, { "typ": "huegel", "x": 14, "z": -14, "r": 8, "kern": 0.2, "h": 1.2 }
+    ],
+    "farben": [
+      { "punkte": [[0, 48], [0.4, 36], [2, 22], [3, 10], [2, -4], [0, -16], [0, -28]], "breite": 3 },
+      { "punkte": [[2, 24], [-10, 22], [-20, 22], [-27, 22]], "breite": 2.2 }, { "punkte": [[1, 32], [8, 34], [15, 36]], "breite": 2.2 },
+      { "punkte": [[2, -4], [-8, -3], [-16, -2], [-26, 4], [-35, 6]], "breite": 2.2 }, { "punkte": [[3, 6], [14, 6], [22, 10]], "breite": 2.2 }, { "punkte": [[2, -8], [14, -9], [22, -14], [33, -22]], "breite": 2.2 },
+      { "x": 0, "z": 40, "r": 4 }, { "x": 0, "z": -37, "r": 7, "farbe": "#d9f1ff", "franse": 1.6 }
+    ]
+  },
+  "bauten": [
+    { "art": "oberflaeche", "y": 21, "strahlen": 16 },
+    { "art": "frostturm", "x": 0, "z": -40, "h": 8, "farbe": "#7f9fc0" },
+    { "art": "warmequelle", "x": 4, "z": 3, "r": 2.6 },
+    { "art": "riffpilz", "x": 25.4, "z": 15.6, "r": 2.8, "h": 2.8 }, { "art": "riffpilz", "x": 24.6, "z": 8, "r": 2.6, "h": 5.4 }, { "art": "riffpilz", "x": 39.6, "z": 8, "r": 2.7, "h": 2.9 },
+    { "art": "riffpilz", "x": 17, "z": -4, "r": 2.8, "h": 3 }, { "art": "riffpilz", "x": 47, "z": 43, "r": 3, "h": 2.2 },
+    { "art": "riffpilz", "x": -10, "z": 31, "r": 2.4, "h": 2.4 }, { "art": "riffpilz", "x": 10, "z": 24, "r": 3, "h": 4.4 }, { "art": "riffpilz", "x": -14, "z": 10, "r": 3.4, "h": 5.6 }, { "art": "riffpilz", "x": -9.6, "z": 14, "r": 2, "h": 2.6 },
+    { "art": "riffpilz", "x": -26, "z": -24, "r": 3.6, "h": 7 }, { "art": "riffpilz", "x": 14, "z": -26, "r": 2.6, "h": 6.6 }, { "art": "riffpilz", "x": 44, "z": -22, "r": 3.4, "h": 5 }, { "art": "riffpilz", "x": -40, "z": 40, "r": 3.4, "h": 4.6 },
+    { "art": "wrack", "x": 30, "z": -25, "l": 17, "b": 7, "h": 3.6, "mast": 9.4 },
+    { "art": "altekanone", "x": 37, "z": 14, "dreh": -90 },
+    { "art": "walgerippe", "x": -37, "z": -8, "l": 20, "r": 3 },
+    { "art": "balkendach", "x": -17, "z": -10, "b": 8, "t": 7, "h": 4.6 },
+    { "art": "saeule", "x": -22.6, "z": -4.4, "h": 5 }, { "art": "saeule", "x": -11.4, "z": -4.4, "h": 5 }, { "art": "saeule", "x": -23, "z": -10, "h": 3.4, "kaputt": true }, { "art": "saeule", "x": -11, "z": -11, "h": 4.4, "kaputt": true }, { "art": "saeule", "x": -22, "z": -15.6, "h": 5 },
+    { "art": "ruinenbogen", "x": 1.4, "z": 14, "b": 5, "h": 5.4 }, { "art": "saeule", "x": -4.6, "z": 14.4, "h": 3, "kaputt": true }, { "art": "saeule", "x": 7.4, "z": 14, "h": 4.2, "kaputt": true },
+    { "art": "roehren", "x": -5.4, "z": 26, "rohre": [[0, 0, 1.6, 0.8], [1.3, -0.8, 2.4, 0.7], [-1.1, -0.9, 0.9, 0.6]] }, { "art": "roehren", "x": 8, "z": -20.4, "farbe": "#ff9a4a", "rohre": [[0, 0, 2.2, 0.9], [1.5, 0.6, 1.3, 0.7], [-1.3, 0.7, 3, 0.7]] }, { "art": "roehren", "x": -30, "z": 30, "rohre": [[0, 0, 2.8, 1], [1.7, 0.4, 1.7, 0.8], [-0.6, 1.6, 1.1, 0.7]] }, { "art": "roehren", "x": 40, "z": 24, "rohre": [[0, 0, 3.4, 1], [-1.6, 0.8, 2.1, 0.8], [0.6, 1.6, 1.3, 0.7]] },
+    { "art": "korallenbaum", "x": -6.6, "z": 37, "g": 2.6, "farbe": "#ff7f9e" }, { "art": "korallenbaum", "x": 8, "z": 38, "g": 3, "farbe": "#ff9a4a" }, { "art": "korallenbaum", "x": 13, "z": 10, "g": 2.6, "farbe": "#f25f8a" }, { "art": "korallenbaum", "x": -26, "z": 14, "g": 3, "farbe": "#ffc94e" }, { "art": "korallenbaum", "x": -6, "z": -13, "g": 2.8, "farbe": "#b07be0" }, { "art": "korallenbaum", "x": 22, "z": -34, "g": 3.4, "farbe": "#ff7f9e" }, { "art": "korallenbaum", "x": -13, "z": -40, "g": 2.8, "farbe": "#ff9a4a" }, { "art": "korallenbaum", "x": 33.6, "z": 3, "g": 2.6, "farbe": "#ff9a4a" }, { "art": "korallenbaum", "x": 44, "z": -6, "g": 3, "farbe": "#b07be0" }
+  ],
+  "bloecke": [
+    { "stil": "tempel", "x": -17, "z": -13.4, "b": 8, "t": 0.7, "auf": 4.6, "glatt": true, "farbe": "#8fb0a8" }, { "stil": "tempel", "x": -20.7, "z": -10, "b": 0.7, "t": 7, "auf": 4.6, "glatt": true, "farbe": "#8fb0a8" }, { "stil": "tempel", "x": -13.3, "z": -10, "b": 0.7, "t": 7, "auf": 4.6, "glatt": true, "farbe": "#8fb0a8" },
+    { "stil": "tempel", "x": -19.6, "z": -6.6, "b": 2.8, "t": 0.7, "auf": 4.6, "glatt": true, "farbe": "#8fb0a8" }, { "stil": "tempel", "x": -14.4, "z": -6.6, "b": 2.8, "t": 0.7, "auf": 4.6, "glatt": true, "farbe": "#8fb0a8" }
+  ],
+  "deko": [
+    { "art": "kristall", "orte": [[3.8, -37, 1.4], [-3.9, -37.2, 1.5], [5, -41, 1.8], [-5.2, -42, 1.7], [6.4, -33, 1], [-6.6, -34, 1.1]] },
+    { "art": "roehrenlila", "orte": [[4.4, 37, 1.6], [5.4, 36, 1.2], [-3.8, 44, 1.5], [22, 3, 1.6], [-20, 26, 1.6], [2, 20.6, 1.3]] }
+  ],
+  "streu": [
+    { "art": ["kelp"], "n": 90, "x": -28, "z": 28, "b": 34, "t": 34, "saat": 4, "abstand": 1.9, "frei": 1, "gr": [1.2, 2.6], "steil": 0.9 },
+    { "art": ["kelp"], "n": 70, "b": 112, "t": 112, "saat": 9, "abstand": 3.4, "frei": 1.6, "gr": [1.2, 2.8], "steil": 1.2 },
+    { "art": ["koralle", "korallepink", "korallegelb", "korallelila"], "n": 150, "b": 108, "t": 110, "saat": 2, "abstand": 2, "frei": 0.9, "gr": [0.8, 1.9], "steil": 1.2 },
+    { "art": ["roehrenlila", "roehrenpink", "faecher"], "n": 110, "b": 108, "t": 110, "saat": 6, "abstand": 2, "frei": 0.8, "gr": [0.8, 2], "steil": 1.2 },
+    { "art": ["riffstein"], "n": 60, "b": 108, "t": 110, "saat": 11, "abstand": 4, "frei": 1.6, "gr": [0.7, 1.9], "steil": 1 },
+    { "art": ["anemone", "seestern", "muschel"], "n": 120, "b": 96, "t": 100, "saat": 13, "abstand": 1.2, "frei": 0.3, "gr": [0.8, 1.6], "steil": 0.8 }
+  ],
+  "dinge": [
+    { "typ": "portal", "ziel": "hof", "x": 0, "z": 49, "r": 1.3, "dreh": 180, "name": "Mühlenhof", "raus": [0, 44] },
+    { "typ": "portal", "ziel": "b3", "x": 0, "z": -36.2, "r": 1.3, "form": "tuer", "eier": 5, "name": "Frostturm", "raus": [0, -31] },
+    { "typ": "opabuddel", "x": -4.6, "z": 34, "dreh": 40, "tipps": "w3" },
+    { "typ": "figur", "wer": "tilda", "x": 12, "z": 38.6, "dreh": -120, "text": "Tante Schildkröte trägt euch durch die Strömung. Steigt auf. Langsam ist manchmal schneller." },
+    { "typ": "laterne", "x": 3.8, "z": 26 }, { "typ": "laterne", "x": -22, "z": 24.6 }, { "typ": "laterne", "x": 6, "z": -5 }, { "typ": "laterne", "x": -27, "z": -1 }, { "typ": "laterne", "x": 4, "z": -28 }, { "typ": "laterne", "x": 33, "z": 12 },
+    { "typ": "tafel", "x": 3.6, "z": 35.4, "dreh": -20, "text": "Luftblasen = Luft. Klingt logisch, ist es auch." },
+    { "typ": "tafel", "x": 8, "z": 6.6, "dreh": -15, "text": "Warme Quelle. Bringt kalte Eier schnell her, sonst frieren sie wieder ein." },
+    { "typ": "tafel", "x": -8.6, "z": -4.8, "dreh": -10, "text": "Zwei Platten, zwei Freunde. Dann öffnet sich der Tempel." },
+    { "typ": "tafel", "x": -26, "z": 25.6, "dreh": 10, "text": "Die Riesenmuschel gähnt nur, solange jemand auf der Platte steht." },
+    { "typ": "tafel", "x": -32, "z": 5.4, "dreh": 10, "text": "Der alte Wal atmet noch. Schwimmt los, wenn er Luft holt." },
+    { "typ": "tafel", "x": 4.6, "z": -20, "dreh": -15, "falsch": true, "text": "Baden verboten. Lachen auch. Vor allem auf Festen." },
+    { "typ": "blasen", "x": -3, "z": 30, "h": 4 }, { "typ": "blasen", "x": 6.4, "z": 18, "h": 4 }, { "typ": "blasen", "x": 9.6, "z": -1, "h": 4 }, { "typ": "blasen", "x": -20, "z": 18, "h": 4 }, { "typ": "blasen", "x": -33, "z": 26, "h": 4 }, { "typ": "blasen", "x": -8, "z": -7, "h": 4 }, { "typ": "blasen", "x": -30, "z": 3, "h": 4 }, { "typ": "blasen", "x": -4.6, "z": -26.6, "h": 4 }, { "typ": "blasen", "x": 23, "z": -20, "h": 4 }, { "typ": "blasen", "x": 31, "z": 14.6, "h": 4 }, { "typ": "blasen", "x": 41, "z": -14, "h": 4 }, { "typ": "blasen", "x": 40, "z": 40, "h": 4 }, { "typ": "blasen", "x": 18, "z": 31, "h": 4 }, { "typ": "blasen", "x": 34, "z": 10.6, "h": 4 },
+    { "typ": "schildkroete", "weg": [[15.4, 1.7, 36.6], [24, 3.6, 37.4], [33, 5.4, 39.4], [42, 3.6, 41]], "tempo": 3.6, "ruf": "Hopp, auf den Panzer. Ich kenne die Strömung." },
+    { "typ": "stroemung", "x": 26, "z": 43, "y": 0, "b": 8, "t": 38, "h": 22, "schub": [-8.5, 0], "striche": 26 }, { "typ": "stroemung", "x": 42, "z": 27, "y": 0, "b": 40, "t": 8, "h": 22, "schub": [0, -8.5], "striche": 26 },
+    { "typ": "stroemung", "x": -37, "z": -8, "b": 6.4, "t": 22, "h": 5, "schub": [0, 7.6], "takt": [2.4, 2.6], "striche": 12 },
+    { "typ": "schalter", "art": "platte", "x": -25.4, "z": -6, "halten": true, "setzt": "p1" }, { "typ": "schalter", "art": "platte", "x": -8.6, "z": -9, "halten": true, "setzt": "p2" },
+    { "typ": "tor", "x": -17, "z": -6.6, "y": 0, "b": 2.6, "hoch": 4.6, "wenn": ["p1", "p2"], "bleibt": true },
+    { "typ": "schalter", "art": "platte", "x": -20.6, "z": 30, "halten": true, "setzt": "gaehnen" }, { "typ": "riesenmuschel", "x": -31.4, "z": 21, "r": 2.1, "dreh": 60, "wenn": "gaehnen" },
+    { "typ": "rennen", "x": -4.6, "z": 21.6, "sek": 30, "setzt": "ringe", "ringe": [[-9, 24, 4.4], [-18, 16, 7], [-12, 5, 8.6], [-1, -3, 9.6], [11, -9, 8.6], [19, 1, 7.6], [15, 14, 8.6], [6, 22, 6.6], [0, 31, 3.4]], "hinweis": "Tauchrennen starten" },
+    { "typ": "sammel", "form": "perle", "name": "Perlen", "setzt": "perlen", "orte": [[-16, 33], [-21, 39], [-29, 42], [-36, 35], [-41, 27], [-37, 17], [-26, 18.6], [-40, 40, 4.6]] },
+    { "typ": "tragling", "form": "schluessel", "x": 30, "z": -23, "y": 0.1, "ziel": [-15.4, 24.6], "zielR": 2.8, "setzt": "schatz", "verschwindet": true, "hinweis": "Schlüssel aufheben" }, { "typ": "truhe", "x": -15.4, "z": 26, "dreh": 165, "wenn": "schatz" },
+    { "typ": "tragling", "form": "kaltesei", "x": 17, "z": -4, "ziel": [4, 3], "zielR": 2.6, "setzt": "k1", "sek": 14, "verschwindet": true, "hinweis": "Kaltes Ei nehmen", "zuSpaet": "Wieder eingefroren! Schneller zur Quelle!" },
+    { "typ": "tragling", "form": "kaltesei", "x": 30, "z": -18.4, "y": 5.4, "ziel": [4, 3], "zielR": 2.6, "setzt": "k2", "sek": 20, "verschwindet": true, "hinweis": "Kaltes Ei nehmen", "zuSpaet": "Wieder eingefroren! Schneller zur Quelle!" },
+    { "typ": "tragling", "form": "kaltesei", "x": -12, "z": -31, "ziel": [4, 3], "zielR": 2.6, "setzt": "k3", "sek": 20, "verschwindet": true, "hinweis": "Kaltes Ei nehmen", "zuSpaet": "Wieder eingefroren! Schneller zur Quelle!" },
+    { "typ": "kiste", "art": "eis", "x": 10.4, "z": -33, "gr": 1.6, "herz": 2 }, { "typ": "kiste", "art": "fass", "x": 25, "z": -17, "herz": 1, "gr": 1.2 }, { "typ": "kiste", "x": -23.6, "z": 36.6, "herz": 1 }, { "typ": "kiste", "x": 35.6, "z": -14.4, "herz": 1 },
+    { "typ": "fische", "x": -4, "z": 28, "hoch": 5, "r": 5, "n": 11 }, { "typ": "fische", "x": 12, "z": 4, "hoch": 7, "r": 6, "n": 13, "farbe": "#ff9a5a", "links": true }, { "typ": "fische", "x": -24, "z": 6, "hoch": 6, "r": 6, "n": 11 }, { "typ": "fische", "x": 28, "z": -10, "hoch": 7, "r": 6, "n": 11, "farbe": "#8fd8ff" }, { "typ": "fische", "x": 30, "z": 10, "hoch": 9, "r": 7, "n": 13 }, { "typ": "fische", "x": -10, "z": -22, "hoch": 6, "r": 5, "n": 9, "farbe": "#ff8ab0", "links": true }, { "typ": "fische", "x": -30, "z": 34, "hoch": 4, "r": 5, "n": 11, "farbe": "#8fd8ff" }
+  ],
+  "gegner": [
+    { "art": "kugelfisch", "x": 39, "z": -9, "hoch": 1, "setzt": "minen", "einmal": true }, { "art": "kugelfisch", "x": 45, "z": -12, "hoch": 2.4, "setzt": "minen", "einmal": true }, { "art": "kugelfisch", "x": 40, "z": -17, "hoch": 3.4, "setzt": "minen", "einmal": true }, { "art": "kugelfisch", "x": 46, "z": -17, "hoch": 1, "setzt": "minen", "einmal": true }, { "art": "kugelfisch", "x": 42, "z": -13, "hoch": 4.6, "setzt": "minen", "einmal": true },
+    { "art": "kugelfisch", "x": 21, "z": 13, "hoch": 3 }, { "art": "kugelfisch", "x": -22, "z": 12, "hoch": 2, "bis": [-16, 16] }, { "art": "kugelfisch", "x": 9, "z": -13, "hoch": 1.4, "bis": [16, -9] }, { "art": "kugelfisch", "x": -8, "z": -33, "hoch": 1.6, "bis": [-3, -30] }, { "art": "kugelfisch", "x": 30.6, "z": 4, "hoch": 2 },
+    { "art": "krabbe", "x": 7, "z": 29 }, { "art": "krabbe", "x": -14, "z": 19 }, { "art": "krabbe", "x": -7, "z": -19 }, { "art": "krabbe", "x": 14, "z": 1 }, { "art": "krabbe", "x": 25, "z": -13 }, { "art": "krabbe", "x": 8, "z": -30 }, { "art": "krabbe", "x": -26, "z": 38 }, { "art": "krabbe", "x": 40, "z": 14 }
+  ],
+  "herzen": [ { "x": -2, "z": -9 }, { "x": 27, "z": 19 }, { "x": -33, "z": 14 }, { "x": 9, "z": -36 }, { "x": 42, "z": -26 } ],
+  "eier": [
+    { "nr": 1, "name": "Ganz oben", "mission": "Hinauf auf das Steilriff", "x": 39.6, "z": 8, "y": 13.9 },
+    { "nr": 2, "name": "Tauchrennen", "mission": "Tauche durch alle Ringe", "x": -1, "z": 24, "auf": 0.6, "wenn": "ringe" },
+    { "nr": 3, "name": "Tante Schildkröte", "mission": "Reite durch die Strömung", "x": 47, "z": 43, "y": 5 },
+    { "nr": 4, "name": "Warme Quelle", "mission": "Bring drei kalte Eier schnell zur warmen Quelle", "x": 4, "z": 7, "auf": 0.6, "wenn": ["k1", "k2", "k3"] },
+    { "nr": 5, "name": "Der versunkene Tempel", "mission": "Zu zweit: öffnet den Tempel", "x": -17, "z": -11, "y": 0.6 },
+    { "nr": 6, "name": "Riesenmuschel", "mission": "Zu zweit: Einer steht, einer taucht", "x": -31.4, "z": 21, "y": 0.95 },
+    { "nr": 7, "name": "Perlen im Tang", "mission": "Sammle alle Perlen im Tangwald", "x": -27, "z": 30, "auf": 0.5, "wenn": "perlen" },
+    { "nr": 8, "name": "Schatztruhe", "mission": "Finde den Schlüssel im Wrack", "x": -14.6, "z": 23.4, "auf": 0.5, "wenn": "schatz" },
+    { "nr": 9, "name": "Im Bauch des Wals", "mission": "Schwimm in den Wal, wenn er Luft holt", "x": -37, "z": -16.4, "auf": 0.6 },
+    { "nr": 10, "name": "Krähennest", "mission": "Hoch auf den Mast des Wracks", "x": 30.25, "z": -25.45, "y": 9.8 },
+    { "nr": 11, "name": "Minenfeld", "mission": "Bring alle Kugelfische zum Platzen", "x": 42, "z": -13, "auf": 0.6, "wenn": "minen" }
+  ]
+}

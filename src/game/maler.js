@@ -15,7 +15,7 @@ export class Maler {
     const sk = typeof scale === 'number' ? [scale, scale, scale] : scale;
     let g = geo.index ? geo.toNonIndexed() : geo;
     if (g !== geo) geo.dispose();
-    _m.compose(_p.fromArray(pos), _q.setFromEuler(_e.set(rot[0], rot[1], rot[2])), _s.fromArray(sk));
+    _m.compose(_p.fromArray(pos), _q.setFromEuler(_e.set(rot[0], rot[1], rot[2], rot[3] || 'XYZ')), _s.fromArray(sk));
     g.applyMatrix4(_m);
     if (this.f !== 1 || this.w || this.ox || this.oy || this.oz) {
       _m.compose(_p.set(this.ox, this.oy, this.oz), _q.setFromAxisAngle(_s.set(0, 1, 0), this.w), _s.clone().set(this.f, this.f, this.f));

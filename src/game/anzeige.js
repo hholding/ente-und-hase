@@ -87,9 +87,13 @@ export function zeigeMeldung(text) {
 // Anzeige im Spiel: Zähler oben, Sprechblasen, Hinweis am Käfig.
 // Sprechblasen und Hinweis hängen an einem Punkt in der 3D-Welt und wandern mit.
 export function createAnzeige(camera, Vector3) {
-  const zaehler = document.getElementById('zaehler');
-  const zaehlerText = document.getElementById('zaehlertext');
-  const zaehlerPunkte = document.getElementById('zaehlerpunkte');
+  const $ = (id) => document.getElementById(id);
+  const zaehler = $('zaehler'), zaehlerText = $('zaehlertext'), zaehlerOrt = $('zaehlerort'), zettel = $('merkzettel'), uhrEl = $('uhr');
+  const banner = $('banner'), unter = $('untertitel'), balken = $('bossbalken'), blende = $('blende'), neuEl = $('neu');
+  let zettelRest = 0, neuRest = 0, uhrWert = null, balkenWar = '';
+  const bannerReihe = []; let bannerRest = 0;
+  // Nur schreiben, wenn sich der Text wirklich ändert
+  const setze = (el, t) => { if (el.textContent !== t) el.textContent = t; };
   // x, y, sichtbar: was zuletzt ins DOM geschrieben wurde (für "nur schreiben, wenn es sich ändert")
   const merker = () => ({ x: NaN, y: NaN, sichtbar: null });
   const hinweise = Array.from(document.querySelectorAll('.hinweis')).map((el) => ({ el, ...merker() })); // einer je Figur
@@ -97,6 +101,7 @@ export function createAnzeige(camera, Vector3) {
     el, name: el.querySelector('.wer'), text: el.querySelector('.was'), rest: 0, punkt: null, hoehe: 0,
     wer: null, was: null, farbe: null, ...merker(),
   }));
+  for (const h of hinweise) h.text = null;
   const v = new Vector3();
 
   // Größe der Bühne in Pixeln, für die Verschiebung per transform. Nur bei einer neuen Fenstergröße gemessen.
@@ -166,10 +171,22 @@ export function createAnzeige(camera, Vector3) {
   return {
     zeigeZaehler(an) { zaehler.hidden = !an; },
 
-    setzeZaehler(befreit, gesamt) {
-      zaehlerText.textContent = 'Freunde ' + befreit + ' / ' + gesamt;
-      zaehlerPunkte.textContent = '●'.repeat(befreit) + '○'.repeat(Math.max(0, gesamt - befreit));
+    // Goldene Eier: so viele von so vielen, dazu wo
+    setzeZaehler(n, gesamt, ort) { setze(zaehlerText, n + ' / ' + gesamt); setze(zaehlerOrt, ort || ''); },
+    // Kleine Nachricht unter dem Zähler ("Sonnenkerne 3 / 8")
+    zaehlt(name, n, gesamt) { setze(zettel, name + ' ' + n + ' / ' + gesamt); zettel.hidden = false; zettelRest = 2.5; },
+    uhr(sek) { if (sek === uhrWert) return; uhrWert = sek; uhrEl.hidden = sek === null; if (sek !== null) { setze(uhrEl, String(sek)); uhrEl.classList.toggle('knapp', sek <= 5); } },
+    // Große Nachricht. Mehrere kommen nacheinander.
+    banner(titel, zeile = '', sek = 2.6, blau = false) { bannerReihe.push({ titel, zeile, sek, blau }); },
+    untertitel(wer, text, farbe) { unter.hidden = !text; if (!text) return; setze(unter.children[0], wer); setze(unter.children[1], text); unter.style.setProperty('--farbe', farbe || '#b8642c'); },
+    neues(text, sek = 5) { setze(neuEl, text); neuEl.hidden = false; neuRest = sek; },
+    // Leben des Bosses. Ohne Namen verschwindet der Balken.
+    boss(name, hp, max) {
+      const s = name ? name + hp + '/' + max : ''; if (s === balkenWar) return; balkenWar = s; balken.hidden = !name; if (!name) return;
+      setze(balken.children[0], name); balken.children[1].innerHTML = Array.from({ length: max }, (_, i) => '<i' + (i >= hp ? ' class="weg"' : '') + '></i>').join('');
     },
+    blende(zu) { if (zu) { blende.hidden = false; void blende.offsetWidth; blende.classList.add('zu'); } else { blende.classList.remove('zu'); setTimeout(() => { if (!blende.classList.contains('zu')) blende.hidden = true; }, 350); } },
+    blitz(sek) { blende.classList.add('hell', 'zu'); blende.hidden = false; setTimeout(() => { blende.classList.remove('zu'); setTimeout(() => { blende.hidden = true; blende.classList.remove('hell'); }, 350); }, sek * 1000); },
 
     // punkt: Objekt mit x, y, z, das sich bewegen darf (zum Beispiel modell.wurzel.position)
     // farbe: freiwillig, die Farbe der Figur als Punkt vor dem Namen
@@ -190,22 +207,27 @@ export function createAnzeige(camera, Vector3) {
     leere() {
       for (const b of blasen) { b.rest = 0; zeige(b, false); }
       for (const h of hinweise) zeige(h, false);
+      bannerReihe.length = 0; bannerRest = 0; banner.hidden = true; zettel.hidden = true; neuEl.hidden = true; unter.hidden = true;
+      uhrWert = null; uhrEl.hidden = true; balkenWar = ''; balken.hidden = true;
     },
+    get bannerDa() { return bannerRest > 0 || bannerReihe.length > 0; },
 
-    // Einmal pro Bild. kaefige: je Figur der Käfig, vor dem sie steht (oder null), oder gar nichts.
-    // Im geteilten Bild hängt jeder Hinweis in der Hälfte seiner Figur. Stehen beide am selben
-    // Käfig, reicht ein Hinweis.
-    update(dt, kaefige, hinweisHoehe, teilung) {
+    // Einmal pro Bild. liste: je Figur { p: Punkt, h: Höhe, text } oder null (was die Aktionstaste gerade tut).
+    // Im geteilten Bild hängt jeder Hinweis in der Hälfte seiner Figur.
+    update(dt, liste, teilung) {
+      if (zettelRest > 0 && (zettelRest -= dt) <= 0) zettel.hidden = true;
+      if (neuRest > 0 && (neuRest -= dt) <= 0) neuEl.hidden = true;
+      if (bannerRest > 0 && (bannerRest -= dt) <= 0) banner.hidden = true;
+      if (bannerRest <= 0 && bannerReihe.length) { const b = bannerReihe.shift(); setze(banner.children[0], b.titel); setze(banner.children[1], b.zeile); banner.classList.toggle('blau', b.blau); banner.hidden = false; bannerRest = b.sek; }
       for (const b of blasen) {
         if (b.rest <= 0) continue;
         b.rest -= dt;
         zeige(b, b.rest > 0 && haenge(b, b.punkt, b.hoehe, teilung));
       }
       for (let i = 0; i < hinweise.length; i++) {
-        const k = kaefige ? kaefige[i] : null;
-        const doppelt = !!k && i > 0 && k === kaefige[0];
-        const haelfte = teilung ? (i === teilung.links ? 0 : 1) : undefined;
-        zeige(hinweise[i], !!k && !doppelt && haenge(hinweise[i], k, hinweisHoehe, teilung, haelfte));
+        const h = liste ? liste[i] : null, e = hinweise[i];
+        if (h && h.text !== e.text) { e.text = h.text; e.el.textContent = h.text; e.x = NaN; }
+        zeige(e, !!h && haenge(e, h.p, h.h, teilung, teilung ? (i === teilung.links ? 0 : 1) : undefined));
       }
     },
   };

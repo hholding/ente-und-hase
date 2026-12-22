@@ -1,0 +1,23 @@
+{
+  "zeilen": [
+    { "titel": "Ente und Hase" },
+    { "text": "Der Sommer ist zurück." },
+    { "rolle": "Mutig geflattert und geworfen" }, { "text": "Emmi, die Ente" },
+    { "rolle": "Hoch gesprungen und um Entschuldigung gebeten" }, { "text": "Hugo, der Hase" },
+    { "rolle": "Beste Nase im Tal" }, { "text": "Bruno" },
+    { "rolle": "Hat nie Hilfe gebraucht (sagt sie)" }, { "text": "Mila" },
+    { "rolle": "Kopfsprünge" }, { "text": "Quentin" },
+    { "rolle": "Kommt gleich nach" }, { "text": "Tilda" },
+    { "rolle": "Nussverwaltung" }, { "text": "Flitz" },
+    { "rolle": "Tipps aus dem Untergrund" }, { "text": "Opa Buddel" },
+    { "rolle": "Hat die Eier freiwillig hergegeben" }, { "text": "Kapitän Pelikan" },
+    { "rolle": "Schlittenlehrer der Küken" }, { "text": "Professor Rotpelz" },
+    { "rolle": "Eine Idee von" }, { "text": "Michelle und Lucas" },
+    { "rolle": "Eure Spielzeit" }, { "text": "{zeit}" },
+    { "rolle": "Gerettete Eier" }, { "text": "{eier} von {gesamt}" },
+    { "text": "Irgendwo warten noch {fehlen} Eier auf euch.", "wenn": "nichtalle" },
+    { "text": "Alle Eier gerettet. Alle! Emmi weint ein bisschen. Vor Glück.", "wenn": "alle" },
+    { "titel": "Danke fürs Spielen!" },
+    { "text": "Und während alle feiern, rollt ein einzelnes goldenes Ei in ein Gemälde, das bisher niemand gesehen hat ..." }
+  ]
+}

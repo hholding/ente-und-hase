@@ -81,10 +81,12 @@ export function createRenderer(canvas, { high = false, schutz = false, breite = 
 
   // Ein Bild zeichnen. haelften: die zwei Kameras des geteilten Bildes (links, rechts), sonst leer.
   // Geteilt sind es zwei Durchläufe im selben Canvas, jede Hälfte halb so breit (640x720, am Fernseher 480x540).
-  function zeichne(scene, camera, haelften) {
+  // vorKamera(kamera): wird vor jedem Durchlauf gerufen (der Himmel sitzt um die Kamera).
+  function zeichne(scene, camera, haelften, vorKamera) {
     if (high && schutz) pruefeTempo(performance.now());
     renderer.info.reset();
     if (!haelften) {
+      if (vorKamera) vorKamera(camera);
       renderer.render(scene, camera);
       return;
     }
@@ -92,9 +94,11 @@ export function createRenderer(canvas, { high = false, schutz = false, breite = 
     renderer.setScissorTest(true);
     renderer.setViewport(0, 0, links, size.height);
     renderer.setScissor(0, 0, links, size.height);
+    if (vorKamera) vorKamera(haelften[0]);
     renderer.render(scene, haelften[0]);
     renderer.setViewport(links, 0, size.width - links, size.height);
     renderer.setScissor(links, 0, size.width - links, size.height);
+    if (vorKamera) vorKamera(haelften[1]);
     renderer.render(scene, haelften[1]);
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, size.width, size.height);

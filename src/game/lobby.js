@@ -12,7 +12,7 @@
 // - Gesperrtes Aussehen (aussehen.js) lässt sich ansehen, aber nicht anziehen.
 import * as THREE from 'three';
 import { merge } from '../engine/geo.js';
-import { teil } from './bauten.js';
+import { teil } from './rundformen.js';
 import { figurenMaterial } from './bau.js';
 import { zeichneQr } from './start.js';
 
@@ -26,7 +26,7 @@ const SPEICHER = 'entehase-lokal';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export function createLobby({ el, figuren, aussehen, host, input, scene, camera, welt, spieler, istTv, onStart, onZurueck }) {
+export function createLobby({ el, figuren, aussehen, host, input, camera, spieler, istTv, onStart, onZurueck }) {
   const name = (art) => (figuren[art] && figuren[art].name) || art;
   const standardLook = () => ({ ente: aussehen.standard('ente'), hase: aussehen.standard('hase') });
   const neu = (platz) => ({
@@ -117,15 +117,11 @@ export function createLobby({ el, figuren, aussehen, host, input, scene, camera,
   }
 
   // ---------- Bühne in der 3D-Welt ----------
-  const mitte = {
-    x: (welt.start.ente.x + welt.start.hase.x) / 2,
-    y: Math.max(welt.start.ente.y, welt.start.hase.y),
-    z: (welt.start.ente.z + welt.start.hase.z) / 2,
-  };
-  const ort = { ente: mitte.x - PODEST_ABSTAND, hase: mitte.x + PODEST_ABSTAND };
+  // Die Szene gehört dem gerade geladenen Level: setzeBuehne() stellt die Podeste dort hin.
+  const mitte = { x: 0, y: 0, z: 0 }, ort = { ente: -PODEST_ABSTAND, hase: PODEST_ABSTAND };
   const podestTeile = [];
   for (const art of ARTEN) {
-    const x = ort[art], y = mitte.y, z = mitte.z;
+    const x = ort[art], y = 0, z = 0;
     podestTeile.push(
       teil(new THREE.CylinderGeometry(0.8, 0.9, PODEST_HOEHE, 20), '#fff4d6', { pos: [x, y + PODEST_HOEHE / 2, z] }),
       teil(new THREE.CylinderGeometry(0.905, 0.905, 0.07, 20), '#e76f51', { pos: [x, y + 0.06, z] }),
@@ -135,7 +131,14 @@ export function createLobby({ el, figuren, aussehen, host, input, scene, camera,
   const podeste = new THREE.Mesh(merge(podestTeile), figurenMaterial); // beide Podeste: ein Draw Call
   podeste.name = 'podeste';
   podeste.visible = false;
-  scene.add(podeste);
+  podeste.userData.geteilt = true; // bleibt beim Levelwechsel erhalten (welt.js, entsorge)
+  function setzeBuehne(scene, welt) {
+    const p = welt.level.podest || [(welt.start.ente.x + welt.start.hase.x) / 2, welt.start.ente.z];
+    mitte.x = p[0]; mitte.z = p[1]; mitte.y = welt.hoeheBei(p[0], p[1]);
+    ort.ente = mitte.x - PODEST_ABSTAND; ort.hase = mitte.x + PODEST_ABSTAND;
+    podeste.position.set(mitte.x, mitte.y, mitte.z);
+    scene.add(podeste);
+  }
   const drehung = { ente: 0.5, hase: -0.5 };
   const v = new THREE.Vector3();
 
@@ -333,6 +336,7 @@ export function createLobby({ el, figuren, aussehen, host, input, scene, camera,
     get offen() { return offen; },
     get countdown() { return countdown; },
     teilnehmer: dabei,
+    setzeBuehne,
 
     // anzahl: so viele sollen mitspielen (1 oder 2). Weglassen = wie beim letzten Mal.
     oeffne(anzahl) {

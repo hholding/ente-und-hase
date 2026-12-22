@@ -1,49 +1,34 @@
 {
-  "name": "Arena des Kikeriki-Kaisers",
-  "himmel": "#a8d8f0",
-  "boden": { "breite": 40, "tiefe": 40, "farbe": "#a9c96a", "karo": false },
-  "start": {
-    "ente": { "x": -1.5, "z": 11 },
-    "hase": { "x": 1.5, "z": 11 }
+  "name": "Arena des Kikeriki-Kaisers", "thema": "feld", "musik": "boss", "speicher": "w1", "zurueck": "w1", "szenen": [ { "name": "b1" } ], "nachSzene": "nach1",
+  "gras": 700, "sicht": 60, "keinGefolge": false,
+  "stimmung": { "himmel": { "oben": "#4a86d8", "unten": "#ffe2b4" }, "nebel": ["#f4dcb8", 40, 150] },
+  "start": { "x": 0, "z": 10.4, "blick": 180 },
+  "boss": { "art": "kikeriki", "x": 0, "z": -2, "radius": 11.5, "schaden": 10, "siegTitel": "Das erste Ei ist zurück!" },
+  "gelaende": {
+    "breite": 74, "tiefe": 74, "raster": 1,
+    "formen": [
+      { "typ": "rand", "ab": 16, "weite": 2, "h": 3.4, "zack": 0.4, "rund": true },
+      { "typ": "rand", "ab": 23, "weite": 14, "h": 7, "zack": 3, "rund": true }
+    ],
+    "farben": [ { "x": 0, "z": 0, "r": 12.4 }, { "x": 0, "z": 14, "b": 4, "t": 8 }, { "x": -14, "z": -12, "r": 3.2, "farbe": "#cfe6ff", "franse": 1.2 }, { "x": 13.6, "z": -13, "r": 3.6, "farbe": "#cfe6ff", "franse": 1.2 } ]
   },
-  "boss": {
-    "art": "kikeriki", "name": "Kikeriki-Kaiser", "x": 0, "z": -2, "radius": 12, "schaden": 10,
-    "siegTitel": "Das erste Ei ist zurück!",
-    "siegText": "Der Kikeriki-Kaiser ist besiegt und das goldene Ei leuchtet wieder warm. Emmi (leise): \"Eins hab ich. Ich hol euch alle.\""
-  },
-  "plattformen": [
-    { "x": -7, "z": 4, "breite": 2.4, "tiefe": 2.4, "hoehe": 1.2, "farbe": "#c9a66b", "stil": "heu" },
-    { "x": 7, "z": 4, "breite": 2.4, "tiefe": 2.4, "hoehe": 1.2, "farbe": "#c9a66b", "stil": "heu" },
-    { "x": -6, "z": -9, "breite": 2.4, "tiefe": 2.4, "hoehe": 1.2, "farbe": "#c9a66b", "stil": "heu" },
-    { "x": 6, "z": -9, "breite": 2.4, "tiefe": 2.4, "hoehe": 1.2, "farbe": "#c9a66b", "stil": "heu" }
+  "bloecke": [
+    { "stil": "heu", "x": -7.4, "z": 5, "b": 2.4, "h": 1.2 }, { "stil": "heu", "x": 7.4, "z": 5, "b": 2.4, "h": 1.2 },
+    { "stil": "heu", "x": -6.4, "z": -9.4, "b": 2.4, "h": 1.2 }, { "stil": "heu", "x": 6.4, "z": -9.4, "b": 2.4, "h": 1.2 },
+    { "stil": "heu", "x": -13.4, "z": 2, "b": 2, "t": 4, "h": 2.2 }, { "stil": "heu", "x": -13.6, "z": 5.6, "b": 2, "h": 1.2 }, { "stil": "heu", "x": 13.6, "z": -2, "b": 2, "t": 4, "h": 2.2 },
+    { "stil": "sonnenblume", "x": -19, "z": -14, "r": 2.2, "h": 8.6 }, { "stil": "sonnenblume", "x": 19, "z": -15, "r": 2.5, "h": 9.6 }, { "stil": "sonnenblume", "x": 0, "z": -24, "r": 2.6, "h": 11 }, { "stil": "sonnenblume", "x": 22, "z": 4, "r": 2, "h": 8 }, { "stil": "sonnenblume", "x": -22, "z": 5, "r": 2.1, "h": 8.4 }
   ],
   "bauten": [
-    { "art": "zaun", "x": -18, "z": 18, "bis": {"x": -18, "z": -18} },
-    { "art": "zaun", "x": 18, "z": 18, "bis": {"x": 18, "z": -18} },
-    { "art": "zaun", "x": -18, "z": -18, "bis": {"x": 18, "z": -18} }
+    { "art": "zaun", "x": -12, "z": -19.4, "bis": [24, 0] }, { "art": "zaun", "x": -19.4, "z": -10, "bis": [0, 20] }, { "art": "zaun", "x": 19.4, "z": -10, "bis": [0, 20] },
+    { "art": "frostturm", "x": 0, "z": -34, "h": 9 }, { "art": "heuwagen", "x": -9, "z": 13, "dreh": 60 }
   ],
-  "gegner": [
-    { "art": "blechhuhn", "x": -15, "z": -8, "bis": {"x": -15, "z": 8} },
-    { "art": "blechhuhn", "x": 15, "z": 8, "bis": {"x": 15, "z": -8} }
+  "deko": [ { "art": "kristall", "orte": [[-13.4, -10.4, 1.7], [-11.6, -12.6, 1.1], [12.6, -11.2, 1.9], [14.2, -9.8, 1.1], [10.6, -13, 1.2]] }, { "art": "fass", "orte": [[10.6, 12], [11.6, 11.2]] } ],
+  "streu": [
+    { "art": "sonnenblume", "n": 170, "b": 66, "t": 66, "innen": 18.6, "saat": 3, "abstand": 1.7, "frei": 0.8, "gr": [0.9, 1.5], "steil": 1 },
+    { "art": ["margerite", "mohn"], "n": 50, "b": 32, "t": 32, "innen": 12.6, "saat": 5, "abstand": 0.9, "gr": [0.8, 1.3] },
+    { "art": "baum", "n": 14, "b": 68, "t": 68, "innen": 22, "saat": 11, "abstand": 6, "gr": [1, 1.4], "steil": 1 }
   ],
-  "leben": { "max": 50, "huhn": 10, "wasser": 5, "herz": 10 },
-  "herzen": [
-    { "x": -7, "z": 4 },
-    { "x": 6, "z": -9 },
-    { "x": -15, "z": 14 },
-    { "x": 15, "z": 14 }
-  ],
-  "tafeln": [
-    { "x": -3.5, "z": 13, "drehung": 0, "text": "Kräh-Wellen: drüberspringen! Steckt sein Schnabel im Boden, spring ihm auf den Kopf." }
-  ],
-  "flaechen": [
-    { "form": "rund", "x": 0, "z": -2, "radius": 13, "farbe": "#d8c08e" }
-  ],
-  "deko": [
-    { "art": "baum", "x": -16, "z": -16, "groesse": 1.2 },
-    { "art": "baum", "x": 16, "z": -16 },
-    { "art": "busch", "x": -16, "z": 17 },
-    { "art": "busch", "x": 16, "z": 17 },
-    { "art": "stein", "x": 12, "z": 12 }
-  ]
+  "dinge": [ { "typ": "portal", "ziel": "w1", "x": 0, "z": 14.6, "r": 1.2, "dreh": 180, "name": "Zurück ins Feld", "raus": [0, -26], "wenn": "sieg" } ],
+  "herzen": [ { "x": -7.4, "z": 5 }, { "x": 7.4, "z": 5 }, { "x": -6.4, "z": -9.4 }, { "x": 6.4, "z": -9.4 } ],
+  "eier": [ { "nr": 12, "name": "Kikeriki-Kaiser", "mission": "Besiege den Kikeriki-Kaiser im Frostturm", "x": 0, "z": 1.5, "auf": 0.3, "wenn": "sieg" } ]
 }

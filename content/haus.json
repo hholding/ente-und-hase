@@ -1,0 +1,5 @@
+{ "name": "Im Haus", "kurz": "Mühlenhof", "thema": "hof", "speicher": "hof", "musik": "hof", "wolken": 0, "gras": 0,
+  "start": { "x": 0, "z": 6, "blick": 180 },
+  "bloecke": [ { "stil": "parkett", "x": 0, "z": 0, "b": 14, "t": 16, "h": 0, "d": 0.5 } ],
+  "dinge": [ { "typ": "portal", "ziel": "hof", "x": 0, "z": 7.6, "r": 0.8, "form": "tuer", "raus": [0, 5], "name": "Hof" } ],
+  "eier": [] }

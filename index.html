@@ -7,12 +7,6 @@
 <title>Ente und Hase</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🦆%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="src/game/anzeige.css">
-<style>
-  /* Schluss-Szene: der Knopf, den Stick und Springen gerade meinen */
-  #ende .grossknopf.fokus { outline: calc(var(--u) * 0.7) solid #f2a541; outline-offset: calc(var(--u) * 0.6); }
-  #ende #weiter { font-size: calc(var(--u) * 5.4); background: #e76f51; box-shadow: 0 calc(var(--u) * 0.8) 0 #9c4028; }
-  #ende.mehr .knopfreihe .grossknopf { font-size: calc(var(--u) * 3.6); }
-</style>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js" } }
 </script>
@@ -55,7 +49,10 @@
   </div>
 
   <!-- Anzeige im Spiel -->
-  <div id="zaehler" hidden><span id="zaehlertext"></span><span id="zaehlerpunkte"></span></div>
+  <div id="zaehler" hidden><i class="goldei"></i><b id="zaehlertext"></b><small id="zaehlerort"></small></div>
+  <div id="merkzettel" hidden></div>
+  <div id="uhr" hidden></div>
+  <div id="bossbalken" hidden><b></b><span class="bossleben"></span></div>
   <div id="herzanzeige" hidden></div>
   <div id="neu" hidden></div>
   <div class="hinweis" hidden>Aktion drücken!</div>
@@ -64,19 +61,15 @@
   <div class="blase" hidden><div class="wer"></div><div class="was"></div></div>
   <div class="blase" hidden><div class="wer"></div><div class="was"></div></div>
 
-  <!-- Schluss-Szene -->
-  <div id="ende" class="schirm" hidden>
-    <h1>Alle sind frei!</h1>
-    <p id="schlusstext"></p>
-    <!-- Nur wenn das Level ein nächstes nennt ("weiter" in der Level-Datei), zum Beispiel "Zum Kikeriki-Kaiser" -->
-    <button id="weiter" class="grossknopf" hidden></button>
-    <div class="knopfreihe">
-      <button id="nochmal" class="grossknopf">Nochmal spielen</button>
-      <button id="wechseln" class="grossknopf blass">Figuren wechseln</button>
-      <button id="zurueckLevel" class="grossknopf blass" hidden></button>
-    </div>
-    <div class="klein">am Controller: Stick wählt aus, Springen bestätigt · Aktion = Figuren wechseln</div>
-  </div>
+  <!-- Große Nachricht (Ei gefunden, Name der Welt) und Text der Szenen -->
+  <div id="banner" hidden><b></b><span></span></div>
+  <div id="untertitel" hidden><b></b><span></span></div>
+  <button id="pauseknopf" hidden aria-label="Pause">II</button>
+
+  <!-- Menüs (Spielstände, Pause, Eier, Lautstärke), Inhalt baut src/game/menue.js -->
+  <div id="menue" class="schirm" hidden></div>
+  <div id="abspann" hidden></div>
+  <div id="blende" hidden></div>
 
   <div id="raumecke" hidden></div>
   <div id="debug" hidden></div>

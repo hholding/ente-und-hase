@@ -8,7 +8,7 @@
 // Gebrauch: const mesh = baueAccessoire('strohhut'); ankerKopf.add(mesh);
 import * as THREE from 'three';
 import { merge } from '../engine/geo.js';
-import { teil, kugel } from './bauten.js';
+import { teil, kugel } from './rundformen.js';
 import { figurenMaterial } from './bau.js';
 
 const ring = (r, rohr, farbe, opts) => teil(new THREE.TorusGeometry(r, rohr, 6, 18), farbe, opts);

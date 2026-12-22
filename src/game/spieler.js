@@ -158,7 +158,7 @@ export class Spieler {
     this.px = x; this.py = y; this.pz = z;
     const p = this.punkt;
     p.x = x; p.y = y; p.z = z; p.bodenY = y; p.vx = 0; p.vz = 0;
-    this.modus = 'normal'; this.griff = null;
+    this.modus = 'normal'; this.griff = null; this.unsichtbar = false; this.traegtDing = null; this.langsam = 0; this.geradeGelandet = false; this.fallHart = 0;
     this.coyote = 0; this.puffer = 0; this.warSprungtaste = false; this.warAktion = false; this.warDuck = false;
     this.imSprung = false; this.haelt = false; this.doppelFrei = false; this.weit = false; this.luftLahm = 0;
     this.stampf = 0; this.stampfLandung = 0; this.geduckt = false; this.duckSeit = 1; this.vollSeit = 0; this.sprint = false;
@@ -260,7 +260,7 @@ export class Spieler {
     this.schutz -= dt;
     if (this.gesteZeit > 0 && (this.gesteZeit -= dt) <= 0) this.geste = null;
     if (this.griffPause > 0) this.griffPause -= dt;
-    this.stampfLandung = 0;
+    this.stampfLandung = 0; this.geradeGelandet = false; this.eingabeHaelt = !!inp.jump;
 
     // Huckepack: Wer getragen wird, sitzt oben und kann nur abspringen
     if (this.getragenVon) {
@@ -308,7 +308,7 @@ export class Spieler {
     } else if (b.grounded || !lenkt) { this.vollSeit = 0; this.sprint = false; }
     let max = this.tempo * (this.sprint ? 1.42 : 1);
     if (this.geduckt) max *= DUCK_TEMPO;
-    if (this.traegt) max *= 0.92;
+    if (this.traegt || this.traegtDing) max *= 0.92;
     if (this.schwimmt) max *= this.taucht ? 0.85 : 0.72;
     if (unter) max *= this.kann.schwimmen ? 0.85 : 0.72;
     if (this.langsam > 0) { this.langsam -= dt; max *= 0.45; }
@@ -415,7 +415,8 @@ export class Spieler {
       this.puffer = 0; this.coyote = 0; this.schwimmt = false;
       this.stauchung = 0.3;
     } else if (gedrueckt && !b.grounded && this.stampf === 0) {
-      if (this.wandZeit < WAND_GNADE && !unter) {
+      // Reicht der Doppelsprung noch bis zur Kante, will man hinauf und nicht von der Wand weg
+      if (this.wandZeit < WAND_GNADE && !unter && !(this.doppelFrei && this.wandTop - b.y < DOPPEL_HOEHE + 0.2)) {
         // Wandsprung: weg von der Wand und hoch. Dieselbe Wand zählt erst nach der nächsten Landung wieder.
         b.vx = this.wandNX * WAND_WEG; b.vz = this.wandNZ * WAND_WEG; b.vy = this.wandTempo;
         this.blick = Math.atan2(b.vx, b.vz); this.blickVersatz = 0;
@@ -500,7 +501,7 @@ export class Spieler {
     this.wandZeit += dt;
     if (b.wand && !b.grounded) {
       const v = this.wandVerbraucht;
-      if (!b.wand.glatt && !b.wand.istGelaende && !b.wand.luftig && !(v && v.x * b.wandX + v.z * b.wandZ > 0.3)) { this.wandZeit = 0; this.wandNX = b.wandX; this.wandNZ = b.wandZ; }
+      if (!b.wand.glatt && !b.wand.istGelaende && !b.wand.luftig && !(v && v.x * b.wandX + v.z * b.wandZ > 0.3)) { this.wandZeit = 0; this.wandNX = b.wandX; this.wandNZ = b.wandZ; this.wandTop = b.wand.top; }
     }
     const w = b.wand;
     if (w && w.kletter && (w.kletter === 'alle' || this.kann.wandklettern) && !this.traegt && this.stampf === 0 && !(this.griffPause > 0)
@@ -514,6 +515,7 @@ export class Spieler {
         this.stampf = 0; this.stampfLandung = 1; this.stauchung = -0.4;
         this.ereignisse.push('bums');
       } else if (warInDerLuft && fallTempo < -4) {
+        this.geradeGelandet = true; this.fallHart = -fallTempo;
         this.stauchung = -Math.min(0.35, -fallTempo * 0.02);
         this.ereignisse.push('landen');
       }
@@ -582,9 +584,9 @@ export class Spieler {
     const vy = b.vy;
     moveBody(b, this.solids, dt);
     this.stufenVersatz = 0;
-    if (b.y > w.top - 0.35 && vy > 0) { // oben angekommen: mit Schwung hinauf
+    if (b.y > w.top - 0.76 && vy > 0) { // oben angekommen: mit Schwung hinauf
       this.modus = 'normal'; this.griffPause = 0.3;
-      b.vy = 7.2; b.vx = -nx * 4; b.vz = -nz * 4; b.grounded = false; this.luftLahm = 0.12; this.doppelFrei = true;
+      b.vy = 8.4; b.vx = -nx * 4; b.vz = -nz * 4; b.grounded = false; this.imSprung = false; this.haelt = false; this.luftLahm = 0.12; this.doppelFrei = true;
       return;
     }
     if (b.grounded || !b.wand || b.y + 0.4 < w.bottom) { this.modus = 'normal'; if (vy < 0 || !b.wand) this.griffPause = 0.25; }
@@ -680,17 +682,17 @@ export class Spieler {
     u.amBoden = b.grounded || !!t; u.flattert = this.flattert; u.schwimmt = this.schwimmt || (!!this.welt && this.welt.unterwasser && !b.grounded && this.kann.schwimmen);
     u.taucht = this.taucht; u.duckt = this.geduckt; u.stampft = this.stampf !== 0; u.weit = this.weit; u.wand = this.rutschtWand;
     u.klettert = this.modus === 'klettern' ? Math.hypot(b.vx, b.vy) : -1; u.haengt = this.modus === 'griff';
-    u.traegt = !!this.traegt; u.sitzt = !!t; u.wendet = this.wende > 0; u.salto = this.drehung || 0;
+    u.traegt = !!this.traegt || !!this.traegtDing; u.sitzt = !!t; u.wendet = this.wende > 0; u.salto = this.drehung || 0;
     u.geste = this.geste; u.gesteT = this.geste ? 1 - this.gesteZeit / this.gesteDauer : 0;
     animiere(m, u, zeit, dt);
 
     // Nach einem Treffer oder dem Zurücksetzen kurz blinken
     if (this.blinken > 0) this.blinken -= dt;
-    m.wurzel.visible = this.dabei && (this.blinken <= 0 || Math.floor(this.blinken * 10) % 2 === 0);
+    m.wurzel.visible = this.dabei && !this.unsichtbar && (this.blinken <= 0 || Math.floor(this.blinken * 10) % 2 === 0);
 
     // Schatten auf dem Boden unter der Figur, wird mit der Höhe kleiner
     const boden = groundHeightAt(this.solids, x, z, y + 0.3);
-    this.schatten.visible = this.dabei && boden !== -Infinity && !t && !this.schwimmt;
+    this.schatten.visible = this.dabei && !this.unsichtbar && !this.keinSchatten && boden !== -Infinity && !t && !this.schwimmt;
     if (this.schatten.visible) {
       const g = Math.max(0.35, 1 - (y - boden) * 0.1);
       this.schatten.position.set(x, boden + 0.03, z);

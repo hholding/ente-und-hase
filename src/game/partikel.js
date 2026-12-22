@@ -104,7 +104,7 @@ export function createWetter(scene, art, faktor = 1) {
         if (w.w > 0.0) a *= 1.0 - w.w + w.w * (sin(zeit * 2.3 + position.x * 9.0) * 0.5 + 0.5);
         vC = vec4(color, a);
       }`,
-    fragmentShader: `varying vec4 vC; void main() { vec2 d = gl_PointCoord - 0.5; if (dot(d, d) > 0.25) discard; gl_FragColor = vC; #include <colorspace_fragment>\n }`,
+    fragmentShader: `varying vec4 vC; void main() { vec2 d = gl_PointCoord - 0.5; if (dot(d, d) > 0.25) discard; gl_FragColor = vC;\n#include <colorspace_fragment>\n }`,
   });
   const punkte = new THREE.Points(geo, mat);
   punkte.frustumCulled = false; punkte.renderOrder = 6; punkte.name = 'wetter';

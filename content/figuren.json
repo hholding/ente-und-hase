@@ -17,11 +17,27 @@
     "besonderheit": "hochsprung",
     "hochsprungProzent": 60
   },
+  "hund": {
+    "name": "Bruno",
+    "farbe": "#c98a4c",
+    "akzentfarbe": "#3b2a20",
+    "tempo": 6.8,
+    "sprunghoehe": 1.6,
+    "besonderheit": "buddeln"
+  },
+  "katze": {
+    "name": "Mila",
+    "farbe": "#9aa5b1",
+    "akzentfarbe": "#f4a7b9",
+    "tempo": 6.4,
+    "sprunghoehe": 2,
+    "besonderheit": "klettern"
+  },
   "freunde": {
-    "freund1": { "name": "Bruno", "farbe": "#b5733f", "akzentfarbe": "#3b2a20", "ohren": "rund", "nase": "schnauze", "groesse": 0.9 },
-    "freund2": { "name": "Mila", "farbe": "#9aa5b1", "akzentfarbe": "#f4a7b9", "ohren": "spitz", "nase": "schnauze", "groesse": 0.8 },
-    "freund3": { "name": "Quentin", "farbe": "#7cb342", "akzentfarbe": "#f2c14e", "ohren": "keine", "nase": "keine", "groesse": 0.7 },
-    "freund4": { "name": "Tilda", "farbe": "#8d9b5a", "akzentfarbe": "#c2a878", "ohren": "keine", "nase": "keine", "groesse": 0.8 },
-    "freund5": { "name": "Flitz", "farbe": "#c8642b", "akzentfarbe": "#f4d3b0", "ohren": "spitz", "nase": "schnauze", "groesse": 0.7 }
+    "freund1": {"name": "Bruno", "farbe": "#b5733f", "akzentfarbe": "#3b2a20", "ohren": "rund", "nase": "schnauze", "groesse": 0.9},
+    "freund2": {"name": "Mila", "farbe": "#9aa5b1", "akzentfarbe": "#f4a7b9", "ohren": "spitz", "nase": "schnauze", "groesse": 0.8},
+    "freund3": {"name": "Quentin", "farbe": "#7cb342", "akzentfarbe": "#f2c14e", "ohren": "keine", "nase": "keine", "groesse": 0.7},
+    "freund4": {"name": "Tilda", "farbe": "#8d9b5a", "akzentfarbe": "#c2a878", "ohren": "keine", "nase": "keine", "groesse": 0.8},
+    "freund5": {"name": "Flitz", "farbe": "#c8642b", "akzentfarbe": "#f4d3b0", "ohren": "spitz", "nase": "schnauze", "groesse": 0.7}
   }
 }

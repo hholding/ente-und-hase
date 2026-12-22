@@ -309,3 +309,17 @@ export function moveBody(b, solids, dt) {
   }
   if (!b.grounded) b.auf = null;
 }
+
+// Steckt an (x, y, z) im Umkreis r etwas Festes im Weg? Für Geschosse und rutschende Dinge.
+export function koerperBei(solids, x, y, z, r) {
+  if (solids.gelaende && solids.gelaende.hoehe(x, z) > y) return GELAENDE_WAND;
+  for (let k = 0; k < 2; k++) {
+    const liste = k ? solids.bewegte || LEER : nahe(solids, x, z);
+    for (let i = 0; i < liste.length; i++) {
+      const s = liste[i];
+      if (s.off || s.einweg || y > s.top || y < s.bottom) continue;
+      if (s.r !== undefined ? Math.hypot(x - s.x, z - s.z) < s.r + r : x > s.minX - r && x < s.maxX + r && z > s.minZ - r && z < s.maxZ + r) return s;
+    }
+  }
+  return null;
+}

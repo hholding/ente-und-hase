@@ -88,7 +88,7 @@ export function baueGelaende(cfg, thema) {
     for (const f of cfg.formen || []) h = wende(f, h, x, z);
     hoehen[j * w + i] = h;
   }
-  const n = { x: 0, z: 0, steil: 0 };
+  const n = { x: 0, z: 0, steil: 0 }, c1 = new THREE.Color();
   const g = {
     x0, z0, x1: x0 + nx * raster, z1: z0 + nz * raster, hoehen,
     hoehe(x, z) {
@@ -114,56 +114,50 @@ export function baueGelaende(cfg, thema) {
     },
   };
 
-  // ---------- Bild: jede Fläche hat ihre eigene Farbe (Wiese, Weg, Fels an Steilen, Ufer) ----------
+  // ---------- Bild: Farbe je Ecke, dazu "weg" (Abstand zum Weg) und "fels" (wie steil). Weg und Fels malt der Shader (welt.js, mitBoden) ----------
   const pal = Object.assign({}, thema.boden, cfg.palette);
   const C = (f) => new THREE.Color(f);
-  const wiese = (pal.wiese || ['#7ab353', '#86bf5b', '#6fa84c']).map(C), fels = (pal.fels || ['#a58a66', '#94795a', '#b59b76']).map(C);
+  const wiese = (pal.wiese || ['#7ab353', '#86bf5b', '#6fa84c']).map(C);
   const ufer = C(pal.ufer || '#e4d2a0'), grund = C(pal.grund || '#6f9fae'), kante = C(pal.kante || '#93cc62');
   const farben = (cfg.farben || []).map((f) => ({ ...f, c: C(f.farbe || pal.weg || '#dcc592') }));
   const wasserY = cfg.wasserY;
   // Flächen weit unter der Welt (Abgrund) werden nicht gezeichnet
   const zuTief = cfg.abgrund === undefined ? -Infinity : cfg.abgrund;
-  const pos = [], nor = [], col = [];
-  const c = new THREE.Color(), A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), N = new THREE.Vector3();
-  function dreieck(ax, ah, az, bx, bh, bz, cx, ch, cz) {
-    if (ah < zuTief && bh < zuTief && ch < zuTief) return;
-    A.set(ax, ah, az); B.set(bx, bh, bz); D.set(cx, ch, cz);
-    N.copy(B).sub(A).cross(c1.copy(D).sub(A)).normalize();
-    const mx = (ax + bx + cx) / 3, mz = (az + bz + cz) / 3, my = (ah + bh + ch) / 3;
-    const steil = Math.sqrt(Math.max(0, 1 - N.y * N.y)) / Math.max(0.01, N.y);
-    const r = streu(Math.floor(mx * 3.1), Math.floor(mz * 2.7)), rausch = rauschen(mx * 0.09, mz * 0.09);
-    if (steil > (pal.felsAb || 0.95)) {
-      c.copy(fels[(Math.floor(my * 1.1 + 40) % fels.length + fels.length) % fels.length]).multiplyScalar(0.94 + r * 0.12);
-    } else {
-      c.copy(wiese[0]).lerp(rausch > 0 ? wiese[1] : wiese[2], Math.min(1, Math.abs(rausch) * 1.6)).multiplyScalar(0.97 + r * 0.06);
-      if (steil < 0.3 && my > 0.6) c.lerp(kante, Math.min(0.35, my * 0.05));
-      for (const f of farben) {
-        let d;
-        if (f.punkte) d = abstandLinie(mx, mz, f.punkte) - f.breite / 2;
-        else if (f.b) d = abstandKasten(mx - f.x, mz - f.z, f.b, f.t, f.ecke || 0.5);
-        else d = Math.hypot(mx - f.x, mz - f.z) - f.r;
-        d += (r - 0.5) * (f.franse === undefined ? 0.5 : f.franse);
-        if (d < 0) c.copy(f.c).multiplyScalar(0.95 + r * 0.1);
-      }
-    }
+  const abstand = (f, x, z) => (f.punkte ? abstandLinie(x, z, f.punkte) - f.breite / 2 : f.b ? abstandKasten(x - f.x, z - f.z, f.b, f.t, f.ecke || 0.5) : Math.hypot(x - f.x, z - f.z) - f.r);
+  const wege = farben.filter((f) => !f.farbe), bunt = farben.filter((f) => f.farbe);
+  g.wegFarbe = pal.weg || '#dcc592'; g.felsFarben = pal.fels || ['#a58a66', '#94795a', '#b59b76']; g.felsArt = pal.felsArt || 'mauer'; g.felsAb = pal.felsAb || 0.9; g.wasserY = wasserY;
+  const anzahl = w * (nz + 1), pos = new Float32Array(anzahl * 3), nor = new Float32Array(anzahl * 3), col = new Float32Array(anzahl * 3), wegD = new Float32Array(anzahl), felsD = new Float32Array(anzahl), index = [];
+  const c = new THREE.Color();
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    const o = j * w + i, x = x0 + i * raster, z = z0 + j * raster, h = hoehen[o];
+    const l = hoehen[i ? o - 1 : o], r = hoehen[i < nx ? o + 1 : o], v = hoehen[j ? o - w : o], u = hoehen[j < nz ? o + w : o];
+    const gx = (r - l) / (2 * raster), gz = (u - v) / (2 * raster), steil = Math.hypot(gx, gz), n1 = Math.hypot(gx, 1, gz);
+    pos[o * 3] = x; pos[o * 3 + 1] = h; pos[o * 3 + 2] = z;
+    nor[o * 3] = -gx / n1; nor[o * 3 + 1] = 1 / n1; nor[o * 3 + 2] = -gz / n1;
+    felsD[o] = steil;
+    let d = 5; for (const f of wege) d = Math.min(d, abstand(f, x, z)); wegD[o] = d;
+    const zuf = streu(i, j), rausch = rauschen(x * 0.09, z * 0.09);
+    c.copy(wiese[0]).lerp(rausch > 0 ? wiese[1] : wiese[2], Math.min(1, Math.abs(rausch) * 1.6)).multiplyScalar(0.965 + zuf * 0.07);
+    if (h > 0.6) c.lerp(kante, Math.min(0.35, h * 0.05));
+    for (const f of bunt) { const k = glattStufe(0.45, -0.45, abstand(f, x, z) + (zuf - 0.5) * (f.franse === undefined ? 0.5 : f.franse)); if (k > 0) c.lerp(c1.copy(f.c).multiplyScalar(0.96 + zuf * 0.08), k); }
     if (wasserY !== undefined) {
-      if (my < wasserY - 0.35) c.copy(grund).lerp(ufer, Math.max(0, 1 - (wasserY - 0.35 - my) * 0.8));
-      else if (my < wasserY + 0.3 && steil < 1.2) c.lerp(ufer, 0.85);
+      if (h < wasserY - 0.35) c.copy(grund).lerp(ufer, Math.max(0, 1 - (wasserY - 0.35 - h) * 0.8));
+      else if (h < wasserY + 0.3) c.lerp(ufer, 0.85);
     }
-    pos.push(ax, ah, az, bx, bh, bz, cx, ch, cz);
-    for (let k = 0; k < 3; k++) { nor.push(N.x, N.y, N.z); col.push(c.r, c.g, c.b); }
-  }
-  const c1 = new THREE.Vector3();
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const o = j * w + i, x = x0 + i * raster, z = z0 + j * raster, X = x + raster, Z = z + raster;
-    const h00 = hoehen[o], h10 = hoehen[o + 1], h01 = hoehen[o + w], h11 = hoehen[o + w + 1];
-    dreieck(x, h00, z, x, h01, Z, X, h11, Z);
-    dreieck(x, h00, z, X, h11, Z, X, h10, z);
+    col[o * 3] = c.r; col[o * 3 + 1] = c.g; col[o * 3 + 2] = c.b;
+    if (i < nx && j < nz) {
+      const a = o, b = o + 1, e = o + w, f = o + w + 1;
+      if (Math.max(hoehen[a], hoehen[e], hoehen[f]) >= zuTief) index.push(a, e, f);
+      if (Math.max(hoehen[a], hoehen[f], hoehen[b]) >= zuTief) index.push(a, f, b);
+    }
   }
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('weg', new THREE.BufferAttribute(wegD, 1));
+  geo.setAttribute('fels', new THREE.BufferAttribute(felsD, 1));
+  geo.setIndex(index);
   g.geometrie = geo;
   // Liegt hier ein Weg oder eine andere Farbfläche? Dann wächst dort kein Gras.
   g.istFrei = (x, z, rand = 0.3) => {

@@ -9,10 +9,10 @@
 import * as THREE from 'three';
 import { strahl } from './collision.js';
 
-const NAH = 10;            // Abstand, wenn alle beieinander stehen (Meter)
+let NAH = 10;              // Abstand, wenn alle beieinander stehen (Meter), je Level einstellbar (setzeKamera)
 const FERN = 38;           // weiter zoomt die Kamera nicht heraus
 const ZOOM_JE_METER = 1.6; // so viel weiter weg pro Meter, den die Figuren von ihrer Mitte entfernt sind
-const NEIGUNG = 0.5;       // Blick von oben, in Radiant (rund 29 Grad)
+let NEIGUNG = 0.5;         // Blick von oben, in Radiant (rund 29 Grad), je Level einstellbar
 const DREHTEMPO = 2.2;     // Radiant pro Sekunde bei vollem Ausschlag
 const DREH_ANLAUF = 0.15;  // so lange schwillt das Drehtempo an und ab (Sekunden)
 
@@ -40,7 +40,14 @@ function stelle(camera, x, y, z, yaw, abstand, naehe = 1) {
     z + Math.cos(yaw) * flach,
   );
   camera.lookAt(x, y + 1, z);
+  setzeNah(camera, Math.min(3, abstand * naehe * 0.3));
 }
+
+// Was ganz nah vor der Kamera steht (Busch, Ast, Schild), wird nicht gezeichnet, sonst verdeckt es die Figur.
+export function setzeNah(camera, nah) { if (Math.abs(camera.near - nah) > 0.08) { camera.near = nah; camera.updateProjectionMatrix(); } }
+
+// "kamera" aus der Level-Datei: { abstand: Meter, neigung: Grad }
+export function setzeKamera({ abstand = 10, neigung = 29 } = {}) { NAH = abstand; NEIGUNG = neigung * Math.PI / 180; }
 
 // Winkel auf den kürzesten Weg bringen (-Pi bis Pi)
 function kurz(winkel) { return Math.atan2(Math.sin(winkel), Math.cos(winkel)); }

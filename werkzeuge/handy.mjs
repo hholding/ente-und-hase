@@ -30,7 +30,7 @@ const HUELLE = `<!doctype html><meta charset="utf-8"><style>body{margin:0;backgr
   addEventListener('message', (e) => { if (e.data.art === 'antwort') { offen.get(e.data.nr)(e.data.r); return; } for (const f of document.querySelectorAll('iframe')) if (f.contentWindow !== e.source) f.contentWindow.postMessage(e.data, '*'); });
   const offen = new Map(); let nr = 0;
   window.frage = (i, code) => new Promise((r) => { offen.set(++nr, r); document.getElementById('f' + i).contentWindow.postMessage({ art: 'frage', nr, code }, '*'); });
-  window.rahmen = (i, url, x, y, b, h) => { let f = document.getElementById('f' + i); if (!f) { f = document.createElement('iframe'); f.id = 'f' + i; f.allow = 'autoplay'; document.body.append(f); } f.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + b + 'px;height:' + h + 'px'; f.src = url; };
+  window.rahmen = (i, url, x, y, b, h) => { let f = document.getElementById('f' + i); if (!f) { f = document.createElement('iframe'); f.id = 'f' + i; f.allow = 'autoplay; fullscreen; screen-wake-lock'; document.body.append(f); } f.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + b + 'px;height:' + h + 'px'; f.src = url; };
 </script>`;
 const ordner = process.argv[2] || '.', ersatz = { '/vendor/peerjs.min.js': LEITUNG, '/huelle.html': HUELLE, '/favicon.ico': '' };
 // Jedes Handy bekommt einen eigenen Port und damit einen eigenen Speicher, wie zwei echte Geräte

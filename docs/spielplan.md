@@ -16,10 +16,16 @@ Neue Sitzung: erst diese Datei, dann `git log`, dann beim ersten offenen Meilens
 
 Nächster Schritt: Schlussbeweis. Offen sind, in dieser Reihenfolge:
 
-1. Durchlauf vom Prolog bis zum Abspann im Browser, solo und zu zweit (werkzeuge/ganz.mjs)
-2. Testrunde 3 (Welt 5 bis 8, Boss 8), schwere Befunde beheben
-3. Messtabelle auf ruhigem Rechner (werkzeuge/messen.mjs)
-4. Worktrees entfernen, letzte Sicherung
+1. Testrunde 3 (Welt 5 bis 8, Boss 8), schwere Befunde beheben, danach Durchlauf wiederholen
+2. Messtabelle auf ruhigem Rechner (werkzeuge/messen.mjs)
+3. Worktrees entfernen, letzte Sicherung
+
+Belegt am 22.12.2026:
+
+- Durchlauf vom Prolog bis zum Abspann im Browser (werkzeuge/ganz.mjs): solo 120 von 120 Eiern, 8 Bosse, 5 Freunde, 63 Minuten Spielzeit
+  (Bot), 0 Konsolenfehler. Zu zweit genauso. Szenen, Türen und Frosttürme laufen dabei echt mit.
+- Handy-Controller mit zwei Handy-Seiten (werkzeuge/handy.mjs): verbinden, Figurenwahl, Spielstand, Sticks zugleich, geteiltes Bild,
+  alle Knöpfe, Pause, Neuladen der Handy-Seite.
 
 ## Leitung und Helfer (Ansage von Lucas, 22.12.2026)
 

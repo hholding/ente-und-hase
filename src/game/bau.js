@@ -160,12 +160,12 @@ export function baueAuge(kopf, mitte, stelle, { groesse = 0.075, farbe = '#3b241
   const r = new THREE.Vector3(stelle[0] - mitte[0], stelle[1] - mitte[1], stelle[2] - mitte[2]).normalize();
   r.x *= 0.6; r.y *= 0.4; r.z += 0.3;
   auge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), r.normalize());
-  const g = groesse;
+  const g = groesse, q = kunst ? 2.2 : 1;
   new Bau(auge)
-    .teil(kugel(g, 16), glanz(farbe), { scale: [0.8, 1.12, 0.38] })
-    .teil(kugel(g * 0.62, 12), glanz('#120b08'), { pos: [0, -g * 0.05, g * 0.15], scale: [0.8, 1.12, 0.38] })
-    .teil(kugel(g * 0.27, 9), stoff('#ffffff'), { pos: [g * 0.2, g * 0.42, g * 0.34], scale: [1, 1.1, 0.4] })
-    .teil(kugel(g * 0.13, 8), stoff('#ffffff'), { pos: [-g * 0.2, -g * 0.32, g * 0.38], scale: [1, 1, 0.4] });
+    .teil(kugel(g, 16 * q), glanz(farbe), { scale: [0.8, 1.12, 0.38] })
+    .teil(kugel(g * 0.62, 12 * q), glanz('#120b08'), { pos: [0, -g * 0.05, g * 0.15], scale: [0.8, 1.12, 0.38] })
+    .teil(kugel(g * 0.27, 9 * q), stoff('#ffffff'), { pos: [g * 0.2, g * 0.42, g * 0.34], scale: [1, 1.1, 0.4] })
+    .teil(kugel(g * 0.13, 8 * q), stoff('#ffffff'), { pos: [-g * 0.2, -g * 0.32, g * 0.38], scale: [1, 1, 0.4] });
   return auge;
 }
 

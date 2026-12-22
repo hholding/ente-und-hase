@@ -75,7 +75,7 @@ const FFARBE = `
     else if (gArt == 2) { c *= mix(0.72, 1.24, a); c *= 0.94 + 0.12 * gB.a; c = mix(c * 0.62, c, smoothstep(0.0, 0.07, k)); c = mix(c, c * vec3(1.06, 1.0, 0.92), gB.b); gH = a * 0.9 + smoothstep(0.0, 0.09, k) * 0.35 + gB.a * 0.04; }
     else if (gArt == 3) { c *= 0.9 + 0.18 * a; gH = z; }
     else if (gArt == 4) { c *= mix(vec3(0.78, 0.9, 0.74), vec3(1.2, 1.1, 0.84), a); c *= 0.9 + 0.2 * z; gH = z; }
-    else if (gArt == 5) { c = mix(c, vec3(1.0), 0.13) * (0.95 + 0.1 * z); gH = a * 0.4; }
+    else if (gArt == 5) { c = min(vec3(1.0), c * 1.14 + 0.035) * (0.97 + 0.06 * z); gH = a * 0.4; }
     else if (gArt == 6) { float w = sin(vOrt.x * 260.0) * sin(vOrt.y * 260.0 + vOrt.z * 260.0); c *= 0.95 + 0.1 * a; c *= 1.0 + 0.05 * w; gH = a * 0.5; }
     else if (gArt == 9) { c = mix(c * vec3(0.72, 0.9, 1.0), c * 1.1, a); c = mix(vec3(1.0), c, smoothstep(0.0, 0.05, k) * 0.35 + 0.65); gH = a + z * 0.4; }
     else if (gArt == 10) { c *= mix(vec3(0.88, 0.93, 1.0), vec3(1.0), a); gH = a * 0.8 + z * 0.15; }

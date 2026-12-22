@@ -4,8 +4,8 @@
 //   const t = await starte({ breite: 1280, hoehe: 720 });
 //   await t.oeffne('/?debug=1'); await t.js('1 + 1'); await t.bild('datei.png'); await t.ende();
 import http from 'node:http';
-import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { readFile, writeFile, mkdir, rm, readdir } from 'node:fs/promises';
+import { existsSync, rmSync, readFileSync } from 'node:fs';
 import { spawn, execFile } from 'node:child_process';
 import path from 'node:path';
 import os from 'node:os';
@@ -38,7 +38,26 @@ export async function server() {
   return { url: 'http://127.0.0.1:' + s.address().port, ende: () => s.close() };
 }
 
-export async function starte({ breite = 1280, hoehe = 720, gpu = true, sichtbar = false } = {}) {
+// Mehrere Agenten testen gleichzeitig. Wer Bildraten misst ({ messung: true } oder EH_MESSUNG=1), hat den Rechner für sich:
+// Die Messung wartet, bis alle anderen Testbrowser fertig sind, und neue Tests warten, bis die Messung vorbei ist.
+const LAEUFT = path.join(os.tmpdir(), 'entehase-laeuft'), MESSUNG = path.join(LAEUFT, 'messung');
+const lebt = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+async function melde(messung) {
+  await mkdir(LAEUFT, { recursive: true });
+  for (;;) {
+    let pid = 0; try { pid = +(await readFile(MESSUNG, 'utf8')); } catch (e) { /* keine Messung */ }
+    if (pid && pid !== process.pid && lebt(pid)) { await warte(1000); continue; }
+    if (!messung || pid === process.pid) break;
+    if (pid) await rm(MESSUNG, { force: true });
+    try { await writeFile(MESSUNG, String(process.pid), { flag: 'wx' }); break; } catch (e) { await warte(500); }
+  }
+  if (messung) for (;;) { const da = (await readdir(LAEUFT)).filter((n) => +n && +n !== process.pid && lebt(+n)); if (!da.length) break; await warte(1000); }
+  await writeFile(path.join(LAEUFT, String(process.pid)), '');
+}
+process.on('exit', () => { for (const f of [path.join(LAEUFT, String(process.pid))]) try { rmSync(f, { force: true }); } catch (e) { /* egal */ } try { if (+readFileSync(MESSUNG, 'utf8') === process.pid) rmSync(MESSUNG, { force: true }); } catch (e) { /* keine Messung */ } });
+
+export async function starte({ breite = 1280, hoehe = 720, gpu = true, sichtbar = false, messung = process.env.EH_MESSUNG === '1' } = {}) {
+  await melde(messung);
   const exe = BROWSER.find((b) => existsSync(b));
   if (!exe) throw new Error('Kein Edge oder Chrome gefunden');
   const srv = await server();

@@ -99,4 +99,6 @@ Namen: ente, hase, bruno, mila, quentin, tilda, flitz, buddel, rotpelz, maschine
     node werkzeuge/probe.mjs w1 "return k.eier.gold.length"
     node werkzeuge/ablauf.mjs ORDNER [--2] [--intro]
 
+Bildraten messen: EH_MESSUNG=1 davor setzen, dann warten alle anderen Tests so lange.
+
 Wege zu den Eiern: werkzeuge/loesungen/<level>.mjs, Schritte siehe werkzeuge/bot.js. Boss-Taktiken: werkzeuge/bosse.js.

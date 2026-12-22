@@ -25,12 +25,12 @@ alle index.js, dialoge.json, szenen.json, docs/spielplan.md) und nur sie mergt i
 |---|---|---|---|---|
 | 1 Laptop | Phase D, Punkt 10 des Auftrags | laptop/, nötige Ergänzungen in vendor/ | spiel-laptop, .claude/worktrees/laptop | läuft seit 22.12. |
 | 2 Bosse | Bosse 4 bis 7 nacheinander nach bosse.md, Vorbild kikeriki.js und kaefer.js | neue Dateien in src/game/boss/, content/boss4.json bis boss7.json | spiel-bosse, .claude/worktrees/bosse | läuft seit 22.12. |
-| 3 Tester | nach jeder fertigen Welt neu, zuerst Hof, Welt 1, Welt 2: solo und zu zweit spielen, Bilder mit den Konzeptbildern vergleichen, höchstens 10 Befunde nach Wichtigkeit mit Ort und Beleg | nichts am Spielcode | liest den Hauptordner | läuft seit 22.12. |
+| 3 Tester | nach jeder fertigen Welt neu, zuerst Hof, Welt 1, Welt 2: solo und zu zweit spielen, Bilder mit den Konzeptbildern vergleichen, höchstens 10 Befunde nach Wichtigkeit mit Ort und Beleg | nichts am Spielcode | .claude/worktrees/test (losgelöster Schnappschuss, nur zum Lesen) | läuft seit 22.12. |
 
 - Worktrees von Hand vom lokalen "spiel" anlegen (git worktree add .claude/worktrees/NAME -b spiel-NAME spiel), nicht die automatische Isolation.
 - Helfer lesen zuerst docs/auftrag-spiel.md und diese Datei, committen klein auf ihrem Branch, pushen nie.
 - Jedes Ergebnis prüft die Leitung selbst im Browser, bevor sie es mergt. Schwere Befunde des Testers behebt sie vor der nächsten Welt.
-- FPS nur messen, wenn kein anderer Agent Browser-Tests laufen lässt.
+- FPS nur messen, wenn kein anderer Agent Browser-Tests laufen lässt: EH_MESSUNG=1 vor den Befehl setzen (oder starte({ messung: true })), werkzeuge/browser.mjs regelt das Warten.
 - Nach einer Unterbrechung hier weitermachen, nichts doppelt starten. Am Ende alles in "spiel" mergen, Worktrees entfernen.
 
 ## Welten

@@ -35,6 +35,6 @@ dir das Tal in Worten oder als Skizze, du setzt Plattformen, Käfige und Deko um
   zum Beispiel von Quaternius oder Kenney), als .glb, jedes unter 500 KB, nach assets/. Namen:
   ente.glb, hase.glb, kaefig.glb, baum.glb.
 - Eine ruhige Musikschleife und 4 Sounds (Sprung, Landen, Käfig auf, Jubel), frei nutzbar (CC0),
-  als .ogg oder .mp3 nach assets/. Quelle und Lizenz jeder Datei in assets/QUELLEN.md notieren.
+  als .ogg oder .mp3 nach assets/. Quelle und Lizenz jeder Datei in assets/LIZENZEN.md notieren.
 
 Sag mir nach jedem Schritt in zwei Sätzen, was ich mir jetzt ansehen kann.

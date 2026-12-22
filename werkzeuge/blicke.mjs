@@ -45,7 +45,9 @@ if (an('laptop')) {
   try {
     for (const [i, b] of B.laptop.entries()) {
       if (nur && !nur.includes(i + 1)) continue;
-      await t.oeffne('/laptop/?debug=1&spieler=ente'); await t.bis('window.__laptop && document.readyState === "complete"', 60000); await warte(3500); await t.js(AUS);
+      await t.oeffne('/laptop/?debug=1&spieler=ente'); await t.bis('window.__laptop && document.readyState === "complete"', 60000); await warte(2500);
+      for (let j = 0; j < 160 && (j < 12 || await t.js(`!document.getElementById('szene').hidden`)); j++) { await t.tippe('KeyE', 60); await warte(180); } // die Nachtszene am Anfang wegklicken: verglichen wird der Hof am Tag
+      await warte(1500); await t.js(AUS); if (!i) console.log('Szene vorbei:', await t.js(`document.getElementById('szene').hidden`));
       await t.js(`(() => { const L = __laptop, k = ${JSON.stringify(b)}, r = L.buehne.render; L.buehne.render = (...a) => { r(...a); if (k.kamera) { L.camera.position.set(k.kamera[0], k.kamera[1], k.kamera[2]); L.camera.lookAt(k.kamera[3], k.kamera[4], k.kamera[5]); L.camera.updateMatrixWorld(); } }; return 1; })()`);
       await warte(900); const m = an('messen') ? await t.js(`(${misst})(3)`) : null; await t.bild(`${ordner}/laptop-${i + 1}.${endung}`, { q: 90 }); console.log('laptop', b.name, m ? JSON.stringify(m) : '', i ? '' : await t.js(CHIP)); if (m) (gemessen.laptop = gemessen.laptop || []).push(m);
     }

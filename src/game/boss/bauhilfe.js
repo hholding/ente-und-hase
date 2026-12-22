@@ -1,5 +1,6 @@
 // Sparsame Kleinteile für die Bossmodelle und zwei kleine Helfer für alle Bosse ab Welt 4.
 import * as THREE from 'three';
+import { kugel } from '../bau.js';
 
 // Niete oder Edelstein: 8 Dreiecke statt einer Kugel
 export const niete = (m, r, farbe, pos) => m.teil(new THREE.OctahedronGeometry(r * 1.25, 0), farbe, { pos });
@@ -7,6 +8,8 @@ export const niete = (m, r, farbe, pos) => m.teil(new THREE.OctahedronGeometry(r
 export const reif = (m, r, dicke, farbe, pos, rot, scale, ecken = 16) => m.teil(new THREE.TorusGeometry(r, dicke, 4, ecken), farbe, { pos, rot, scale });
 // Linie aus runden Stücken durch die Punkte (Mund, Kabel)
 export const linie = (m, punkte, dicke, farbe) => { for (let i = 0; i < punkte.length - 1; i++) m.balken(punkte[i], punkte[i + 1], dicke, farbe, dicke, true); };
+// Kleine Kugel mit wenigen Ecken (Rüschen, Federn, Finger)
+export const tupfer = (m, r, farbe, pos, scale) => m.teil(kugel(r, 8), farbe, { pos, scale });
 // Knopfauge mit Glanzpunkt
 export const auge = (m, x, y, z, r, farbe = '#241712') => { m.teil(new THREE.SphereGeometry(r, 10, 7), farbe, { pos: [x, y, z], scale: [0.85, 1.15, 0.5] }); m.teil(new THREE.SphereGeometry(r * 0.32, 6, 5), '#ffffff', { pos: [x + r * 0.28, y + r * 0.46, z + r * 0.45] }); };
 

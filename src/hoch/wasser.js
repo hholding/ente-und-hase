@@ -53,5 +53,21 @@ export function baueFaelle(teile, farben) {
         vec3 k = mix(flach * (0.4 + 0.34 * hSonnenfarbe), schaum * (0.5 + 0.34 * hSonnenfarbe), l); gl_FragColor = vec4(k, (0.62 + l * 0.36) * smoothstep(0.0, 0.12, a + 0.1));
         #include <fog_fragment>
       }` });
-  return { mesh: f.mesh, render() {} };
+  f.mesh.add(gischt(teile, farben)); return { mesh: f.mesh, render() {} };
+}
+// Gischt am Fuß der Wasserfälle: weiche Wölkchen, die aufsteigen, sich ausbreiten und vergehen
+function gischt(teile, farben) {
+  const je = 16, ort = [], mass = []; for (const t of teile) for (let i = 0; i < je; i++) { const w = t.breite || 3, d = t.dreh || 0, q = (i + 0.5) / je - 0.5, v = (t.vor === undefined ? 0.6 : t.vor) + 0.35, k = d * Math.PI / 180, x = q * w * 1.15; ort.push(t.x + Math.cos(k) * x + Math.sin(k) * v, t.unten, t.z - Math.sin(k) * x + Math.cos(k) * v, i * 0.618 % 1); mass.push(0.7 + (i % 3) * 0.35, 0.5 + (i * 0.37 % 1) * 0.5, Math.min(1.6, 0.6 + (t.oben - t.unten) * 0.12)); }
+  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('ortG', new THREE.InstancedBufferAttribute(new Float32Array(ort), 4)); g.setAttribute('mass', new THREE.InstancedBufferAttribute(new Float32Array(mass), 3)); g.instanceCount = ort.length / 4;
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { schaum: { value: new THREE.Color(farben.schaum) } }]),
+    vertexShader: `${KOPF} attribute vec4 ortG; attribute vec3 mass; varying vec2 vQ; varying float vA; varying vec3 vP;
+      #include <fog_pars_vertex>
+      void main() { float t = fract(hZeit * 0.42 * mass.y + ortG.w), r = mass.x * (0.35 + t * 1.15) * mass.z; vec3 p = ortG.xyz + vec3(sin(ortG.w * 40.0) * 0.5 * t, 0.12 + t * (1.0 - t * 0.35) * 1.25 * mass.z, cos(ortG.w * 31.0) * 0.5 * t); p.xz += hWind.xy * t * 0.35; vQ = position.xy; vA = smoothstep(0.0, 0.16, t) * (1.0 - t); vP = p; vec4 mvPosition = viewMatrix * vec4(p, 1.0); mvPosition.xy += position.xy * r; gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `${KOPF} uniform vec3 schaum; varying vec2 vQ; varying float vA; varying vec3 vP;
+      #include <fog_pars_fragment>
+      void main() { float d = length(vQ), n = texture(hRauschA, vec3(vQ * 0.22 + vP.xz * 0.3, hZeit * 0.12)).r, a = smoothstep(1.0, 0.1, d + (n - 0.5) * 0.9) * vA * 0.62; if (a < 0.01) discard; gl_FragColor = vec4(schaum * (0.52 + 0.3 * hSonnenfarbe), a);
+        #include <fog_fragment>
+      }` })); m.frustumCulled = false; m.renderOrder = 3; m.name = 'gischt'; return m;
 }

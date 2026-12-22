@@ -23,8 +23,8 @@ export function createSzene(k, szene, app, fertig) {
     if (f) l = { f, m: f.modell, x: f.body.x, y: f.body.y, z: f.body.z, w: f.blick, spieler: true, alt: [f.body.x, f.body.y, f.body.z, f.blick] };
     else if (name.startsWith('maschine')) { const m = baueFlugmaschine(); k.scene.add(m.wurzel); l = { m, maschine: true }; }
     else if (name.startsWith('kueken')) { k.stapel.form('kueken', () => formAus(kuekenBau)); l = { m: { wurzel: k.stapel.neu('kueken') }, ding: true, kueken: true }; l.m.wurzel.userData.immer = true; }
-    else if (name.startsWith('ei')) { k.stapel.form('szenenei', () => male((m) => { m.kugel(0.3, '#ffcf3a', [0, 0.32, 0], [0.84, 1.14, 0.84], '#f0a322'); m.kugel(0.07, '#fff6c8', [-0.1, 0.48, 0.2]); })); l = { m: { wurzel: k.stapel.neu('szenenei') }, ding: true }; l.m.wurzel.userData.immer = true; }
-    else { const art = name.replace(/\d+$/, ''), m = FIGUREN[art](), s = baueSchatten(); s.scale.setScalar(m.groesse || 1); k.scene.add(m.wurzel, s); l = { m, s }; }
+    else if (name.startsWith('ei')) { const kalt = name === 'eikalt', form = kalt ? 'szeneneikalt' : 'szenenei'; k.stapel.form(form, () => male((m) => { m.kugel(0.3, kalt ? '#9fdcf5' : '#ffcf3a', [0, 0.32, 0], [0.84, 1.14, 0.84], kalt ? '#5fb0e0' : '#f0a322'); m.kugel(0.07, kalt ? '#ffffff' : '#fff6c8', [-0.1, 0.48, 0.2]); if (kalt) for (let i = 0; i < 5; i++) m.kugel(0.09, '#ffffff', [Math.sin(i * 1.26) * 0.2, 0.52 - (i % 2) * 0.08, Math.cos(i * 1.26) * 0.2], [1.2, 0.5, 1.2]); })); l = { m: { wurzel: k.stapel.neu(form) }, ding: true }; l.m.wurzel.userData.immer = true; }
+    else { const art = name.replace(/\d+$/, ''), m = FIGUREN[art](), s = baueSchatten(); s.scale.setScalar(m.groesse || 1); k.scene.add(m.wurzel, s); l = { m, s, doppelt: k.dinge.filter((q) => q.figur && q.d && q.d.wer === art) }; for (const q of l.doppelt) q.figur.szeneAus = true; }
     Object.assign(l, { x: l.x || 0, y: l.y || 0, z: l.z || 0, w: l.w || 0, tempo: 0, geste: null, zustand: { amBoden: true }, name }); leute[name] = l; return l;
   }
   if (szene.figuren !== false) for (const f of k.figuren) { hole(f.art); f.modus = 'szene'; f.body.vx = f.body.vz = 0; }
@@ -57,7 +57,9 @@ export function createSzene(k, szene, app, fertig) {
     for (const n in leute) {
       const l = leute[n];
       if (l.spieler) { const f = l.f; f.modell.wurzel.visible = true; f.modus = 'normal'; if (szene.bleibt) { f.setze(l.x, l.y, l.z); f.blick = l.w; } else { f.setze(...l.alt.slice(0, 3)); f.blick = l.alt[3]; } f.sicher.x = f.body.x; f.sicher.y = f.body.y; f.sicher.z = f.body.z; f.warSprungtaste = f.warAktion = true; }
-      else if (l.ding) k.stapel.entferne(l.m.wurzel); else { k.scene.remove(l.m.wurzel); if (l.s) k.scene.remove(l.s); l.m.wurzel.traverse((o) => { if (o.geometry && o.isSkinnedMesh) { o.geometry.dispose(); o.skeleton.dispose(); } }); }
+      for (const q of l.doppelt || []) q.figur.szeneAus = false;
+      if (l.spieler) continue;
+      if (l.ding) k.stapel.entferne(l.m.wurzel); else { k.scene.remove(l.m.wurzel); if (l.s) k.scene.remove(l.s); l.m.wurzel.traverse((o) => { if (o.geometry && o.isSkinnedMesh) { o.geometry.dispose(); o.skeleton.dispose(); } }); }
     }
     app.anzeige.untertitel('', ''); app.kino(false); app.kameraSprung(); if (fertig) fertig();
   }

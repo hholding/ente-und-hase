@@ -2,7 +2,7 @@
 // Gemessen wird der Standard des Geräts: am Fernseher 960x540 mit sparsamen Anzeigen, sonst
 // 1280x720 mit vollen Anzeigen (?q= und ?anzeigen= wirken auch hier). Die Varianten (9) bis (11)
 // schalten Anzeigen und Auflösung jeweils auf die andere Einstellung um.
-// Beide Figuren stehen ohne Eingabe in zwei gegenüberliegenden Ecken, das Bild ist geteilt.
+// Emmi steht ohne Eingabe am Start, Hugo gut 20 m weiter, das Bild ist geteilt. ?level=w4 misst eine andere Welt.
 // Nacheinander läuft jede Variante 5 Sekunden (davor 1 Sekunde Einschwingen, die nicht zählt),
 // zum Schluss noch einmal "alles an" als Kontrolle. Dann steht eine große Tabelle auf dem
 // Bildschirm, sortiert nach Gewinn gegenüber "alles an".
@@ -14,7 +14,6 @@
 //   Skript    der ganze Bildaufruf, also Logik, Animation, Anzeigen und Render
 // Bildzeit minus Skript ist die Zeit, in der die Seite auf Grafikchip und Bildschirm wartet.
 import * as THREE from 'three';
-import { groundHeightAt } from '../engine/collision.js';
 import { figurenMaterial } from './bau.js';
 import { setzeSparsam } from './anzeige.js';
 import { BREITE, HOEHE, TV_BREITE, TV_HOEHE } from '../engine/renderer.js';
@@ -22,9 +21,6 @@ import { BREITE, HOEHE, TV_BREITE, TV_HOEHE } from '../engine/renderer.js';
 const ANLAUF = 5000;       // ms am Anfang: Bild teilt sich, Shader werden gebaut, der Browser läuft warm
 const EINSCHWINGEN = 1000; // ms nach jedem Umschalten, zählen nicht mit
 const DAUER = 5000;        // ms Messung je Variante
-// So weit stehen die Figuren von der Kante der Wiese weg (Meter). Ungleich, damit die Kamera
-// noch über der Wiese steht und kein Baum genau vor ihr.
-const RAND_X = 10, RAND_Z = 5;
 const STILL = { moveX: 0, moveY: 0, jump: false, action: false, camX: 0 };
 
 const zahl = (v, stellen = 1) => v.toFixed(stellen).replace('.', ',');
@@ -36,10 +32,11 @@ function neu(art, klasse, text) {
   return el;
 }
 
-// zeichne, size, setzeAufloesung: aus createRenderer. teilung: das geteilte Bild aus camera.js.
+// spiel: der Zugriff aus main.js (window.__spiel). zeichne, size, setzeAufloesung: aus createRenderer.
 // sparsam: ob die Anzeigen im Standard sparsam sind (anzeige.js).
 // fortschritt: ein Element, das im Spiel sowieso zu sehen ist und den Stand anzeigt.
-export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAufloesung, teilung, level, welt, sparsam = false, buehne, fortschritt }) {
+export function createMesslauf({ spiel, renderer, zeichne, size, setzeAufloesung, sparsam = false, buehne, fortschritt }) {
+  const welt = spiel.L.welt, scene = welt.scene, camera = spiel.camera, teilung = spiel.teilung;
   const lambert = new THREE.MeshLambertMaterial({ vertexColors: true });
   const einzelKamera = camera.clone();
   const nebel = scene.fog;
@@ -54,20 +51,20 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
   const anzeigenName = sparsam ? 'Anzeigen voll' : 'Anzeigen sparsam';
   const standardName = volleGroesse.breite + 'x' + volleGroesse.hoehe + ', Anzeigen ' + (sparsam ? 'sparsam' : 'voll');
 
+  // namen: genaue Namen oder Anfänge mit Stern. Merkt sich, was vorher sichtbar war.
+  let versteckt = [];
   const zeige = (namen, an) => {
-    for (const name of namen) {
-      const o = scene.getObjectByName(name);
-      if (o) o.visible = an;
-    }
+    if (an) { for (const o of versteckt) o.visible = true; versteckt = []; return; }
+    scene.traverse((o) => { if (o.visible && o.name && namen.some((n) => (n.endsWith('*') ? o.name.startsWith(n.slice(0, -1)) : o.name === n))) { o.visible = false; versteckt.push(o); } });
   };
 
   const varianten = [
     { nr: 1, name: 'alles an', an() {}, aus() {} },
     { nr: 2, name: 'ohne Gras', an() { zeige(['gras'], false); }, aus() { zeige(['gras'], true); } },
     {
-      nr: 3, name: 'ohne Bäume und Büsche',
-      an() { zeige(['deko-baum', 'deko-busch'], false); },
-      aus() { zeige(['deko-baum', 'deko-busch'], true); },
+      nr: 3, name: 'ohne Bäume, Büsche und Deko',
+      an() { zeige(['deko-*'], false); },
+      aus() { zeige(['deko-*'], true); },
     },
     {
       // Alle Figuren teilen sich ein Toon-Material: Ente, Hase, Freunde, Käfige, Hühner, Herzen.
@@ -233,23 +230,25 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
   }
 
   return {
-    // Beide Figuren fest in zwei gegenüberliegende Ecken stellen, Blick zur Mitte, ohne Eingabe.
+    // Emmi an den Start, Hugo gut 20 m weiter auf möglichst gleiche Höhe, beide ohne Eingabe
     stelleAuf(aktive) {
-      const boden = level.boden || {};
-      const bw = typeof boden.breite === 'number' ? boden.breite : 60;
-      const bt = typeof boden.tiefe === 'number' ? boden.tiefe : 60;
-      const ex = Math.max(1, bw / 2 - RAND_X), ez = Math.max(1, bt / 2 - RAND_Z);
-      const ecken = [{ x: -ex, z: ez }, { x: ex, z: -ez }];
+      const s = welt.start.ente, h0 = welt.hoeheBei(s.x, s.z);
+      let bester = null;
+      for (let i = 0; i < 48; i++) {
+        const w = (i / 24) * Math.PI * 2, r = i < 24 ? 21 : 26, x = s.x + Math.sin(w) * r, z = s.z + Math.cos(w) * r, h = welt.hoeheBei(x, z);
+        if (h === -Infinity || h < -0.5) continue;
+        const guete = Math.abs(h - h0) + (Math.abs(welt.hoeheBei(x + 1, z) - h) + Math.abs(welt.hoeheBei(x, z + 1) - h)) * 2;
+        if (!bester || guete < bester.guete) bester = { x, z, h, guete };
+      }
+      const orte = [{ x: s.x, z: s.z, h: h0 }, bester || { x: s.x + 21, z: s.z, h: h0 }];
       blicke = [];
       aktive.forEach((a, i) => {
-        const { x, z } = ecken[i];
-        const h = groundHeightAt(welt.solids, x, z);
-        const y = h === -Infinity ? 0 : h;
+        const o = orte[i];
         a.eingabe = STILL;
-        a.spieler.setze(x, y, z);
-        a.spieler.sicher = { x, y, z };
-        a.spieler.blick = Math.atan2(-x, -z);
-        blicke[i] = Math.atan2(x, z); // Kamera steht hinter der Figur und schaut zur Mitte der Welt
+        a.spieler.setze(o.x, o.h, o.z);
+        a.spieler.sicher = { x: o.x, y: o.h, z: o.z };
+        a.spieler.blick = Math.PI;
+        blicke[i] = 0; // beide Kameras schauen nach Norden, in die Welt hinein
       });
       if (fortschritt) fortschritt.textContent = 'Messlauf startet, dauert knapp anderthalb Minuten';
     },
@@ -267,7 +266,7 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
     nachLogik() { logik = performance.now() - t0; },
 
     // Statt zeichne() aus dem Renderer: misst die Zeit in renderer.render
-    zeichne(szene, kamera, haelften) {
+    zeichne(szene, kamera, haelften, fuerKamera) {
       let k = kamera, h = haelften;
       if (einzelbild && haelften) {
         einzelKamera.position.copy(haelften[0].position);
@@ -276,7 +275,7 @@ export function createMesslauf({ scene, camera, renderer, zeichne, size, setzeAu
         h = null;
       }
       const t = performance.now();
-      zeichne(szene, k, h);
+      zeichne(szene, k, h, fuerKamera);
       render = performance.now() - t;
       if (phase === 'messen' && nummer === 0 && !haelften) warGeteilt = false;
     },

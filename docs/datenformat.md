@@ -40,10 +40,12 @@ Alles Spielbare steht als JSON in content/. x zeigt nach Osten, z nach Süden (p
 
 - `bloecke {stil, x, z, h | auf, b, t | r, d, farbe, reihe {n, dx, dz, dh}, fest, luftig, einweg, glatt, belag, kletter, unsicher}`.
   h ist die Oberkante absolut, auf zählt ab dem Boden. luftig: die Kamera schaut hindurch. glatt: kein Wandsprung.
+  keinBoden: seitlich fest, aber niemand kann darauf stehen (so sind auch Tafeln gebaut).
   Stile: src/game/stile.js.
 - `treppen {von, nach, breite, stil}`, `bruecken {von, nach, breite, durchhang, stein, gelaender}` (entlang einer Achse).
 - `bauten {art, x, z, y, dreh, gr, ...}`: src/game/bauten/ (eine Datei je Welt). Kollision dreht nur in Vierteln sauber.
 - `deko {art, orte [[x, z, größe, y]]}`, `streu {art, n, x, z, b, t | r, innen, gr, saat, abstand, frei, steil, hoehe, nass}`: src/game/deko.js.
+  Auf der Südseite (Kameraseite) von Eiern, Türen, Schaltern und Tafeln lässt streu hohe Bäume von selbst weg.
 - `wasser {x, z, breite, tiefe, y, unsichtbar}`, `faelle {x, z, oben, unten, breite, dreh, vor}`.
 
 ## Dinge
@@ -53,8 +55,8 @@ Dinge setzen Signale (`setzt`) und hören darauf (`wenn`). Sprache für `wenn`: 
 
 | typ | Angaben (neben x, z, y, dreh, wenn) |
 |---|---|
-| schalter | art platte, stampf, ei, hebel · setzt, halten, zeit, hoch, hinweis |
-| tor | b, hoch, art gitter, eis, holz, laser, bleibt |
+| schalter | art platte, stampf, ei, hebel · setzt, halten, zeit, hoch, hinweis, nurFiguren (Traglinge drücken nicht) |
+| tor | b, hoch, art gitter, eis, holz, laser, bleibt, setzt (Signal beim Aufgehen) |
 | plattform | weg [[x, h, z]], tempo, warte, rund, versatz, ruf, einmal, stil, b, t, r, d |
 | faellt, dreh, wippe, waechst | stil, Maße, h, tief |
 | feder | hoehe, weit, lahm, art feder, pilz, kissen |
@@ -66,7 +68,7 @@ Dinge setzen Signale (`setzt`) und hören darauf (`wenn`). Sprache für `wenn`: 
 | floss | Ente zieht es am Seil |
 | kiste | art kiste, eis, fass, fels, heu · gr, setzt, herz |
 | buddel | setzt, herz (nur der Hund) |
-| sammel | orte, form kern, nuss, perle, schraube, chip, muenze · name, setzt |
+| sammel | orte, form kern, nuss, perle, schraube, chip, muenze, flocke · name, setzt |
 | rennen | ringe [[x, z, y]], sek, setzt, hinweis |
 | tragling | form schluessel, kaltesei, zahnrad, hut, nuss, tomate, bombe, samen · ziel [x, z], zielR, zielY, setzt, sek (Zeit ab dem Aufheben), zuSpaet, verschwindet |
 | laser, band, roller | l, hoch, takt, dreht, arme · l, b, tempo, gegen · bis, form (fass, kastanie ...), r, n, tempo, versatz |
@@ -78,6 +80,12 @@ Dinge setzen Signale (`setzt`) und hören darauf (`wenn`). Sprache für `wenn`: 
 | drehlampe, lichtpilz | von, nach, halb (Grad), weit, steigt · h (absolut), r, nach (Sekunden, die er offen bleibt): trägt nur im Licht einer Drehlampe |
 | wachuhu | weit, heim [x, z] (dorthin pustet er), lockt (Signal), lock [x, z] (dorthin schaut er dann) |
 | wettlauf | wer, weg [[x, z]], tempo, setzt, text, danach: Wer ihn anspricht, muss vor ihm am Ziel sein |
+| rutsche | punkte [[x, h, z]], breite, tempo, ab (Absprungtempo am Ende): oben hineinlaufen, Stick lehnt zur Seite |
+| seilbahn | von [x, h, z], nach, tempo, wenn (Strom): fährt mit Fahrgast, kommt leer zurück |
+| echoglocke | setzt, zeit (so lange klingt sie nach), fertig (Signal, ab dem sie still bleibt) |
+| drohne | pult [x, z], gebiet [x0, z0, x1, z1], saeulen [[x, z, r]]: eine Figur fliegt, die andere fährt mit |
+| lautsprecher | sprueche ["@..."]: Rotpelz meldet sich beim Vorbeigehen, jeder Spruch einmal |
+| ufos, lichtsaeule | n, r, hoch · r, h (nur Zierde) |
 | ranke | h (absolut), unten, art ranke, tomate, stange, kratz, leiter · nur (katze) |
 | zone | r, setzt, szene (einmal beim Betreten) |
 | portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z], hoch |
@@ -87,7 +95,7 @@ Dinge setzen Signale (`setzt`) und hören darauf (`wenn`). Sprache für `wenn`: 
 Gegner (`gegner`): blechhuhn, moehrenrakete, panzerschnecke, plumpsballen, schnapptulpe, knallerbse, hagelkraehe, staubgespenst,
 stachelkastanie, frostling, schneemann, kugelfisch, krabbe, blechhecht mit bis, r, tempo, sicht, leine, takt, hoch, gr, setzt, herz, einmal.
 
-Eier (`eier`): nr (1 bis 12, im Hof 1 bis 24), name, mission, x, z, `y` oder `auf`, wenn. Unter Dächern immer `y` angeben. Nr. 12 ist das Boss-Ei.
+Eier (`eier`): nr (1 bis 12, im Hof 1 bis 24), name, mission, x, z, `y` oder `auf`, wenn, `nimmWenn` (nur dann greifbar, z. B. solange die Muschel offen ist). Unter Dächern immer `y` angeben. Nr. 12 ist das Boss-Ei.
 
 ## Boss
 
@@ -96,12 +104,14 @@ kikeriki.js, kaefer.js, krake.js. Texte unter `texte.<art>` in dialoge.json, im 
 
 ## Szenen
 
-`{figuren, ort [x, z] | "start", bleibt, gegner, schritte []}`. Ein Schritt: `sagt [wer, satz]` oder `text`, `sek`, `kamera [x, y, z, zielX, zielY, zielZ]`,
+`{figuren, ort [x, z] | "start", y (Bodenhöhe des Orts), bleibt, gegner, schritte []}`. Ein Schritt: `sagt [wer, satz]` oder `text`, `sek`, `kamera [x, y, z, zielX, zielY, zielZ]`,
 `bis` (Kamerafahrt), `leute {name: {x, z, y, blick, nach [x, z], geste, weg, sitzt, gr}}`, `klang`, `musik`, `puff [art, x, y, z]`, `setze`, `wackle`, `blende`, `tau`.
-Namen: ente, hase, bruno, mila, quentin, tilda, flitz, buddel, rotpelz, maschine1, ei1, kueken1 (Ziffern unterscheiden mehrere).
+Namen: ente, hase, bruno, mila, quentin, tilda, flitz, buddel, rotpelz, maschine1, ei1, eikalt, kueken1 (Ziffern unterscheiden mehrere).
+Steht dieselbe Nebenfigur schon in der Welt, ist sie während der Szene unsichtbar.
 
 ## Prüfen
 
+    node werkzeuge/schnell.mjs w1 [--nur=1,2] [--wer=solo|duo] [--spur]   (ohne Browser, wenige Sekunden je Ei)
     node werkzeuge/schau.mjs w1 ORDNER "start:spiel" "oben:0,40,40,0,0,0" [--2] [--tv] [--hase] [--eier=5] [--frei] [--szene=w1]
     node werkzeuge/pruefe.mjs w1 [--nur=1,2] [--wer=solo|duo] [--bild=ORDNER]
     node werkzeuge/probe.mjs w1 "return k.eier.gold.length"
@@ -112,5 +122,6 @@ Bildraten messen: EH_MESSUNG=1 davor setzen, dann warten alle anderen Tests so l
 Eier: `{nr, name, mission, x, z, y | auf | boden, wenn}`. auf zählt ab der obersten Fläche an der Stelle, boden ab dem Gelände (unter Dächern nehmen).
 `gitterdach {b, t, h, glas}` deckt offene Höfe ab, damit niemand über die Mauer kommt. Tafeln sind 4,3 m hoch fest, also keine Stufe.
 Bot-Schritt `feder [x, z, [zielX, zielZ, zielY]]` springt über eine Feder, `springe` kennt `spaet` (zweiter Sprung erst im Fallen).
+Bot-Schritt `kette [[schritte], x, z]` versucht mehrere Schritte als Ganzes, nach einem Sturz wieder von (x, z) aus. `laser [x, z, start]` hüpft über drehende Laser.
 
 Wege zu den Eiern: werkzeuge/loesungen/<level>.mjs, Schritte siehe werkzeuge/bot.js. Boss-Taktiken: werkzeuge/bosse.js.

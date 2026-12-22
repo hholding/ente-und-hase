@@ -9,7 +9,9 @@ const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quatern
 // Feinheit der Rundungen: 1 am Fernseher, mehr am Laptop (setzeFeinheit, vor dem Bauen aufrufen)
 let fein = 1;
 export function setzeFeinheit(f) { fein = f; }
-const seg = (n, min = 6) => Math.max(min, Math.round(n * fein * 0.62));
+// Einzelne Figuren etwas gröber runden, damit jede am Fernseher unter 5.000 Dreiecken bleibt
+export function mitFeinheit(f, bau) { const vorher = fein; fein *= f; try { return bau(); } finally { fein = vorher; } }
+export const seg = (n, min = 6) => Math.max(min, Math.round(n * fein * 0.62));
 
 export const kugel = (r, n = 24) => new THREE.SphereGeometry(r, seg(n), Math.max(5, Math.round(seg(n) * 0.68)));
 export const kapsel = (r, laenge, n = 16) => new THREE.CapsuleGeometry(r, laenge, 3, seg(n, 5));

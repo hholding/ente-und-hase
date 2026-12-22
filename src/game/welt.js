@@ -261,6 +261,10 @@ export function baueWelt(level, { hoch = false } = {}) {
   }
   const KLEIN = new Set(['margerite', 'mohn', 'glockenblume', 'tulpe', 'seestern', 'muschel', 'salat', 'moehre', 'weizen']), start0 = level.start || {}, sb = zahl(start0.blick, 180) * Math.PI / 180;
   const kamX = start0.x === undefined ? null : start0.x - Math.sin(sb) * 6.5, kamZ = start0.x === undefined ? null : start0.z - Math.cos(sb) * 6.5;
+  // Sichtschneise: keine hohen Bäume auf der Kameraseite (Süden) von Eiern und wichtigen Dingen
+  const WICHTIG = new Set(['portal', 'laterne', 'hebel', 'kiste', 'platte', 'figur', 'tafel', 'katzenkorb', 'hundehuette']);
+  const schneisen = [...(level.eier || []), ...(level.dinge || []).filter((d) => WICHTIG.has(d.typ))].filter((d) => typeof d.x === 'number' && typeof d.z === 'number');
+  const imBild = (a, x, z, g) => { const c = DEKO[a].kollision; return c && c.h * g > 2 && schneisen.some((e) => z > e.z + 0.4 && z < e.z + 8.5 && Math.abs(x - e.x) < 1.6 + g * 0.5); };
   // Streuen: { art, n, x, z, b, t (oder r), gr: [von, bis], saat, abstand, steil, frei (Abstand zu Wegen), hoehe: [von, bis] }
   for (const d of level.streu || []) {
     const arten = Array.isArray(d.art) ? d.art : [d.art], z0 = zufall((d.saat || 1) * 7907 + 3), orte = [];
@@ -279,6 +283,7 @@ export function baueWelt(level, { hoch = false } = {}) {
       if (kamX !== null && !KLEIN.has(a) && Math.hypot(x - kamX, z - kamZ) < 5.5) continue; // Platz für die Kamera hinter dem Start
       if (orte.some((o) => Math.hypot(o[0] - x, o[1] - z) < ab)) continue;
       orte.push([x, z]); n--;
+      if (imBild(a, x, z, g)) continue;
       dekoHin(a, x, h - 0.03, z, g, w);
     }
   }

@@ -17,7 +17,7 @@ export function stelleFigur(k, art, x, y, z, w) {
   f.zeige = (g, sek) => { f.geste = g; f.gesteT = sek; f.gesteD = sek; };
   f.bild = (zeit, dt, schau = true) => {
     let nah = null, d0 = 45; for (const p of k.figuren) if (p.dabei) { const d = Math.hypot(p.body.x - f.x, p.body.z - f.z); if (d < d0) { d0 = d; nah = p; } }
-    const an = f.sichtbar && !!nah; m.wurzel.visible = s.visible = an; if (!an) return;
+    const an = f.sichtbar && !f.szeneAus && !!nah; m.wurzel.visible = s.visible = an; if (!an) return;
     const ziel = schau && d0 < 7 ? Math.atan2(nah.body.x - f.x, nah.body.z - f.z) : f.ruhe; f.w += kurz(ziel - f.w) * Math.min(1, dt * 6);
     if (f.gesteT > 0 && (f.gesteT -= dt) <= 0) f.geste = null;
     f.zustand.geste = f.geste; f.zustand.gesteT = f.geste ? 1 - f.gesteT / f.gesteD : 0;

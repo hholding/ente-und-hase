@@ -3,7 +3,7 @@
 // Augen und Mund nach Michelles Regeln). Emmi, Hugo und die Freunde sind Kopien aus laptop/, sparsamer gerundet.
 // Ursprung bei den Füßen, vorne ist +z. Jede Figur gibt ihre Gelenke zurück, animation.js bewegt sie.
 import * as THREE from 'three';
-import { Bau, gelenk, vollende, vollendeStarr, faerbe, kugel, kapsel, zylinder, kegel, ring, rundKasten, platte, fell, stoff, glanz, metall, leuchtend, baueAuge } from './bau.js';
+import { Bau, gelenk, vollende, vollendeStarr, faerbe, kugel, kapsel, zylinder, kegel, ring, rundKasten, platte, fell, stoff, glanz, metall, leuchtend, baueAuge, seg, mitFeinheit } from './bau.js';
 
 const PI = Math.PI;
 
@@ -22,7 +22,8 @@ function baueRucksack(b, x, y, z, g = 1) {
 }
 
 // ---------------------------------------------------------------- Emmi
-export function baueEmmi({ farbe = '#ffd64f', kopf: kopfFarbe = farbe, bauch = '#fff1c4', schnabel = '#f6962a', tuch = '#4f9be0' } = {}) {
+export const baueEmmi = (farben) => mitFeinheit(0.74, () => emmi(farben));
+function emmi({ farbe = '#ffd64f', kopf: kopfFarbe = farbe, bauch = '#fff1c4', schnabel = '#f6962a', tuch = '#4f9be0' } = {}) {
   const wurzel = new THREE.Group();
   const pose = gelenk(wurzel);
   const rumpf = gelenk(pose, 0, 0.2, 0);
@@ -106,7 +107,8 @@ export function baueEmmi({ farbe = '#ffd64f', kopf: kopfFarbe = farbe, bauch = '
 
 // ---------------------------------------------------------------- Hugo
 // Knuffige Proportionen: großer runder Kopf, kurzer Körper, kurze Beine. Größer als Emmi wird er durch die Ohren.
-export function baueHugo({ farbe = '#f6eedf', innen = '#f7aaa2', weste = '#f28a2c', schuh = '#f2792b' } = {}) {
+export const baueHugo = (farben) => mitFeinheit(0.63, () => hugo(farben));
+function hugo({ farbe = '#f6eedf', innen = '#f7aaa2', weste = '#f28a2c', schuh = '#f2792b' } = {}) {
   const wurzel = new THREE.Group();
   const pose = gelenk(wurzel);
   const rumpf = gelenk(pose, 0, 0.17, 0);
@@ -118,8 +120,8 @@ export function baueHugo({ farbe = '#f6eedf', innen = '#f7aaa2', weste = '#f28a2
   r.teil(kugel(0.2, 28), weiss, { pos: [0, 0.17, 0.085], scale: [0.9, 0.85, 0.7] });
   r.teil(kugel(0.1, 18), weiss, { pos: [0, 0.13, -0.24] });
   // Weste: oranger Mantel um den Oberkörper, heller Saum, Kragen, Reißverschluss
-  r.teil(new THREE.SphereGeometry(0.262, 36, 16, 0, PI * 2, 0.2 * PI, 0.38 * PI), orange, { pos: [0, 0.25, 0], scale: [1.03, 1.04, 0.97] });
-  r.teil(new THREE.SphereGeometry(0.265, 36, 8, 0, PI * 2, 0.58 * PI, 0.09 * PI), hellOrange, { pos: [0, 0.25, 0], scale: [1.03, 1.04, 0.97] });
+  r.teil(new THREE.SphereGeometry(0.262, seg(38), seg(16), 0, PI * 2, 0.2 * PI, 0.38 * PI), orange, { pos: [0, 0.25, 0], scale: [1.03, 1.04, 0.97] });
+  r.teil(new THREE.SphereGeometry(0.265, seg(38), 3, 0, PI * 2, 0.58 * PI, 0.09 * PI), hellOrange, { pos: [0, 0.25, 0], scale: [1.03, 1.04, 0.97] });
   r.teil(ring(0.16, 0.045, 24), orange, { pos: [0, 0.455, 0.01], rot: [PI / 2, 0, 0], scale: [1.05, 0.95, 1] });
   r.teil(kapsel(0.011, 0.15, 8), stoff('#fff6e6', 0.4), { pos: [0, 0.3, 0.25], rot: [-0.2, 0, 0] });
   baueRucksack(r, 0, 0.27, -0.31, 0.78);
@@ -415,7 +417,7 @@ function baueFlitz(g) {
   return fertigeFigur(t, { augen, ohren, armL, armR, beinL, beinR, schwanz }, g, 1.2);
 }
 
-const FREUNDE_BAU = { freund1: baueBruno, freund2: baueMila, freund3: baueQuentin, freund4: baueTilda, freund5: baueFlitz };
+const FREUNDE_BAU = { freund1: baueBruno, freund2: (...a) => mitFeinheit(0.9, () => baueMila(...a)), freund3: baueQuentin, freund4: baueTilda, freund5: baueFlitz };
 
 // kennwort: 'freund1' bis 'freund5', cfg: Eintrag aus figuren.json (für die Größe).
 export function baueFreund(kennwort, cfg = {}) {
@@ -425,7 +427,8 @@ export function baueFreund(kennwort, cfg = {}) {
 
 // ---------------------------------------------------------------- Opa Buddel, der Maulwurf
 // Dicke Brille, Helm mit Grubenlampe, Hosenträger. Dazu sein Maulwurfshügel (baueHuegel).
-export function baueBuddel() {
+export const baueBuddel = () => mitFeinheit(0.78, buddel);
+function buddel() {
   const t = gestell(1.05);
   const pelz = fell('#6d5a51'), hell = fell('#8d776a'), pfote = fell('#f2b8a8'), gelb = stoff('#f3c433', 0.5), rot = stoff('#c9423a');
   const r = new Bau(t.rumpf);
@@ -485,12 +488,13 @@ export function baueHuegel() {
 }
 
 // ---------------------------------------------------------------- Professor Rotpelz und seine Flugmaschine
-export function baueRotpelz() {
+export const baueRotpelz = () => mitFeinheit(0.92, rotpelz);
+function rotpelz() {
   const t = gestell(1.15);
   const pelz = fell('#ea762c'), weiss = fell('#fff6ea'), dunkel = fell('#4a2c1e'), lila = stoff('#7b4fb0');
   const r = new Bau(t.rumpf);
-  r.teil(kugel(0.21, 28), pelz, { pos: [0, 0.2, 0], scale: [1, 1.08, 0.95] });
-  r.teil(kugel(0.16, 22), weiss, { pos: [0, 0.2, 0.08], scale: [0.85, 1, 0.7] });
+  r.teil(kugel(0.21, 20), pelz, { pos: [0, 0.2, 0], scale: [1, 1.08, 0.95] });
+  r.teil(kugel(0.16, 14), weiss, { pos: [0, 0.2, 0.08], scale: [0.85, 1, 0.7] });
   // weißer Laborkittel mit Kragen und Knöpfen
   const kittel = stoff('#f7f4ee');
   r.teil(new THREE.SphereGeometry(0.225, 18, 10, 0, PI * 2, 0.16 * PI, 0.5 * PI), kittel, { pos: [0, 0.2, -0.012], scale: [1.04, 1.1, 0.98] });
@@ -501,12 +505,12 @@ export function baueRotpelz() {
   r.fertig();
   const schwanz = gelenk(t.rumpf, 0, 0.12, -0.16);
   new Bau(schwanz)
-    .teil(kugel(0.16, 20), pelz, { pos: [0, 0.16, -0.2], rot: [-0.7, 0, 0], scale: [0.8, 1.7, 0.8] })
+    .teil(kugel(0.16, 16), pelz, { pos: [0, 0.16, -0.2], rot: [-0.7, 0, 0], scale: [0.8, 1.7, 0.8] })
     .teil(kugel(0.11, 16), weiss, { pos: [0, 0.36, -0.36], rot: [-0.7, 0, 0], scale: [0.85, 1.2, 0.85] })
     .fertig();
   const km = [0, 0.24, 0.02];
   const k = new Bau(t.kopf);
-  k.teil(kugel(0.26, 34), pelz, { pos: km, scale: [1.08, 0.92, 0.98] });
+  k.teil(kugel(0.26, 28), pelz, { pos: km, scale: [1.08, 0.92, 0.98] });
   k.teil(kugel(0.12, 20), weiss, { pos: [0, 0.15, 0.22], scale: [1.05, 0.72, 1.25] });
   k.teil(kugel(0.04, 12), glanz('#2a1d18'), { pos: [0, 0.185, 0.365], scale: [1.2, 0.9, 0.9] });
   for (const s of [1, -1]) k.teil(kapsel(0.018, 0.1, 6), dunkel, { pos: [s * 0.07, 0.135, 0.335], rot: [0, s * 0.35, s * 1.25] }); // Schnurrbart

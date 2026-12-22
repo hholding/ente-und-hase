@@ -10,9 +10,10 @@
 //   { t: 'hallo', id, wahl }              nach dem Verbinden, wiederholt bis der erste "stand" kommt.
 //                                         id bleibt beim Neuverbinden gleich. wahl = letzte Figurenwahl
 //                                         dieses Handys als Vorschlag: { figur, look }
-//   [nr, moveX, moveY, knoepfe, camX, spruenge, aktionen]
-//                                         Eingabe, knoepfe: Bit 1 = Springen, Bit 2 = Aktion. spruenge und
-//                                         aktionen zählen jeden neuen Druck (0 bis 999, dann von vorn): Ändert
+//   [nr, moveX, moveY, knoepfe, camX, spruenge, aktionen, ducken, wechsel, pausen]
+//                                         Eingabe, knoepfe: Bit 1 = Springen, 2 = Aktion, 4 = Ducken, 8 = Wechseln,
+//                                         16 = Pause. Die Zahlen am Ende (bei älteren Handy-Seiten fehlen die letzten
+//                                         drei) zählen jeden neuen Druck (0 bis 999, dann von vorn): Ändert
 //                                         sich die Zahl, gab es einen Druck, auch wenn sein Paket verloren ging.
 //   { t: 'wahl', n, ansicht, figur, look, bereit }
 //                                         Wunsch in der Figurenwahl: welche Figur das Handy ansieht,
@@ -42,11 +43,12 @@ function begrenze(v) {
   return v < -1 ? -1 : v > 1 ? 1 : v;
 }
 
+const NAMEN = ['jump', 'action', 'duck', 'wechsel', 'pause']; // Reihenfolge der Bits und der Zähler ab d[5]
 export function createHost(input) {
   const neuerPlatz = () => ({
     conn: null, id: null, nr: -1, zuletzt: 0, aktiv: false, s: 0, neu: false,
-    spruenge: -1, aktionen: -1, // letzte Druckzähler dieses Handys, -1 = noch keiner gesehen
-    zustand: { moveX: 0, moveY: 0, jump: false, action: false, camX: 0 },
+    zaehler: [-1, -1, -1, -1, -1], // letzte Druckzähler dieses Handys, -1 = noch keiner gesehen
+    zustand: { moveX: 0, moveY: 0, camX: 0, jump: false, action: false, duck: false, wechsel: false, pause: false },
   });
   const host = {
     code: '',
@@ -125,11 +127,12 @@ export function createHost(input) {
     merkeGeraete();
     p.s = 0;
     p.nr = -1;
-    p.spruenge = -1; p.aktionen = -1;
+    p.zaehler.fill(-1);
     p.zuletzt = jetzt;
     p.aktiv = true;
     const z = p.zustand;
-    z.moveX = 0; z.moveY = 0; z.camX = 0; z.jump = false; z.action = false;
+    z.moveX = 0; z.moveY = 0; z.camX = 0;
+    for (const n of NAMEN) z[n] = false;
     input.setHandy(i, z);
     if (host.onHallo) host.onHallo(i, wahl && typeof wahl === 'object' ? wahl : null, neuesGeraet);
     melde();
@@ -147,21 +150,18 @@ export function createHost(input) {
         const z = p.zustand;
         z.moveX = begrenze(d[1]);
         z.moveY = begrenze(d[2]);
-        const jump = !!(d[3] & 1), action = !!(d[3] & 2);
         const platz = host.plaetze.indexOf(p);
-        if (d.length >= 7) {
-          // Jeder neue Druck zählt beim Handy hoch: So kommt er an, auch wenn das Paket mit dem
-          // gedrückten Knopf fehlt oder Drücken und Loslassen zwischen zwei Bildern liegen.
-          const spruenge = +d[5] || 0, aktionen = +d[6] || 0;
-          if (p.spruenge >= 0 && spruenge !== p.spruenge) input.druck(platz, 'jump');
-          if (p.aktionen >= 0 && aktionen !== p.aktionen) input.druck(platz, 'action');
-          p.spruenge = spruenge; p.aktionen = aktionen;
-        } else { // älteres pad.html ohne Zähler (noch im Zwischenspeicher des Handys)
-          if (jump && !z.jump) input.druck(platz, 'jump');
-          if (action && !z.action) input.druck(platz, 'action');
-        }
-        z.jump = jump;
-        z.action = action;
+        NAMEN.forEach((name, k) => {
+          const an = !!(d[3] & (1 << k));
+          if (d.length > 5 + k) {
+            // Jeder neue Druck zählt beim Handy hoch: So kommt er an, auch wenn das Paket mit dem
+            // gedrückten Knopf fehlt oder Drücken und Loslassen zwischen zwei Bildern liegen.
+            const n = +d[5 + k] || 0;
+            if (p.zaehler[k] >= 0 && n !== p.zaehler[k]) input.druck(platz, name);
+            p.zaehler[k] = n;
+          } else if (an && !z[name]) input.druck(platz, name); // ältere Handy-Seite ohne diesen Zähler
+          z[name] = an;
+        });
         z.camX = begrenze(d[4]);
         p.zuletzt = performance.now();
       } else if (d && d.t === 'hallo') {

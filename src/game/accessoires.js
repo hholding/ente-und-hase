@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { merge } from '../engine/geo.js';
 import { teil, kugel } from './bauten.js';
-import { figurenMaterial } from './figuren.js';
+import { figurenMaterial } from './bau.js';
 
 const ring = (r, rohr, farbe, opts) => teil(new THREE.TorusGeometry(r, rohr, 6, 18), farbe, opts);
 const zyl = (oben, unten, h, farbe, opts, seg = 14) => teil(new THREE.CylinderGeometry(oben, unten, h, seg), farbe, opts);

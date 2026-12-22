@@ -1,15 +1,21 @@
 // Eingabe. Das Spiel liest pro Spieler nur einen Zustand:
-//   { moveX, moveY, jump, action, camX }
+//   { moveX, moveY, jump, action, duck, wechsel, camX }
 //   moveX: -1 links bis 1 rechts, moveY: -1 zurück bis 1 vorwärts, camX: -1 bis 1 (Kamera drehen)
 // Alle Quellen (Tastatur, Gamepad, Handy) werden pro Spieler zusammengemischt.
 //
-// Dazu kommen jumpDruck und actionDruck: Die Taste wurde seit dem letzten Logikschritt neu gedrückt.
+// duck: ducken, in der Luft stampfen, im Lauf zusammen mit Springen Weitsprung. wechsel: Figur wechseln (allein).
+// Dazu kommen jumpDruck, actionDruck, duckDruck und wechselDruck: Die Taste wurde seit dem letzten Logikschritt neu gedrückt.
 // Das merkt sich die Eingabe schon beim Ereignis (keydown, Paket vom Handy), damit ein kurzer Druck
 // zwischen zwei Bildern nicht verloren geht. Nach jedem Logikschritt löscht verbraucht() die Merker.
 
+const KNOEPFE = ['jump', 'action', 'duck', 'wechsel', 'pause'];
+const DRUCK = KNOEPFE.map((k) => k + 'Druck');
 function leer() {
-  return { moveX: 0, moveY: 0, jump: false, action: false, camX: 0, jumpDruck: false, actionDruck: false };
+  const s = { moveX: 0, moveY: 0, camX: 0 };
+  for (let i = 0; i < KNOEPFE.length; i++) { s[KNOEPFE[i]] = false; s[DRUCK[i]] = false; }
+  return s;
 }
+const keine = () => ({ jump: false, action: false, duck: false, wechsel: false, pause: false });
 
 // Tasten: Buchstaben über e.code (unabhängig vom Tastaturlayout), Sondertasten zusätzlich
 // über e.key ("k:..."), weil Fernbedienungen in einer WebView oft kein e.code liefern.
@@ -17,16 +23,17 @@ const TASTEN = [
   { // Spieler 1
     links: ['KeyA'], rechts: ['KeyD'], hoch: ['KeyW'], runter: ['KeyS'],
     jump: ['Space'], action: ['KeyE'], camL: ['KeyQ'], camR: ['KeyR'],
+    duck: ['ShiftLeft', 'KeyC'], wechsel: ['KeyX'], pause: ['Escape', 'KeyP'],
   },
   { // Spieler 2 (und die Fernbedienung des Fire TV)
     links: ['ArrowLeft', 'k:ArrowLeft'], rechts: ['ArrowRight', 'k:ArrowRight'],
     hoch: ['ArrowUp', 'k:ArrowUp'], runter: ['ArrowDown', 'k:ArrowDown'],
     jump: ['Enter', 'NumpadEnter', 'k:Enter'],
-    action: ['ShiftLeft', 'ShiftRight', 'k:Shift', 'k:MediaPlayPause'],
+    action: ['ShiftRight', 'k:MediaPlayPause'], duck: ['Slash', 'Minus', 'Numpad0'], wechsel: ['KeyN'], pause: [],
     camL: ['Comma', 'k:MediaRewind'], camR: ['Period', 'k:MediaFastForward'],
   },
 ];
-const SONDERTASTEN = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', 'Shift', 'MediaPlayPause', 'MediaRewind', 'MediaFastForward']);
+const SONDERTASTEN = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', 'MediaPlayPause', 'MediaRewind', 'MediaFastForward']);
 const KEIN_SCROLLEN = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ']);
 
 const TOTZONE = 0.2;
@@ -57,15 +64,14 @@ export function createInput() {
   const all = leer(); // alle Quellen zusammen (Solo-Modus und Menüs)
   const gamepads = [false, false];
   // Neue Drücke seit dem letzten Logikschritt, je Spieler. Gesetzt beim Ereignis, gelöscht in verbraucht().
-  const merker = [{ jump: false, action: false }, { jump: false, action: false }];
-  const padWar = [{ jump: false, action: false }, { jump: false, action: false }];
+  const merker = [keine(), keine()];
+  const padWar = [keine(), keine()];
 
   window.addEventListener('keydown', (e) => {
     const neu = e.code ? !unten.has(e.code) : !unten.has('k:' + e.key); // nicht die Tastenwiederholung
     if (neu) {
       for (let i = 0; i < 2; i++) {
-        if (trifft(TASTEN[i].jump, e)) merker[i].jump = true;
-        if (trifft(TASTEN[i].action, e)) merker[i].action = true;
+        for (const k of KNOEPFE) if (trifft(TASTEN[i][k], e)) merker[i][k] = true;
       }
     }
     if (e.code) unten.add(e.code);
@@ -88,8 +94,7 @@ export function createInput() {
     s.moveX += (taste(t.rechts) ? 1 : 0) - (taste(t.links) ? 1 : 0);
     s.moveY += (taste(t.hoch) ? 1 : 0) - (taste(t.runter) ? 1 : 0);
     s.camX += (taste(t.camR) ? 1 : 0) - (taste(t.camL) ? 1 : 0);
-    if (taste(t.jump)) s.jump = true;
-    if (taste(t.action)) s.action = true;
+    for (const k of KNOEPFE) if (taste(t[k])) s[k] = true;
   }
 
   function mischeGamepad(s, p, nr) {
@@ -98,21 +103,20 @@ export function createInput() {
     s.moveX += links.x + (b(15) ? 1 : 0) - (b(14) ? 1 : 0);
     s.moveY += -links.y + (b(12) ? 1 : 0) - (b(13) ? 1 : 0);
     s.camX += achse(p.axes[2]) + (b(5) ? 1 : 0) - (b(4) ? 1 : 0);
-    const jump = b(0), action = b(1) || b(2), war = padWar[nr];
-    if (jump) s.jump = true;
-    if (action) s.action = true;
+    const jetzt = [b(0), b(1) || b(2), b(6) || b(7) || b(10), b(3), b(9)], war = padWar[nr];
     // Gamepads lassen sich nur einmal pro Bild abfragen: Der Druck wird hier gemerkt
-    if (jump && !war.jump) merker[nr].jump = true;
-    if (action && !war.action) merker[nr].action = true;
-    war.jump = jump; war.action = action;
+    KNOEPFE.forEach((k, i) => {
+      if (jetzt[i]) s[k] = true;
+      if (jetzt[i] && !war[k]) merker[nr][k] = true;
+      war[k] = jetzt[i];
+    });
   }
 
   function mischeHandy(s, h) {
     s.moveX += h.moveX;
     s.moveY += h.moveY;
     s.camX += h.camX;
-    if (h.jump) s.jump = true;
-    if (h.action) s.action = true;
+    for (const k of KNOEPFE) if (h[k]) s[k] = true;
   }
 
   // Einmal pro Bild aufrufen.
@@ -125,31 +129,30 @@ export function createInput() {
     }
     for (let i = 0; i < 2; i++) {
       const s = players[i];
-      s.moveX = 0; s.moveY = 0; s.camX = 0; s.jump = false; s.action = false;
+      s.moveX = 0; s.moveY = 0; s.camX = 0;
+      for (const k of KNOEPFE) s[k] = false;
       mischeTastatur(s, TASTEN[i]);
       gamepads[i] = !!padFuer[i];
       if (padFuer[i]) mischeGamepad(s, padFuer[i], i);
-      else { padWar[i].jump = false; padWar[i].action = false; }
+      else for (const k of KNOEPFE) padWar[i][k] = false;
       if (handys[i]) mischeHandy(s, handys[i]);
       s.moveX = begrenze(s.moveX); s.moveY = begrenze(s.moveY); s.camX = begrenze(s.camX);
-      s.jumpDruck = merker[i].jump; s.actionDruck = merker[i].action;
+      for (let k = 0; k < KNOEPFE.length; k++) s[DRUCK[k]] = merker[i][KNOEPFE[k]];
     }
     all.moveX = begrenze(players[0].moveX + players[1].moveX);
     all.moveY = begrenze(players[0].moveY + players[1].moveY);
     all.camX = begrenze(players[0].camX + players[1].camX);
-    all.jump = players[0].jump || players[1].jump;
-    all.action = players[0].action || players[1].action;
-    all.jumpDruck = players[0].jumpDruck || players[1].jumpDruck;
-    all.actionDruck = players[0].actionDruck || players[1].actionDruck;
+    for (const k of KNOEPFE) all[k] = players[0][k] || players[1][k];
+    for (const k of DRUCK) all[k] = players[0][k] || players[1][k];
   }
 
   // Nach jedem Logikschritt aufrufen (in den Menüs einmal pro Bild): Die gemerkten Drücke sind verbraucht.
   function verbraucht() {
     for (let i = 0; i < 2; i++) {
-      merker[i].jump = false; merker[i].action = false;
-      players[i].jumpDruck = false; players[i].actionDruck = false;
+      for (const k of KNOEPFE) merker[i][k] = false;
+      for (const k of DRUCK) players[i][k] = false;
     }
-    all.jumpDruck = false; all.actionDruck = false;
+    for (const k of DRUCK) all[k] = false;
   }
 
   return {
@@ -157,7 +160,7 @@ export function createInput() {
     all,
     update,
     verbraucht,
-    // Ein neuer Druck von außen (net.js, wenn ein Paket vom Handy einen meldet). name: 'jump' oder 'action'
+    // Ein neuer Druck von außen (net.js, wenn ein Paket vom Handy einen meldet). name: siehe KNOEPFE
     druck(i, name) { if (merker[i]) merker[i][name] = true; },
     // Zustand eines Handy-Controllers setzen (null = Handy weg, Figur bleibt stehen)
     setHandy(i, zustand) { handys[i] = zustand; },

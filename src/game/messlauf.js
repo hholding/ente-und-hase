@@ -15,7 +15,7 @@
 // Bildzeit minus Skript ist die Zeit, in der die Seite auf Grafikchip und Bildschirm wartet.
 import * as THREE from 'three';
 import { groundHeightAt } from '../engine/collision.js';
-import { figurenMaterial } from './figuren.js';
+import { figurenMaterial } from './bau.js';
 import { setzeSparsam } from './anzeige.js';
 import { BREITE, HOEHE, TV_BREITE, TV_HOEHE } from '../engine/renderer.js';
 

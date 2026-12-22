@@ -44,11 +44,14 @@
   }
   .knopf.an { transform: translateY(1vh); box-shadow: 0 0.4vh 0 #0006; filter: brightness(1.15); }
   #springen { right: 5vw; bottom: 8vh; width: 40vh; height: 40vh; background: #f2c14e; font-size: 6.5vh; }
-  #aktion { right: calc(5vw + 43vh); bottom: 30vh; width: 28vh; height: 28vh; background: #e76f51; font-size: 5.5vh; }
+  #aktion { right: calc(5vw + 43vh); bottom: 32vh; width: 27vh; height: 27vh; background: #e76f51; font-size: 5.5vh; }
+  #ducken { right: calc(5vw + 47vh); bottom: 4vh; width: 23vh; height: 23vh; background: #a7c957; font-size: 5vh; }
+  #wechsel { right: calc(5vw + 40vh); top: 18vh; width: 18vh; height: 18vh; background: #cdb4db; font-size: 3.7vh; }
+  #pause { right: 2vw; top: 1.5vh; width: 12vh; height: 12vh; background: #fffbee; font-size: 5vh; box-shadow: none; z-index: 2; }
   #camL, #camR { top: 20vh; width: 15vh; height: 15vh; background: #8ecae6; font-size: 8vh; }
   #camR { right: 5vw; }
   #camL { right: calc(5vw + 19vh); }
-  #kameratext { position: absolute; right: calc(5vw + 37vh); top: 24vh; font-size: 4.5vh; opacity: 0.7; pointer-events: none; }
+  #kameratext { position: absolute; right: 5vw; width: 34vh; text-align: center; top: 36vh; font-size: 3.6vh; opacity: 0.7; pointer-events: none; }
 
   .schirm {
     position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
@@ -134,6 +137,9 @@
   <div class="knopf" id="camL">◀</div>
   <div class="knopf" id="camR">▶</div>
   <div class="knopf" id="aktion">Aktion</div>
+  <div class="knopf" id="ducken">Ducken</div>
+  <div class="knopf" id="wechsel">Wechseln</div>
+  <div class="knopf" id="pause">❚❚</div>
   <div class="knopf" id="springen">Springen</div>
 </div>
 
@@ -205,6 +211,9 @@
   var knoepfe = {
     jump: document.getElementById('springen'),
     action: document.getElementById('aktion'),
+    duck: document.getElementById('ducken'),
+    wechsel: document.getElementById('wechsel'),
+    pause: document.getElementById('pause'),
     camL: document.getElementById('camL'),
     camR: document.getElementById('camR')
   };
@@ -233,7 +242,7 @@
   }
 
   // ---------- Eingabezustand ----------
-  var zustand = { moveX: 0, moveY: 0, jump: false, action: false, camL: false, camR: false };
+  var zustand = { moveX: 0, moveY: 0, jump: false, action: false, duck: false, wechsel: false, pause: false, camL: false, camR: false };
   var stick = null;     // { id, ox, oy } solange ein Finger auf dem Stick liegt
   var finger = {};      // übrige Finger: id -> { x, y }
 
@@ -271,7 +280,7 @@
 
   // Zählt jeden neuen Druck auf Springen und Aktion. Die Zahlen stehen in jedem Paket: So bemerkt das
   // Spiel einen Druck auch dann, wenn ein Paket verloren geht (der Datenkanal wiederholt nichts).
-  var druecke = { jump: 0, action: 0 };
+  var druecke = { jump: 0, action: 0, duck: 0, wechsel: 0, pause: 0 };
 
   function werteKnoepfeAus() {
     var geaendert = false;
@@ -719,11 +728,11 @@
   // Den Zustand schicken: 30-mal pro Sekunde und sofort, wenn sich ein Knopf ändert
   function sendeZustand() {
     if (!conn || !conn.open) return;
-    var bits = (zustand.jump ? 1 : 0) | (zustand.action ? 2 : 0);
+    var bits = (zustand.jump ? 1 : 0) | (zustand.action ? 2 : 0) | (zustand.duck ? 4 : 0) | (zustand.wechsel ? 8 : 0) | (zustand.pause ? 16 : 0);
     var camX = (zustand.camR ? 1 : 0) - (zustand.camL ? 1 : 0);
     try {
       conn.send([nr++, Math.round(zustand.moveX * 100) / 100, Math.round(zustand.moveY * 100) / 100, bits, camX,
-        druecke.jump, druecke.action]);
+        druecke.jump, druecke.action, druecke.duck, druecke.wechsel, druecke.pause]);
     } catch (e) {}
   }
   setInterval(sendeZustand, 33);

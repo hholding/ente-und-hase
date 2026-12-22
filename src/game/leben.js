@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { merge } from '../engine/geo.js';
 import { groundHeightAt } from '../engine/collision.js';
 import { glatt } from './bauten.js';
-import { figurenMaterial } from './figuren.js';
+import { figurenMaterial } from './bau.js';
 import { zahl } from './welt.js';
 import { wasserZone, imWasser } from './schwimmen.js';
 

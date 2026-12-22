@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { merge } from '../engine/geo.js';
 import { teil } from './bauten.js';
-import { figurenMaterial } from './figuren.js';
+import { figurenMaterial } from './bau.js';
 import { zeichneQr } from './start.js';
 
 const ARTEN = ['ente', 'hase'];

@@ -25,12 +25,12 @@ function wand(m, linieXZ, y0, f0, y1, f1, farbe) {
 // Gebauschtes Tuch, oben bei y = 0, hängt h Meter herunter. bild(m, vor): malt das Zeichen, vor(x, y): Tiefe des Tuchs dort
 function tuch(m, b, h, bild) {
   const vor = (x, y) => 0.95 * Math.cos(x / b * PI * 0.92) * Math.sin(Math.min(1, -y / h * 0.92 + 0.08) * PI);
-  for (const s of [1, -1]) { const g = new THREE.PlaneGeometry(b, h, 8, 6); g.translate(0, -h / 2, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, vor(p.getX(i), p.getY(i))); if (s < 0) { const q = g.index.array; for (let i = 0; i < q.length; i += 3) { const t = q[i]; q[i] = q[i + 1]; q[i + 1] = t; } } g.computeVertexNormals(); m.teil(g, s > 0 ? SCHWARZ : '#3a3947'); }
+  for (const s of [1, -1]) { const g = new THREE.PlaneGeometry(b, h, 8, 6); g.translate(0, -h / 2, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, vor(p.getX(i), p.getY(i))); if (s < 0) { const q = g.index.array; for (let i = 0; i < q.length; i += 3) { const t = q[i]; q[i] = q[i + 1]; q[i + 1] = t; } } g.computeVertexNormals(); m.teil(g, kunst && bild === schaedel ? (s > 0 ? '#a83a3a' : '#7c2c30') : s > 0 ? SCHWARZ : '#3a3947'); } // in "hoch" hinter dem Boss ein rotes Tuch: Hut und Kopf heben sich ab
   for (let i = 0; i < 5; i++) reif(m, 0.16, 0.04, SEIL, [(i - 2) * b * 0.22, 0.05, 0], [0, PI / 2, 0], undefined, 8);
   bild(m, vor);
 }
 const schaedel = (m, vor) => {
-  const y = -3.1, z = vor(0, y) + 0.04, w = kunst ? '#c9a24e' : '#f4ecd6'; // in "hoch" golden, damit sich der weiße Kopf davor abhebt
+  const y = kunst ? -1.75 : -3.1, z = vor(0, y) + 0.04, w = '#f4ecd6';
   m.kugel(1.15, w, [0, y, z], [1, 0.92, 0.12]); m.teil(new THREE.CylinderGeometry(0.62, 0.55, 0.7, 12), w, { pos: [0, y - 1.15, z - 0.02], scale: [1, 1, 0.2] });
   for (const s of [-1, 1]) { m.kugel(0.31, SCHWARZ, [s * 0.44, y - 0.12, z + 0.11], [1, 1.1, 0.2]); m.balken([s * 1.9, y - 2.4, vor(s * 1.9, y - 2.4) + 0.08], [-s * 1.9, y - 1.3, vor(s * 1.9, y - 1.3) + 0.1], 0.26, w, 0.1); for (const e of [-1, 1]) m.kugel(0.24, w, [e * s * 1.95, y - (e > 0 ? 2.42 : 1.28), vor(1.9, y - 1.9) + 0.1], [1, 1, 0.35]); }
   m.kegel(0.13, 0.22, SCHWARZ, [0, y - 0.55, z + 0.12]); linie(m, [-3, -1, 1, 3].map((i) => [i * 0.12, y - 1.12 - (9 - i * i) * 0.012, z + 0.12]), 0.07, SCHWARZ);

@@ -149,11 +149,11 @@ export const STILE = {
     if (!s.schwebt) for (let i = 0; i < 5; i++) { const w = i * 1.26 + s.z(); m.teil(new THREE.SphereGeometry(0.5, 8, 6), ton(f, 0.85), { pos: [Math.sin(w) * r * 1.05, -s.d + 0.2, Math.cos(w) * r * 1.05], rot: [0, w, 0], scale: [r * 0.4, 0.9, r * 0.8] }); }
   },
   heu(m, s) {
-    const f = kunst ? '#e4b65c' : '#e8c65f';
+    const f = kunst ? '#ecc668' : '#e8c65f';
     if (s.rund) { m.rund(s.r, s.r, s.d, f, [0, -s.d / 2, 0], undefined, 0.76); for (const y of [0.3, 0.7]) m.rund(s.r + 0.02, s.r + 0.02, 0.09, '#a77f3a', [0, -s.d * y, 0]); }
     else {
       m.rundkasten(s.b, s.d, s.t, 0.14, f, [0, -s.d / 2, 0], undefined, 0.76);
-      for (const v of [-0.28, 0.28]) m.rundkasten(s.b + 0.04, s.d + 0.04, 0.1, 0.03, '#a77f3a', [0, -s.d / 2, v * s.t]);
+      for (const v of [-0.28, 0.28]) if (kunst) for (const e of [-0.035, 0.035]) m.rundkasten(s.b + 0.03, s.d + 0.03, 0.035, 0.012, '#b8503c', [0, -s.d / 2, v * s.t + e]); else m.rundkasten(s.b + 0.04, s.d + 0.04, 0.1, 0.03, '#a77f3a', [0, -s.d / 2, v * s.t]);
     }
     const n = Math.min(26, Math.round(seiten(s) * 1.4));
     if (kunst) { // zottige Kanten: Halme stehen oben und an den Ecken heraus, unten liegt loses Stroh

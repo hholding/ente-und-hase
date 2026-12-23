@@ -61,6 +61,7 @@ vec3 buckel(vec3 p, vec3 n, float h, float st, float fd) {
   return normalize(n - g);
 }`;
 const FKOPF = `
+#define LICHTNEBEL
 varying vec3 vOrt, vWelt, vRueck, vNormalW; flat varying float vArt; float gTauA = 0.0;
 #define HOCH_ORT vWelt
 const vec4 WERTE[21] = vec4[21](${vec(WERTE)});
@@ -71,16 +72,20 @@ ${GLITZER}${BUCKEL}
 `;
 const FFARBE = `
   gArt = int(vArt + 0.5); gGlanz = 0.0;
+  #ifndef OHNE_SCHNEE
+  if (uNetz > 0.0 && gArt == 0 && diffuseColor.b > diffuseColor.r * 1.3) gArt = 2; // blaue Klumpen im Riff sind Fels
+  #endif
   { vec4 M = MASS[gArt]; gA = texture(hRauschA, vOrt * M.xyx); gB = texture(hRauschB, vOrt * M.zwz + gA.r * 0.06); vec3 c = diffuseColor.rgb; float a = gA.r, z = gB.r, k = gB.g; gH = a;
     if (gArt == 1) { float ring = 0.5 + 0.5 * sin(a * 46.0 + vOrt.x * 9.0); c *= mix(0.84, 1.12, a) * (0.91 + 0.12 * z + 0.06 * ring); c = mix(c * vec3(0.6, 0.5, 0.44), c, smoothstep(0.0, 0.1, k)); gH = z * 0.55 + ring * 0.2 + smoothstep(0.0, 0.12, k) * 0.35; }
-    else if (gArt == 2) { c *= mix(0.72, 1.24, a); c *= 0.94 + 0.12 * gB.a; c = mix(c * 0.62, c, smoothstep(0.0, 0.07, k)); c = mix(c, c * vec3(1.06, 1.0, 0.92), gB.b); gH = a * 0.9 + smoothstep(0.0, 0.09, k) * 0.35 + gB.a * 0.04; }
+    else if (gArt == 2) { if (uNetz > 0.0) { float g0 = dot(c, vec3(0.3, 0.55, 0.15)); vec4 kr = textureLod(hRauschA, vWelt * 0.24, 0.0), kf = textureLod(hRauschA, vWelt * 1.3, STUFE(vWelt, 1.3)); c = mix(c, vec3(g0) * vec3(1.15, 1.1, 1.3), 0.45) * mix(0.7, 1.3, kf.r); float fl = smoothstep(0.55, 0.6, kr.g + (kf.g - 0.5) * 0.3); c = mix(c, mix(vec3(0.62, 0.2, 0.36), vec3(0.75, 0.36, 0.16), step(0.5, kr.b)) * (0.45 + 1.0 * kf.b), fl * 0.8); float gr0 = smoothstep(0.56, 0.62, kr.a + (kf.r - 0.5) * 0.3) * (1.0 - fl); c = mix(c, vec3(0.16, 0.4, 0.3) * (0.5 + kf.g), gr0 * 0.8); gGlanz = 0.0; } // Krustenalgen und Polster auf dem Riff
+      c *= mix(0.72, 1.24, a); c *= 0.94 + 0.12 * gB.a; c = mix(c * 0.62, c, smoothstep(0.0, 0.07, k)); c = mix(c, c * vec3(1.06, 1.0, 0.92), gB.b); gH = a * 0.9 + smoothstep(0.0, 0.09, k) * 0.35 + gB.a * 0.04; }
     else if (gArt == 3) { c *= 0.9 + 0.18 * a; gH = z; }
     else if (gArt == 4) { c *= mix(vec3(0.78, 0.9, 0.74), vec3(1.2, 1.1, 0.84), a); c *= (0.9 + 0.2 * z) * uLaubton; gH = z; }
     else if (gArt == 5) { c = min(vec3(1.0), c * 1.14 + 0.035) * (0.97 + 0.06 * z); gH = a * 0.4; }
     else if (gArt == 6) { float w = sin(vOrt.x * 260.0) * sin(vOrt.y * 260.0 + vOrt.z * 260.0); c *= 0.95 + 0.1 * a; c *= 1.0 + 0.05 * w; gH = a * 0.5; }
     else if (gArt == 9) { c = mix(c * vec3(0.72, 0.9, 1.0), c * 1.1, a); c = mix(vec3(1.0), c, smoothstep(0.0, 0.05, k) * 0.35 + 0.65); gH = a + z * 0.4; }
     else if (gArt == 10) { c *= mix(vec3(0.88, 0.93, 1.0), vec3(1.0), a); gH = a * 0.8 + z * 0.15; }
-    else if (gArt == 11) { float bu = textureLod(hRauschA, vWelt * 0.42, 0.0).r, gr2 = textureLod(hRauschB, vOrt * vec3(3.1, 0.5, 3.1), STUFE(vWelt, 3.1)).r; c = mix(vec3(dot(c, vec3(0.32, 0.56, 0.12))) * vec3(1.2, 1.0, 0.56), c, 0.85) * 1.3; c *= mix(0.6, 1.24, z) * mix(0.78, 1.14, gr2); c *= mix(vec3(0.74, 0.68, 0.6), vec3(1.14, 1.12, 1.06), smoothstep(0.3, 0.68, bu)); vec3 sn = abs(vNormalW); float eb = smoothstep(0.86, 0.98, max(sn.x, max(sn.y, sn.z))); c = mix(c * vec3(0.5, 0.38, 0.26), c, max(1.0 - eb, smoothstep(0.0, 0.2, k))) * vec3(1.08, 0.97, 0.86); gH = (z * 0.6 + smoothstep(0.0, 0.2, k) * 0.3) * (0.25 + 0.75 * eb); }
+    else if (gArt == 11) { vec3 sn = abs(vNormalW), bi = (textureLod(hRauschA, vWelt * 0.5, 0.0).gba - 0.5) * 0.05, q1 = vWelt + bi, qs = sn.y > 0.7 ? vec3(0.45, 0.45, 4.4) : vec3(0.45, 4.4, 0.45); float st1 = STUFE(vWelt, 4.4) + 0.4, h1 = textureLod(hRauschA, q1 * qs, st1).g, h2 = textureLod(hRauschA, (q1 + vec3(0.0, q1.x + q1.z, q1.x) * 0.09) * qs * 1.7 + 0.37, st1 + 0.6).b, bu = textureLod(hRauschA, vWelt * 0.42, 0.0).r, gr2 = smoothstep(0.3, 0.7, h1 * 0.6 + h2 * 0.4); z = mix(0.5, z, 0.35); k = max(k, 0.2); c = mix(vec3(dot(c, vec3(0.32, 0.56, 0.12))) * vec3(1.2, 1.0, 0.56), c, 0.85) * 1.3; c *= mix(0.86, 1.1, z) * mix(0.68, 1.24, gr2); c *= mix(vec3(0.74, 0.68, 0.6), vec3(1.14, 1.12, 1.06), smoothstep(0.3, 0.68, bu)); float eb = smoothstep(0.86, 0.98, max(sn.x, max(sn.y, sn.z))); c = mix(c * vec3(0.5, 0.38, 0.26), c, max(1.0 - eb, smoothstep(0.0, 0.2, k))) * vec3(1.17, 0.93, 0.86); gH = gr2 * 0.4 * (0.25 + 0.75 * eb) * smoothstep(3.0, 0.6, st1); }
     else if (gArt == 12) { c *= mix(0.7, 1.2, a) * (0.86 + 0.28 * z); gH = a * 0.6 + z * 0.5; }
     else if (gArt == 19) { // Lehmwand: weiche Erdschichten, darin runde Steine
       float sch = textureLod(hRauschA, vec3(vOrt.x * 0.05, vOrt.y * 0.55, vOrt.z * 0.05), 0.0).r; vec4 st = textureLod(hRauschB, vOrt * vec3(0.24, 0.32, 0.24) + 0.2, STUFE(vWelt, 0.3)); float r1 = st.r + (a - 0.5) * 0.1, s1 = smoothstep(0.45, 0.33, r1) * smoothstep(0.84, 0.87, st.b) * smoothstep(0.03, 0.14, st.g), s2 = sqrt(max(0.0, 1.0 - r1 / 0.42)) * s1;

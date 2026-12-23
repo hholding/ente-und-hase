@@ -154,7 +154,7 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
   // ---------- Gelände ----------
   let gelaende = null, gelaendeMesh = null;
   if (level.gelaende) {
-    gelaende = baueGelaende(level.gelaende, thema);
+    gelaende = baueGelaende(S && S.S.weg ? { ...level.gelaende, farben: [...(level.gelaende.farben || []), ...S.S.weg] } : level.gelaende, thema);
     solids.gelaende = gelaende;
     const bodenMaterial = S ? S.boden(gelaende) : new THREE.MeshLambertMaterial({ vertexColors: true });
     if (mitTau && !S) mitSchnee(bodenMaterial, { tau });

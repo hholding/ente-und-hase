@@ -3,7 +3,7 @@
 //   node werkzeuge/blicke.mjs ORDNER --finde [level]     Blicke neu suchen (schreibt werkzeuge/blicke.json)
 //   node werkzeuge/blicke.mjs ORDNER --laptop            vier Blicke vom Hof in laptop/
 // Die Blicke stehen in blicke.json: figur [x, y, z, Grad] und kamera [x, y, z, zielX, zielY, zielZ]. --wurzel misst einen anderen Stand des Repos.
-// --messen: ohne Bildraten-Grenze, beim ersten Blick nach 5 s Einschwingen, "gpu" ist die Zeit eines Bildes auf dem Grafikchip in Millisekunden.
+// --messen: ohne Bildraten-Grenze, beim ersten Blick nach 5 s Einschwingen, zwischen den Messungen gebremst, damit der Rechner nicht heißläuft und drosselt; "gpu" ist die Zeit eines Bildes auf dem Grafikchip in Millisekunden.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,14 +56,14 @@ if (an('laptop')) {
   const t = await starte({ breite: 1920, hoehe: 1080 });
   try {
     const q = ['debug=1', 'test=1', 'q=high', 'frei=1', 'eier=4', 'start=' + (an('geteilt') ? '2' : 'ente'), 'level=' + liste[0]]; if (an('tv')) { q.push('tv=1'); q.splice(2, 1); } if (an('stufe')) q.push('stufe=' + an('stufe'));
-    await t.oeffne('/?' + q.join('&')); await t.bis('window.__spiel && window.__spiel.L && window.__spiel.zustand() === "spiel"', 60000); await t.js(AUS); console.log('Grafikchip:', await t.js(CHIP)); const FERTIG = '!(__spiel.app.schoen && __spiel.app.schoen.offen) || __spiel.app.schoen.offen() === 0'; // die gröberen Formen für die Ferne sind ausgerechnet
+    await t.oeffne('/?' + q.join('&')); await t.bis('window.__spiel && window.__spiel.L && window.__spiel.zustand() === "spiel"', 60000); await t.js(AUS); if (an('messen')) await t.js('{ const roh = window.requestAnimationFrame.bind(window); window.__pause = 30; window.requestAnimationFrame = (f) => window.__pause ? setTimeout(() => roh(f), window.__pause) : roh(f); }'); console.log('Grafikchip:', await t.js(CHIP)); const FERTIG = '!(__spiel.app.schoen && __spiel.app.schoen.offen) || __spiel.app.schoen.offen() === 0'; // die gröberen Formen für die Ferne sind ausgerechnet
     for (const l of liste) {
       if (l !== liste[0]) await t.js(`__spiel.app.freieKamera=null; __spiel.app.ohneSzenen=true; __spiel.starte('${an('geteilt') ? '2' : 'ente'}','${l}').then(() => 1)`); await warte(1200); await t.bis(FERTIG, 30000); await warte(300);
       if (an('finde')) B[l] = await t.js(`(${finde})()`);
       await t.js(`window.__blicke=${JSON.stringify(B[l])}`);
       for (const [i, b] of (B[l] || []).entries()) {
-        if (nur && !nur.includes(i + 1)) continue; await t.js(`(${stelle})(${JSON.stringify(b)}, ${!!an('geteilt')})`); await warte(!i && an('messen') ? 5000 : 1000); // nach dem Laden schwingt sich der Grafiktreiber erst ein
-        const m = an('messen') ? await t.js(`(${misst})(2)`) : null, s = await t.js('({rufe: __spiel.renderer.info.render.calls, dreiecke: __spiel.renderer.info.render.triangles})');
+        if (nur && !nur.includes(i + 1)) continue; await t.js(`(${stelle})(${JSON.stringify(b)}, ${!!an('geteilt')})`); await warte(!i && an('messen') ? 5000 : 1000); if (an('messen')) { await t.js('window.__pause = 0'); await warte(900); } // nach dem Laden schwingt sich der Grafiktreiber erst ein
+        const m = an('messen') ? await t.js(`(${misst})(2)`) : null, s = await t.js('window.__pause = 30, ({rufe: __spiel.renderer.info.render.calls, dreiecke: __spiel.renderer.info.render.triangles})');
         await t.bild(`${ordner}/${l}-${i + 1}.${endung}`, { q: 90 }); console.log(l, i + 1, b.name, JSON.stringify(m || s)); (gemessen[l] = gemessen[l] || []).push(m || s);
       }
     }

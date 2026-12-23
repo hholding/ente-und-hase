@@ -17,8 +17,9 @@ export function createStapel(scene, { schatten = false } = {}) {
   const weiss = new THREE.Color('#ffffff');
 
   const st = {
+    stoff: null, // eigener Grundstoff für neue Formen (nur Stufe "hoch": Bosse geben die Sicht auf die Figuren frei)
     form(name, baue, material) {
-      if (!formen.has(name)) formen.set(name, { geo: typeof baue === 'function' ? baue() : baue, material: material || figurenMaterial, knoten: [], mesh: null, bunt: false });
+      if (!formen.has(name)) formen.set(name, { geo: typeof baue === 'function' ? baue() : baue, material: material || st.stoff || figurenMaterial, knoten: [], mesh: null, bunt: false });
       if (kunst && !formen.get(name).geschweisst) { const f = formen.get(name); f.geschweisst = true; kunst.schweisse(f.geo); }
       return name;
     },

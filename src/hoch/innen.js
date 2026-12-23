@@ -19,6 +19,7 @@ export function baueInnen({ level, scene, material, richtung, schweisse }) {
     const l = Math.hypot(B, F - W), a = Math.atan2(F - W, B); m.teil(new THREE.PlaneGeometry(l, T * 2), '#7a4e30', { pos: [s * B / 2, (F + W) / 2, 0], rot: [PI / 2, s * a, 0, 'YXZ'], art: 'holz' });
     for (let i = 1; i < 9; i++) { const q = i / 9; m.balken([s * B * q, F - (F - W) * q - 0.12, -T], [s * B * q, F - (F - W) * q - 0.12, T], 0.16, H3, 0.2); }
   }
+  for (const s of [-1, 1]) { wand(T * 2, W + 1, '#4a2e1c', [s * (B + 0.06), W / 2 - 0.5, 0], [0, -s * PI / 2, 0]); wand(B * 2, W + 1, '#4a2e1c', [0, W / 2 - 0.5, s * (T + 0.06)], [0, s > 0 ? PI : 0, 0]); } // hinter den Fugen
   // Dachstuhl: Binder alle paar Meter, Firstbalken, Pfosten an den Wänden
   const n = Math.round(T * 2 / 7); for (let i = 0; i <= n; i++) {
     const z = -T + 0.3 + i * (T * 2 - 0.6) / n; m.balken([-B + 0.2, W, z], [B - 0.2, W, z], 0.55, H2, 0.42); m.balken([0, W, z], [0, F - 0.3, z], 0.4, H2, 0.4);
@@ -53,8 +54,8 @@ export function baueInnen({ level, scene, material, richtung, schweisse }) {
   if (teile.length) {
     const M = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 vN, vP; varying float vL; void main() { vN = normal; vP = position; vL = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'varying vec3 vN, vP; varying float vL; uniform vec3 farbe; uniform float hZeit; uniform highp sampler3D hRauschA; void main() { vec3 v = normalize(cameraPosition - vP); float k = pow(abs(dot(normalize(vN), v)), 2.2), n = texture(hRauschA, vP * 0.09 + vec3(0.0, hZeit * 0.008, hZeit * 0.004)).r; gl_FragColor = vec4(farbe * k * (0.35 + n) * smoothstep(0.0, 0.25, vL) * (0.35 + 0.65 * vL), 1.0); }',
-      uniforms: { farbe: { value: new THREE.Color('#ffd79a').multiplyScalar(0.2) }, hZeit: G.hZeit, hRauschA: G.hRauschA } });
+      uniforms: { farbe: { value: new THREE.Color('#ffd79a').multiplyScalar(0.12) }, hZeit: G.hZeit, hRauschA: G.hRauschA } });
     for (const g of teile) { const q = new THREE.Mesh(g, M); q.name = 'lichtbahn'; q.matrixAutoUpdate = false; q.renderOrder = 5; scene.add(q); }
   }
-  return { hell: 0.13 };
+  return { hell: 0.19 };
 }

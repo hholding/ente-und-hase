@@ -105,7 +105,7 @@ float freieSicht(vec3 p, float breit) { vec3 zu = p - cameraPosition; float s = 
 vec4 spurBei(vec3 p) { if (hSpurOrt.w <= 0.0) return vec4(0.5, 0.5, 0.0, 0.0); vec2 u = (p.xz - hSpurOrt.xy) * hSpurOrt.z + 0.5; vec2 r = abs(u - 0.5); float an = smoothstep(0.5, 0.46, max(r.x, r.y)); if (an <= 0.0) return vec4(0.5, 0.5, 0.0, 0.0); vec4 s = textureLod(hSpur, fract(p.xz * hSpurOrt.z), 0.0); return vec4(s.rg, s.b, an); }
 // Spiegelung: dem Strahl im letzten Bild folgen, bis er hinter etwas verschwindet. rgb = Farbe, a = wie sicher
 vec4 spiegelung(vec3 p, vec3 r, float k) {
-  if (hBildAn <= 0.0) return vec4(0.0); float s = 0.2 * (1.0 + 0.1 * k), vor = 0.0;
+  if (hBildAn <= 0.0) return vec4(0.0); float s = 0.2 * (1.0 + 0.03 * k), vor = 0.0;
   for (int i = 0; i < 17; i++) { vec4 c = hBildPV * vec4(p + r * s, 1.0); if (c.w <= 0.1) break; vec2 u = c.xy / c.w * 0.5 + 0.5; if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) break; float d = c.w - textureLod(hBild, u, 0.0).a;
     if (d > c.w * 0.006) { if (d > (s - vor) * 1.3 + 0.08) { vor = s; s *= 1.31; continue; } float a = vor, b = s; for (int j = 0; j < 4; j++) { float m = (a + b) * 0.5; c = hBildPV * vec4(p + r * m, 1.0); u = c.xy / c.w * 0.5 + 0.5; if (c.w > textureLod(hBild, u, 0.0).a) b = m; else a = m; } if (c.w - textureLod(hBild, u, 0.0).a > 0.1 + c.w * 0.012) { vor = s; s *= 1.31; continue; } vec2 e = smoothstep(vec2(0.0), vec2(0.12, 0.1), u) * smoothstep(vec2(1.0), vec2(0.88, 0.9), u); return vec4(textureLod(hBild, u, 0.0).rgb, e.x * e.y); }
     vor = s; s *= 1.31; }
@@ -168,7 +168,7 @@ export function richteEin() {
     float f = smoothstep(fogNear, fogFar, l) * 0.94;
     float y0 = cameraPosition.y - hDunst.z, dy = vDunst.y, k = hDunst.y; // Dichte fällt mit der Höhe: Weg durch den Bodendunst
     float weg = abs(dy) < 0.01 ? exp(-k * y0) : (exp(-k * y0) - exp(-k * (y0 + dy))) / (k * dy);
-    if (hTiefe.a > 0.0) f = max(f, smoothstep(-13.0, -46.0, cameraPosition.y + vDunst.y) * 0.97); f = 1.0 - (1.0 - f) * exp(-hDunst.x * max(0.0, l - 4.0) * clamp(weg, 0.0, 3.0));
+    if (hTiefe.a > 0.0) f = max(f, smoothstep(-9.0, -34.0, cameraPosition.y + vDunst.y) * 0.97); f = 1.0 - (1.0 - f) * exp(-hDunst.x * max(0.0, l - 4.0) * clamp(weg, 0.0, 3.0));
     float s = max(0.0, dot(r, hSonne)); s = s * s; s = s * s;
     return vec4(mix(fogColor, hTiefe.rgb, hTiefe.a * smoothstep(0.0, -0.55, r.y)) * (1.0 + hTiefe.a * 0.35 * smoothstep(-0.25, -0.02, r.y)) + hSonnenfarbe * (s * hDunst.w), clamp(f, 0.0, 1.0));
   }

@@ -6,7 +6,7 @@ import { umbau, setze, FIGUREN } from './gemeinsam.js';
 
 export const ART = { matt: 0, holz: 1, stein: 2, metall: 3, laub: 4, fell: 5, stoff: 6, licht: 7, glanz: 8, eis: 9, schnee: 10, stroh: 11, erde: 12, gold: 13, bluete: 14, haut: 15, ziegel: 16, blatt: 17, frucht: 18, lehm: 19, bild: 20 };
 //            Rauheit, Metall, Buckel, Randschimmer
-const WERTE = [[0.62, 0, 0.25, 0.05], [0.72, 0, 0.9, 0.05], [0.88, 0, 1.3, 0.05], [0.42, 0.32, 0.2, 0.1], [0.62, 0, 0.5, 0.18], [0.9, 0, 0.5, 0.75], [0.86, 0, 0.55, 0.4], [0.7, 0, 0, 0], [0.16, 0, 0, 0.05], [0.12, 0, 0.35, 0.4], [0.72, 0, 0.7, 0.22], [0.86, 0, 1.2, 0.3], [0.95, 0, 1.2, 0.05], [0.26, 0.55, 0, 0.5], [0.55, 0, 0.35, 0.35], [0.46, 0, 0.12, 0.22], [0.76, 0, 0.8, 0.05], [0.42, 0, 0.05, 0.12], [0.2, 0, 0.05, 0.12], [0.95, 0, 1.0, 0.05], [0.55, 0, 0.12, 0.05]];
+const WERTE = [[0.62, 0, 0.25, 0.05], [0.72, 0, 0.9, 0.05], [0.88, 0, 1.3, 0.05], [0.42, 0.32, 0.07, 0.1], [0.62, 0, 0.5, 0.18], [0.9, 0, 0.5, 0.75], [0.86, 0, 0.55, 0.4], [0.7, 0, 0, 0], [0.16, 0, 0, 0.05], [0.12, 0, 0.35, 0.4], [0.72, 0, 0.7, 0.22], [0.86, 0, 0.55, 0.3], [0.95, 0, 1.2, 0.05], [0.26, 0.55, 0, 0.5], [0.55, 0, 0.35, 0.35], [0.46, 0, 0.12, 0.22], [0.76, 0, 0.3, 0.05], [0.42, 0, 0.05, 0.12], [0.2, 0, 0.05, 0.12], [0.95, 0, 1.0, 0.05], [0.55, 0, 0.12, 0.05]];
 //            Maßstab für Rauschen A (Wolken) und B (Zellen), je [quer, längs]
 const MASS = [[1.1, 1.1, 2, 2], [1.3, 0.16, 4.2, 0.3], [0.55, 0.55, 0.9, 0.9], [1.2, 1.2, 5, 0.6], [1.6, 1.6, 2.2, 2.2], [4, 4, 9, 9], [3, 3, 14, 14], [1, 1, 1, 1], [1, 1, 1, 1], [0.7, 0.7, 0.8, 0.8], [0.7, 0.7, 2.4, 2.4], [2.6, 0.5, 6, 0.7], [1.1, 1.1, 1.8, 1.8], [1, 1, 1, 1], [2.4, 0.7, 5, 0.8], [1, 1, 2, 2], [1.2, 1.2, 2.2, 2.2], [1.4, 1.4, 2.6, 2.6], [1.2, 1.2, 9, 9], [0.5, 0.5, 1.3, 1.3], [1.1, 1.1, 2, 2]];
 const vec = (l) => l.map((w) => 'vec4(' + w.map((v) => v.toFixed(3)).join(',') + ')').join(',');
@@ -82,8 +82,8 @@ const FFARBE = `
     else if (gArt == 11) { c *= mix(0.62, 1.22, z); c *= 0.88 + 0.24 * a; c = mix(c * vec3(0.55, 0.42, 0.3), c, smoothstep(0.0, 0.16, k)); gH = z * 0.8 + smoothstep(0.0, 0.2, k) * 0.4; }
     else if (gArt == 12) { c *= mix(0.7, 1.2, a) * (0.86 + 0.28 * z); gH = a * 0.6 + z * 0.5; }
     else if (gArt == 19) { // Lehmwand: weiche Erdschichten, darin runde Steine
-      float sch = textureLod(hRauschA, vec3(vOrt.x * 0.05, vOrt.y * 0.55, vOrt.z * 0.05), 0.0).r; vec4 st = textureLod(hRauschB, vOrt * vec3(0.24, 0.32, 0.24) + 0.2, STUFE(vWelt, 0.3)); float r1 = st.r + (a - 0.5) * 0.1, s1 = smoothstep(0.42, 0.36, r1) * smoothstep(0.7, 0.74, st.b) * smoothstep(0.03, 0.14, st.g), s2 = sqrt(max(0.0, 1.0 - r1 / 0.42)) * s1;
-      c *= mix(vec3(0.68, 0.64, 0.62), vec3(1.2, 1.14, 1.02), smoothstep(0.32, 0.66, sch)) * mix(0.84, 1.12, a) * (0.95 + 0.1 * z); c *= 1.0 - 0.25 * smoothstep(0.5, 0.42, r1) * smoothstep(0.7, 0.74, st.b) * (1.0 - s1); c = mix(c, mix(c, vec3(0.34, 0.31, 0.27), 0.5) * (0.9 + 0.5 * fract(st.b * 9.0)) * (0.75 + 0.4 * s2), s1); gH = a * 0.7 + z * 0.16 + s2 * 1.6; }
+      float sch = textureLod(hRauschA, vec3(vOrt.x * 0.05, vOrt.y * 0.55, vOrt.z * 0.05), 0.0).r; vec4 st = textureLod(hRauschB, vOrt * vec3(0.24, 0.32, 0.24) + 0.2, STUFE(vWelt, 0.3)); float r1 = st.r + (a - 0.5) * 0.1, s1 = smoothstep(0.42, 0.36, r1) * smoothstep(0.84, 0.87, st.b) * smoothstep(0.03, 0.14, st.g), s2 = sqrt(max(0.0, 1.0 - r1 / 0.42)) * s1;
+      c *= mix(vec3(0.68, 0.64, 0.62), vec3(1.2, 1.14, 1.02), smoothstep(0.32, 0.66, sch)) * mix(0.84, 1.12, a) * (0.95 + 0.1 * z); c *= 1.0 - 0.25 * smoothstep(0.5, 0.42, r1) * smoothstep(0.84, 0.87, st.b) * (1.0 - s1); c = mix(c, mix(c, vec3(0.27, 0.23, 0.19), 0.55) * (0.9 + 0.5 * fract(st.b * 9.0)) * (0.75 + 0.4 * s2), s1); gH = a * 0.7 + z * 0.16 + s2 * 1.6; }
     else if (gArt == 14) { c *= 0.9 + 0.2 * a; c = mix(c * vec3(0.92, 0.72, 0.5), c, smoothstep(0.0, 0.2, k) * 0.5 + 0.5); gH = z * 0.6; }
     else if (gArt == 15) { c *= 0.94 + 0.12 * a; }
     else if (gArt == 17) { c *= mix(vec3(0.86, 0.95, 0.84), vec3(1.12, 1.05, 0.88), a); gH = a; }
@@ -94,7 +94,14 @@ const FFARBE = `
     c = mix(c, vec3(0.9, 0.95, 1.0), gTauA = gArt == 7 ? 0.0 : tauSchnee(vWelt, vNormalW));
     #endif
     #ifdef DURCHSICHT
-    { float s = freieSicht(vWelt, 1.7); if (s < 0.03) discard; diffuseColor.a = s; }
+    #ifndef WEIT
+    #define WEIT 1.7
+    #endif
+    { float s = freieSicht(vWelt, WEIT);
+    #ifdef REST
+    s = max(s, REST);
+    #endif
+    if (s < 0.03) discard; diffuseColor.a = s; }
     #endif
     diffuseColor.rgb = c; }`;
 const FNORMAL = `
@@ -104,13 +111,13 @@ const FNORMAL = `
     // Moos oder Schnee auf der Oberseite von Stein
     
     #ifndef OHNE_SCHNEE
-    if (gArt == 2 && uMoos > 0.0) { float hoch = mix(vNormalW.y, inverseTransformDirection(normal, viewMatrix).y, 0.25), m = smoothstep(0.55, 0.9, hoch + (gA.r - 0.5) * 0.6) * uMoos * (1.0 - gTauA); diffuseColor.rgb = mix(diffuseColor.rgb, uMoosfarbe * (0.7 + 0.6 * gA.r), m); roughnessFactor = mix(roughnessFactor, 0.95, m); }
+    if (gArt == 2 && uMoos > 0.0) { float hoch = mix(vNormalW.y, inverseTransformDirection(normal, viewMatrix).y, 0.25), m = smoothstep(0.55, 0.9, hoch + (gA.r - 0.5) * 0.34) * uMoos * (1.0 - gTauA); diffuseColor.rgb = mix(diffuseColor.rgb, uMoosfarbe * (0.7 + 0.6 * gA.r), m); roughnessFactor = mix(roughnessFactor, 0.95, m); }
     #endif
   }`;
 const FLICHT = `
   if (gArt == 7) { totalEmissiveRadiance += diffuseColor.rgb * uGlut; diffuseColor.rgb *= 0.25; }
   else if (gArt == 13) totalEmissiveRadiance += diffuseColor.rgb * uGold;
-  else if (gArt == 20) { totalEmissiveRadiance += diffuseColor.rgb * 0.62; diffuseColor.rgb *= 0.6; } // Gemälde leuchten von selbst`;
+  else if (gArt == 20) { totalEmissiveRadiance += diffuseColor.rgb * 1.05; diffuseColor.rgb *= 0.5; } // Gemälde leuchten von selbst`;
 // Nach dem Licht: Samtrand für Fell, Stoff und Blätter, Sonne scheint durch Laub, Schnee funkelt
 const FENDE = `
   { vec4 W = WERTE[gArt]; float nv = saturate(dot(normal, geometryViewDir)), rand = pow(1.0 - nv, 3.0); vec3 himmel = (hemisphereLights[0].skyColor + hSonnenfarbe * 0.35 * (0.35 + 0.65 * gSchatten)) * RECIPROCAL_PI;

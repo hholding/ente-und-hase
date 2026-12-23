@@ -78,7 +78,7 @@ const FFARBE = `
   { vec4 M = MASS[gArt]; gA = texture(hRauschA, vOrt * M.xyx); gB = texture(hRauschB, vOrt * M.zwz + gA.r * 0.06); vec3 c = diffuseColor.rgb; float a = gA.r, z = gB.r, k = gB.g; gH = a;
     if (gArt == 1) { float ring = 0.5 + 0.5 * sin(a * 46.0 + vOrt.x * 9.0); c *= mix(0.84, 1.12, a) * (0.91 + 0.12 * z + 0.06 * ring); c = mix(c * vec3(0.6, 0.5, 0.44), c, smoothstep(0.0, 0.1, k)); gH = z * 0.55 + ring * 0.2 + smoothstep(0.0, 0.12, k) * 0.35; }
     else if (gArt == 2) { if (uNetz > 0.0) { float g0 = dot(c, vec3(0.3, 0.55, 0.15)); vec4 kr = textureLod(hRauschA, vWelt * 0.24, 0.0), kf = textureLod(hRauschA, vWelt * 1.3, STUFE(vWelt, 1.3)); c = mix(c, vec3(g0) * vec3(1.15, 1.1, 1.3), 0.45) * mix(0.7, 1.3, kf.r); float fl = smoothstep(0.55, 0.6, kr.g + (kf.g - 0.5) * 0.3); c = mix(c, mix(vec3(0.62, 0.2, 0.36), vec3(0.75, 0.36, 0.16), step(0.5, kr.b)) * (0.45 + 1.0 * kf.b), fl * 0.8); float gr0 = smoothstep(0.56, 0.62, kr.a + (kf.r - 0.5) * 0.3) * (1.0 - fl); c = mix(c, vec3(0.16, 0.4, 0.3) * (0.5 + kf.g), gr0 * 0.8); gGlanz = 0.0; } // Krustenalgen und Polster auf dem Riff
-      c *= mix(0.72, 1.24, a); c *= 0.94 + 0.12 * gB.a; c = mix(c * 0.62, c, smoothstep(0.0, 0.07, k)); c = mix(c, c * vec3(1.06, 1.0, 0.92), gB.b); gH = a * 0.9 + smoothstep(0.0, 0.09, k) * 0.35 + gB.a * 0.04; }
+      c *= mix(0.72, 1.24, a); c *= 0.94 + 0.12 * gB.a; float pn = smoothstep(3.0, 9.0, length(vWelt - cameraPosition)), po = mix(smoothstep(0.0, 0.07, k), 0.94, pn); /* feine Poren nur aus der Nähe, sonst rieselt es */ c = mix(c * 0.62, c, po); c = mix(c, c * vec3(1.06, 1.0, 0.92), gB.b); gH = a * 0.9 + mix(smoothstep(0.0, 0.09, k), 1.0, pn) * 0.35 + gB.a * 0.04; }
     else if (gArt == 3) { c *= 0.9 + 0.18 * a; gH = z; }
     else if (gArt == 4) { c *= mix(vec3(0.78, 0.9, 0.74), vec3(1.2, 1.1, 0.84), a); c *= (0.9 + 0.2 * z) * uLaubton; gH = z; }
     else if (gArt == 5) { c = min(vec3(1.0), c * 1.14 + 0.035) * (0.97 + 0.06 * z); gH = a * 0.4; }
@@ -121,7 +121,7 @@ const FNORMAL = `
     // Moos oder Schnee auf der Oberseite von Stein
     
     #ifndef OHNE_SCHNEE
-    if (gArt == 2 && uMoos > 0.0) { float hoch = mix(vNormalW.y, inverseTransformDirection(normal, viewMatrix).y, 0.25), m = smoothstep(0.55, 0.9, hoch + (gA.r - 0.5) * 0.34) * uMoos * (1.0 - gTauA); diffuseColor.rgb = mix(diffuseColor.rgb, uMoosfarbe * (0.7 + 0.6 * gA.r), m); roughnessFactor = mix(roughnessFactor, 0.95, m); }
+    if (gArt == 2 && uMoos > 0.0) { float hoch = mix(vNormalW.y, inverseTransformDirection(normal, viewMatrix).y, 0.25), m = (uMoosfarbe.r > 0.85 ? smoothstep(0.74, 0.84, vNormalW.y + (gA.r - 0.5) * 0.12) : smoothstep(0.55, 0.9, hoch + (gA.r - 0.5) * 0.34)) /* Schnee liegt ruhig obenauf, Moos wächst fleckig */ * uMoos * (1.0 - gTauA); diffuseColor.rgb = mix(diffuseColor.rgb, uMoosfarbe * (0.7 + 0.6 * gA.r), m); roughnessFactor = mix(roughnessFactor, 0.95, m); }
     #endif
   }`;
 const FLICHT = `

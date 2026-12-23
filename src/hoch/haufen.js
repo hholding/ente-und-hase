@@ -23,6 +23,7 @@ export function baueHaufen({ scene, art, geo, matrizen, durch, dicht, laub, ultr
   geo.computeBoundingBox(); geo.computeBoundingSphere(); const bx = geo.boundingBox, bk = geo.boundingSphere.clone(), breite = Math.max(bx.max.x - bx.min.x, bx.max.y - bx.min.y, bx.max.z - bx.min.z);
   if (laub) for (const g of laub.stufen) g.computeBoundingSphere(); if (laub) { const l = laub.stufen[0].boundingSphere; bk.radius = Math.max(bk.radius, bk.center.distanceTo(l.center) + l.radius); }
   let gross = 0; const v = new THREE.Vector3();
+  const kr = laub ? (() => { const g = laub.stufen[0]; g.computeBoundingBox(); const b = g.boundingBox; return { r: Math.max(b.max.x, -b.min.x, b.max.z, -b.min.z), u: b.min.y }; })() : null; // Krone: Halbmesser und Unterkante
   const stuecke = matrizen.map((m, nr) => { const e = Array.from(m.elements), g = Math.hypot(e[0], e[1], e[2]); v.copy(bk.center).applyMatrix4(m); gross = Math.max(gross, g * breite); return { nr, e, g, x: v.x, y: v.y, z: v.z, r: bk.radius * g, gross: g * breite, d: 0, stufe: 0 }; }), n = stuecke.length;
   const name = 'deko-' + art, alle = [], neu = (g, m, nm, wer = n) => { const x = netz(g, m, wer, nm); scene.add(x); alle.push(x); return x; };
   const fein = neu(geo, dicht, name), bild = Array(FEHLER.length + 1).fill(fein), bilder = [fein], klar = neu(geo, durch, name), blatt = laub && laub.stufen.map((g) => neu(g, laub.material, 'laub'));
@@ -40,7 +41,7 @@ export function baueHaufen({ scene, art, geo, matrizen, durch, dicht, laub, ultr
       }
       bilder.forEach(leere); leere(klar); if (blatt) blatt.forEach(leere);
       for (const o of sichtbar) {
-        const g = Math.min(1, Math.ceil((o.weit - o.d) / (o.weit * 0.1) * 32) / 32), im = o.d < 34 && stoert(o, bx, c); if (im && art === 'kelp' || laub && o.gross > 2.5 && Math.hypot(o.e[12] - c.x, o.e[14] - c.z) < o.gross * 1.2 && c.y > o.e[13] + o.gross * 0.15) continue; /* Kamera steckt in der Krone: ganz weg statt Stamm ohne Blätter */ lege(im ? klar : bild[o.stufe], o, g, o.d); // am Rand der Sichtweite wachsen die Stücke heran statt aufzuspringen
+        const g = Math.min(1, Math.ceil((o.weit - o.d) / (o.weit * 0.1) * 32) / 32), im = o.d < 34 && stoert(o, bx, c); if (im && art === 'kelp' || laub && o.gross > 2.5 && Math.hypot(o.e[12] - c.x, o.e[14] - c.z) < kr.r * o.g + 1.6 && c.y > o.e[13] + kr.u * o.g - 1.6) continue; /* Kamera steckt in der Krone: ganz weg statt Stamm ohne Blätter */ lege(im ? klar : bild[o.stufe], o, g, o.d); // am Rand der Sichtweite wachsen die Stücke heran statt aufzuspringen
         if (blatt) lege(blatt[o.d < (ultra ? 34 : geteilt ? 8 : 16) ? 0 : 1], o, g, o.d + 0.5);
       }
       bilder.forEach(fertig); fertig(klar); if (blatt) blatt.forEach(fertig);

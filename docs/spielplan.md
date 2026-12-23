@@ -13,19 +13,22 @@ Neue Sitzung: erst diese Datei, dann `git log`, dann beim ersten offenen Meilens
 | Phase C: 12 Eier je Welt, 24 Hof-Eier, Hund und Katze | fertig, 120 Eier |
 | Phase D: Laptop-Glow-up | fertig und gemergt |
 | Phase D: Feinschliff, Balancing, Messungen, Schlussbeweis | fertig (22.12.2026) |
+| Schönere Grafik am Laptop (alle 19 Level, Stufen "hoch" und "ultra") | fertig, siehe docs/grafik/README.md. Offen: Abschlussmessung des geteilten Bildes |
 
 Das Spiel ist seit dem 23.12.2026 live (main auf 5dbe464). Danach hat Lucas gespielt und drei Schwächen gefunden, sie sind auf "spiel" behoben
 (Abschnitt "Nach dem ersten Spielen"). Nächster Schritt: Freigabe von Lucas zum Veröffentlichen, danach die Messliste unten am echten Stick und mit echten Handys.
-Auf dem Branch t3/upgrade-world-visuals (eigener Thread, nicht Teil dieses Auftrags) entsteht eine schönere Grafik für den Laptop.
-Er zweigt von einem älteren Stand ab (2b6d0f8), vor dem Mergen also erst "spiel" hineinholen und den Schlussbeweis wiederholen.
+Die schönere Grafik für den Laptop (Branch t3/upgrade-world-visuals) ist gemergt: Vorher-Nachher-Bilder, Messtabelle und Urteil des Prüfers stehen in
+[docs/grafik/README.md](grafik/README.md). Der Code liegt in src/hoch/ und wird am Fernseher nie geladen, die TV-Bilder und Draw Calls sind gleich geblieben.
 
 Belegt am 23.12.2026 auf dem letzten Stand:
 
 - Durchlauf vom Prolog bis zum Abspann im Browser (werkzeuge/ganz.mjs), solo und zu zweit: je 120 von 120 Eiern (8 x 12 + 24), 8 Bosse,
-  5 Freunde, 0 Konsolenfehler, 61 und 62 Minuten Spielzeit (Bot). Szenen, Türen und Frosttürme laufen dabei echt mit.
-- Handy-Controller mit zwei Handy-Seiten (werkzeuge/handy.mjs): verbinden, Figurenwahl, Spielstand, Sticks zugleich, geteiltes Bild,
+  5 Freunde, 0 Konsolenfehler, 61 und 63 Minuten Spielzeit (Bot). Szenen, Türen und Frosttürme laufen dabei echt mit.
+  Nach dem Grafik-Umbau in Stufe "hoch" wiederholt (`--stufe=hoch`, Commit 13c0d7c): dasselbe Ergebnis, jede Stelle im ersten Versuch.
+- Ladetest in Stufe "hoch" (Hof, w1, w4, w6, Nordlicht, allein und geteilt): 0 Konsolenfehler, kein Standbild, längste Lücke zwischen zwei Bildern 44 ms.
+- Vor dem Grafik-Umbau geprüft und seitdem nicht wiederholt: Handy-Controller mit zwei Handy-Seiten (werkzeuge/handy.mjs): verbinden, Figurenwahl, Spielstand, Sticks zugleich, geteiltes Bild,
   alle Knöpfe, Pause, Neuladen der Handy-Seite.
-- Speichern, Laden, Pause und Lautstärke, solo und zu zweit (werkzeuge/ablauf.mjs).
+- Ebenfalls vor dem Umbau: Speichern, Laden, Pause und Lautstärke, solo und zu zweit (werkzeuge/ablauf.mjs).
 - Bilder aller Welten und Bosse angesehen und mit den Konzeptbildern verglichen.
 - Messtabelle unten.
 
@@ -81,12 +84,13 @@ Dazu kommt **Nordlicht** (content/nordlicht.json), ein Strand an der Nordsee zum
 die zählen (es bleibt bei 120). Eingänge: das graue Bild im Mühlenhaus (hängt erst nach dem Abspann) und die versunkene Glockenboje im
 Korallenriff hinten links (immer offen). An der Windfahne dreht man den Wind von Brise bis Sturm. Wer bei Sturm eine Weile warm sitzt
 (Strandkorb oder Kate mit Teestunde), sieht das Polarlicht. Nach dem Abspann liegt bei der Robbe ein goldenes Ei, daraus schlüpft ein
-Möwenküken im Friesennerz. Noch nicht gebaut: Watt mit Fußspuren, Leuchtturm mit Nebelhorn, echte Tonaufnahmen, Extra-Glanz am Laptop.
+Möwenküken im Friesennerz. Noch nicht gebaut: Watt mit Fußspuren, Leuchtturm mit Nebelhorn, echte Tonaufnahmen.
 
 Prüfen: `node werkzeuge/schnell.mjs LEVEL` (ohne Browser, Sekunden), `node werkzeuge/pruefe.mjs LEVEL` (im Browser),
 `node werkzeuge/ganz.mjs solo|duo [--ohne]` (ganzes Spiel am Stück), `node werkzeuge/handy.mjs ORDNER` (zwei Handys, Figurenwahl, geteiltes Bild),
 `node werkzeuge/ablauf.mjs` (Speichern, Laden, Pause, Lautstärke), `node werkzeuge/messen.mjs` (Messtabelle),
-`node werkzeuge/szenen.mjs --alles` (freie Köpfe in Szenen), `node werkzeuge/bilder.mjs` (Bilder im Haus), `node werkzeuge/direktlink.mjs ORDNER` (Direktlink).
+`node werkzeuge/szenen.mjs --alles` (freie Köpfe in Szenen), `node werkzeuge/bilder.mjs` (Bilder im Haus), `node werkzeuge/direktlink.mjs ORDNER` (Direktlink),
+`node werkzeuge/blicke.mjs ORDNER` und `node werkzeuge/vergleich.mjs VORHER NACHHER ZIEL` (Bilder und Bildrate am Laptop, siehe docs/grafik/README.md).
 
 ## Entscheidungen
 
@@ -124,30 +128,32 @@ Prüfen: `node werkzeuge/schnell.mjs LEVEL` (ohne Browser, Sekunden), `node werk
 ## Messwerte
 
 Gemessen am 22. und 23.12.2026 mit werkzeuge/messen.mjs auf dem Entwicklungsrechner (Intel Arc 140T, Bildschirm 120 Hz), schlechtester Wert
-über mehrere Stellen je Level. TV: `?tv=1`, zu zweit weit auseinander (geteiltes Bild), Grenze 150 Draw Calls. Laptop: Stufe "hoch", solo, 1920x1080, Grenze 55 FPS.
+über mehrere Stellen je Level. TV: `?tv=1`, zu zweit weit auseinander (geteiltes Bild), Grenze 150 Draw Calls. Laptop: Stufe "hoch", 1920x1080, ohne Bildraten-Grenze,
+mit werkzeuge/blicke.mjs an festen Blicken (Einzelheiten in docs/grafik/README.md), Grenze 60 FPS. **Die Abschlussmessung des geteilten Bildes folgt noch:** Die Spalte ist der
+Mittelwert aus zwei bis drei Durchgängen kurz vor dem letzten Grafik-Commit, einzelne Werte lagen darunter (w6 einmal 59, w3 einmal 21 durch einen inzwischen behobenen Hänger).
 
 | Level | Draw Calls TV, geteilt | Dreiecke TV | FPS Laptop | Draw Calls Laptop |
 |---|---|---|---|---|
-| hof Mühlenhof | 90 | 236.332 | 119 | 118 |
-| haus Mühlenhaus | 16 | 39.558 | 120 | 12 |
-| w1 Sonnenblumenfeld | 112 | 399.122 | 119 | 138 |
-| w2 Riesen-Gemüsegarten | 117 | 365.876 | 120 | 130 |
-| w3 Korallenriff | 115 | 521.523 | 119 | 132 |
-| w4 Mango-Dschungel | 103 | 533.098 | 120 | 140 |
-| w5 Piratenbucht | 119 | 406.032 | 120 | 157 |
-| w6 Flüsterwald | 118 | 454.385 | 119 | 148 |
-| w7 Gipfel-Alm | 72 | 271.918 | 119 | 93 |
-| w8 Fuchsopolis | 102 | 357.794 | 119 | 123 |
-| b1 Kikeriki-Kaiser | 57 | 151.664 | 119 | 58 |
-| b2 Kartoffelkäfer-Panzer | 59 | 191.696 | 119 | 59 |
-| b3 Mecha-Krake | 79 | 253.390 | 120 | 72 |
-| b4 Affenkönig | 45 | 142.154 | 119 | 71 |
-| b5 Kapitän Pelikan | 55 | 140.986 | 120 | 67 |
-| b6 Uhu-Wächter | 74 | 189.399 | 119 | 70 |
-| b7 Frost-Yeti | 53 | 169.348 | 118 | 49 |
-| b8 Rotpelz, Finale | 67 | 119.840 | 120 | 72 |
-| nordlicht Strand (Brise, Sturm, Polarlicht) | 53 | 122.987 | 120 | 69 |
-| laptop/ (eigene Laptop-Version) | - | - | 80 | - |
+| hof Mühlenhof | 90 | 236.332 | 100 | 73 | 339 |
+| haus Mühlenhaus | 16 | 39.558 | 113 | 89 | 65 |
+| w1 Sonnenblumenfeld | 112 | 399.122 | 112 | 98 | 242 |
+| w2 Riesen-Gemüsegarten | 117 | 365.876 | 96 | 90 | 228 |
+| w3 Korallenriff | 115 | 521.523 | 95 | 61 | 248 |
+| w4 Mango-Dschungel | 103 | 533.098 | 81 | 71 | 282 |
+| w5 Piratenbucht | 119 | 406.032 | 85 | 83 | 251 |
+| w6 Flüsterwald | 118 | 454.385 | 84 | 80 | 299 |
+| w7 Gipfel-Alm | 72 | 271.918 | 99 | 77 | 258 |
+| w8 Fuchsopolis | 102 | 357.794 | 76 | 74 | 295 |
+| b1 Kikeriki-Kaiser | 57 | 151.664 | 110 | 104 | 165 |
+| b2 Kartoffelkäfer-Panzer | 59 | 191.696 | 94 | 106 | 150 |
+| b3 Mecha-Krake | 79 | 253.390 | 115 | 96 | 170 |
+| b4 Affenkönig | 45 | 142.154 | 102 | 94 | 200 |
+| b5 Kapitän Pelikan | 55 | 140.986 | 107 | 96 | 126 |
+| b6 Uhu-Wächter | 74 | 189.399 | 100 | 98 | 190 |
+| b7 Frost-Yeti | 53 | 169.348 | 85 | 90 | 148 |
+| b8 Rotpelz, Finale | 67 | 119.840 | 100 | 97 | 145 |
+| nordlicht Strand (Brise, Sturm, Polarlicht) | 53 | 122.987 | 135 | 98 | 111 |
+| laptop/ (eigene Laptop-Version) | - | - | 92 | - | - |
 
 0 Konsolenfehler in allen Läufen. Auf dem Rechner liefen nebenher andere Agenten, ruhiger wird es also eher schneller. Am Fernseher baut maler.js runde
 Formen gröber (`new Maler(true)`), das spart je Welt rund ein Drittel der Dreiecke. `?mess=1&level=w4` (Messlauf für den Stick) läuft durch. Am echten Fire TV Stick ist noch nichts davon gemessen.

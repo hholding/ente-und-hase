@@ -1,7 +1,7 @@
 // Welt 4: der Affenkönig-Automat. Er sitzt auf einem Tempelthron, davor hängen Plattformen an Lianen über einer Schlucht.
-// Mangos regnen (Marke am Boden) und bleiben liegen: Unten hebt man sie auf und wirft sie in die Körbe auf den hohen Plattformen,
-// dort kommt nur der Hase hinauf. Dann schwingt der Affe an einer Liane durch eine rot blinkende Plattform und kippt sie um.
-// Zurück auf dem Thron trommelt er mit offener Brustklappe: jetzt vom Korb aus eine Mango hineinwerfen. Ein Ei der Ente kitzelt
+// Mangos regnen (Marke am Boden) und bleiben liegen: Unten hebt man sie auf und wirft sie in die Körbe auf den höheren Plattformen.
+// Dann schwingt der Affe an einer Liane durch eine rot blinkende Plattform und kippt sie um.
+// Zurück auf dem Thron trommelt er mit offener Brustklappe: jetzt eine Mango hineinwerfen, vom Korb aus oder eine, die gerade neben einem liegt. Ein Ei der Ente kitzelt
 // ihn, dann trommelt er länger. Zahlen: content/boss4.json ("phasen", "plattformen").
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
@@ -105,15 +105,15 @@ export function affe(d, k) {
     }
     st.entferne(o.m); o.m = null; o.z = 'liegt'; o.t = 0; const L = mangos.filter((q) => q.z === 'liegt'); if (L.length > 7) { const a = L[0], [ax, ay, az] = ort(a.wo); k.partikel.puff('rauch', ax, ay, az, { zahl: 3 }); mangoWeg(a); }
   };
-  const liegtBei = (f) => { let best = null, l0 = 1.7; for (const o of mangos) if (o.z === 'liegt') { const [x, y, z] = ort(o.wo), l = Math.hypot(x - f.body.x, z - f.body.z); if (l < l0 && Math.abs(y - f.body.y) < 1.2) { l0 = l; best = o; } } return best; };
+  const liegtBei = (f) => { let best = null, l0 = 2.4; for (const o of mangos) if (o.z === 'liegt') { const [x, y, z] = ort(o.wo), l = Math.hypot(x - f.body.x, z - f.body.z); if (l < l0 && Math.abs(y - f.body.y) < 1.6) { l0 = l; best = o; } } return best; };
   // Zum Korb: lieber dorthin, wo der andere steht, sonst zum nächsten
   const korbFuer = (f) => { const da = hoheP.filter((p) => fest(p) && p.korb < 3); return da.sort((a, c) => wert(a) - wert(c))[0] || null; function wert(p) { return Math.hypot(p.x - f.body.x, p.z - f.body.z) - (k.figuren.some((g) => g !== f && g.dabei && auf(g) === p) ? 30 : 0) - (p.korb ? 0 : 1); } };
   const brust = () => ({ x: B.x + Math.sin(B.blick) * 1.4, y: B.y + 2.95, z: B.z + Math.cos(B.blick) * 1.4 });
   const offen = () => B.zustand === 'trommeln' && B.zeit > 0.35;
-  B.nutzbar = (f) => { const p = auf(f, 0.1), o = liegtBei(f); if (p && p.hoch) { if (offen() && (o || p.korb)) return 'Mango werfen!'; if (o && p.korb < 3) return 'Mango in den Korb'; return null; } return o && korbFuer(f) ? 'Mango in den Korb' : null; };
+  B.nutzbar = (f) => { const p = auf(f, 0.1), o = liegtBei(f); if (p && p.hoch) { if (offen() && (o || p.korb)) return 'Mango werfen!'; if (o && p.korb < 3) return 'Mango in den Korb'; return null; } if (!o) return null; return offen() ? 'Mango werfen!' : korbFuer(f) ? 'Mango in den Korb' : 'Körbe voll! Gleich werfen'; };
   B.nutze = (f) => {
-    const b = f.body, p = auf(f, 0.1); let o = liegtBei(f); f.zeige('wurf', 0.35); k.klang('wurf', b.x, b.z);
-    if (p && p.hoch && offen()) { if (!o) { p.korb--; o = mango('fliegt', null, {}); } const m = brust(); f.dreheSofort(Math.atan2(Math.sin(Math.atan2(m.x - b.x, m.z - b.z) - f.blick), Math.cos(Math.atan2(m.x - b.x, m.z - b.z) - f.blick))); Object.assign(o, { z: 'fliegt', t: 0, von: [b.x, b.y + 1, b.z], dauer: 0.7, wer: f, hoch: 2.4 }); return; }
+    const b = f.body, p = auf(f, 0.1); let o = liegtBei(f); if (!offen() && !(p && p.hoch ? p.korb < 3 : korbFuer(f))) return; f.zeige('wurf', 0.35); k.klang('wurf', b.x, b.z);
+    if (offen() && (o || (p && p.hoch && p.korb))) { if (!o) { p.korb--; o = mango('fliegt', null, {}); } const m = brust(); f.dreheSofort(Math.atan2(Math.sin(Math.atan2(m.x - b.x, m.z - b.z) - f.blick), Math.cos(Math.atan2(m.x - b.x, m.z - b.z) - f.blick))); Object.assign(o, { z: 'fliegt', t: 0, von: [b.x, b.y + 1, b.z], dauer: 0.7, wer: f, hoch: 2.4 }); return; }
     const c = p && p.hoch ? p : korbFuer(f); if (!o || !c) return; c.erwartet = (c.erwartet || 0) + 1; Object.assign(o, { z: 'korb', t: 0, von: [b.x, b.y + 1, b.z], dauer: 0.75, zu: c, hoch: 2.6 });
   };
   B.treffer = (art, x, y, z) => { if (art !== 'ei') return false; const m = brust(); if (Math.hypot(x - m.x, y - m.y, z - m.z) < 1.3) { if (offen() && B.kitzel < 2) { B.kitzel++; B.zeit = Math.max(0.4, B.zeit - 1.6); B.lacht = 0.8; k.klang('lachen', B.x, B.z); B.sage('@affe.kitzel', 1.4); } else k.klang('schalteraus', x, z); return true; } return Math.hypot(x - B.x, z - B.z) < 1.4 && y > B.y && y < B.y + 5; };

@@ -18,8 +18,8 @@ function material() {
     v = setze(v, '#include <worldpos_vertex>', '#include <worldpos_vertex>\n vWelt = worldPosition.xyz;'); sh.vertexShader = v;
     let f = 'varying vec3 vOrt, vWelt; varying float vK, vKurz;\n' + setze(sh.fragmentShader, '#include <color_fragment>', `#include <color_fragment>
       if (vKurz < 0.03) discard; { vec4 z = texture(hRauschB, vOrt * 17.0), g = texture(hRauschA, vOrt * 2.2); float fein = clamp(length(fwidth(vOrt)) * 17.0 * 8.0, 0.0, 1.0); float dick = mix(0.62, 0.16, vK * vK), haar = clamp((dick - z.r) * mix(9.0, 3.0, fein) + 0.5, 0.0, 1.0) * smoothstep(0.03, 0.4, vKurz); if (haar < 0.04) discard; diffuseColor.a = haar; diffuseColor.rgb = min(vec3(1.0), diffuseColor.rgb * 1.14 + 0.035); diffuseColor.rgb *= mix(0.96, 1.1, vK) * (0.93 + 0.14 * g.r); }`);
-    f = setze(f, '#include <common>', '#include <common>\n#define HOCH_ORT vWelt');
-    f = setze(f, '#include <opaque_fragment>', `{ float nv = saturate(dot(normal, geometryViewDir)), rand = pow(1.0 - nv, 2.2); vec3 l = directionalLights[0].direction; float durch = pow(saturate(dot(-l, geometryViewDir) * 0.5 + 0.5), 3.0); outgoingLight += (material.diffuseColor * 0.8 + 0.1) * (hemisphereLights[0].skyColor * 0.5 + hSonnenfarbe * (0.12 + 0.5 * durch) * (0.3 + 0.7 * gSchatten)) * RECIPROCAL_PI * rand * vK * 1.25; }\n#include <opaque_fragment>`); sh.fragmentShader = f;
+    f = setze(f, '#include <common>', '#include <common>\n#define HOCH_ORT vWelt\n#define OHNE_SCHNEE');
+    f = setze(f, '#include <opaque_fragment>', `{ float nv = saturate(dot(normal, geometryViewDir)), rand = pow(1.0 - nv, 2.2); vec3 l = directionalLights[0].direction; float durch = pow(saturate(dot(-l, geometryViewDir) * 0.5 + 0.5), 3.0); outgoingLight += (material.diffuseColor * 0.8 + 0.1) * (hemisphereLights[0].skyColor * 0.5 + hSonnenfarbe * (0.12 + 0.5 * durch) * (0.3 + 0.7 * gSchatten)) * RECIPROCAL_PI * rand * vK * 1.25; outgoingLight = eigenfarbe(outgoingLight, diffuseColor.rgb); }\n#include <opaque_fragment>`); sh.fragmentShader = f;
   });
   m.userData.bleibt = true; return m;
 }

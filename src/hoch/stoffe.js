@@ -6,7 +6,7 @@ import { umbau, setze, FIGUREN } from './gemeinsam.js';
 
 export const ART = { matt: 0, holz: 1, stein: 2, metall: 3, laub: 4, fell: 5, stoff: 6, licht: 7, glanz: 8, eis: 9, schnee: 10, stroh: 11, erde: 12, gold: 13, bluete: 14, haut: 15, ziegel: 16, blatt: 17, frucht: 18 };
 //            Rauheit, Metall, Buckel, Randschimmer
-const WERTE = [[0.62, 0, 0.25, 0.05], [0.72, 0, 0.9, 0.05], [0.88, 0, 1.3, 0.05], [0.34, 0.75, 0.22, 0], [0.62, 0, 0.5, 0.18], [0.9, 0, 0.5, 0.75], [0.86, 0, 0.55, 0.4], [0.7, 0, 0, 0], [0.16, 0, 0, 0.05], [0.12, 0, 0.35, 0.4], [0.72, 0, 0.7, 0.22], [0.86, 0, 1.2, 0.3], [0.95, 0, 1.2, 0.05], [0.24, 0.9, 0, 0.5], [0.55, 0, 0.35, 0.35], [0.46, 0, 0.12, 0.22], [0.76, 0, 0.8, 0.05], [0.42, 0, 0.05, 0.12], [0.2, 0, 0.05, 0.12]];
+const WERTE = [[0.62, 0, 0.25, 0.05], [0.72, 0, 0.9, 0.05], [0.88, 0, 1.3, 0.05], [0.42, 0.32, 0.2, 0.1], [0.62, 0, 0.5, 0.18], [0.9, 0, 0.5, 0.75], [0.86, 0, 0.55, 0.4], [0.7, 0, 0, 0], [0.16, 0, 0, 0.05], [0.12, 0, 0.35, 0.4], [0.72, 0, 0.7, 0.22], [0.86, 0, 1.2, 0.3], [0.95, 0, 1.2, 0.05], [0.26, 0.55, 0, 0.5], [0.55, 0, 0.35, 0.35], [0.46, 0, 0.12, 0.22], [0.76, 0, 0.8, 0.05], [0.42, 0, 0.05, 0.12], [0.2, 0, 0.05, 0.12]];
 //            Maßstab für Rauschen A (Wolken) und B (Zellen), je [quer, längs]
 const MASS = [[1.1, 1.1, 2, 2], [1.3, 0.16, 4.2, 0.3], [0.55, 0.55, 0.9, 0.9], [1.2, 1.2, 5, 0.6], [1.6, 1.6, 2.2, 2.2], [4, 4, 9, 9], [3, 3, 14, 14], [1, 1, 1, 1], [1, 1, 1, 1], [0.7, 0.7, 0.8, 0.8], [0.7, 0.7, 2.4, 2.4], [2.6, 0.5, 6, 0.7], [1.1, 1.1, 1.8, 1.8], [1, 1, 1, 1], [2.4, 0.7, 5, 0.8], [1, 1, 2, 2], [1.2, 1.2, 2.2, 2.2], [1.4, 1.4, 2.6, 2.6], [1.2, 1.2, 9, 9]];
 const vec = (l) => l.map((w) => 'vec4(' + w.map((v) => v.toFixed(3)).join(',') + ')').join(',');
@@ -64,7 +64,7 @@ varying vec3 vOrt, vWelt, vRueck, vNormalW; flat varying float vArt; float gTauA
 #define HOCH_ORT vWelt
 const vec4 WERTE[19] = vec4[19](${vec(WERTE)});
 const vec4 MASS[19] = vec4[19](${vec(MASS)});
-uniform float uGlut, uMoos, uNetz; uniform vec3 uMoosfarbe;
+uniform float uGlut, uGold, uMoos, uNetz; uniform vec3 uMoosfarbe;
 float gH; vec4 gA, gB; int gArt; float gGlanz;
 ${GLITZER}${BUCKEL}
 `;
@@ -99,10 +99,14 @@ const FNORMAL = `
     roughnessFactor = clamp(W.x + (gA.r - 0.5) * 0.16, 0.05, 1.0); metalnessFactor = W.y;
     if (gArt == 3) roughnessFactor = clamp(0.3 + gB.r * 0.22 + (gA.r - 0.5) * 0.3, 0.12, 0.8);
     // Moos oder Schnee auf der Oberseite von Stein
-    if (gArt == 2 && uMoos > 0.0) { float hoch = inverseTransformDirection(normal, viewMatrix).y, m = smoothstep(0.62, 0.86, hoch + (gA.r - 0.5) * 0.7) * uMoos; diffuseColor.rgb = mix(diffuseColor.rgb, uMoosfarbe * (0.7 + 0.6 * gA.r), m); roughnessFactor = mix(roughnessFactor, 0.95, m); } }`;
+    
+    #ifndef OHNE_SCHNEE
+    if (gArt == 2 && uMoos > 0.0) { float hoch = inverseTransformDirection(normal, viewMatrix).y, m = smoothstep(0.62, 0.86, hoch + (gA.r - 0.5) * 0.7) * uMoos * (1.0 - gTauA); diffuseColor.rgb = mix(diffuseColor.rgb, uMoosfarbe * (0.7 + 0.6 * gA.r), m); roughnessFactor = mix(roughnessFactor, 0.95, m); }
+    #endif
+  }`;
 const FLICHT = `
   if (gArt == 7) { totalEmissiveRadiance += diffuseColor.rgb * uGlut; diffuseColor.rgb *= 0.25; }
-  else if (gArt == 13) totalEmissiveRadiance += diffuseColor.rgb * uGlut * 0.2;`;
+  else if (gArt == 13) totalEmissiveRadiance += diffuseColor.rgb * uGold;`;
 // Nach dem Licht: Samtrand für Fell, Stoff und Blätter, Sonne scheint durch Laub, Schnee funkelt
 const FENDE = `
   { vec4 W = WERTE[gArt]; float nv = saturate(dot(normal, geometryViewDir)), rand = pow(1.0 - nv, 3.0); vec3 himmel = (hemisphereLights[0].skyColor + hSonnenfarbe * 0.35 * (0.35 + 0.65 * gSchatten)) * RECIPROCAL_PI;
@@ -111,6 +115,9 @@ const FENDE = `
     if (gArt == 4 || gArt == 14 || gArt == 17) { vec3 l = directionalLights[0].direction; float durch = pow(saturate(dot(-l, geometryViewDir) * 0.6 + 0.4), 2.0) * saturate(0.55 - dot(normal, l) * 0.7); outgoingLight += material.diffuseColor * vec3(1.1, 1.05, 0.5) * hSonnenfarbe * RECIPROCAL_PI * durch * gSchatten * 0.8; }
     else if (gArt == 10) outgoingLight += hSonnenfarbe * glitzer(vWelt, vWelt - cameraPosition, 0.5) * gSchatten * 3.0;
     else if (gArt == 9) outgoingLight += mix(vec3(0.1, 0.32, 0.5), vec3(0.6, 0.85, 1.0), rand) * 0.32;
+    #ifdef OHNE_SCHNEE
+    outgoingLight = eigenfarbe(outgoingLight, diffuseColor.rgb);
+    #endif
     #ifdef NASS
     if (gArt != 7 && gArt != 4 && gArt != 12 && vNormalW.y > 0.9) { // nasse Straße: Pfützen spiegeln klar, der Rest glänzt verwischt
       float p1 = textureLod(hRauschA, vec3(vWelt.x * 0.045, 0.2, vWelt.z * 0.045), 0.0).r, pf = smoothstep(0.5, 0.6, p1 + (textureLod(hRauschA, vWelt.xzy * 0.21, STUFE(vWelt, 0.21)).r - 0.5) * 0.18); vec3 v = normalize(vWelt - cameraPosition); vec2 w = (textureLod(hRauschA, vec3(vWelt.xz * 0.5, hZeit * 0.06), STUFE(vWelt, 0.5)).ga - 0.5) * mix(0.16, 0.03, pf); for (int i = 0; i < 2; i++) { vec2 q = vWelt.xz - hFigur[i].xz; float d = length(q), da = smoothstep(2.6, 0.2, d) * step(abs(vWelt.y - hFigur[i].y), 0.6) * pf; w += q / max(d, 0.05) * cos(d * 11.0 - hZeit * 8.0) * da * 0.09; }
@@ -143,7 +150,7 @@ export function schatteFrag(s, { farbe = '', ende = '' } = {}) {
   return setze(s, '#include <opaque_fragment>', FENDE + ende + '\n#include <opaque_fragment>');
 }
 
-export const STOFF_U = { uGlut: { value: 2.1 }, uMoos: { value: 0 }, uNetz: { value: 0 }, uMoosfarbe: { value: new THREE.Color('#6f9a3c') } };
+export const STOFF_U = { uGlut: { value: 2.1 }, uGold: { value: 0.45 }, uMoos: { value: 0 }, uNetz: { value: 0 }, uMoosfarbe: { value: new THREE.Color('#6f9a3c') } };
 // mehr: { name, vert(s), frag(s), farbe, ende } für Abwandlungen (Tau-Schnee auf dem Hof, Wind in Deko)
 export function allstoff({ name = '', vert, farbe, ende, uniforms, defines, ...rest } = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, ...rest });

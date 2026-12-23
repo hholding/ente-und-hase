@@ -2,6 +2,7 @@
 // Wände und Decke zeigen nur nach innen: Von außen schaut die Kamera hindurch.
 import * as THREE from 'three';
 import { ton } from '../maler.js';
+import { kunst } from '../bau.js';
 import { HOLZ, HOLZ_HELL, HOLZ_DUNKEL, STEIN } from '../stile.js';
 
 const PI = Math.PI, GOLD = '#e8b84a';
@@ -22,8 +23,9 @@ const MOTIVE = {
   geheim(m, b, h) { flaeche(m, b, h, '#1b2358', [0, 0, 0], undefined, '#6a4fae'); scheibe(m, 0.42, '#ffd45e', [b * 0.2, h * 0.27, 0.012], [0.84, 1.14, 1]); scheibe(m, 0.12, '#fff3c0', [b * 0.2 - 0.12, h * 0.27 + 0.18, 0.016], [0.8, 1.2, 1]); for (let i = 0; i < 16; i++) scheibe(m, 0.025 + (i % 3) * 0.012, '#fff6d8', [-b * 0.44 + ((i * 37) % 100) / 100 * b * 0.88, -h * 0.02 + ((i * 61) % 100) / 100 * h * 0.48, 0.01]); for (const [x, y, s] of [[-0.12, -0.12, 1], [0.3, -0.3, 0.55]]) { dreieck(m, 0.75 * s, '#4a3a7a', [x * b, y * h - 0.34 * s, 0.02], [1, 1.1, 1], PI); scheibe(m, 0.68 * s, '#5fae8a', [x * b, y * h, 0.024], [1, 0.3, 1]); flaeche(m, 0.07 * s, 0.5 * s, '#6b4a36', [x * b + 0.2 * s, y * h + 0.34 * s, 0.028]); scheibe(m, 0.26 * s, '#ff9ac0', [x * b + 0.2 * s, y * h + 0.66 * s, 0.032]); } huegel(m, b * 0.5, h * 0.1, '#2a2f6e', 0, -h / 2, 0.036); },
 };
 function rahmen(m, b, h) {
+  m.art = 'gold';
   for (const s of [-1, 1]) { m.rundkasten(b + 0.9, 0.42, 0.3, 0.1, GOLD, [0, s * (h / 2 + 0.2), 0.05], undefined, 0.75); m.rundkasten(0.42, h + 0.8, 0.3, 0.1, GOLD, [s * (b / 2 + 0.2), 0, 0.05], undefined, 0.75); for (const q of [-1, 1]) { m.kugel(0.28, '#f6cf68', [s * (b / 2 + 0.2), q * (h / 2 + 0.2), 0.12], [1, 1, 0.6]); m.kugel(0.13, '#f6cf68', [s * (b / 2 - 0.25), q * (h / 2 + 0.22), 0.2]); } }
-  m.kugel(0.34, '#f6cf68', [0, h / 2 + 0.36, 0.1], [1.6, 0.8, 0.5]);
+  m.kugel(0.34, '#f6cf68', [0, h / 2 + 0.36, 0.1], [1.6, 0.8, 0.5]); m.art = undefined;
 }
 
 export const INNEN = {
@@ -45,7 +47,7 @@ export const INNEN = {
     else { flaeche(m, t, h, putz, [b / 2, h / 2, 0], [0, -PI / 2, 0], 0.8); k.box(b / 2 + 0.3, 0, 0.6, t + 1, h, -1, { luftig: true, glatt: true }); }
     k.box(-b / 2 - 0.3, 0, 0.6, t + 1, h, -1, { luftig: true, glatt: true }); k.box(0, -t / 2 - 0.3, b + 1, 0.6, h, -1, { luftig: true, glatt: true }); k.box(0, t / 2 + 0.3, b + 1, 0.6, h, -1, { luftig: true, glatt: true });
     // Decke aus Brettern (nur von unten zu sehen), Balken an den Wänden
-    flaeche(m, b, t, '#b98350', [0, h, 0], [PI / 2, 0, 0]);
+    if (!kunst) flaeche(m, b, t, '#b98350', [0, h, 0], [PI / 2, 0, 0]); // in "hoch" steht darüber ein Dachstuhl (src/hoch/innen.js)
     const n = Math.max(2, Math.round(t / 5)); for (let i = 0; i <= n; i++) { const z = -t / 2 + i * t / n; for (const s of [-1, 1]) { m.kasten(0.3, h, 0.42, HOLZ_DUNKEL, [s * (b / 2 - 0.12), h / 2, z]); m.balken([s * (b / 2 - 0.2), h - 2, z], [s * (b / 2 - 2), h - 0.1, z], 0.26, HOLZ_DUNKEL); } }
     for (const s of [-1, 1]) { m.kasten(0.24, 0.3, t, HOLZ, [s * (b / 2 - 0.08), 0.15, 0]); m.kasten(0.26, 0.26, t, HOLZ, [s * (b / 2 - 0.1), h * 0.68, 0]); } m.kasten(b, 0.3, 0.24, HOLZ, [0, 0.15, -t / 2 + 0.08]); m.kasten(b, 0.26, 0.26, HOLZ, [0, h * 0.68, -t / 2 + 0.1]);
     for (const [seite, p] of d.fenster || []) { const w = seite === 'n' ? 0 : seite === 'w' ? PI / 2 : -PI / 2, x = seite === 'n' ? p : seite === 'w' ? -b / 2 + 0.06 : b / 2 - 0.06, z = seite === 'n' ? -t / 2 + 0.06 : p, y = h * 0.83; const dx = Math.sin(w) * 0.03, dz = Math.cos(w) * 0.03; m.teil(new THREE.CircleGeometry(0.95, 20), '#fff3b8', { pos: [x + dx, y, z + dz], rot: [0, w, 0] }); m.ring(0.98, 0.16, HOLZ, [x, y, z], [0, w, 0]); m.kasten(seite === 'n' ? 1.9 : 0.1, 0.1, seite === 'n' ? 0.1 : 1.9, HOLZ, [x + dx * 2, y, z + dz * 2]); m.kasten(0.1, 1.9, 0.1, HOLZ, [x + dx * 2, y, z + dz * 2]); }

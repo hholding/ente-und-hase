@@ -24,6 +24,10 @@ export const G = {
   hSpur: { value: leer }, hSpurOrt: { value: new THREE.Vector4(0, 0, 1 / 48, 0) }, // Spurenkarte: Mitte x, z, 1/Kantenlänge, an
   hTau: { value: new THREE.Vector4(0, 0, 9999, 0) },          // Schnee ab diesem Abstand von (x, z): x, z, Radius, an
   hFleck: { value: 0 },                                       // Lichtflecken im Schatten (Wald, Dschungel)
+  hKlar: { value: new THREE.Vector4(0.3, 1, 1, 0) },         // Figuren und Eier: wie sehr sie ihre eigene Farbe behalten, Helligkeit, Anteil am Dunst
+  hInnen: { value: 0 },                                       // Innenraum: wie hell es außerhalb der Fensterbahnen ist (0 = draußen)
+  hFenster: { value: Array.from({ length: 7 }, () => new THREE.Vector4(0, -99, 0, 0)) }, // runde Fenster in Wänden quer zur x-Achse: Mitte, Radius
+  hLampe: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, -99, 0, 0.01)) }, hLampenfarbe: { value: Array.from({ length: 5 }, () => new THREE.Color(0)) }, // Feuer, Kerzen, Laternen: Ort, Reichweite
   hNass: { value: -999 },                                     // Wasserhöhe (für Lichtnetze und nasse Ufer)
   hBildmass: { value: new THREE.Vector2(1920, 1080) },
   hBild: { value: leer }, hBildPV: { value: new THREE.Matrix4() }, hBildAn: { value: 0 }, // das letzte Bild (halbe Auflösung, Alpha = Entfernung) für Spiegelungen in Wasser und nassen Straßen
@@ -71,13 +75,16 @@ export const KOPF = `
 #ifndef HOCH_KOPF
 #define HOCH_KOPF
 uniform highp sampler3D hRauschA, hRauschB;
-uniform float hZeit, hRueck, hNass, hFleck; uniform vec4 hTau, hWind, hBereich, hWolken, hDunst, hSpurOrt; uniform vec3 hSonne, hSonnenfarbe; uniform sampler2D hBodenbild, hSpur; uniform highp sampler2D hGelaende; uniform vec4 hFigur[${FIGUREN}]; uniform vec2 hBildmass; uniform highp sampler2D hBild; uniform mat4 hBildPV; uniform float hBildAn;
+uniform vec4 hFenster[7], hLampe[5]; uniform vec3 hLampenfarbe[5]; uniform float hInnen, hZeit, hRueck, hNass, hFleck; uniform vec4 hTau, hKlar, hWind, hBereich, hWolken, hDunst, hSpurOrt; uniform vec3 hSonne, hSonnenfarbe; uniform sampler2D hBodenbild, hSpur; uniform highp sampler2D hGelaende; uniform vec4 hFigur[${FIGUREN}]; uniform vec2 hBildmass; uniform highp sampler2D hBild; uniform mat4 hBildPV; uniform float hBildAn;
 float gSchatten = 1.0;
 // Wichtig: In Verzweigungen nie texture() nehmen. Direct3D rechnet dann immer beide Zweige. Deshalb hier überall textureLod mit eigener Stufe
 #define STUFE(p, s) max(0.0, log2(max(distance(p, cameraPosition), 0.1) * (s) * 0.04))
 float wolkenschatten(vec3 p) { if (hWolken.x <= 0.0) return 1.0; vec2 q = (p.xz - hSonne.xz / max(0.2, hSonne.y) * p.y) * hWolken.y + hZeit * vec2(0.006, 0.0035); float n = textureLod(hRauschA, vec3(q, 0.37), 0.0).r; return 1.0 - hWolken.x * smoothstep(hWolken.z, hWolken.z + 0.16, n); }
 // Sonne, die durch ein Blätterdach fällt: weiche runde Flecken, die langsam wandern
 float lichtfleck(vec3 p) { vec2 q = (p.xz - hSonne.xz / max(0.25, hSonne.y) * p.y) * 0.15; float l = STUFE(p, 0.3), n = textureLod(hRauschA, vec3(q, 0.3 + hZeit * 0.004), l).g * 0.62 + textureLod(hRauschA, vec3(q * 2.3, 0.7 - hZeit * 0.007), l).r * 0.38; return smoothstep(0.5, 0.63, n); }
+// Sonne durch runde Fenster mit Kreuz: Strahl zur Sonne bis zur Wand verfolgen
+float fensterlicht(vec3 p) { float l = 0.0; for (int i = 0; i < 7; i++) { vec4 f = hFenster[i]; if (f.w == 0.0) continue; float t = (f.x - p.x) / hSonne.x; if (t < 0.0) continue; vec2 q = p.yz + hSonne.yz * t - f.yz; float w = 0.06 + t * 0.012; l = max(l, (f.w > 0.0 ? smoothstep(f.w + w, f.w - w, length(q)) : smoothstep(-f.w + w, -f.w - w, max(abs(q.x) * 1.25, abs(q.y)))) * smoothstep(0.05, 0.05 + w * 1.6, min(abs(q.x), abs(q.y)))); } return l; }
+vec3 lampenlicht(vec3 p, vec3 n) { vec3 s = vec3(0.0); for (int i = 0; i < 5; i++) { vec3 l = hLampe[i].xyz - p; float d = length(l), k = max(0.0, 1.0 - d / hLampe[i].w); if (k <= 0.0) continue; s += hLampenfarbe[i] * k * k / (1.0 + d * d * 0.35) * (0.4 + 0.6 * max(0.0, dot(n, l / max(d, 0.01)))) * (0.94 + 0.06 * sin(hZeit * (7.0 + float(i)) + sin(hZeit * 11.0))); } return s; }
 // Wind: breite Böen laufen über das Land, überall dieselben
 vec2 windBei(vec2 p) {
   float b = 0.5 + 0.5 * sin(dot(p, vec2(0.13, 0.08)) - hZeit * 0.85); b = 0.25 + b * b * 0.9 + 0.22 * sin(dot(p, vec2(-0.29, 0.21)) - hZeit * 1.6);
@@ -88,6 +95,8 @@ float tauSchnee(vec3 p, vec3 n) {
   if (hTau.w <= 0.0) return 0.0; float r = textureLod(hRauschA, p * 0.23, STUFE(p, 0.23)).r, d = distance(p.xz, hTau.xy) + sin(p.x * 0.31) * 3.0 + sin(p.z * 0.27 + p.x * 0.13) * 3.0 + (r - 0.5) * 3.0;
   return smoothstep(hTau.z - 1.6, hTau.z + 1.6, d) * smoothstep(0.32, 0.6, n.y + (r - 0.5) * 0.4) * hTau.w;
 }
+// Figuren und Eier behalten ihre eigene Farbe (a), auch in blauem oder rosa Licht (l)
+vec3 eigenfarbe(vec3 l, vec3 a) { vec3 g = vec3(0.3, 0.59, 0.11); return mix(l, a * dot(l, g) / max(dot(a, g), 0.03), hKlar.x) * hKlar.y; }
 // Freie Sicht: Was zwischen Kamera und Figur steht oder direkt vor der Kamera hängt, löst sich auf (1 = da, 0 = weg)
 float freieSicht(vec3 p, float breit) { vec3 zu = p - cameraPosition; float s = smoothstep(1.0, 3.0, length(zu)); for (int i = 0; i < 2; i++) { vec3 zf = hFigur[i].xyz + vec3(0.0, 0.7, 0.0) - cameraPosition; float w = length(zf); if (w > 30.0) continue; vec3 r = zf / w; float t = dot(zu, r); if (t < w - 0.8) s = min(s, smoothstep(breit * 0.45, breit, length(zu - r * t) + max(0.0, t - w + 2.0) * 0.5)); } return s; }
 // Spurenkarte: xy = Richtung, z = Tiefe, w = innerhalb der Karte
@@ -96,12 +105,12 @@ vec4 spurBei(vec3 p) { if (hSpurOrt.w <= 0.0) return vec4(0.5, 0.5, 0.0, 0.0); v
 vec4 spiegelung(vec3 p, vec3 r, float k) {
   if (hBildAn <= 0.0) return vec4(0.0); float s = 0.2 * (1.0 + 0.1 * k), vor = 0.0;
   for (int i = 0; i < 22; i++) { vec4 c = hBildPV * vec4(p + r * s, 1.0); if (c.w <= 0.1) break; vec2 u = c.xy / c.w * 0.5 + 0.5; if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) break; float d = c.w - textureLod(hBild, u, 0.0).a;
-    if (d > 0.0) { if (d > (s - vor) * 1.6 + 0.25) { vor = s; s *= 1.23; continue; } float a = vor, b = s; for (int j = 0; j < 4; j++) { float m = (a + b) * 0.5; c = hBildPV * vec4(p + r * m, 1.0); u = c.xy / c.w * 0.5 + 0.5; if (c.w > textureLod(hBild, u, 0.0).a) b = m; else a = m; } vec2 e = smoothstep(vec2(0.0), vec2(0.12, 0.1), u) * smoothstep(vec2(1.0), vec2(0.88, 0.9), u); return vec4(textureLod(hBild, u, 0.0).rgb, e.x * e.y); }
+    if (d > c.w * 0.006) { if (d > (s - vor) * 1.6 + 0.25) { vor = s; s *= 1.23; continue; } float a = vor, b = s; for (int j = 0; j < 4; j++) { float m = (a + b) * 0.5; c = hBildPV * vec4(p + r * m, 1.0); u = c.xy / c.w * 0.5 + 0.5; if (c.w > textureLod(hBild, u, 0.0).a) b = m; else a = m; } vec2 e = smoothstep(vec2(0.0), vec2(0.12, 0.1), u) * smoothstep(vec2(1.0), vec2(0.88, 0.9), u); return vec4(textureLod(hBild, u, 0.0).rgb, e.x * e.y); }
     vor = s; s *= 1.23; }
   return vec4(0.0);
 }
 // Lichtnetze unter Wasser: zwei Zellmuster, die durch die Zeit wandern
-float lichtnetz(vec3 p) { vec3 a = vec3(p.x * 0.11 + p.y * 0.03, hZeit * 0.021, p.z * 0.11), b = vec3(p.z * 0.083 - 0.3, 0.5 - hZeit * 0.017, p.x * 0.083 + p.y * 0.03); a.xz += (textureLod(hRauschA, a * 0.8, 0.0).rg - 0.5) * 0.09; float x = 1.0 - smoothstep(0.0, 0.3, textureLod(hRauschB, a, 0.0).g), y = 1.0 - smoothstep(0.0, 0.36, textureLod(hRauschB, b, 0.0).g); return x * x * 0.7 + y * y * 0.45 + x * y * 1.6; }
+float lichtnetz(vec3 p) { vec3 a = vec3(p.x * 0.08 + p.y * 0.03, hZeit * 0.021, p.z * 0.08), b = vec3(p.z * 0.06 - 0.3, 0.5 - hZeit * 0.017, p.x * 0.06 + p.y * 0.03); a.xz += (textureLod(hRauschA, a * 0.8, 0.0).rg - 0.5) * 0.09; float x = 1.0 - smoothstep(0.0, 0.3, textureLod(hRauschB, a, 0.0).g), y = 1.0 - smoothstep(0.0, 0.36, textureLod(hRauschB, b, 0.0).g); return x * x * 0.7 + y * y * 0.45 + x * y * 1.6; }
 #endif
 `;
 // Weicher Schatten aus zwei Karten: um die Figuren fein und scharf, weiter weg grob und weich
@@ -137,7 +146,7 @@ export function richteEin() {
   { getDirectionalLightInfo(directionalLights[0], directLight); gSchatten = receiveShadow ? sonnenschatten() : 1.0;
     #ifdef HOCH_ORT
     if (hFleck > 0.0 && gSchatten < 0.99) gSchatten = max(gSchatten, hFleck * lichtfleck(HOCH_ORT));
-    gSchatten *= wolkenschatten(HOCH_ORT);
+    gSchatten *= wolkenschatten(HOCH_ORT); if (hInnen > 0.0) { gSchatten *= mix(hInnen, 1.0, fensterlicht(HOCH_ORT)); reflectedLight.directDiffuse += lampenlicht(HOCH_ORT, inverseTransformDirection(geometryNormal, viewMatrix)) * BRDF_Lambert(material.diffuseColor); }
     #endif
     directLight.color *= gSchatten; RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); }
 #else
@@ -162,7 +171,7 @@ export function richteEin() {
     return vec4(fogColor + hSonnenfarbe * (s * hDunst.w), clamp(f, 0.0, 1.0));
   }
 #endif`;
-  C.fog_fragment = '#ifdef USE_FOG\n{ vec4 d = dunst(); gl_FragColor.rgb = mix(gl_FragColor.rgb, d.rgb, d.a); }\n#endif';
+  C.fog_fragment = '#ifdef USE_FOG\n{ vec4 d = dunst();\n#ifdef OHNE_SCHNEE\nd.a *= hKlar.z;\n#endif\ngl_FragColor.rgb = mix(gl_FragColor.rgb, d.rgb, d.a); }\n#endif';
   // Jedes Material ohne eigenen Umbau bekommt die gemeinsamen Uniforms von selbst
   THREE.Material.prototype.onBeforeCompile = function (sh) { Object.assign(sh.uniforms, G); };
 }

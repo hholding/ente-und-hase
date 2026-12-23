@@ -11,6 +11,14 @@ uniform vec3 uWeg, uF1, uF2, uF3, uMoosfarbe; uniform float uFelsAb;
 varying float vWeg, vFels; varying vec3 vWo, vWn;
 float gHoehe, gRauh, gFunkel, gFels, gWegK, gTau;
 float zuf(float k) { return fract(sin(k * 12.9898) * 43758.5); }
+float gOben;
+vec3 wurf3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+// Felsbrocken: in welchem runden Stein liegt q? x = Abstand zur Fuge, y = Zufall je Stein, rel = Weg zur Steinmitte
+vec2 brocken(vec3 q, out vec3 rel) {
+  vec3 z = floor(q), f = q - z; float f1 = 9.0, f2 = 9.0, id = 0.0; rel = vec3(0.0);
+  for (int k = -1; k < 2; k++) for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) { vec3 g = vec3(i, j, k), w = wurf3(z + g), r = g + w * 0.8 + 0.1 - f; float d = dot(r, r); if (d < f1) { f2 = f1; f1 = d; rel = r; id = fract(w.x * 7.0 + w.z * 3.0); } else f2 = min(f2, d); }
+  return vec2(sqrt(f2) - sqrt(f1), id);
+}
 vec3 bodenfarbe(vec3 c) {
   vec3 p = vWo; vec4 a1 = texture(hRauschA, p * 0.055), a2 = texture(hRauschA, p * 0.31 + 0.37), a3 = texture(hRauschA, p * 1.35 + 0.11), b1 = texture(hRauschB, vec3(p.x * 0.55, p.y * 0.3, p.z * 0.55)); gFunkel = 0.0; gRauh = 0.93;
   #if GRUND == 0
@@ -24,8 +32,8 @@ vec3 bodenfarbe(vec3 c) {
     vec4 kv = texture(hRauschB, vec3(p.x * 0.7, 0.5, p.z * 0.7)); float k = kv.b, kf = kv.r; float mus = step(0.93, k) * smoothstep(0.2, 0.13, kf); c = mix(c, vec3(1.0, 0.93, 0.86), mus * 0.8);
     gHoehe = r * 0.42 * wo + a2.r * 0.6 + a3.r * 0.12 + mus * 0.5; gFunkel = 0.22; gRauh = 0.88;
   #else
-    float d = a1.r * 0.7 + a2.r * 0.3; c *= mix(vec3(0.8, 0.88, 1.0), vec3(1.0), smoothstep(0.28, 0.62, d)); c *= 0.965 + 0.05 * a3.r; float weh = 0.5 + 0.5 * sin(dot(p.xz, vec2(0.8, -0.35)) * 3.1 + a1.r * 11.0 + a2.r * 3.0);
-    gHoehe = d * 1.3 + a3.r * 0.16 + weh * 0.16 * smoothstep(0.45, 0.65, a1.g); gFunkel = 0.42; gRauh = 0.66;
+    float d = a1.r * 0.7 + a2.r * 0.3; c *= mix(vec3(0.8, 0.88, 1.0), vec3(1.0), smoothstep(0.28, 0.62, d)); c *= 0.965 + 0.05 * a3.r; float weh = 0.5 + 0.5 * sin(dot(p.xz, vec2(0.8, -0.35)) * 3.1 + a1.r * 11.0 + a2.r * 3.0), wehe = textureLod(hRauschA, vec3(p.x * 0.021, 0.4, p.z * 0.034), 0.0).r; c *= mix(vec3(0.78, 0.86, 1.0), vec3(1.0), smoothstep(0.34, 0.56, wehe));
+    gHoehe = d * 1.3 + a3.r * 0.16 + weh * 0.34 * smoothstep(0.42, 0.6, a1.g) + wehe * 5.0; gFunkel = 0.42; gRauh = 0.66;
   #endif
   // Weg: festgetreten, mit Kieseln, der Rand franst in die Wiese aus
   gWegK = 0.0;
@@ -38,7 +46,7 @@ vec3 bodenfarbe(vec3 c) {
     c = mix(c, c * vec3(0.72, 0.66, 0.58) , saum * 0.75); c = mix(c, f, k); gHoehe = mix(gHoehe, a2.r * 0.35 + a3.r * 0.25 + s1 * 0.3 + s2 * 0.05, k); gRauh = mix(gRauh, 0.9, k); gFunkel *= 1.0 - k; gWegK = k;
   }
   // Fels: ab einer Steigung, mit Noise ausgefranst, oben hängt der Bewuchs über
-  gFels = 0.0;
+  gFels = 0.0; gOben = 1.0;
   if (vFels > uFelsAb - 0.45) {
     bool quer = abs(vWn.x) > abs(vWn.z); float u = quer ? p.z : p.x, y = p.y + (a1.r - 0.5) * 0.9; float kante = vFels + (a2.r - 0.5) * 0.55 + (a3.r - 0.5) * 0.22; float k = smoothstep(uFelsAb - 0.05, uFelsAb + 0.07, kante); vec3 stein; float h, dunkel = 1.0;
     #ifdef MAUER
@@ -46,18 +54,19 @@ vec3 bodenfarbe(vec3 c) {
       float rund = min(m.x, m.y) - 0.11 * smoothstep(0.34, 0.0, max(m.x, m.y)), z = zuf(nr); h = smoothstep(0.0, 0.3, rund); float fuge = smoothstep(0.015, 0.085, rund); h = h * 0.9 + (zuf(nr + 9.0) - 0.5) * 0.2 * fuge;
       stein = mix(mix(uF1, uF2, step(0.55, z)), uF3, step(0.8, z)) * (0.84 + zuf(nr + 5.0) * 0.3); stein *= mix(vec3(0.8, 0.8, 0.84), vec3(1.14, 1.1, 1.0), a2.r) * (0.9 + 0.2 * a3.r); stein = mix(uF2 * 0.3, stein, fuge); h += a3.r * 0.16 + a2.r * 0.12; dunkel = fuge;
     #else
-      float s = GRUND == 2 ? p.y * 0.36 + sin(u * 0.09) * 0.4 + (a1.g - 0.5) * 0.5 + (a2.r - 0.5) * 0.12 : y * 0.72 + (a1.g - 0.5) * 2.2 + (a2.r - 0.5) * 0.7 + sin(u * 0.33) * 0.4, lage = floor(s), f = fract(s), z = zuf(lage); float bauch = smoothstep(0.0, 0.16, f) * (1.0 - 0.55 * f), riss = textureLod(hRauschB, vec3(u * 0.21 + z * 3.0, lage * 0.37, 0.4), STUFE(p, 0.21)).g;
-      stein = mix(mix(uF1, uF2, step(0.4, z)), uF3, step(0.75, z)) * (0.86 + 0.24 * f); stein *= mix(vec3(0.76, 0.77, 0.82), vec3(1.18, 1.13, 1.02), a2.r) * (0.88 + 0.24 * a3.r); float rs = smoothstep(0.0, 0.07, riss); stein *= 0.6 + 0.4 * rs; stein *= 0.66 + 0.34 * smoothstep(0.0, 0.13, f);
+      vec3 rel; vec2 br = brocken(vec3(p.x * 0.31, p.y * 0.48, p.z * 0.31) + (textureLod(hRauschA, p * 0.045, 2.6).gba - 0.5) * 1.6 + (textureLod(hRauschA, p * 0.16, 2.0).gba - 0.5) * 0.35, rel); float z = br.y, fuge = smoothstep(0.0, 0.17, br.x); gOben = smoothstep(0.3, -0.42, rel.y);
+      stein = mix(mix(uF1, uF2, smoothstep(0.3, 0.5, z)), uF3, smoothstep(0.62, 0.85, z)) * (0.86 + 0.26 * fract(z * 5.0)); stein *= mix(vec3(0.8, 0.81, 0.86), vec3(1.16, 1.12, 1.03), a2.r) * (0.88 + 0.24 * a3.r) * (0.8 + 0.3 * gOben); stein *= mix(vec3(0.62, 0.61, 0.64), vec3(1.0), fuge);
+      h = smoothstep(0.0, 0.6, br.x) * 1.5 + a3.r * 0.22 + a2.r * 0.4;
       #if GRUND == 2
-        float ls = zuf(lage + 3.0), tiefe = mix(0.0, 0.3, smoothstep(0.45, 0.85, ls * 0.55 + a1.b * 0.6)) * smoothstep(0.42, 0.56, textureLod(hRauschA, vec3(u * 0.022, lage * 0.31, 0.7), 0.0).r) + clamp((p.y - 12.0) / 60.0, 0.0, 0.25), sa = f + (a2.g - 0.5) * 0.2 + (a3.r - 0.5) * 0.08, sk = smoothstep(1.0 - tiefe, 1.06 - tiefe, sa) * step(0.03, tiefe) * smoothstep(1.0, 0.97, f); stein = mix(stein, stein * vec3(1.12, 1.16, 1.24), smoothstep(0.4, 0.7, a1.r)); stein = mix(stein, vec3(0.9, 0.94, 1.0), sk); f = mix(f, 0.2, sk);
+        float sk = smoothstep(0.5, 0.78, gOben + (a2.r - 0.5) * 0.5 + (fract(z * 3.0) - 0.5) * 0.7 + clamp((p.y - 14.0) / 50.0, 0.0, 0.3)) * smoothstep(0.03, 0.2, br.x); stein = mix(stein, vec3(0.9, 0.94, 1.0) * (0.94 + 0.08 * a3.r), sk); h = h * (1.0 - 0.35 * sk) + sk * 0.5;
       #endif
-      h = bauch * 0.9 + rs * 0.3 + a3.r * 0.3 + a2.r * 0.4; dunkel = smoothstep(0.0, 0.1, f);
+      dunkel = fuge;
     #endif
-    float moos = smoothstep(0.55, 0.75, a1.g * 0.45 + a2.b * 0.5 + (1.0 - dunkel) * 0.16) * smoothstep(uFelsAb + 1.6, uFelsAb + 0.2, vFels); stein = mix(stein, uMoosfarbe * (0.6 + 0.5 * a3.r), moos * 0.85);
+    float moos = smoothstep(0.55, 0.75, a1.g * 0.45 + a2.b * 0.5 + (gOben - 0.6) * 0.3) * smoothstep(uFelsAb + 1.6, uFelsAb + 0.2, vFels); stein = mix(stein, uMoosfarbe * (0.6 + 0.5 * a3.r), moos * 0.85);
     k *= smoothstep(hNass - 0.2, hNass + 0.2, p.y); c = mix(c * (1.0 - 0.35 * smoothstep(uFelsAb - 0.4, uFelsAb, kante) * (1.0 - k)), stein, k); gHoehe = mix(gHoehe, h * 1.9, k); gRauh = mix(gRauh, 0.86, k); gFunkel *= 1.0 - k; gFels = k;
   }
   // Tauender Schnee (Hof), weich und mit Noise am Rand
-  gTau = tauSchnee(p, vWn) * (1.0 - gWegK * 0.0); if (gTau > 0.0) { c = mix(c, vec3(0.9, 0.95, 1.0) * (0.92 + 0.1 * a2.r), gTau); gHoehe = mix(gHoehe, a1.r * 1.2 + a2.r * 0.35, gTau); gFunkel = max(gFunkel, gTau * 0.4); gRauh = mix(gRauh, 0.68, gTau); }
+  gTau = tauSchnee(p, vWn + vec3(0.0, 0.14, 0.0)) * (1.0 - gFels * smoothstep(0.62, 0.38, gOben + (a2.r - 0.5) * 0.4)); if (gTau > 0.0) { float wt = textureLod(hRauschA, vec3(p.x * 0.026, p.y * 0.05, p.z * 0.034), 0.0).r; c = mix(c, vec3(0.88, 0.94, 1.0) * mix(vec3(0.78, 0.86, 0.98), vec3(1.0), smoothstep(0.34, 0.58, wt)) * (0.92 + 0.1 * a2.r), gTau); gHoehe = mix(gHoehe, wt * 4.0 + a1.r * 1.2 + a2.r * 0.35, gTau); gFunkel = max(gFunkel, gTau * 0.4); gRauh = mix(gRauh, 0.68, gTau); }
   // Nasses Ufer
   float nass = smoothstep(hNass + 0.42 + (a2.r - 0.5) * 0.3, hNass + 0.02, p.y); c *= 1.0 - nass * 0.34; gRauh = mix(gRauh, 0.32, nass * 0.8);
   return c;
@@ -79,7 +88,7 @@ export function baueBoden(gelaende, S, { unterwasser = false } = {}) {
       outgoingLight += material.diffuseColor * vec3(0.32, 0.5, 0.85) * pow(1.0 - nv, 2.0) * 0.16;
       #endif
       #ifdef UNTERWASSER
-      outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * saturate(normal.y * 0.8 + 0.3) * 0.55;
+      outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * smoothstep(0.25, 0.85, normal.y) * 0.34;
       #else
       if (vWo.y < hNass) outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * smoothstep(0.0, 0.5, hNass - vWo.y) * 0.4;
       #endif

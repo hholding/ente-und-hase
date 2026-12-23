@@ -20,19 +20,19 @@ export function baueWasser(zonen, gelaende, farben, { umgebung, spiegel = {} } =
     fragmentShader: `${KOPF} uniform samplerCube himmel; uniform vec3 flach, tiefF, schaum; uniform float eis; varying float vT; varying vec3 vP;
       #include <fog_pars_fragment>
       ${WELLEN}
-      void main() { vec3 zu = vP - cameraPosition; float fern = length(zu); vec3 v = zu / fern; vec3 w = welle(vP.xz, fern); float sr; vec2 rg = ringe(vP, sr); float ruhig = mix(1.0, 0.12, eis), stark = mix(0.62, 0.3, smoothstep(20.0, 110.0, fern)) * ruhig;
-        vec3 n = normalize(vec3(-(w.x * stark + rg.x * ruhig), 1.0, -(w.y * stark + rg.y * ruhig))); float nv = max(0.02, dot(n, -v)), fr = 0.03 + 0.97 * pow(1.0 - nv, 5.0); fr = mix(fr, fr * 0.75, smoothstep(30.0, 120.0, fern));
+      void main() { vec3 zu = vP - cameraPosition; float fern = length(zu); vec3 v = zu / fern; vec3 w = welle(vP.xz, fern); float sr; vec2 rg = ringe(vP, sr); float ruhig = mix(1.0, 0.12, eis), stark = mix(0.46, 0.26, smoothstep(20.0, 110.0, fern)) * ruhig;
+        vec3 n = normalize(vec3(-(w.x * stark + rg.x * ruhig), 1.0, -(w.y * stark + rg.y * ruhig))); float nv = max(0.02, dot(normalize(n + vec3(0.0, 1.0, 0.0)), -v)), fr = 0.03 + 0.97 * pow(1.0 - nv, 5.0); fr = mix(fr, fr * 0.75, smoothstep(30.0, 120.0, fern));
         vec3 r = reflect(v, n); r.y = abs(r.y) + 0.02; vec3 sp = textureLod(himmel, r, 1.5).rgb; { vec4 s = spiegelung(vP, r, fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))))); sp = mix(sp, s.rgb, s.a); }
         float t = smoothstep(0.0, 3.4, vT + (w.z - 0.5) * 0.7); vec3 c = mix(flach, tiefF, t); c *= 0.42 + 0.3 * hSonnenfarbe * (0.75 + 0.5 * w.z); // das Wasser selbst, von der Sonne durchleuchtet
         c += flach * hSonnenfarbe * 0.12 * smoothstep(0.52, 0.8, w.z) * t; // Kämme scheinen durch
-        float bl = pow(max(0.0, dot(r, hSonne)), 260.0) * 9.0 + pow(max(0.0, dot(r, hSonne)), 40.0) * 0.35; vec3 h = normalize(hSonne - v); float fk = texture(hRauschB, vec3(vP.xz * 0.9, hZeit * 0.35)).r; bl += smoothstep(0.13, 0.03, fk) * pow(max(0.0, dot(n, h)), 24.0) * 5.0 * (1.0 - smoothstep(30.0, 90.0, fern));
+        float bl = pow(max(0.0, dot(r, hSonne)), 260.0) * 5.0 + pow(max(0.0, dot(r, hSonne)), 40.0) * 0.35; vec3 h = normalize(hSonne - v); float fk = texture(hRauschB, vec3(vP.xz * 0.9, hZeit * 0.35)).r; bl += smoothstep(0.13, 0.03, fk) * pow(max(0.0, dot(n, h)), 24.0) * 3.0 * (1.0 - smoothstep(30.0, 90.0, fern));
         c = mix(c, sp, clamp(fr, 0.0, 0.92)) + hSonnenfarbe * bl * 0.5 * (1.0 - eis * 0.6);
         // Schaum: am Ufer in zwei Säumen, die auf und ab laufen, aufgelöst durch Zellen
         vec2 z = texture(hRauschB, vec3(vP.xz * 0.34 + w.xy * 0.12, hZeit * 0.05)).rg, z2 = texture(hRauschB, vec3(vP.xz * 0.95, 0.5 + hZeit * 0.08)).rg; float atem = 0.5 + 0.5 * sin(hZeit * 0.9 + w.z * 5.0), netz = smoothstep(0.2, 0.02, z.g) * 0.7 + smoothstep(0.24, 0.04, z2.g) * 0.5;
-        float saum = smoothstep(0.34 + 0.16 * atem, 0.03, vT) , welleS = smoothstep(0.13, 0.0, abs(vT - 0.62 - 0.3 * atem)) * 0.75; float sch = clamp(saum * (0.55 + netz) + welleS * netz * 1.3 + sr * (0.35 + netz), 0.0, 1.0); sch = max(sch, smoothstep(0.7, 0.82, w.z) * netz * 0.5 * smoothstep(1.0, 3.0, vT)) * (1.0 - eis);
+        float saum = smoothstep(0.34 + 0.16 * atem, 0.03, vT) , welleS = smoothstep(0.13, 0.0, abs(vT - 0.62 - 0.3 * atem)) * 0.75; float sch = clamp(saum * (0.55 + netz) + welleS * netz * 1.3 + sr * (0.35 + netz), 0.0, 1.0); sch = max(sch, smoothstep(0.7, 0.86, w.z) * netz * 0.3 * smoothstep(1.0, 3.0, vT)) * (1.0 - eis);
         c = mix(c, schaum * (0.45 + 0.3 * hSonnenfarbe), sch);
         if (eis > 0.0) { float ri = smoothstep(0.05, 0.0, z.g) * 0.5 + smoothstep(0.03, 0.0, z2.g) * 0.3; vec3 e = mix(vec3(0.5, 0.74, 0.88), vec3(0.95, 0.99, 1.0), clamp(ri + w.z * 0.4, 0.0, 1.0)); e = mix(e, sp, clamp(fr + 0.12, 0.0, 0.8)); c = mix(c, e, eis); }
-        float a = mix(mix(0.42, 0.95, smoothstep(0.0, 2.6, vT)), 1.0, clamp(fr, 0.0, 1.0)); a = max(a, sch); a *= smoothstep(-0.02, 0.07, vT); gl_FragColor = vec4(c, mix(a, 0.96, eis));
+        float a = mix(mix(0.42, 1.0, smoothstep(0.0, 3.2, vT)), 1.0, clamp(fr, 0.0, 1.0)); a = max(a, sch); a *= smoothstep(-0.02, 0.07, vT); gl_FragColor = vec4(c, mix(a, 0.96, eis));
         #include <fog_fragment>
       }` });
   mat.uniforms.himmel = { value: umgebung }; void spiegel; w.mesh.material = mat;

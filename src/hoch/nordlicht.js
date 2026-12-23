@@ -26,7 +26,7 @@ export function scheibenStoff(alt, breit, hoch) {
         vec3 zu = normalize(vP - cameraPosition); float spiegel = 0.04 + 0.2 * pow(1.0 - abs(zu.z), 3.0);
         if (hBildAn <= 0.0) { gl_FragColor = vec4(vec3(0.82, 0.9, 0.95), max(t.z * 0.5, hauch * 0.2)); return; }
         vec4 k = hBildPV * vec4(vP, 1.0); vec2 u = k.xy / k.w * 0.5 + 0.5; float gross = 1.0 / max(k.w, 0.5);
-        vec2 n = t.xy; float woelb = sqrt(max(0.0, 1.0 - min(1.0, dot(n, n)))); vec3 linse = dahinter(u - n * gross * vec2(0.19, 0.3), 0.001) * (0.62 + 0.62 * smoothstep(-0.8, 0.9, n.y)); linse += vec3(1.0, 0.84, 0.6) * pow(max(0.0, dot(normalize(vec3(n, woelb + 0.2)), normalize(vec3(-0.35, 0.6, 0.7)))), 40.0) * 0.85; linse *= mix(1.0, 0.72, smoothstep(0.75, 1.0, length(n)));
+        vec2 n = t.xy; float woelb = sqrt(max(0.0, 1.0 - min(1.0, dot(n, n)))); vec3 linse = dahinter(u - n * gross * vec2(0.19, 0.3), 0.001) * (0.62 + 0.62 * smoothstep(-0.8, 0.9, n.y)); linse += vec3(1.0, 0.93, 0.82) * pow(max(0.0, dot(normalize(vec3(n, woelb + 0.2)), normalize(vec3(-0.35, 0.6, 0.7)))), 40.0) * 0.55; linse *= mix(1.0, 0.72, smoothstep(0.75, 1.0, length(n)));
         vec3 trueb = mix(dahinter(u, 0.006 * gross * 3.0), vec3(0.9, 0.82, 0.7) * 0.6, 0.35); vec3 c = mix(trueb, linse, t.z); float al = max(hauch * 0.62, t.z); c = mix(vec3(1.0, 0.78, 0.5), c, al / max(al + spiegel * 0.35, 0.001)); al = clamp(al + spiegel * 0.35, 0.0, 1.0);
         gl_FragColor = vec4(c, al);
       }` });
@@ -58,9 +58,9 @@ export function flammenStoff(b, h) {
 }
 
 // ---------- Lichthöfe und Laternen ----------
-// lichter: [{ x, y, z, r (Reichweite am Boden), gr (Hof), k (Stärke), farbe }]. Die ersten fünf beleuchten Sand, Holz und Figuren
+// lichter: [{ x, y, z, r (Reichweite am Boden), gr (Hof), k (Stärke), farbe, hof (Ort des Hofs, wenn er nicht am Licht sitzt), kh (Stärke des Hofs) }]. Die ersten fünf beleuchten Sand, Holz und Figuren
 export function baueLichter(scene, lichter) {
-  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const ort = [], far = []; for (const l of lichter) { const c = new THREE.Color(l.farbe || '#ffb868'); ort.push(l.x, l.y, l.z, l.gr); far.push(c.r * l.k, c.g * l.k, c.b * l.k); }
+  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const ort = [], far = []; for (const l of lichter) { const c = new THREE.Color(l.farbe || '#ffb868'); ort.push(...(l.hof || [l.x, l.y, l.z]), l.gr); { const k = l.kh || l.k; far.push(c.r * k, c.g * k, c.b * k); } }
   g.setAttribute('ortL', new THREE.InstancedBufferAttribute(new Float32Array(ort), 4)); g.setAttribute('farL', new THREE.InstancedBufferAttribute(new Float32Array(far), 3)); g.instanceCount = lichter.length; const an = { value: 0 };
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { an }, vertexShader: 'attribute vec4 ortL; attribute vec3 farL; varying vec2 vQ; varying vec3 vF; void main() { vQ = position.xy; vF = farL; vec4 p = viewMatrix * vec4(ortL.xyz, 1.0); p.xyz *= 1.0 - 0.5 / max(1.0, -p.z); p.xy += position.xy * ortL.w; gl_Position = projectionMatrix * p; }',
     fragmentShader: 'uniform float an; varying vec2 vQ; varying vec3 vF; void main() { float d = length(vQ), a = max(0.0, 1.0 - d); gl_FragColor = vec4(vF * an * (a * a * a * 0.34 + exp(-d * 9.0) * 0.25), 1.0); }' })); m.frustumCulled = false; m.renderOrder = 7; m.name = 'lichthof'; scene.add(m);

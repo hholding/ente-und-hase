@@ -7,7 +7,7 @@ import { HOLZ, HOLZ_HELL, HOLZ_DUNKEL } from './stile.js';
 
 const PI = Math.PI;
 export const KATE = { b: 8.4, t: 6.6, h: 3.1, tuer: [2.5, 1.7, 2.3], fenster: [-0.7, 4.6, 0.85, 2.45] }; // tuer: x, breit, hoch (Süden). fenster: x, breit, von, bis (Norden)
-const LAMPE = [-0.7, 2.15, -1.6], OFEN = [2.9, 0.75, -1.5];
+export const LAMPE = [-0.7, 2.15, -1.6], OFEN = [2.9, 0.75, -1.5];
 
 // Wand aus Feldern, damit das Lampenlicht weich verläuft
 const wand = (m, b, h, farbe, pos, rot) => { if (b > 0.01 && h > 0.01) m.teil(new THREE.PlaneGeometry(b, h, Math.max(1, Math.round(b / 0.55)), Math.max(1, Math.round(h / 0.55))), farbe, { pos, rot }); };
@@ -21,7 +21,8 @@ function leuchte(g) {
   return g;
 }
 
-export function baueInnen() {
+// roh: ohne eingebranntes Licht (am Laptop rechnet src/hoch/nordlicht.js es je Bildpunkt)
+export function baueInnen(roh = false) {
   const m = new Maler(), { b, t, h, tuer, fenster } = KATE, putz = '#f0dcb8', [fx, fb, f0, f1] = fenster, [tx, tb, th] = tuer, N = -t / 2, S = t / 2;
   // Boden: Dielen, darauf ein Flickenteppich
   for (let i = 0; i < 12; i++) m.kasten(b, 0.08, t / 12 - 0.015, ton('#b98350', 0.9 + (i * 37 % 10) * 0.02), [0, -0.04, N + (i + 0.5) * t / 12]); for (let i = 0; i < 9; i++) m.kasten(3.4 - (i % 2) * 0.06, 0.02, 0.24, ['#b8433c', '#e9dcc0', '#3f6f8c', '#d9a441'][i % 4], [-0.5, 0.015, 0.3 + i * 0.24]);
@@ -54,7 +55,7 @@ export function baueInnen() {
   m.kasten(0.06, 0.12, 1.3, HOLZ, [b / 2 - 0.05, 1.8, 1.4]); for (const [z, g] of [[1.05, 1], [1.72, 0.72]]) { m.teil(new THREE.ConeGeometry(0.34 * g, 0.95 * g, 12), '#f3c41c', { pos: [b / 2 - 0.2, 1.36, z], scale: [0.5, 1, 1] }); m.kugel(0.16 * g, '#f7d23c', [b / 2 - 0.19, 1.74, z], [0.7, 1, 1]); for (const s of [-1, 1]) m.kapsel(0.075 * g, 0.42 * g, '#eab916', [b / 2 - 0.2, 1.36, z + s * 0.3 * g], [s * 0.35, 0, 0]); for (let i = 0; i < 3; i++) m.kugel(0.022, '#fffaf0', [b / 2 - 0.36, 1.2 + i * 0.16, z]); }
   for (const [z, f] of [[0.92, '#3f6f8c'], [1.12, '#3f6f8c'], [1.62, '#c94a3f'], [1.78, '#c94a3f']]) { m.rund(0.085, 0.09, 0.32, f, [b / 2 - 0.24, 0.2, z]); m.kugel(0.09, f, [b / 2 - 0.32, 0.07, z], [1.5, 0.75, 1]); }
   m.kasten(0.3, 0.05, 1.5, HOLZ, [-b / 2 + 0.17, 1.75, -1.7]); for (let i = 0; i < 5; i++) { m.rund(0.15, 0.15, 0.03, '#f7f7f1', [-b / 2 + 0.1, 1.94, -2.3 + i * 0.3], [0, 0, PI / 2 - 0.15]); m.teil(new THREE.CircleGeometry(0.09, 10), '#4a76b8', { pos: [-b / 2 + 0.125, 1.945, -2.3 + i * 0.3], rot: [0, PI / 2, 0] }); }
-  const g = leuchte(m.geometrie()), mat = new THREE.MeshBasicMaterial({ vertexColors: true }), mesh = new THREE.Mesh(g, mat); mesh.name = 'kate-innen'; return mesh;
+  const g = roh ? m.geometrie() : leuchte(m.geometrie()), mat = new THREE.MeshBasicMaterial({ vertexColors: true }), mesh = new THREE.Mesh(g, mat); mesh.name = 'kate-innen'; return mesh;
 }
 export const TISCH = { x: -0.7, y: 0.66, z: -2.05, kanne: [-0.7, 0.66, -2.3], tassen: [[-1.12, -1.8], [-0.28, -1.8]] };
 export const SESSEL = [{ x: -1.75, z: -0.55, w: PI - 0.16, farbe: '#4f7a72' }, { x: 0.35, z: -0.55, w: PI + 0.16, farbe: '#a8543f' }];

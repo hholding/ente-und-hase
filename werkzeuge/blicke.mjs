@@ -36,7 +36,11 @@ async function stelle(b, geteilt) {
   const setz = (f, px, py, pz) => { const h = py === null ? S.L.welt.hoeheBei(px, pz) : py; f.setze(px, h + 0.02, pz); f.blick = W; };
   setz(F[0], x - Math.cos(W) * 0.7, y, z + Math.sin(W) * 0.7);
   if (F[1]) { if (geteilt) { const o = (window.__blicke || []).map((q) => q.figur).sort((p, q) => Math.hypot(q[0] - x, q[2] - z) - Math.hypot(p[0] - x, p[2] - z))[0] || [x + 18, null, z]; setz(F[1], o[0], o[1], o[2]); } else setz(F[1], x + Math.cos(W) * 0.7, y, z - Math.sin(W) * 0.7); }
-  if (geteilt) S.app.kameraSprung(); for (const f of F) { f.schutz = 99; f.blinken = 0; } for (let i = 0; i < 6; i++) await new Promise((r) => requestAnimationFrame(r)); return 1;
+  if (geteilt) S.app.kameraSprung(); for (const f of F) { f.schutz = 99; f.blinken = 0; } for (let i = 0; i < 6; i++) await new Promise((r) => requestAnimationFrame(r));
+  // Nordlicht: Wetter einstellen. see: { stufe, sturm, nacht, welle: so weit draußen (z) ist die siebte Welle gerade, tee: beide sitzen in der Kate }
+  if (b.see && S.k.nordsee) { const N = S.k.nordsee, M = N.meer; N.stufe = b.see.stufe; N.sturm = M.sturm = b.see.sturm; N.nacht = b.see.nacht || 0; if (N.stufe === 5) S.k.setze('polarlicht', true); if (b.see.welle) for (let i = 0; i < 9000; i++) { M.step(1 / 60); const g = M.kaemme.find((q) => q.t >= 0 && q.gross); if (g && Math.abs(M.kammZ(g) - b.see.welle) < 0.2) break; }
+    if (b.see.tee && !geteilt) for (const [i, f] of F.entries()) { const p = N.kate.S.plaetze[i]; f.setze(p.x, p.y, p.z); N.kate.nutze(f); Object.assign(p, { stand: 3, menge: 1, sahneT: 2.4, tt: 9 }); } }
+  return 1;
 }
 const AUS = `document.head.insertAdjacentHTML('beforeend','<style>#banner,#raumecke,#hilfe,#pauseknopf,#debug,#herzanzeige,#zaehler,#boss,#bossbalken,#hinweise,.hinweis,.blase,#blasen,#anzeige,#herzen{visibility:hidden!important}</style>');1`;
 

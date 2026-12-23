@@ -1,12 +1,15 @@
 // Bauten im Flüsterwald (Welt 6): Buddels alte Werkstatt im hohlen Baum, Baumstumpfhäuser, bemooster Ast, Riesenbaum als Kulisse.
 import * as THREE from 'three';
+import { kunst } from '../bau.js';
 import { ton } from '../maler.js';
 import { HOLZ, HOLZ_HELL, HOLZ_DUNKEL } from '../stile.js';
 
 const PI = Math.PI, RINDE = '#a87850', RINDE2 = '#8c6040', MOOS = '#8fc04a', MOOS2 = '#6fa53e', SEIL = '#e2c58c', EISEN = '#5a5d68', GLUT = '#ffd36a';
 const LAUB = ['#4f9440', '#63a848', '#7dbb50', '#9ccc5a'];
 
-function wurzeln(m, r, n, z, { h = 1.6, lang = 0.8, luecke, ab = 0.8 } = {}) { for (let i = 0; i < n; i++) { const w = i / n * PI * 2 + z() * 0.3; if (luecke && Math.cos(w) > luecke) continue; const q = r * (1.35 + z() * lang); m.balken([Math.sin(w) * r * ab, h, Math.cos(w) * r * ab], [Math.sin(w) * q, -0.5, Math.cos(w) * q], r * 0.32, ton(RINDE, 0.86 + z() * 0.14), r * 0.32, true); if (i % 2) m.kugel(r * 0.2, MOOS2, [Math.sin(w) * r * 1.15, h * 0.62, Math.cos(w) * r * 1.15], [1.1, 0.5, 1.1]); } }
+// In "hoch" läuft jede Wurzel als Bogen aus dem Stamm, wird dünner und taucht in den Boden
+function wurzelbogen(m, w, r, q, h, ab, f) { const W = [[ab * 0.9, h + 0.5], [ab * 1.02, h * 0.62], [(ab + q / r) / 2 * 1.02, h * 0.24], [q / r, -0.12], [q / r * 1.12, -0.75]], P = W.map(([a, y], i) => new THREE.Vector3(Math.sin(w + i * 0.05) * r * a, y, Math.cos(w + i * 0.05) * r * a)), g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 12, 1, 9, false), p = g.attributes.position, c = new THREE.CatmullRomCurve3(P), o = new THREE.Vector3(), v = new THREE.Vector3(); for (let i = 0; i <= 12; i++) { c.getPointAt(i / 12, o); const s = r * (0.3 - 0.2 * i / 12); for (let j = 0; j <= 9; j++) { const k = i * 10 + j; v.fromBufferAttribute(p, k).sub(o).multiplyScalar(s).add(o); p.setXYZ(k, v.x, v.y, v.z); } } g.computeVertexNormals(); m.teil(g, f, { art: 'holz' }); }
+function wurzeln(m, r, n, z, { h = 1.6, lang = 0.8, luecke, ab = 0.8 } = {}) { for (let i = 0; i < n; i++) { const w = i / n * PI * 2 + z() * 0.3; if (luecke && Math.cos(w) > luecke) continue; const q = r * (1.35 + z() * lang); if (kunst) { const f = ton(RINDE, 0.86 + z() * 0.14); wurzelbogen(m, w, r, q, h, ab, f); } else m.balken([Math.sin(w) * r * ab, h, Math.cos(w) * r * ab], [Math.sin(w) * q, -0.5, Math.cos(w) * q], r * 0.32, ton(RINDE, 0.86 + z() * 0.14), r * 0.32, true); if (i % 2) m.kugel(r * 0.2, MOOS2, [Math.sin(w) * r * 1.15, h * 0.62, Math.cos(w) * r * 1.15], [1.1, 0.5, 1.1]); } }
 // Rundes Fenster mit Steinkranz und warmem Licht. w: Richtung, r: Größe
 function fenster(m, x, y, z, w, r) {
   const s = Math.sin(w), c = Math.cos(w), o = (a, b, v) => [x + a * c + v * s, y + b, z - a * s + v * c];

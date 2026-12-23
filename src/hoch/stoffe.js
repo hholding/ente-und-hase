@@ -92,7 +92,7 @@ const FFARBE = `
     else if (gArt == 16) { c *= mix(0.8, 1.16, a) * (0.92 + 0.16 * gB.b); gH = a + smoothstep(0.0, 0.1, k) * 0.3; }
     else { c *= 0.96 + 0.08 * a; }
     #ifndef OHNE_SCHNEE
-    c = mix(c, vec3(0.9, 0.95, 1.0), gTauA = gArt == 7 ? 0.0 : tauSchnee(vWelt, vNormalW) * (gArt == 4 ? 0.06 : 1.0)); // der Kern einer Krone bleibt dunkel, den Schnee tragen die Zweige
+    c = mix(c, vec3(0.9, 0.95, 1.0), gTauA = gArt == 7 ? 0.0 : tauSchnee(vWelt, vNormalW) * (gArt == 4 ? mix(0.06, 1.0, smoothstep(0.86, 0.97, vNormalW.y)) : 1.0)); // der Kern einer Krone bleibt dunkel, den Schnee tragen die Zweige
     #endif
     #ifdef DURCHSICHT
     #ifndef WEIT

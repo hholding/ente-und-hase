@@ -10,7 +10,7 @@ const WELLEN = `
   vec2 ringe(vec3 p, out float schaumR) { vec2 g = vec2(0.0); schaumR = 0.0; for (int i = 0; i < ${FIGUREN}; i++) { vec2 w = p.xz - hFigur[i].xz; float d = length(w), da = smoothstep(2.0, 0.2, abs(p.y - hFigur[i].y - 0.3)) * smoothstep(3.4, 0.3, d); if (da > 0.0) { g += w / max(d, 0.05) * cos(d * 9.0 - hZeit * 7.0) * da * 0.32; schaumR = max(schaumR, smoothstep(0.24, 0.0, abs(d - hFigur[i].w * 1.15 - 0.05 * sin(hZeit * 3.0))) * da); } } return g; }`;
 
 export function baueWasser(zonen, gelaende, farben, { umgebung, spiegel = {}, rund = null } = {}) {
-  const w = flach(zonen, gelaende, farben, { fein: true }), alt = w.mesh.material; alt.dispose(); const C = (f) => new THREE.Color(f);
+  if (rund) zonen = zonen.map((q) => ({ ...q, breite: q.breite + 3, tiefe: q.tiefe + 3 })); const w = flach(zonen, gelaende, farben, { fein: true }), alt = w.mesh.material; alt.dispose(); const C = (f) => new THREE.Color(f);
   const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: true, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { flach: { value: C(farben.flach) }, tiefF: { value: C(farben.tief) }, schaum: { value: C(farben.schaum) }, eis: { value: 0 }, rund: { value: new THREE.Vector3(...(rund || [0, 0, 0])) } }]),
     vertexShader: `${KOPF} attribute float tief; varying float vT; varying vec3 vP; uniform float eis;
       #include <fog_pars_vertex>

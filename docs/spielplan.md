@@ -132,6 +132,7 @@ Gemessen am 22. und 23.12.2026 mit werkzeuge/messen.mjs auf dem Entwicklungsrech
 | b6 Uhu-Wächter | 74 | 191.719 | 119 | 70 |
 | b7 Frost-Yeti | 53 | 171.684 | 118 | 49 |
 | b8 Rotpelz, Finale | 67 | 126.928 | 120 | 72 |
+| nordlicht Strand (Brise, Sturm, Polarlicht) | 53 | 122.987 | 120 | 69 |
 | laptop/ (eigene Laptop-Version) | - | - | 80 | - |
 
 0 Konsolenfehler in allen Läufen. Auf dem Rechner liefen nebenher andere Agenten, ruhiger wird es also eher schneller. Am Fernseher baut maler.js runde

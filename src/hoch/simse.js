@@ -22,11 +22,11 @@ function sichtbar(g, r, bleibt) {
   const p = g.attributes.position, ok = []; for (let i = 0; i < p.count; i += 3) if ([0, 1, 2].some((j) => bleibt(p.getY(i + j) / r, p.getZ(i + j) / r, p.getX(i + j) / r))) ok.push(i, i + 1, i + 2);
   const e = new THREE.BufferGeometry(); for (const k of ['position', 'normal']) { const a = g.attributes[k].array, f = new Float32Array(ok.length * 3); ok.forEach((o, i) => { f[i * 3] = a[o * 3]; f[i * 3 + 1] = a[o * 3 + 1]; f[i * 3 + 2] = a[o * 3 + 2]; }); e.setAttribute(k, new THREE.BufferAttribute(f, 3)); } g.dispose(); return e;
 }
-export function baueSimse(plan, { gelaende: g, level, scene, material, schweisse, eigene }) {
+export function baueSimse(plan, { gelaende: g, level, baeume = [], scene, material, schweisse, eigene }) {
   const r = zufall(913), farben = plan.farben || g.felsFarben, stellen = [], teile = new Map(), gelegt = [];
   for (const [name, v] of Object.entries(level)) if (Array.isArray(v) && name !== 'streu' && name !== 'deko') for (const o of v) if (o && typeof o.x === 'number' && typeof o.z === 'number') stellen.push([o.x, o.z, Math.max(o.b || 0, o.t || 0, (o.r || 0) * 2, o.breite || 0) / 2 + 1.0]);
   const neig = (x, z) => { const e = 0.7, a = g.hoehe(x + e, z), b = g.hoehe(x - e, z), c = g.hoehe(x, z + e), d = g.hoehe(x, z - e); return [a, b, c, d].every(Number.isFinite) ? [(a - b) / (2 * e), (c - d) / (2 * e)] : null; };
-  const um = plan.um; let n = Math.round((plan.fest || 0) + (plan.zahl || 0) * (g.x1 - g.x0) * (g.z1 - g.z0) / 16000);
+  stellen.push(...baeume); const um = plan.um; let n = Math.round((plan.fest || 0) + (plan.zahl || 0) * (g.x1 - g.x0) * (g.z1 - g.z0) / 16000);
   for (let v = n * 60; v > 0 && n > 0; v--) {
     let x, z; if (um) { const w = r() * 6.2832, l = um[0] + r() * (um[1] - um[0]); x = Math.sin(w) * l; z = Math.cos(w) * l; } else { x = g.x0 + 2 + r() * (g.x1 - g.x0 - 4); z = g.z0 + 2 + r() * (g.z1 - g.z0 - 4); } const q = neig(x, z); if (!q) continue; const s = Math.hypot(q[0], q[1]); if (s < plan.ab) continue;
     const gr = plan.gr[0] + r() * (plan.gr[1] - plan.gr[0]) * (v > n * 40 ? 1 : 0.45), nx = q[0] / s, nz = q[1] / s, y = g.hoehe(x, z); if (stellen.some(([a, b, w]) => Math.abs(a - x) < w + gr && Math.abs(b - z) < w + gr)) continue;

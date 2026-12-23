@@ -44,7 +44,7 @@ vec3 bodenfarbe(vec3 c) {
     vec3 f = uWeg * mix(vec3(0.8, 0.77, 0.72), vec3(1.1, 1.07, 1.02), a2.r) * (0.9 + 0.2 * a3.r); f *= mix(1.0, 1.06, spur); f *= 0.96 + 0.08 * textureLod(hRauschB, p * 2.7, STUFE(p, 2.7)).a; f = mix(vec3(dot(f, vec3(0.3, 0.55, 0.15))), f, 0.84) * mix(0.84, 1.1, smoothstep(0.32, 0.66, a1.r)); { float gr = smoothstep(0.56, 0.7, a1.g * 0.55 + a2.a * 0.45); f = mix(f, f * vec3(0.74, 0.86, 0.6), gr * 0.7); }
     float dort = smoothstep(0.42, 0.7, a1.b + (a2.a - 0.5) * 0.5), nahK = smoothstep(26.0, 10.0, distance(p, cameraPosition)), s1 = smoothstep(0.36, 0.16, k1.r) * step(0.84 - dort * 0.12, k1.b) * smoothstep(0.1, 0.3, k1.g) * nahK, s2 = smoothstep(0.34, 0.14, k2.r) * step(0.86 - dort * 0.3, k2.b) * smoothstep(0.1, 0.3, k2.g) * nahK; vec3 st = mix(uWeg, vec3(dot(uWeg, vec3(0.34))) * vec3(1.02, 1.0, 0.98), 0.55);
     f = mix(f, st * (0.74 + 0.6 * fract(k2.b * 7.0)), s2 * 0.75); f = mix(f, st * (0.8 + 0.5 * fract(k1.b * 9.0)), s1 * 0.9); 
-    float acker = 0.0; if (uFurche > 0.0) { float fu = abs(sin(0.5 * (p.x * 0.94 + p.z * 0.34 + (a1.r - 0.5) * 1.1 + (a2.r - 0.5) * 0.05) * 4.6)), wo = uFurche * smoothstep(0.16, 0.5, a1.b * 0.85 + a2.g * 0.15 + 0.12); f *= mix(1.0, mix(0.42, 1.16, smoothstep(0.04, 0.7, fu)) * (0.9 + 0.2 * a3.r), wo); f = mix(f, f * vec3(1.06, 0.92, 0.8), wo); acker = fu * wo; } // gepflügtes Beet
+    float acker = 0.0; if (uFurche > 0.0) { float fu = abs(sin(0.5 * (p.x * 0.94 + p.z * 0.34 + (a1.r - 0.5) * 0.5 + (a2.r - 0.5) * 0.09) * 4.6)), wo = uFurche * smoothstep(0.16, 0.5, a1.b * 0.85 + a2.g * 0.15 + 0.12); f *= mix(1.0, mix(0.58, 1.14, smoothstep(0.0, 0.95, fu)) * (0.8 + 0.4 * a3.r), wo); f = mix(f, f * vec3(1.06, 0.92, 0.8), wo); acker = fu * wo; } // gepflügtes Beet
     c = mix(c, c * vec3(0.72, 0.66, 0.58) , saum * 0.75); c = mix(c, f, k); gHoehe = mix(gHoehe, a2.r * 0.35 + a3.r * 0.25 + s1 * 0.3 + s2 * 0.05 + acker * 3.4, k); gRauh = mix(gRauh, 0.9, k); gFunkel *= 1.0 - k; gWegK = k;
   }
   // Fels: ab einer Steigung, mit Noise ausgefranst, oben hängt der Bewuchs über
@@ -104,13 +104,13 @@ vec3 bodenfarbe(vec3 c) {
 export function baueBoden(gelaende, S, { unterwasser = false } = {}) {
   const g = gelaende, F = g.felsFarben, C = (f) => new THREE.Color(f);
   const u = { uWeg: { value: C(g.wegFarbe) }, uF1: { value: C(F[0]) }, uF2: { value: C(F[1]) }, uF3: { value: C(F[2] || F[0]) }, uMoosfarbe: { value: C(S.moosfarbe) }, uFelsAb: { value: S.felsAb || g.felsAb }, uFurche: { value: S.furchen || 0 } };
-  const defines = { GRUND: ARTEN[S.boden] ?? 0 }; if (g.felsArt === 'mauer') defines.MAUER = 1; if (unterwasser) defines.UNTERWASSER = 1;
-  const name = 'boden' + defines.GRUND + (defines.MAUER || 0) + (unterwasser ? 'u' : ''), vert = (s) => 'attribute float weg, fels; varying float vWeg, vFels; varying vec3 vWo, vWn;\n' + setze(s, '#include <project_vertex>', 'vWeg = weg; vFels = fels; vWo = position; vWn = normal;\n#include <project_vertex>');
+  const defines = { GRUND: ARTEN[S.boden] ?? 0 }; if ((S.felsArt || g.felsArt) === 'mauer') defines.MAUER = 1; if (S.nahfrei) defines.NAHFREI = 1; if (unterwasser) defines.UNTERWASSER = 1;
+  const name = 'boden' + defines.GRUND + (defines.MAUER || 0) + (unterwasser ? 'u' : '') + (defines.NAHFREI ? 'n' : ''), vert = (s) => 'attribute float weg, fels; varying float vWeg, vFels; varying vec3 vWo, vWn;\n' + setze(s, '#include <project_vertex>', 'vWeg = weg; vFels = fels; vWo = position; vWn = normal;\n#include <project_vertex>');
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }); Object.assign(m.defines, defines);
   umbau(m, name, (sh) => {
     Object.assign(sh.uniforms, u); sh.vertexShader = 'varying vec3 vRueck;\n' + setze(vert(sh.vertexShader), '#include <worldpos_vertex>', '#include <worldpos_vertex>\n vRueck = vec3(0.0); { vec2 q = (position.xz - hBereich.xy) * hBereich.zw; float st = 1.0 - normal.y; vRueck = textureLod(hBodenbild, q, 5.0).rgb * hSonnenfarbe * hRueck * st * 0.4; }'); let f = sh.fragmentShader;
     f = setze(f, '#include <common>', '#include <common>\n#define HOCH_ORT vWo\nvarying vec3 vRueck;' + GLITZER + BUCKEL + FARBE);
-    f = setze(f, '#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = bodenfarbe(diffuseColor.rgb); vec4 gS = spurBei(vWo); if (gS.a > 0.0) { gHoehe -= gS.b * 1.5 * (GRUND == 0 ? 0.4 : 1.6); diffuseColor.rgb *= 1.0 - gS.b * (GRUND == 2 ? 0.12 : 0.2) * (1.0 - gFels); }');
+    f = setze(f, '#include <color_fragment>', '#include <color_fragment>\n #ifdef NAHFREI\n if (length(vWo - cameraPosition) < 2.6 + textureLod(hRauschA, vWo * 0.9, 0.0).r * 0.8) discard; /* Rand der Arena direkt vor der Kamera */\n #endif\n diffuseColor.rgb = bodenfarbe(diffuseColor.rgb); vec4 gS = spurBei(vWo); if (gS.a > 0.0) { gHoehe -= gS.b * 1.5 * (GRUND == 0 ? 0.4 : 1.6); diffuseColor.rgb *= 1.0 - gS.b * (GRUND == 2 ? 0.12 : 0.2) * (1.0 - gFels); }');
     f = setze(f, '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { float weit = length(vViewPosition); normal = buckel(-vViewPosition, normal, gHoehe, 0.085 * gBuck * smoothstep(75.0, 6.0, weit), faceDirection); roughnessFactor = gRauh; }');
     f = setze(f, '#include <lights_fragment_maps>', 'irradiance += vRueck;\n#include <lights_fragment_maps>');
     f = setze(f, '#include <opaque_fragment>', `{ float nv = saturate(dot(normal, geometryViewDir)); if (gFunkel > 0.0) outgoingLight += hSonnenfarbe * glitzer(vWo, vWo - cameraPosition, gFunkel) * gSchatten * 2.6;
@@ -118,7 +118,7 @@ export function baueBoden(gelaende, S, { unterwasser = false } = {}) {
       outgoingLight += material.diffuseColor * vec3(0.32, 0.5, 0.85) * pow(1.0 - nv, 2.0) * 0.16;
       #endif
       #ifdef UNTERWASSER
-      outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * smoothstep(0.25, 0.85, normal.y) * 0.26;
+      outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * smoothstep(0.25, 0.85, normal.y) * 0.4 * smoothstep(0.22, 0.6, textureLod(hRauschA, vWo * 0.021 + 0.4, 0.0).r) * mix(1.0, 0.55, smoothstep(14.0, 40.0, length(vViewPosition)));
       #else
       if (vWo.y < hNass) outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * smoothstep(0.0, 0.5, hNass - vWo.y) * 0.4;
       #endif

@@ -25,6 +25,7 @@ const HOEHEN_BAND = 2;       // erst so weit über oder unter der letzten Bodenh
 
 const SICHT_MIN = 2.5;       // näher rückt die Kamera nicht heran, auch wenn etwas im Weg steht (Meter)
 const SICHT_RAND = 0.4;      // so weit bleibt sie vor dem Hindernis
+const SICHT_ENG = 1.3;        // steckt sie dabei in einer Wand, zeichnet sie erst ab hier: sonst füllt die Rückseite von Kletterwänden das Bild
 const SICHT_BREITE = 0.35;   // zwei weitere Strahlen so weit links und rechts neben der Kamera
 
 export const TEILEN_AB = 14;   // Figuren weiter auseinander: das Bild teilt sich (Meter)
@@ -33,7 +34,7 @@ const UEBERGANG = 0.4;         // so lange dauert das Teilen und das Zusammenwac
 
 // Kamera schräg hinter den Punkt (x, y, z) stellen. Sie schaut auf den Blickpunkt 1 m darüber.
 // naehe < 1 rückt sie auf der Blicklinie heran (wenn etwas im Weg steht), der Blickwinkel bleibt.
-function stelle(camera, x, y, z, yaw, abstand, naehe = 1, solids = null, neigung = NEIGUNG) {
+function stelle(camera, x, y, z, yaw, abstand, naehe = 1, solids = null, neigung = NEIGUNG, eng = false) {
   const flach = Math.cos(neigung) * abstand * naehe;
   camera.position.set(
     x + Math.sin(yaw) * flach,
@@ -43,6 +44,7 @@ function stelle(camera, x, y, z, yaw, abstand, naehe = 1, solids = null, neigung
   camera.lookAt(x, y + 1, z);
   // Am Hang liegt der Boden dicht unter der Kamera: dann näher zeichnen, sonst klafft unten im Bild ein Loch.
   let nah = Math.min(3, abstand * naehe * 0.3);
+  if (eng && abstand * naehe < SICHT_MIN * 1.3) nah = Math.max(nah, SICHT_ENG);
   if (solids && solids.gelaende) nah = Math.max(0.3, Math.min(nah, (camera.position.y - solids.gelaende.hoehe(camera.position.x, camera.position.z)) * 0.8));
   setzeNah(camera, nah);
 }
@@ -141,8 +143,9 @@ function mitdrehen(yaw, p, dt) {
 // Verdeckung: Strahlen vom Blickpunkt zur Kamera (und knapp links und rechts daneben) gegen die
 // festen Körper der Welt. Steht etwas im Weg, rückt die Kamera davor: schnell heran, langsam zurück.
 // sicht.naehe ist der Anteil der vollen Entfernung (1 = nichts im Weg).
+// sicht.eng: Das Hindernis ist näher als der kleinste Abstand, die Kamera steckt also darin.
 function createSicht() {
-  const s = { naehe: 1 };
+  const s = { naehe: 1, eng: false };
   s.update = function (solids, x, y, z, yaw, abstand, dt, minimum, neigung = NEIGUNG) {
     const flach = Math.cos(neigung) * abstand, hoch = Math.sin(neigung) * abstand;
     const sx = Math.sin(yaw), cz = Math.cos(yaw);
@@ -152,8 +155,10 @@ function createSicht() {
       const t = strahl(solids, x, y + 1, z, kx + cz * seite * SICHT_BREITE, y + hoch, kz - sx * seite * SICHT_BREITE);
       if (t < frei) frei = t;
     }
+    s.eng = false;
     if (frei < 1) {
       const laenge = Math.hypot(flach, hoch - 1);
+      s.eng = frei * laenge < minimum;
       frei = Math.min(1, Math.max(minimum / laenge, frei - SICHT_RAND / laenge));
     }
     s.naehe += (frei - s.naehe) * (1 - Math.exp(-dt * (frei < s.naehe ? 25 : 2)));
@@ -214,9 +219,9 @@ export function createFollowCamera(camera, solids) {
     if (solids && opt && opt.verdeckung) {
       cam.naehe = sicht.update(solids, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand, dt, SICHT_MIN + Math.max(0, cam.abstand - NAH), neigung);
     } else {
-      cam.naehe = sicht.naehe = 1;
+      cam.naehe = sicht.naehe = 1; sicht.eng = false;
     }
-    stelle(camera, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand, cam.naehe, solids, neigung);
+    stelle(camera, ziel.x, ziel.y, ziel.z, cam.yaw, cam.abstand, cam.naehe, solids, neigung, sicht.eng);
   };
 
   cam.springe = function () { erstesMal = true; };
@@ -322,7 +327,7 @@ export function createSplitCamera(gemeinsam, camera, solids) {
       const yaw = g.yaw + (yaws[i] - g.yaw) * k;
       const weit = g.abstand + (NAH * ruhe([punkte[i]], 'kNah', 1) - g.abstand) * k, neigung = NEIGUNG + ruhe(punkte, 'kTief', 0) * (1 - k) + ruhe([punkte[i]], 'kTief', 0) * k;
       const eigene = solids ? sicht[i].update(solids, x, y, zz, yaw, weit, dt, SICHT_MIN, neigung) : 1;
-      stelle(kameras[h], x, y, zz, yaw, weit, g.naehe + (eigene - g.naehe) * k, solids, neigung);
+      stelle(kameras[h], x, y, zz, yaw, weit, g.naehe + (eigene - g.naehe) * k, solids, neigung, sicht[i].eng);
       const w = h === 0 ? breiteLinks : breite - breiteLinks;
       const rand = h === 0 ? 0 : breiteLinks;
       kameras[h].setViewOffset(breite, hoehe, rand + ((breite - w) / 2 - rand) * k, 0, w, hoehe);

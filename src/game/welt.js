@@ -225,7 +225,7 @@ export function baueWelt(level, { hoch = false } = {}) {
       if (b.stein) { for (let i = 0; i < n; i++) { const [x, h, z] = an((i + 0.5) / n); maler.kasten(laengs ? l / n + 0.02 : 0.3, 0.5, laengs ? 0.3 : l / n + 0.02, '#d2cbbd', [x + ox * 0.96, h + 0.25, z + oz * 0.96]); } }
       else for (let i = 0; i <= m; i++) {
         const [x, h, z] = an(i / m), ende = i === 0 || i === m;
-        maler.rund(ende ? 0.1 : 0.045, ende ? 0.13 : 0.045, ende ? 1.5 : 0.8, ende ? '#76502f' : '#b98d58', [x + ox, h + (ende ? 0.5 : 0.4), z + oz]);
+        maler.rund(ende ? 0.07 : 0.045, ende ? 0.09 : 0.045, ende ? 1.4 : 0.8, ende ? '#76502f' : '#b98d58', [x + ox, h + (ende ? 0.45 : 0.4), z + oz]);
         if (i < m) { const [x2, h2, z2] = an((i + 1) / m); maler.balken([x + ox, h + 0.8, z + oz], [x2 + ox, h2 + 0.8, z2 + oz], hang > 0 ? 0.07 : 0.1, hang > 0 ? '#d9b984' : '#a0703f', undefined, hang > 0); }
       }
       if (b.gelaender !== false) for (let i = 0; i < n; i++) { const [x, h, z] = an((i + 0.5) / n); const o = addBox(solids, x + ox, z + oz, laengs ? l / n + 0.02 : 0.1, laengs ? 0.1 : l / n + 0.02, h + 0.75, h); o.luftig = true; o.glatt = true; }

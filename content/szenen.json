@@ -41,7 +41,7 @@
   "w2": { "figuren": true, "ort": "start", "schritte": [
     { "text": "Durch die Gießkanne. Und plötzlich ist alles riesig.", "sek": 3.4, "kamera": [-14, 7, -4, -28, 8, -20], "bis": [-16, 10, -6, -28, 11, -20], "leute": { "ente": { "blick": 200 }, "hase": { "blick": 170 } } },
     { "sagt": ["hase", "Nicht das Gemüse ist groß. WIR sind klein!"], "kamera": [2.6, 1.3, -3.4, 0, 0.9, 0], "leute": { "hase": { "geste": "winken" } } },
-    { "sagt": ["bruno", "Ich riech nix! Gar nix! Das ist das Schlimmste, was mir je passiert ist."], "klang": "wuff", "kamera": [0.6, 1.4, 5.4, -0.5, 0.7, 1.2], "leute": { "bruno": { "x": -3.6, "z": 2.4, "nach": [-0.7, 2.2], "geste": "traurig" }, "ente": { "blick": 330 }, "hase": { "blick": 320 } } },
+    { "sagt": ["bruno", "Ich riech nix! Gar nix! Das ist das Schlimmste, was mir je passiert ist."], "klang": "wuff", "kamera": [0.6, 1.4, 5.4, -0.5, 0.7, 1.2], "leute": { "bruno": { "x": -3.6, "z": 2.4, "nach": [-1.75, 1.9], "geste": "traurig" }, "ente": { "blick": 330 }, "hase": { "blick": 320 } } },
     { "sagt": ["ente", "Deine Nase ist ja ein Eiszapfen! Wir finden einen warmen Platz."], "kamera": [1.8, 1.4, 3.6, -0.8, 0.8, 0.8], "leute": { "bruno": { "blick": 160 } } },
     { "text": "Hinten im Gewächshaus dampft es. Genau da steht auch der Frostturm.", "sek": 3.6, "kamera": [6, 8, -46, 0, 5, -76], "bis": [3, 7, -52, 0, 5, -78] }
   ] },

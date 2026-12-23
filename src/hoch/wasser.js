@@ -50,7 +50,7 @@ export function baueFaelle(teile, farben, gelaende = null) {
     for (let j = 0; j < n; j++) for (let i = 0; i < 5; i++) { const a = o + j * 6 + i; idx.push(a, a + 6, a + 1, a + 1, a + 6, a + 7); } enden.push({ ...f, vor: weg, unten: halt ? halt[0] : f.unten }); if (halt) for (let i = o * 2; i < ganz.length; i += 2) ganz[i] = f.oben - halt[0]; if (halt && f.oben - halt[0] < (f.oben - f.unten) * 0.8) { pos.length = anfang[0]; uv.length = anfang[1]; ganz.length = anfang[2]; idx.length = anfang[3]; enden.pop(); } // endet er schon weit oben im Hang, sieht man nur einen Fetzen: weglassen
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('ganz', new THREE.Float32BufferAttribute(ganz, 2)); g.setIndex(idx); g.computeBoundingSphere();
-  const f = { mesh: new THREE.Mesh(g, null) }; f.mesh.name = 'faelle'; f.mesh.renderOrder = 2; const hell = C(farben.flach).lerp(C('#8fd0f4'), 0.75);
+  const f = { mesh: new THREE.Mesh(g, null) }; f.mesh.name = 'faelle'; f.mesh.renderOrder = 2; const hell = C(farben.flach).lerp(C('#4fa9dc'), 0.7);
   f.mesh.material = new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: true, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { flach: { value: hell }, schaum: { value: C(farben.schaum) } }]),
     vertexShader: `${KOPF} attribute vec2 ganz; varying vec2 vU; varying float vG, vB;
       #include <fog_pars_vertex>
@@ -60,8 +60,8 @@ export function baueFaelle(teile, farben, gelaende = null) {
     fragmentShader: `${KOPF} uniform vec3 flach, schaum; varying vec2 vU; varying float vG, vB;
       #include <fog_pars_fragment>
       void main() { float y = vU.y, lauf = pow(max(y, 0.0), 0.8) * 1.25 - hZeit * 3.1; float a = texture(hRauschA, vec3(vU.x * 0.62, lauf * 0.09, 0.2)).r, b = texture(hRauschA, vec3(vU.x * 1.9, lauf * 0.2, 0.6)).r, c = texture(hRauschB, vec3(vU.x * 0.9, lauf * 0.24, 0.3)).g;
-        float l = smoothstep(0.46, 0.74, a * 0.5 + b * 0.5), unten = smoothstep(1.6, 0.0, vG - y), oben = smoothstep(0.7, 0.0, y); l = clamp(l + unten * (0.5 + b * 0.6) + oben * 0.35 + smoothstep(0.12, 0.0, c) * 0.3, 0.0, 1.0);
-        vec3 k = mix(flach * (0.4 + 0.34 * hSonnenfarbe), mix(schaum, vec3(0.94, 0.99, 1.0), 0.6) * (0.62 + 0.24 * hSonnenfarbe), l); gl_FragColor = vec4(k, (0.78 + l * 0.2) * smoothstep(0.0, 0.16, vB * 0.5 - abs(vU.x) - 0.3 * b * vB * 0.35) * smoothstep(0.0, 0.9, vG - y + (b - 0.4) * 0.8));
+        float s1 = texture(hRauschA, vec3(vU.x * 3.4, lauf * 0.11, 0.35)).r, s2 = texture(hRauschA, vec3(vU.x * 1.1 + 0.3, lauf * 0.05, 0.8)).g; float l = smoothstep(0.44, 0.78, a * 0.34 + b * 0.36 + s1 * 0.34) * 0.86, tal = smoothstep(0.6, 0.34, s2 * 0.6 + s1 * 0.4), unten = smoothstep(1.6, 0.0, vG - y), oben = smoothstep(0.7, 0.0, y); l = clamp(l + unten * (0.5 + b * 0.6) + oben * 0.2 + smoothstep(0.12, 0.0, c) * 0.3, 0.0, 1.0);
+        vec3 k = mix(flach * mix(1.0, 0.62, tal) * (0.26 + 0.27 * hSonnenfarbe), mix(schaum, vec3(0.94, 0.99, 1.0), 0.6) * (0.62 + 0.24 * hSonnenfarbe), l); gl_FragColor = vec4(k, (0.66 + l * 0.34) * smoothstep(0.0, 0.3, vB * 0.5 - abs(vU.x) - vB * 0.2 * smoothstep(0.35, 0.75, s1 * 0.6 + b * 0.4)) * smoothstep(-0.05, 0.4, y + (b - 0.5) * 0.5) * smoothstep(0.0, 0.9, vG - y + (b - 0.4) * 0.8));
         if (gl_FragColor.a < 0.3) discard; // schreibt Tiefe, damit der Schatten der Halme dahinter nicht durchscheint
         #include <fog_fragment>
       }` });

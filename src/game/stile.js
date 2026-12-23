@@ -182,6 +182,11 @@ export const STILE = {
     m.rundkasten(s.rund ? s.r * 2 : s.b, s.d, s.rund ? s.r * 2 : s.t, 0.1, f, [0, -s.d / 2, 0], undefined, 0.62);
     const b = s.rund ? s.r * 2 : s.b, t = s.rund ? s.r * 2 : s.t;
     m.rundkasten(b + 0.2, 0.26, t + 0.2, 0.08, ton(f, 1.1), [0, -0.13, 0]);
+    if (kunst) { // Platten obenauf: jede etwas anders getönt, dazwischen dunkle Fugen, in der Mitte großer Blöcke eine Sonne
+      const nb = Math.max(1, Math.round((b - 0.2) / 1.15)), nt = Math.max(1, Math.round((t - 0.2) / 1.15)), pb = (b - 0.16) / nb, pt = (t - 0.16) / nt; m.kasten(b - 0.12, 0.012, t - 0.12, ton(f, 0.5), [0, 0.0, 0]);
+      for (let i = 0; i < nb; i++) for (let j = 0; j < nt; j++) m.rundkasten(pb - 0.07, 0.06, pt - 0.07, 0.025, ton(f, 0.72 + s.z() * 0.3), [-b / 2 + 0.08 + (i + 0.5) * pb, -0.008, -t / 2 + 0.08 + (j + 0.5) * pt]);
+      if (Math.min(b, t) > 3.2) { const r = Math.min(b, t) * 0.27; m.ring(r, 0.05, ton(f, 0.6), [0, 0.012, 0], [PI / 2, 0, 0], [1, 1, 0.5]); m.ring(r * 0.45, 0.05, ton(f, 0.6), [0, 0.012, 0], [PI / 2, 0, 0], [1, 1, 0.5]); for (let i = 0; i < 10; i++) { const w = i / 10 * PI * 2; m.kasten(0.09, 0.03, r * 0.34, ton(f, 0.6), [Math.sin(w) * r * 0.73, 0.015, Math.cos(w) * r * 0.73], [0, w, 0]); } }
+    }
     if (s.d > 1) for (const z of [-1, 1]) for (let i = 0; i < Math.floor(b / 1.1); i++) m.rundkasten(0.6, 0.5, 0.1, 0.05, ton(f, i % 2 ? 0.8 : 1.12), [-b / 2 + 0.7 + i * ((b - 1.4) / Math.max(1, Math.floor(b / 1.1) - 1)), -0.65, z * (t / 2 + 0.01)]);
     // große Blöcke: Fugen, eckige Spiralen und Ranken an allen Seiten
     if (s.d > 2 && Math.max(b, t) > 1.6) for (const [w, l, q] of [[0, b, t], [PI, b, t], [PI / 2, t, b], [-PI / 2, t, b]]) {

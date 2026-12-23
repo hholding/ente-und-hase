@@ -12,7 +12,7 @@ import { Maler, fuege, ton } from './maler.js';
 import { baueWasser, baueFaelle } from './wasser.js';
 import { createStapel } from './stapel.js';
 import { createPartikel, createWetter } from './partikel.js';
-import { figurenMaterial } from './bau.js';
+import { figurenMaterial, kunst } from './bau.js';
 
 export const zahl = (v, standard) => (typeof v === 'number' && isFinite(v) ? v : standard);
 const FLAGGEN = ['luftig', 'einweg', 'glatt', 'belag', 'kletter', 'bandX', 'bandZ', 'unsicher'];
@@ -183,11 +183,11 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
     if (d === undefined) d = Math.max(0.4, gelaende ? h - gelaendeHoehe(x, z) + 0.8 : h + 1); // bis zum Boden
     const s = { b: zahl(p.b, 2), t: zahl(p.t, zahl(p.b, 2)), r: p.r, d, rund, farbe: p.farbe, pal, z: zufall(blockNr++ * 7919 + 13), schwebt: !!p.schwebt || p.d !== undefined };
     if (p.stil !== 'unsichtbar') {
-      const st = STILE[p.stil || 'wiese'];
+      const schoen = kunst ? kunst.block(p.stil || 'wiese') : null, st = schoen || STILE[p.stil || 'wiese'];
       if (!st) { console.warn('Unbekannter Stil:', p.stil); return null; }
       if (S) S.umfeldFuer(p.stil || 'wiese');
       (wo || maler).ab(x, h, z); st(wo || maler, s); (wo || maler).ab();
-      if (S) { S.umfeldBau(); if (!wo && (p.stil || 'wiese') === 'wiese') S.blockGras({ x, y: h, z, b: s.b, t: s.t, r: rund ? p.r : 0, farbe: s.farbe || pal.kante || pal.wiese[1] }); }
+      if (S) { S.umfeldBau(); if (!wo && ((p.stil || 'wiese') === 'wiese' || (schoen && schoen.gras))) S.blockGras({ x, y: h, z, b: s.b, t: s.t, r: rund ? p.r : 0, farbe: s.farbe || pal.kante || pal.wiese[1] }); }
     }
     if (p.fest === false) return null;
     const o = rund ? addCylinder(solids, x, z, p.r, h, h - d) : addBox(solids, x, z, s.b, s.t, h, h - d);

@@ -56,19 +56,25 @@ vec3 bodenfarbe(vec3 c) {
     #else
     float k = smoothstep(uFelsAb - 0.05, uFelsAb + 0.07, kante);
     #endif
+    #ifndef MAUER
+    vec3 rel;
+    #if GRUND == 2
+    vec3 mb = vec3(0.105, 0.23, 0.105); float ver = 2.2;
+    #else
+    vec3 mb = vec3(0.31, 0.48, 0.31); float ver = 1.6;
+    #endif
+    vec2 br = brocken(p * mb + (textureLod(hRauschA, p * 0.045, 2.6).gba - 0.5) * ver + (textureLod(hRauschA, p * 0.16, 2.0).gba - 0.5) * 0.35, rel);
+    #if GRUND != 2
+    kante = mix(kante, vFels, 0.55) + (fract(br.y * 11.0) - 0.5) * 0.5; float zone = smoothstep(uFelsAb + 0.7, uFelsAb + 0.25, kante); kante += zone * (min(br.x, 0.3) - 0.16) * 1.5 + (a3.r - 0.5) * 0.08; float kw = clamp(fwidth(kante) * 0.9, 0.03, 0.22); k = smoothstep(uFelsAb - kw, uFelsAb + kw, kante); /* am Übergang schauen einzelne runde Steine heraus, in den Fugen bleibt der Bewuchs */
+    #endif
+    #endif
     vec3 stein; float h, dunkel = 1.0;
     #ifdef MAUER
       float reihe = floor(y / 0.95), v = fract(y / 0.95), b = 1.25 + zuf(reihe + 3.0) * 0.7, q = u / b + zuf(reihe) * 7.0 + (a2.g - 0.5) * 0.16, nr = floor(q) + reihe * 17.0, e = fract(q); vec2 m = vec2(min(e, 1.0 - e) * b, min(v, 1.0 - v) * 0.95) + (a3.r - 0.5) * 0.07;
       float rund = min(m.x, m.y) - 0.11 * smoothstep(0.34, 0.0, max(m.x, m.y)), z = zuf(nr); h = smoothstep(0.0, 0.3, rund); float fuge = smoothstep(0.015, 0.085, rund); h = h * 0.9 + (zuf(nr + 9.0) - 0.5) * 0.2 * fuge;
       stein = mix(mix(uF1, uF2, step(0.55, z)), uF3, step(0.8, z)) * (0.84 + zuf(nr + 5.0) * 0.3); stein *= mix(vec3(0.8, 0.8, 0.84), vec3(1.14, 1.1, 1.0), a2.r) * (0.9 + 0.2 * a3.r); stein = mix(uF2 * 0.3, stein, fuge); gOben = smoothstep(0.45, 0.9, v) * smoothstep(0.4, 0.58, textureLod(hRauschA, p * vec3(0.11, 0.2, 0.11), 0.0).g + (zuf(nr + 9.0) - 0.5) * 0.3); h += a3.r * 0.16 + a2.r * 0.12; dunkel = fuge;
     #else
-      vec3 rel;
-      #if GRUND == 2
-      vec3 mb = vec3(0.105, 0.23, 0.105); float ver = 2.2;
-      #else
-      vec3 mb = vec3(0.31, 0.48, 0.31); float ver = 1.6;
-      #endif
-      vec2 br = brocken(p * mb + (textureLod(hRauschA, p * 0.045, 2.6).gba - 0.5) * ver + (textureLod(hRauschA, p * 0.16, 2.0).gba - 0.5) * 0.35, rel); float z = br.y, fuge = smoothstep(0.0, 0.17, br.x); gOben = smoothstep(0.3, -0.42, rel.y);
+      float z = br.y, fuge = smoothstep(0.0, 0.17, br.x); gOben = smoothstep(0.3, -0.42, rel.y);
       stein = mix(mix(uF1, uF2, smoothstep(0.3, 0.5, z)), uF3, smoothstep(0.62, 0.85, z)) * (0.86 + 0.26 * fract(z * 5.0)); stein *= mix(vec3(0.8, 0.81, 0.86), vec3(1.16, 1.12, 1.03), a2.r) * (0.88 + 0.24 * a3.r) * (0.8 + 0.3 * gOben); stein *= mix(GRUND == 2 ? vec3(0.86, 0.87, 0.92) : vec3(0.62, 0.61, 0.64), vec3(1.0), fuge);
       h = smoothstep(0.0, 0.6, br.x) * 1.5 + a3.r * 0.22 + a2.r * 0.4;
       #ifdef UNTERWASSER

@@ -30,13 +30,13 @@ export function baueHaufen({ scene, art, geo, matrizen, durch, dicht, laub, ultr
   const wurf = [0, 1].map(() => neu(geo, dicht, name)), wurfBlatt = laub && [0, 1].map((i) => { const m = neu(laub.stufen[ultra && !i ? 0 : 1], laub.material, 'laub'); m.customDepthMaterial = laub.tiefe; return m; });
   for (const l of [...wurf, ...(wurfBlatt || [])]) l.castShadow = true;
   bestelle(geo, { wennFertig(stufen) { stufen.forEach((g, i) => { if (!i) return; if (g === stufen[i - 1]) bild[i] = bild[i - 1]; else { eigene.push(g); bild[i] = neu(g, dicht, name); bilder.push(bild[i]); } }); wurf.forEach((m, i) => { m.geometry = stufen[ultra ? 1 + i : i ? 4 : 2]; }); } });
-  const sichtbar = [];
+  const sichtbar = [], genau = art === 'sonnenblume' && n < 80 ? 0.4 : 1; // wenige Sonnenblumen: Blätter bleiben auch fern erhalten
   return {
     art, alle,
     fuerKamera(k, geteilt, halb) {
       haelfte = halb; const c = k.position, grob = ultra ? 0.5 : geteilt ? 2.6 : 1.8, weit = geteilt ? 38 : ultra ? 110 : 62; sicht.setFromProjectionMatrix(pv.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); sichtbar.length = 0;
       for (const o of stuecke) {
-        o.d = Math.max(0, Math.hypot(o.x - c.x, o.y - c.y, o.z - c.z) - o.r); o.stufe = stufeFuer(o.d, grob / o.g);
+        o.d = Math.max(0, Math.hypot(o.x - c.x, o.y - c.y, o.z - c.z) - o.r); o.stufe = stufeFuer(o.d, grob * genau / o.g);
         o.weit = Math.max(geteilt ? 32 : 38, o.gross * weit); if (o.d > o.weit) continue; kugel.center.set(o.x, o.y, o.z); kugel.radius = o.r + 0.2; if (sicht.intersectsSphere(kugel)) sichtbar.push(o);
       }
       bilder.forEach(leere); leere(klar); if (blatt) blatt.forEach(leere);

@@ -15,7 +15,7 @@ try {
   if (zwei) { await t.tippe('Space'); await warte(300); await t.tippe('Enter'); await warte(500); await bild('figurenwahl-zwei'); }
   for (let i = 0; i < 6 && await S('S.zustand()') === 'lobby'; i++) { await t.tippe('Space'); await warte(450); if (zwei) await t.tippe('Enter'); await warte(700); }
   await z('menue'); await warte(400); await bild('spielstand'); pruefe(await S(`document.querySelectorAll('#menue button').length`) >= 3, 'Drei Spielstände zur Wahl');
-  await t.tippe('Space'); await z('spiel'); await t.bis('__spiel.k && __spiel.k.szene', 8000); pruefe(true, 'Intro läuft beim neuen Spiel');
+  await t.tippe('Space'); await z('spiel'); await t.bis('!!(__spiel.k && __spiel.k.szene)', 8000); pruefe(true, 'Intro läuft beim neuen Spiel');
   if (intro) for (let i = 0; i < 12 && await S('!!S.k.szene'); i++) { await warte(1500); await bild('intro-' + i); await warte(1100); }
   if (await S('!!S.k.szene')) await t.tippe('Escape'); await warte(300); for (let i = 0; i < 14 && await S('!!S.k.szene'); i++) { await t.tippe('Space'); await warte(250); }
   pruefe(!await S('!!S.k.szene'), 'Intro lässt sich überspringen'); await warte(600); await bild('hof');

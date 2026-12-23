@@ -14,7 +14,8 @@ Neue Sitzung: erst diese Datei, dann `git log`, dann beim ersten offenen Meilens
 | Phase D: Laptop-Glow-up | fertig und gemergt |
 | Phase D: Feinschliff, Balancing, Messungen, Schlussbeweis | fertig (22.12.2026) |
 
-Nächster Schritt: Freigabe von Lucas zum Pushen, danach die Messliste unten am echten Stick und mit echten Handys.
+Das Spiel ist seit dem 23.12.2026 live (main auf 5dbe464). Danach hat Lucas gespielt und drei Schwächen gefunden, sie sind auf "spiel" behoben
+(Abschnitt "Nach dem ersten Spielen"). Nächster Schritt: Freigabe von Lucas zum Veröffentlichen, danach die Messliste unten am echten Stick und mit echten Handys.
 Auf dem Branch t3/upgrade-world-visuals (eigener Thread, nicht Teil dieses Auftrags) entsteht eine schönere Grafik für den Laptop.
 Er zweigt von einem älteren Stand ab (2b6d0f8), vor dem Mergen also erst "spiel" hineinholen und den Schlussbeweis wiederholen.
 
@@ -27,6 +28,18 @@ Belegt am 23.12.2026 auf dem letzten Stand:
 - Speichern, Laden, Pause und Lautstärke, solo und zu zweit (werkzeuge/ablauf.mjs).
 - Bilder aller Welten und Bosse angesehen und mit den Konzeptbildern verglichen.
 - Messtabelle unten.
+
+## Nach dem ersten Spielen (23.12.2026)
+
+- **Szenen:** Opa Buddel erzählt vor der Windmühle statt hinter dem Brückengeländer. werkzeuge/szenen.mjs prüft alle 32 Szenen an 292 Kamerastellen:
+  kein Kopf ist verdeckt. Steht eine Szene am Start, stehen Ente und Hase jetzt auch wirklich dort, wo die Kamera hinschaut.
+- **Laufen:** An Brücken, Stegen und Zäunen im Hof verdeckt das Geländer den Kopf an 1 von 584 Stellen (genau hinter dem Eckpfosten). Steckt die Kamera
+  dicht hinter der Figur in einer Wand, lässt sie die Rückseite von Kletterwänden weg (SICHT_ENG in camera.js).
+- **Bilder im Haus** führen nach w1, w3, w4 und w7, leuchten, wenn sie offen sind, und nehmen nur mit, wer darauf zuläuft. Der Rückweg endet vor
+  demselben Bild (herkunft in main.js). Prüfen: werkzeuge/bilder.mjs.
+- **Direktlink** ohne Spielstand: Beim Verlassen des Levels kommt die Auswahl von Figur und Spielstand, danach wird normal gespeichert. Mit test=1, mess=1
+  oder debug=1 bleibt es beim direkten Einstieg. Prüfen: werkzeuge/direktlink.mjs.
+- **Zähler** im Hof und im Haus heißt "alle Welten".
 
 ## Leitung und Helfer (Ansage von Lucas, 22.12.2026)
 
@@ -72,7 +85,8 @@ Möwenküken im Friesennerz. Noch nicht gebaut: Watt mit Fußspuren, Leuchtturm 
 
 Prüfen: `node werkzeuge/schnell.mjs LEVEL` (ohne Browser, Sekunden), `node werkzeuge/pruefe.mjs LEVEL` (im Browser),
 `node werkzeuge/ganz.mjs solo|duo [--ohne]` (ganzes Spiel am Stück), `node werkzeuge/handy.mjs ORDNER` (zwei Handys, Figurenwahl, geteiltes Bild),
-`node werkzeuge/ablauf.mjs` (Speichern, Laden, Pause, Lautstärke), `node werkzeuge/messen.mjs` (Messtabelle).
+`node werkzeuge/ablauf.mjs` (Speichern, Laden, Pause, Lautstärke), `node werkzeuge/messen.mjs` (Messtabelle),
+`node werkzeuge/szenen.mjs --alles` (freie Köpfe in Szenen), `node werkzeuge/bilder.mjs` (Bilder im Haus), `node werkzeuge/direktlink.mjs ORDNER` (Direktlink).
 
 ## Entscheidungen
 
@@ -114,24 +128,24 @@ Gemessen am 22. und 23.12.2026 mit werkzeuge/messen.mjs auf dem Entwicklungsrech
 
 | Level | Draw Calls TV, geteilt | Dreiecke TV | FPS Laptop | Draw Calls Laptop |
 |---|---|---|---|---|
-| hof Mühlenhof | 92 | 236.380 | 119 | 118 |
-| haus Mühlenhaus | 16 | 41.126 | 120 | 12 |
-| w1 Sonnenblumenfeld | 112 | 399.090 | 119 | 138 |
-| w2 Riesen-Gemüsegarten | 117 | 366.004 | 120 | 130 |
-| w3 Korallenriff | 112 | 517.367 | 119 | 132 |
+| hof Mühlenhof | 90 | 236.332 | 119 | 118 |
+| haus Mühlenhaus | 16 | 39.558 | 120 | 12 |
+| w1 Sonnenblumenfeld | 112 | 399.122 | 119 | 138 |
+| w2 Riesen-Gemüsegarten | 117 | 365.876 | 120 | 130 |
+| w3 Korallenriff | 115 | 521.523 | 119 | 132 |
 | w4 Mango-Dschungel | 103 | 533.098 | 120 | 140 |
-| w5 Piratenbucht | 119 | 406.016 | 120 | 157 |
-| w6 Flüsterwald | 118 | 454.369 | 119 | 148 |
-| w7 Gipfel-Alm | 72 | 310.558 | 119 | 93 |
-| w8 Fuchsopolis | 100 | 354.392 | 119 | 123 |
-| b1 Kikeriki-Kaiser | 57 | 153.620 | 119 | 58 |
-| b2 Kartoffelkäfer-Panzer | 59 | 192.976 | 119 | 59 |
-| b3 Mecha-Krake | 79 | 255.726 | 120 | 72 |
-| b4 Affenkönig | 45 | 144.078 | 119 | 71 |
-| b5 Kapitän Pelikan | 55 | 142.154 | 120 | 67 |
-| b6 Uhu-Wächter | 74 | 191.719 | 119 | 70 |
-| b7 Frost-Yeti | 53 | 171.684 | 118 | 49 |
-| b8 Rotpelz, Finale | 67 | 126.928 | 120 | 72 |
+| w5 Piratenbucht | 119 | 406.032 | 120 | 157 |
+| w6 Flüsterwald | 118 | 454.385 | 119 | 148 |
+| w7 Gipfel-Alm | 72 | 271.918 | 119 | 93 |
+| w8 Fuchsopolis | 102 | 357.794 | 119 | 123 |
+| b1 Kikeriki-Kaiser | 57 | 151.664 | 119 | 58 |
+| b2 Kartoffelkäfer-Panzer | 59 | 191.696 | 119 | 59 |
+| b3 Mecha-Krake | 79 | 253.390 | 120 | 72 |
+| b4 Affenkönig | 45 | 142.154 | 119 | 71 |
+| b5 Kapitän Pelikan | 55 | 140.986 | 120 | 67 |
+| b6 Uhu-Wächter | 74 | 189.399 | 119 | 70 |
+| b7 Frost-Yeti | 53 | 169.348 | 118 | 49 |
+| b8 Rotpelz, Finale | 67 | 119.840 | 120 | 72 |
 | nordlicht Strand (Brise, Sturm, Polarlicht) | 53 | 122.987 | 120 | 69 |
 | laptop/ (eigene Laptop-Version) | - | - | 80 | - |
 

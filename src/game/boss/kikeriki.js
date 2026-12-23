@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
 import { bossBasis } from './basis.js';
+import { kunst } from '../bau.js';
 
 const PI = Math.PI, BLECH = '#d5dae2', GOLD = '#f0bd3c', ROT = '#d8453c';
 const PHASEN = [
@@ -18,7 +19,7 @@ export function kikeriki(d, k) {
     for (const z of [-0.75, 0.05]) m.ring(1.2 - Math.abs(z) * 0.22, 0.05, ton(BLECH, 0.68), [0, 1.75, z], undefined, [1, 0.96, 1]);
     for (let i = 0; i < 14; i++) { const w = i / 14 * PI * 2; m.kugel(0.06, '#8d949c', [Math.sin(w) * 1.17, 1.75 + Math.cos(w) * 1.12, 0.05]); }
     for (let i = 0; i < 5; i++) { const s = (i - 2) * 0.3; m.kugel(0.32, ['#2f6d8c', '#d8453c', '#f0bd3c', '#3f8c5a', '#5b4a9a'][i], [s * 0.9, 2.5 + 0.35 * Math.cos(s), -1.5 - 0.25 * Math.cos(s)], [0.45, 2.1, 1.0]); }
-    for (const s of [-1, 1]) m.balken([s * 0.2, 1.05, 1.25], [s * 0.05, 0.9, 1.35], 0.05, '#8d949c', 0.05, true);
+    const v = kunst ? -0.2 : 0, u = kunst ? -0.42 : 0; for (const s of [-1, 1]) m.balken([s * 0.2, 1.05, 1.25 + v], [s * 0.05, 0.9, 1.35 + u], 0.05, '#8d949c', 0.05, true); // in "hoch" sitzt die Naht am Bauch statt davor
   }));
   st.form('kk-hals', () => male((m) => { m.rund(0.42, 0.72, 1.1, ton(BLECH, 1.02), [0, 0.45, 0]); for (let i = 0; i < 10; i++) { const w = i / 10 * PI * 2; m.kugel(0.24, i % 2 ? '#e7a93a' : '#f3c65a', [Math.sin(w) * 0.6, 0.12, Math.cos(w) * 0.6], [0.7, 1.5, 0.7]); } }));
   st.form('kk-kopf', () => male((m) => {
@@ -27,7 +28,7 @@ export function kikeriki(d, k) {
     m.rund(0.46, 0.42, 0.3, GOLD, [0, 0.98, -0.02]); for (let i = 0; i < 6; i++) { const w = i / 6 * PI * 2; m.teil(new THREE.ConeGeometry(0.15, 0.4, 6), GOLD, { pos: [Math.sin(w) * 0.38, 1.3, Math.cos(w) * 0.38 - 0.02] }); m.kugel(0.07, i % 2 ? ROT : '#4fa3e0', [Math.sin(w + 0.5) * 0.45, 1.0, Math.cos(w + 0.5) * 0.45]); m.kugel(0.06, '#fff0b0', [Math.sin(w) * 0.38, 1.52, Math.cos(w) * 0.38]); }
     m.kugel(0.36, ROT, [0, 1.08, -0.02], [1, 0.55, 1]);
   }));
-  st.form('kk-fluegel', () => male((m) => { m.kugel(0.62, ton(BLECH, 0.9), [0.12, -0.35, 0], [0.32, 1.15, 1.2]); for (let i = 0; i < 3; i++) m.kugel(0.26, ton(BLECH, 0.78), [0.16, -0.95, -0.45 + i * 0.4], [0.35, 1.2, 0.7]); }));
+  st.form('kk-fluegel', () => male((m) => { if (kunst) { m.kugel(0.62, ton(BLECH, 0.82), [0.1, -0.35, 0], [0.3, 1.1, 1.15]); for (let j = 4; j >= 0; j--) { const y = 0.02 - j * 0.24, n = 5 - (j === 4 ? 1 : 0) - (j === 0 ? 1 : 0); for (let i = 0; i < n; i++) { const z = ((i + 0.5) / n - 0.5) * (1.28 - Math.abs(j - 1.5) * 0.12) - j * 0.05, f = Math.max(0, 1 - ((y + 0.35) / 0.86) ** 2 - (z / 0.86) ** 2); m.kugel(0.2, ton(BLECH, [1.06, 1.0, 0.93, 0.86, 0.78][j]), [0.1 + 0.2 * Math.sqrt(f) + 0.012 * (4 - j), y - 0.1, z], [0.26, 1.25, 0.86], 0.72); } } for (const z of [-0.3, 0, 0.3]) m.kugel(0.05, GOLD, [0.31, 0.12, z], [0.6, 1, 1]); return; } m.kugel(0.62, ton(BLECH, 0.9), [0.12, -0.35, 0], [0.32, 1.15, 1.2]); for (let i = 0; i < 3; i++) m.kugel(0.26, ton(BLECH, 0.78), [0.16, -0.95, -0.45 + i * 0.4], [0.35, 1.2, 0.7]); }));
   st.form('kk-bein', () => male((m) => { m.rund(0.13, 0.15, 0.8, '#f5a623', [0, -0.4, 0]); for (const w of [-0.5, 0, 0.5]) m.balken([0, -0.8, 0], [Math.sin(w) * 0.6, -0.84, Math.cos(w) * 0.6], 0.16, '#e8962a', 0.16, true); m.balken([0, -0.8, 0], [0, -0.84, -0.35], 0.14, '#e8962a', 0.14, true); }));
   st.form('kk-schluessel', () => male((m) => { m.rund(0.1, 0.1, 0.8, GOLD, [0, 0, -0.3], [PI / 2, 0, 0]); for (const s of [-1, 1]) m.ring(0.36, 0.12, GOLD, [s * 0.4, 0, -0.75]); }));
   const w = st.bewege(new THREE.Object3D()); w.userData.form = null; k.scene.add(w); B.wurzel = w;

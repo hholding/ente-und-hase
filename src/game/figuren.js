@@ -3,7 +3,7 @@
 // Augen und Mund nach Michelles Regeln). Emmi, Hugo und die Freunde sind Kopien aus laptop/, sparsamer gerundet.
 // Ursprung bei den Füßen, vorne ist +z. Jede Figur gibt ihre Gelenke zurück, animation.js bewegt sie.
 import * as THREE from 'three';
-import { Bau, gelenk, vollende, vollendeStarr, faerbe, kugel, kapsel, zylinder, kegel, ring, rundKasten, platte, fell, stoff, glanz, metall, leuchtend, baueAuge, seg, mitFeinheit } from './bau.js';
+import { Bau, gelenk, vollende, vollendeStarr, faerbe, kugel, kapsel, zylinder, kegel, ring, rundKasten, platte, fell, stoff, glatt, glanz, metall, leuchtend, baueAuge, seg, mitFeinheit, kunst } from './bau.js';
 
 const PI = Math.PI;
 
@@ -27,7 +27,7 @@ function emmi({ farbe = '#ffd64f', kopf: kopfFarbe = farbe, bauch = '#fff1c4', s
   const wurzel = new THREE.Group();
   const pose = gelenk(wurzel);
   const rumpf = gelenk(pose, 0, 0.2, 0);
-  const federn = fell(farbe, 'fell'), kopfFedern = fell(kopfFarbe, 'kopf'), hell = fell(bauch), orange = fell(schnabel, 'akzent'), blau = stoff(tuch, 0.75);
+  const federn = fell(farbe, 'fell'), kopfFedern = fell(kopfFarbe, 'kopf'), hell = fell(bauch), orange = glatt(schnabel, 'akzent'), blau = stoff(tuch, 0.75);
 
   // Rumpf: rund und birnenförmig, heller Bauch, kleines Schwänzchen
   const r = new Bau(rumpf);
@@ -36,13 +36,15 @@ function emmi({ farbe = '#ffd64f', kopf: kopfFarbe = farbe, bauch = '#fff1c4', s
   r.teil(kugel(0.13, 20), federn, { pos: [0, 0.27, -0.3], rot: [0.7, 0, 0], scale: [0.75, 0.6, 1.3] });
   // Halstuch mit Kompass
   r.teil(ring(0.185, 0.06, 28), blau, { pos: [0, 0.5, 0.02], rot: [PI / 2, 0, 0], scale: [1.08, 1, 0.9] });
+  const tuchGelenk = kunst ? gelenk(rumpf, 0, 0.52, 0.2) : null, tb = tuchGelenk ? new Bau(tuchGelenk) : r, ab = (p) => (tuchGelenk ? [p[0], p[1] - 0.52, p[2] - 0.2] : p); // Stufe "hoch": das Tuch schwingt
   const dreieck = new THREE.Shape();
   dreieck.moveTo(-0.19, 0); dreieck.quadraticCurveTo(0, 0.05, 0.19, 0); dreieck.lineTo(0.03, -0.25); dreieck.quadraticCurveTo(0, -0.28, -0.03, -0.25); dreieck.closePath();
-  r.teil(platte(dreieck, 0.05, 0.02), blau, { pos: [0, 0.5, 0.25], rot: [-0.5, 0, 0] });
-  r.teil(zylinder(0.062, 0.062, 0.03, 24), metall('#e0b64c'), { pos: [0, 0.335, 0.365], rot: [PI / 2 - 0.5, 0, 0] });
-  r.teil(zylinder(0.047, 0.047, 0.034, 24), stoff('#fff6dc', 0.4), { pos: [0, 0.336, 0.367], rot: [PI / 2 - 0.5, 0, 0] });
-  r.teil(rundKasten(0.014, 0.04, 0.008, 0.003), stoff('#d2483b', 0.5), { pos: [0.011, 0.352, 0.376], rot: [-0.5, 0, -0.6] });
-  r.teil(rundKasten(0.014, 0.04, 0.008, 0.003), stoff('#2e4a6b', 0.5), { pos: [-0.011, 0.336, 0.385], rot: [-0.5, 0, -0.6] });
+  tb.teil(platte(dreieck, 0.05, 0.02), blau, { pos: ab([0, 0.5, 0.25]), rot: [-0.5, 0, 0] });
+  tb.teil(zylinder(0.062, 0.062, 0.03, 24), metall('#e0b64c'), { pos: ab([0, 0.335, 0.365]), rot: [PI / 2 - 0.5, 0, 0] });
+  tb.teil(zylinder(0.047, 0.047, 0.034, 24), stoff('#fff6dc', 0.4), { pos: ab([0, 0.336, 0.367]), rot: [PI / 2 - 0.5, 0, 0] });
+  tb.teil(rundKasten(0.014, 0.04, 0.008, 0.003), stoff('#d2483b', 0.5), { pos: ab([0.011, 0.352, 0.376]), rot: [-0.5, 0, -0.6] });
+  tb.teil(rundKasten(0.014, 0.04, 0.008, 0.003), stoff('#2e4a6b', 0.5), { pos: ab([-0.011, 0.336, 0.385]), rot: [-0.5, 0, -0.6] });
+  if (tuchGelenk) tb.fertig();
   // Rucksack mit Tragegurten
   baueRucksack(r, 0, 0.29, -0.36, 0.95);
   const leder = stoff('#8a5a34', 0.6);
@@ -102,7 +104,7 @@ function emmi({ farbe = '#ffd64f', kopf: kopfFarbe = farbe, bauch = '#fff1c4', s
   }
 
   vollende(wurzel);
-  return { art: 'ente', wurzel, pose, rumpf, kopf, augen, armL: fluegel[0], armR: fluegel[1], beinL: beine[0], beinR: beine[1], hoehe: 1.05 };
+  return { art: 'ente', tuch: tuchGelenk, wurzel, pose, rumpf, kopf, augen, armL: fluegel[0], armR: fluegel[1], beinL: beine[0], beinR: beine[1], hoehe: 1.05 };
 }
 
 // ---------------------------------------------------------------- Hugo
@@ -159,7 +161,7 @@ function hugo({ farbe = '#f6eedf', innen = '#f7aaa2', weste = '#f28a2c', schuh =
     const g = gelenk(kopf, s * 0.115, 0.47, -0.01);
     new Bau(g)
       .teil(kugel(0.1, 24), pelz, { pos: [0, 0.27, 0], scale: [0.95, 2.9, 0.42] })
-      .teil(kugel(0.075, 20), fell(innen, 'akzent'), { pos: [0, 0.26, 0.026], scale: [0.82, 2.9, 0.3] })
+      .teil(kugel(0.075, 20), glatt(innen, 'akzent'), { pos: [0, 0.26, 0.026], scale: [0.82, 2.9, 0.3] })
       .fertig();
     g.rotation.set(-0.1, 0, -s * 0.22);
     ohren.push(g);
@@ -327,7 +329,7 @@ function baueMila(g) {
 // ---------------------------------------------------------------- Quentin, der Frosch
 function baueQuentin(g) {
   const t = gestell(g, 0.36);
-  const gruen = fell('#7fb946'), dunkel = fell('#5f9a34'), bauch = fell('#f5eaa2');
+  const gruen = glatt('#7fb946'), dunkel = glatt('#5f9a34'), bauch = glatt('#f5eaa2');
   const r = new Bau(t.rumpf);
   r.teil(kugel(0.23, 28), gruen, { pos: [0, 0.2, 0], scale: [1.1, 0.95, 1] });
   r.teil(kugel(0.19, 22), bauch, { pos: [0, 0.17, 0.08], scale: [0.95, 0.9, 0.7] });
@@ -352,7 +354,7 @@ function baueQuentin(g) {
 // ---------------------------------------------------------------- Tilda, die Schildkröte
 function baueTilda(g) {
   const t = gestell(g);
-  const haut = fell('#93b25c'), panzer = stoff('#b98a52'), platte = stoff('#93693a'), bauch = fell('#efe0ae');
+  const haut = glatt('#93b25c'), panzer = stoff('#b98a52'), platte = stoff('#93693a'), bauch = glatt('#efe0ae');
   const r = new Bau(t.rumpf);
   r.teil(kugel(0.2, 26), haut, { pos: [0, 0.2, 0.02] });
   r.teil(kugel(0.18, 22), bauch, { pos: [0, 0.18, 0.09], scale: [0.9, 0.95, 0.62] });
@@ -430,7 +432,7 @@ export function baueFreund(kennwort, cfg = {}) {
 export const baueBuddel = () => mitFeinheit(0.78, buddel);
 function buddel() {
   const t = gestell(1.05);
-  const pelz = fell('#6d5a51'), hell = fell('#8d776a'), pfote = fell('#f2b8a8'), gelb = stoff('#f3c433', 0.5), rot = stoff('#c9423a');
+  const pelz = fell('#6d5a51'), hell = fell('#8d776a'), pfote = glatt('#f2b8a8'), gelb = stoff('#f3c433', 0.5), rot = stoff('#c9423a');
   const r = new Bau(t.rumpf);
   r.teil(kugel(0.25, 28), pelz, { pos: [0, 0.2, 0], scale: [1.05, 1, 0.98] });
   r.teil(kugel(0.2, 22), hell, { pos: [0, 0.17, 0.085], scale: [0.9, 0.9, 0.7] });

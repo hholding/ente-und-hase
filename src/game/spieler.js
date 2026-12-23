@@ -5,6 +5,7 @@ import { moveBody, groundHeightAt, STUFE } from '../engine/collision.js';
 import { baueEmmi, baueHugo, baueFreund } from './figuren.js';
 import { baueSchatten } from './bau.js';
 import { animiere } from './animation.js';
+import { kunst } from './bau.js';
 
 const zahl = (v, s) => (typeof v === 'number' && isFinite(v) ? v : s);
 const SCHRITT = 1 / 60;      // ein Logikschritt (Sekunden), siehe engine/loop.js
@@ -684,7 +685,9 @@ export class Spieler {
     u.klettert = this.modus === 'klettern' ? Math.hypot(b.vx, b.vy) : -1; u.haengt = this.modus === 'griff' && !this.griff.sitzt;
     u.traegt = !!this.traegt || !!this.traegtDing; u.sitzt = !!t || (this.modus === 'griff' && !!this.griff.sitzt); u.wendet = this.wende > 0; u.salto = this.drehung || 0;
     u.geste = this.geste; u.gesteT = this.geste ? 1 - this.gesteZeit / this.gesteDauer : 0;
+    if (kunst) kunst.schwung.zurueck(m); // Stufe "hoch": Ohren und Halstuch schwingen nach
     animiere(m, u, zeit, dt);
+    if (kunst) kunst.schwung.bild(m, dt, zeit, u);
 
     // Nach einem Treffer oder dem Zurücksetzen kurz blinken
     if (this.blinken > 0) this.blinken -= dt;

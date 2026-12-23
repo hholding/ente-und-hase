@@ -3,12 +3,19 @@
 import * as THREE from 'three';
 import { groundHeightAt } from '../engine/collision.js';
 import { male } from './maler.js';
+import { kunst } from './bau.js';
 
 export const MAX_HERZEN = 50, HERZ_WERT = 10, STURZ = 5;
 
+// Rundes Herz: eine Kugel, deren Umriss von vorn der Herzkurve folgt
+function herzform() {
+  const g = new THREE.SphereGeometry(1, 40, 28), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = Math.hypot(x, y), w = Math.atan2(x, y), s = Math.sin(w), hx = 16 * s * s * s, hy = 13 * Math.cos(w) - 5 * Math.cos(2 * w) - 2 * Math.cos(3 * w) - Math.cos(4 * w), t = Math.sin(q * Math.PI / 2); p.setXYZ(i, hx * t * 0.0185, (hy * t + 2) * 0.0185 - 0.03, z * 0.145); }
+  g.computeVertexNormals(); return g;
+}
 export function createLeben(k, anzeigeEl) {
   const st = k.stapel;
   st.form('herz', () => male((m) => {
+    if (kunst) { m.teil(herzform(), '#e5484d', { art: 'glanz' }); m.kugel(0.045, '#ffd1d1', [-0.14, 0.13, 0.135], [1, 1.3, 0.5]); return; } // "hoch": eine runde Form statt zweier Kugeln auf einem Kegel
     for (const s of [-1, 1]) m.kugel(0.17, '#e5484d', [s * 0.12, 0.08, 0]);
     m.teil(new THREE.ConeGeometry(0.255, 0.36, 12), '#e5484d', { pos: [0, -0.16, 0], rot: [Math.PI, 0, 0] });
     m.kugel(0.05, '#ffd1d1', [-0.15, 0.16, 0.13]);

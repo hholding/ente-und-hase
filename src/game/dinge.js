@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { addBox, addCylinder, beweglich, versetze, groundHeightAt } from '../engine/collision.js';
 import { STILE, HOLZ, HOLZ_HELL, HOLZ_DUNKEL } from './stile.js';
 import { male, ton } from './maler.js';
+import { kunst } from './bau.js';
 import { zufall } from './gelaende.js';
 
 const PI = Math.PI;
@@ -532,7 +533,7 @@ export const DINGE = {
   portal(d, k) {
     const y = k.y(d) + (d.hoch || 0), st = k.stapel, r = d.r || 1.2, w = (d.dreh || 0) * PI / 180, unsichtbar = d.form === 'tuer';
     const art = d.einseitig ? 'portalwirbelvorn' : 'portalwirbel'; // einseitig: von hinten unsichtbar (steht hinter dem Start vor der Kamera)
-    st.form(art, () => male((m) => { m.teil(new THREE.CircleGeometry(1, 28), '#fff3b0', { pos: [0, 0, 0] }); for (let i = 0; i < 3; i++) for (let j = 0; j < 7; j++) { const a = i * 2.1 + j * 0.42, q = 0.15 + j * 0.12; m.teil(new THREE.CircleGeometry(0.13 - j * 0.008, 10), j % 2 ? '#ffcf3a' : '#ff9ad0', { pos: [Math.sin(a) * q, Math.cos(a) * q, 0.01 + j * 0.001] }); } }), new THREE.MeshBasicMaterial({ vertexColors: true, side: d.einseitig ? THREE.FrontSide : THREE.DoubleSide }));
+    st.form(art, () => male((m) => { m.teil(new THREE.CircleGeometry(1, 28), '#fff3b0', { pos: [0, 0, 0] }); for (let i = 0; i < 3; i++) for (let j = 0; j < 7; j++) { const a = i * 2.1 + j * 0.42, q = 0.15 + j * 0.12; m.teil(new THREE.CircleGeometry(0.13 - j * 0.008, 10), j % 2 ? '#ffcf3a' : '#ff9ad0', { pos: [Math.sin(a) * q, Math.cos(a) * q, 0.01 + j * 0.001] }); } }), kunst ? kunst.portal(d.einseitig) : new THREE.MeshBasicMaterial({ vertexColors: true, side: d.einseitig ? THREE.FrontSide : THREE.DoubleSide }));
     const n = st.neu(art); n.position.set(d.x, y + (d.liegt ? 0.08 : 1.3), d.z); n.rotation.order = 'YXZ'; n.rotation.y = w; if (d.liegt) n.rotation.x = -PI / 2; const schein = d.bild ? bildschein(d.bild, k) : null, bw = d.bild ? (d.bild.dreh || 0) * PI / 180 : 0;
     const vorbei = (s) => d.bild && -(Math.sin(s.blick) * Math.sin(bw) + Math.cos(s.blick) * Math.cos(bw)) < 0.5; // Ein Bild nimmt nur mit, wer darauf zuläuft, nicht wer an der Wand entlanggeht
     let an = false, sperre = 1.2, gesagt = 0;

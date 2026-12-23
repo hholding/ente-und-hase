@@ -22,7 +22,7 @@ const HOLEN = 0.5; // so lange Wechseln halten, bis die andere Figur herkommt (S
 
 // app: { klang, anzeige, speicher, spiel, texte, sag, reise, kamera(), geteilt(), duo, hoch, onEi, onBefreit, szeneFertig, seed }
 export function createLevel(app, name, level) {
-  const welt = baueWelt(level, { hoch: app.hoch });
+  const welt = baueWelt(level, { hoch: app.hoch, schoen: app.schoen });
   const signale = new Set();
   const stand = app.speicher;
   const welche = level.speicher || name; // unter diesem Kennwort liegen die Eier
@@ -97,7 +97,7 @@ export function createLevel(app, name, level) {
     const f = DINGE[d.typ]; if (!f) { console.warn('Unbekanntes Ding:', d.typ); continue; }
     k.dinge.push(f(d, k));
   }
-  const gegner = createGegner(k); k.gegner = gegner;
+  const gegner = createGegner(k); k.gegner = gegner; if (welt.S) welt.S.koerper = gegner.liste; // Stufe "hoch": auch Gegner biegen das Gras
   const eier = createEier(k); k.eier = eier;
   const leben = createLeben(k, document.getElementById('herzanzeige')); k.leben = leben;
   if (level.boss) k.boss = BOSSE[level.boss.art](level.boss, k);

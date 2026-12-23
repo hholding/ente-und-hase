@@ -1,7 +1,7 @@
 // Dinge auf der Gipfel-Alm (Welt 7): Eisrutsche, Seilbahn, Echo-Glocken.
 import * as THREE from 'three';
 import { addBox, addCylinder, beweglich, versetze } from '../engine/collision.js';
-import { male, ton } from './maler.js';
+import { male, ton } from './maler.js'; import { kunst } from './bau.js';
 import { DINGE } from './dinge.js';
 import { HOLZ, HOLZ_HELL, HOLZ_DUNKEL } from './stile.js';
 
@@ -37,7 +37,7 @@ Object.assign(DINGE, {
   // Seilbahn: Gondel von [x, h, z] nach [x, h, z] (h: Boden der Gondel). Fährt nur mit Strom ("wenn") und wenn jemand drin steht. Ohne Fahrgast kommt sie zurück
   seilbahn(d, k) {
     const st = k.stapel, m = k.welt.maler, [ax, ah, az] = d.von, [bx, bh, bz] = d.nach, w = Math.atan2(bx - ax, bz - az), l = Math.hypot(bx - ax, bz - az), H = 4.6, dx = (bx - ax) / l, dz = (bz - az) / l, sx = dz, sz = -dx;
-    const mast = (x, y, z) => { const g = k.welt.gelaendeHoehe(x, z), t = y + H; m.rund(0.24, 0.42, t - g + 0.4, '#c94a3f', [x, (t + g) / 2, z], undefined, 0.75); for (let i = 1; i < (t - g) / 2; i++) m.ring(0.36, 0.06, '#f6f2ea', [x, g + i * 2, z], [PI / 2, 0, 0]); m.balken([x - sx * 1.6, t, z - sz * 1.6], [x + sx * 1.6, t, z + sz * 1.6], 0.26, '#c94a3f', 0.26); for (const s of [-1, 1]) m.kugel(0.24, '#5a5d68', [x + sx * s * 1.4, t + 0.1, z + sz * s * 1.4], [1, 0.7, 1]); m.kugel(0.6, SCHNEE, [x, t + 0.24, z], [1.3, 0.4, 1]); const c = addCylinder(k.solids, x, z, 0.4, t, g - 1); c.luftig = c.glatt = true; };
+    const mast = (x, y, z) => { const g = k.welt.gelaendeHoehe(x, z), t = y + H; m.rund(0.24, 0.42, t - g + 0.4, '#c94a3f', [x, (t + g) / 2, z], undefined, 0.75); for (let i = 1; i < (t - g) / 2; i++) m.ring(0.36, 0.06, '#f6f2ea', [x, g + i * 2, z], [PI / 2, 0, 0]); m.art = 'metall'; m.balken([x - sx * 1.6, t, z - sz * 1.6], [x + sx * 1.6, t, z + sz * 1.6], 0.26, '#c94a3f', 0.26); m.art = undefined; for (const s of [-1, 1]) m.kugel(0.24, '#5a5d68', [x + sx * s * 1.4, t + 0.1, z + sz * s * 1.4], [1, 0.7, 1]); if (kunst) m.kugel(0.36, SCHNEE, [x, t + 0.1, z], [1, 0.62, 1]); else m.kugel(0.6, SCHNEE, [x, t + 0.24, z], [1.3, 0.4, 1]); const c = addCylinder(k.solids, x, z, 0.4, t, g - 1); c.luftig = c.glatt = true; };
     const mx = ax - sx * 1.4 - dx * 2.6, mz = az - sz * 1.4 - dz * 2.6, nx = bx - sx * 1.4 + dx * 2.6, nz = bz - sz * 1.4 + dz * 2.6; mast(mx, ah, mz); if (d.mast2 !== false) mast(nx, bh, nz);
     for (const s of [0, 2]) { const o = 1.4 - s * 1.4; void o; m.balken([mx + sx * (s ? 0 : 1.4) * 1, ah + H + 0.15, mz + sz * (s ? 0 : 1.4)], [nx + sx * (s ? 0 : 1.4), bh + H + 0.15, nz + sz * (s ? 0 : 1.4)], 0.07, '#4d5468', 0.07, true); }
     st.form('gondel', () => male((q) => { for (let i = 0; i < 6; i++) q.kasten(2.3, 0.14, 0.38, ton(HOLZ_HELL, i % 2 ? 1 : 0.9), [0, -0.07, -0.98 + i * 0.39]); q.rundkasten(2.6, 0.5, 0.16, 0.06, '#d9443c', [0, 0.18, -1.2]); for (const s of [-1, 1]) q.rundkasten(0.16, 0.5, 2.5, 0.06, '#d9443c', [s * 1.24, 0.18, 0]); for (const x of [-1, 1]) for (const z of [-1, 1]) { q.rund(0.07, 0.07, 2.3, '#f6f2ea', [x * 1.18, 1.1, z * 1.16]); } q.rundkasten(2.8, 0.5, 2.7, 0.2, '#d9443c', [0, 2.5, 0]); q.rundkasten(2.7, 0.3, 2.6, 0.14, SCHNEE, [0, 2.82, 0]); q.rund(0.08, 0.08, 1.7, '#5a5d68', [0, 3.75, 0]); q.rundkasten(0.3, 0.3, 0.9, 0.08, '#5a5d68', [0, 4.62, 0]); q.kasten(2.5, 0.08, 0.06, '#f6f2ea', [0, 0.9, -1.22]); for (const s of [-1, 1]) q.kasten(0.06, 0.08, 2.4, '#f6f2ea', [s * 1.24, 0.9, 0]); }));

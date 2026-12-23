@@ -3,15 +3,17 @@
 // Regeln (docs/konzeptmappe/bosse.md): 3 Treffer, nach jedem wird er schneller, vor jedem Angriff eine Warnung.
 import * as THREE from 'three';
 import { male } from '../maler.js';
+import { kunst } from '../bau.js';
 
 const kurz = (w) => Math.atan2(Math.sin(w), Math.cos(w));
 export { kurz };
 
 export function bossBasis(d, k, { name, leben = 3, hoehe = 3, start = 'los' } = {}) {
   const st = k.stapel, x0 = d.x || 0, z0 = d.z || 0, y0 = d.y !== undefined ? d.y : k.welt.hoeheBei(x0, z0);
+  const warnung = (m) => (kunst ? kunst.warnung(m) : m); if (kunst) st.stoff = kunst.boss;
   st.form('bosswelle', () => male((m) => { for (let i = 0; i < 40; i++) { const w = i / 40 * Math.PI * 2; m.kasten(0.17, 0.42, 0.05, i % 2 ? '#fff3b0' : '#ffd45e', [Math.sin(w), 0.21, Math.cos(w)], [0, w, 0]); } }), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 }));
   st.form('bosswelle-hoch', () => male((m) => { for (let i = 0; i < 40; i++) { const w = i / 40 * Math.PI * 2; m.kasten(0.17, 0.36, 0.05, i % 2 ? '#ffc0e0' : '#ff7ab8', [Math.sin(w), 0.98, Math.cos(w)], [0, w, 0]); } }), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 }));
-  st.form('zielmarke', () => male((m) => { m.teil(new THREE.RingGeometry(0.72, 1, 28), '#e5383b', { rot: [-Math.PI / 2, 0, 0] }); m.teil(new THREE.CircleGeometry(0.3, 18), '#e5383b', { rot: [-Math.PI / 2, 0, 0] }); }), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false }));
+  st.form('zielmarke', () => male((m) => { m.teil(new THREE.RingGeometry(0.72, 1, 28), '#e5383b', { rot: [-Math.PI / 2, 0, 0] }); m.teil(new THREE.CircleGeometry(0.3, 18), '#e5383b', { rot: [-Math.PI / 2, 0, 0] }); }), warnung(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false })));
   const wellen = [], schuesse = [];
   const B = {
     d, k, name: d.name || name, x: x0, y: y0, z: z0, x0, y0, z0, blick: 0, hp: leben, max: leben, phase: 0, zustand: start, zeit: 0, neu: true, hoehe, punkt: { x: x0, y: y0, z: z0 },

@@ -1,0 +1,123 @@
+{
+ "laptop": [
+  {"name":"start"},
+  {"name":"Teich","kamera":[9,4.6,17,-2,0.6,-3]},
+  {"name":"Mühle und Scheune","kamera":[-2,3.4,-6,-9,2.8,-19]},
+  {"name":"Garten","kamera":[-15,3.6,-2,-25,0.6,-12]}
+ ],
+ "hof": [
+  {"name":"start","figur":[0,null,27,180],"kamera":[0,4.77,35.75,0,1.55,28.42]},
+  {"name":"Felsenblick","figur":[34,null,-38.8,180],"kamera":[34,11.07,-30.05,34,7.85,-37.38]},
+  {"name":"Mühlenmütze","figur":[-25,8.1,-16.4,180],"kamera":[-25,12.97,-7.65,-25,9.75,-14.98]},
+  {"name":"Hoch gewippt","figur":[31.9,null,6.8,180],"kamera":[31.9,5.28,15.55,31.9,2.06,8.22]}
+ ],
+ "haus": [
+  {"name":"start","figur":[0,null,11.4,180],"kamera":[0,4.38,19.86,0,1.47,12.41]},
+  {"name":"Hinter dem Kamin","figur":[12.6,0.4,4.2,180],"kamera":[13.4,4.5,10.9,12.5,1.8,4.4]},
+  {"name":"Kronleuchter","figur":[1.2,7.3,-2.2,180],"kamera":[1.2,11.63,6.26,1.2,8.72,-1.19]},
+  {"name":"rand3","figur":[0,null,-8,180],"kamera":[0,5.18,0.46,0,2.27,-6.99]}
+ ],
+ "w1": [
+  {"name":"start","figur":[0,null,41,180],"kamera":[0,4.48,49.75,0,1.26,42.42]},
+  {"name":"Riesenrad","figur":[-23.4,null,-36.8,180],"kamera":[-23.4,14.61,-28.05,-23.4,11.39,-35.38]},
+  {"name":"Kanonenflug","figur":[43,null,-25.8,180],"kamera":[43,12.87,-17.05,43,9.65,-24.38]},
+  {"name":"Blume am Himmel","figur":[1.6,13.3,-1.2,180],"kamera":[1.6,18.17,7.55,1.6,14.95,0.22]}
+ ],
+ "w2": [
+  {"name":"start","figur":[0,null,40,180],"kamera":[0,4.56,48.75,0,1.34,41.42]},
+  {"name":"Kannenrand","figur":[36.4,15,-28.8,180],"kamera":[36.4,19.87,-20.05,36.4,16.65,-27.38]},
+  {"name":"Maulwurfsgang","figur":[-37,null,-26.4,236],"kamera":[-37,5.6,-20.6,-37,1.3,-26.6]},
+  {"name":"Tomatenturm","figur":[-30.6,14.2,20.7,180],"kamera":[-30.6,19.07,29.45,-30.6,15.85,22.12]}
+ ],
+ "w3": [
+  {"name":"start","figur":[0,null,40,180],"kamera":[0,4.47,48.75,0,1.25,41.42]},
+  {"name":"Krähennest","figur":[30.25,9.8,-24.25,180],"kamera":[30.25,14.67,-15.5,30.25,11.45,-22.83]},
+  {"name":"Im Bauch des Wals","figur":[-37,null,-15.2,180],"kamera":[-37,9.95,-6.45,-37,6.73,-13.78]},
+  {"name":"Tante Schildkröte","figur":[47,5,44.2,180],"kamera":[47,9.87,52.95,47,6.65,45.62]}
+ ],
+ "w4": [
+  {"name":"start","figur":[0,null,42,180],"kamera":[0,4.57,50.75,0,1.34,43.42]},
+  {"name":"Nur für Krallen","figur":[38.6,19.4,-33.2,180],"kamera":[38.6,24.27,-24.45,38.6,21.05,-31.78]},
+  {"name":"Bröckelsteine","figur":[-44,null,11.6,180],"kamera":[-44,6.67,20.35,-44,3.45,13.02]},
+  {"name":"Kastanienhang","figur":[45.4,null,38.2,180],"kamera":[45.4,13.87,46.95,45.4,10.65,39.62]}
+ ],
+ "w5": [
+  {"name":"start","figur":[0,null,41.6,180],"kamera":[0,5.87,50.35,0,2.65,43.02]},
+  {"name":"Floßfahrt","figur":[-34,4.6,-32.8,180],"kamera":[-34,9.47,-24.05,-34,6.25,-31.38]},
+  {"name":"Im Takt der Kanonen","figur":[39,null,-21.8,180],"kamera":[39,6.17,-13.05,39,2.95,-20.38]},
+  {"name":"Hoch hinaus","figur":[45.6,8.4,24.4,180],"kamera":[45.6,13.27,33.15,45.6,10.05,25.82]}
+ ],
+ "w6": [
+  {"name":"start","figur":[0,null,43,180],"kamera":[0,5.77,51.75,0,2.55,44.42]},
+  {"name":"Kastanienhang","figur":[-42,null,-41.8,180],"kamera":[-42,11.37,-33.05,-42,8.15,-40.38]},
+  {"name":"Hängebrücken","figur":[42,8.5,-18.8,0],"kamera":[42,11.4,-25.2,42,9.5,-17.6]},
+  {"name":"Pilzkarussell","figur":[-43,13.9,14.2,45],"kamera":[-47.53,16.8,9.67,-42.15,14.9,15.05]}
+ ],
+ "w7": [
+  {"name":"start","figur":[0,null,44,180],"kamera":[0,5.87,52.75,0,2.65,45.42]},
+  {"name":"Funkmast","figur":[41.4,24.4,-40.8,180],"kamera":[41.4,29.27,-32.05,41.4,26.05,-39.38]},
+  {"name":"Echo-Glocken","figur":[-13.8,null,-40.8,180],"kamera":[-13.8,11.47,-32.05,-13.8,8.25,-39.38]},
+  {"name":"Seilbahn mit Strom","figur":[47.6,14.5,30.6,180],"kamera":[47.6,19.37,39.35,47.6,16.15,32.02]}
+ ],
+ "w8": [
+  {"name":"start","figur":[0,null,45,180],"kamera":[0,4.87,53.75,0,1.65,46.42]},
+  {"name":"Über die Untertassen","figur":[25,11.4,-45.4,180],"kamera":[25,16.27,-36.65,25,13.05,-43.98]},
+  {"name":"Kabelschacht","figur":[-37,17.8,-18.2,180],"kamera":[-37,22.67,-9.45,-37,19.45,-16.78]},
+  {"name":"Drohnentaxi","figur":[50.6,null,51.8,180],"kamera":[50.6,5.47,60.55,50.6,2.25,53.22]}
+ ],
+ "b1": [
+  {"name":"start","figur":[0,null,10.4,180],"kamera":[0,4.87,19.15,0,1.65,11.82]},
+  {"name":"Kikeriki-Kaiser","figur":[0,null,7.4,180],"kamera":[0,4.87,16.15,0,1.65,8.82]},
+  {"name":"rand2","figur":[-9,null,-4,115],"kamera":[-17.66,4.87,-2.76,-10.41,1.65,-3.8]},
+  {"name":"rand3","figur":[0,null,-8,180],"kamera":[-8.3,4.87,-5.24,-1.35,1.65,-7.55]}
+ ],
+ "b2": [
+  {"name":"start","figur":[0,null,12.4,180],"kamera":[0,4.87,21.15,0,1.65,13.82]},
+  {"name":"Kartoffelkäfer-Panzer","figur":[0,null,9.6,180],"kamera":[0,4.87,18.35,0,1.65,11.02]},
+  {"name":"rand2","figur":[-9,null,-4,115],"kamera":[-17.53,4.87,-2.08,-10.39,1.65,-3.69]},
+  {"name":"rand3","figur":[0,null,-8,180],"kamera":[-8.3,4.87,-5.24,-1.35,1.65,-7.55]}
+ ],
+ "b3": [
+  {"name":"start","figur":[0,null,12,180],"kamera":[0,4.79,21.59,0,2.21,14.02]},
+  {"name":"Mecha-Krake","figur":[0,null,11.8,180],"kamera":[0,4.79,21.39,0,2.21,13.82]},
+  {"name":"rand2","figur":[-9,null,-4,115],"kamera":[-18.59,4.79,-4.06,-11.02,2.21,-4.01]},
+  {"name":"rand3","figur":[9,null,7,215],"kamera":[16.5,5.5,15.5,3,1.6,1]}
+ ],
+ "b4": [
+  {"name":"start","figur":[0,null,11.6,180],"kamera":[0,4.47,23.82,0,2.29,16.12]},
+  {"name":"Affenkönig-Automat","figur":[0,null,11.2,180],"kamera":[0,4.47,23.42,0,2.29,15.72]},
+  {"name":"rand2","figur":[-5,null,9,150],"kamera":[-10.5,5.2,15.5,-1.5,2.2,2]},
+  {"name":"rand3","figur":[5.5,null,9,205],"kamera":[10.5,4.2,16,2,2.4,2]}
+ ],
+ "b5": [
+  {"name":"start","figur":[0,null,9,180],"kamera":[0,3.53,23.07,0,2.12,15.19]},
+  {"name":"Kapitän Pelikan","figur":[0,0,4.2,180],"kamera":[0,3.53,18.27,0,2.12,10.39]},
+  {"name":"rand2","figur":[-4,null,2,140],"kamera":[-9.5,5.2,9.5,-1,1.8,-4]},
+  {"name":"rand3","figur":[0,null,-8,180],"kamera":[0,6.43,6.07,0,5.02,-1.81]}
+ ],
+ "b6": [
+  {"name":"start","figur":[0,null,13,180],"kamera":[0,5.04,26.07,0,2.69,18.42]},
+  {"name":"Uhu-Wächter","figur":[0,null,7.2,180],"kamera":[0,5.04,20.27,0,2.69,12.62]},
+  {"name":"rand2","figur":[-9,null,-4,115],"kamera":[-22.07,5.04,-4.08,-14.42,2.69,-4.03]},
+  {"name":"rand3","figur":[2,null,9,200],"kamera":[7.4,4.2,15.2,1.2,1.6,7.2]}
+ ],
+ "b7": [
+  {"name":"start","figur":[0,null,13.4,180],"kamera":[0,1.73,27.3,0,1.32,19.31]},
+  {"name":"Frost-Yeti","figur":[0,null,-8.4,180],"kamera":[0,6.58,5.5,0,6.17,-2.49]},
+  {"name":"rand2","figur":[-9,null,-4,115],"kamera":[-15.15,5.15,0.36,-8.63,4.75,-4.26]},
+  {"name":"rand3","figur":[0,null,-8,180],"kamera":[0,6.48,5.9,0,6.07,-2.09]}
+ ],
+ "b8": [
+  {"name":"start","figur":[0,null,6.5,180],"kamera":[0,3.97,19.41,0,2.19,11.61]},
+  {"name":"Professor Rotpelz","figur":[0,0.3,4.6,180],"kamera":[0,4.27,17.51,0,2.49,9.71]},
+  {"name":"rand2","figur":[-9,null,-4,115],"kamera":[-20.74,3.97,1.37,-13.65,2.19,-1.87]},
+  {"name":"rand3","figur":[0,null,-8,180],"kamera":[0,10.97,4.91,0,9.19,-2.89]}
+ ],
+ "nordlicht": [
+  {"name":"Brise","figur":[1,null,4.6,190],"kamera":[3.2,3.8,12,-1.6,0.7,-6],"see":{"stufe":0,"sturm":0,"welle":-14}},
+  {"name":"Sturm","figur":[2.6,null,4.2,185],"kamera":[6.4,3.3,10,0.4,1.2,-10],"see":{"stufe":4,"sturm":1,"welle":-31}},
+  {"name":"Kate","figur":[8,null,20,120],"kamera":[1,4.8,27,12,3,13],"see":{"stufe":3,"sturm":0.8}},
+  {"name":"Teestunde","figur":[11.3,1.74,13.5,180],"kamera":[11.3,4,16.6,11.3,2.75,9.6],"see":{"stufe":4,"sturm":1,"tee":1}},
+  {"name":"Polarlicht","figur":[1.6,null,4.4,185],"kamera":[2.6,2.9,12.4,0,3.3,-8],"see":{"stufe":5,"sturm":0.06,"nacht":1}}
+ ]
+}

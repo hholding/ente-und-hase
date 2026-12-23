@@ -8,7 +8,7 @@
 // Bewegte Dinge: bewege(k) einmal anmelden. Dann merkt sich vorher() die Lage vor dem Logikschritt, und
 // render(alpha) zeigt sie dazwischen: So läuft alles bei 30, 60 und 120 Bildern gleich weich.
 import * as THREE from 'three';
-import { figurenMaterial } from './bau.js';
+import { figurenMaterial, kunst } from './bau.js';
 
 
 export function createStapel(scene, { schatten = false } = {}) {
@@ -17,8 +17,10 @@ export function createStapel(scene, { schatten = false } = {}) {
   const weiss = new THREE.Color('#ffffff');
 
   const st = {
+    stoff: null, // eigener Grundstoff für neue Formen (nur Stufe "hoch": Bosse geben die Sicht auf die Figuren frei)
     form(name, baue, material) {
-      if (!formen.has(name)) formen.set(name, { geo: typeof baue === 'function' ? baue() : baue, material: material || figurenMaterial, knoten: [], mesh: null, bunt: false });
+      if (!formen.has(name)) formen.set(name, { geo: typeof baue === 'function' ? baue() : baue, material: material || (st.stoff && !kunst.deckend.test(name) ? st.stoff : figurenMaterial), knoten: [], mesh: null, bunt: false });
+      if (kunst && !formen.get(name).geschweisst) { const f = formen.get(name); f.geschweisst = true; kunst.schweisse(f.geo); }
       return name;
     },
     hat: (name) => formen.has(name),
@@ -68,7 +70,7 @@ export function createStapel(scene, { schatten = false } = {}) {
           f.mesh = new THREE.InstancedMesh(f.geo, f.material, f.platz);
           f.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
           f.mesh.frustumCulled = false; f.mesh.matrixAutoUpdate = false;
-          f.mesh.castShadow = schatten; f.mesh.receiveShadow = false;
+          f.mesh.castShadow = schatten; f.mesh.receiveShadow = !!schatten && !!f.material.userData.allstoff;
           scene.add(f.mesh);
         }
         if (f.bunt && !f.mesh.instanceColor) f.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(f.platz * 3).fill(1), 3);

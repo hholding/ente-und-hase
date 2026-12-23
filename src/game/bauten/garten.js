@@ -1,15 +1,16 @@
 // Bauten im Riesen-Gemüsegarten (Welt 2): Tomatenturm, Riesenkohl, Gartenschlauch, Gewächshaus, Maulwurfsgang, große Gießkanne.
 import * as THREE from 'three';
 import { ton } from '../maler.js';
+import { kunst } from '../bau.js';
 import { HOLZ, HOLZ_HELL, HOLZ_DUNKEL, STEIN } from '../stile.js';
 
 const PI = Math.PI, GRUEN = '#5c9a3c', BLATT = '#6fb04a', ROT = '#e2402f';
 
 function tomate(m, x, y, z, r) {
-  m.kugel(r, ROT, [x, y, z], [1.08, 0.92, 1.08], 0.72); m.kugel(r * 0.22, '#ff9a85', [x + r * 0.4, y + r * 0.45, z + r * 0.62], [1, 1.3, 0.5]);
+  m.art = kunst ? 'frucht' : undefined; m.kugel(r, ROT, [x, y, z], [1.08, 0.92, 1.08], 0.72); m.art = undefined; if (kunst) { for (let i = 0; i < 5; i++) kunst.gemuese.grossblatt(m, x, y + r * 0.9, z, i / 5 * PI * 2, r * 0.8, GRUEN, 0.5); m.rund(r * 0.07, r * 0.1, r * 0.4, GRUEN, [x, y + r * 1.05, z]); return; } m.kugel(r * 0.22, '#ff9a85', [x + r * 0.4, y + r * 0.45, z + r * 0.62], [1, 1.3, 0.5]);
   for (let i = 0; i < 5; i++) { const w = i / 5 * PI * 2; m.teil(new THREE.SphereGeometry(r * 0.36, 6, 4), GRUEN, { pos: [x + Math.sin(w) * r * 0.36, y + r * 0.86, z + Math.cos(w) * r * 0.36], rot: [0, w, 0], scale: [0.4, 0.18, 1] }); } m.rund(r * 0.07, r * 0.1, r * 0.4, GRUEN, [x, y + r * 1.05, z]);
 }
-function grossesBlatt(m, x, y, z, w, l, f = BLATT) { m.teil(new THREE.SphereGeometry(1, 12, 6), f, { pos: [x + Math.sin(w) * l * 0.5, y, z + Math.cos(w) * l * 0.5], rot: [0.3, w, 0, 'YXZ'], scale: [l * 0.26, 0.05, l * 0.55], unten: 0.8 }); }
+function grossesBlatt(m, x, y, z, w, l, f = BLATT) { if (kunst) { kunst.gemuese.grossblatt(m, x, y, z, w, l * 1.15, f, l > 1.5 ? 1 : 0.7); return; } m.teil(new THREE.SphereGeometry(1, 12, 6), f, { pos: [x + Math.sin(w) * l * 0.5, y, z + Math.cos(w) * l * 0.5], rot: [0.3, w, 0, 'YXZ'], scale: [l * 0.26, 0.05, l * 0.55], unten: 0.8 }); }
 
 export const GARTEN = {
   // Dicker Tomatenstängel, h hoch, mit Brettern: etagen [[Höhe, Winkel in Grad, Radius], ...]
@@ -34,7 +35,7 @@ export const GARTEN = {
   riesentomate(m, d, k) { tomate(m, 0, 2.0, 0, 2.2); m.ring(1.5, 0.3, '#8a5f3d', [0, 0.05, 0], [PI / 2, 0, 0]); k.saeule(0, 0, 1.9, 4.0, -1); },
   // Riesenkohl: begehbar oben in 2,4 (mal gr)
   riesenkohl(m, d, k) {
-    const f = d.farbe || '#8fcb5e'; m.kugel(1.9, '#b9e287', [0, 1.05, 0], [1, 0.72, 1], 0.72);
+    const f = d.farbe || '#8fcb5e'; if (kunst) { kunst.gemuese.kohl(m, { r: 1.85, h: 2.4, flach: true, farbe: f, aussen: 9, innen: 6, fein: 1.4, saat: k.x || 0 }); k.saeule(0, 0, 1.75, 2.4, -1); return; } m.kugel(1.9, '#b9e287', [0, 1.05, 0], [1, 0.72, 1], 0.72);
     for (let i = 0; i < 9; i++) { const w = i * 0.7, r = i % 2 ? 1.55 : 1.3; m.teil(new THREE.SphereGeometry(1.45, 14, 9, 0, PI * 2, 0, PI * 0.52), i % 2 ? f : ton(f, 1.12), { pos: [Math.sin(w) * r, 0.42, Math.cos(w) * r], rot: [Math.cos(w) * (i % 2 ? 1.0 : 0.62), 0, -Math.sin(w) * (i % 2 ? 1.0 : 0.62)], scale: [1, 0.72, 1], unten: 0.74 }); const x = Math.sin(w) * r * 1.35, z = Math.cos(w) * r * 1.35; if (i % 2) m.balken([x * 0.6, 0.7, z * 0.6], [x * 1.1, 1.25, z * 1.1], 0.08, '#dff3b8', 0.08, true); }
     m.rund(1.35, 1.5, 0.16, '#cdeea0', [0, 2.32, 0]); for (let i = 0; i < 6; i++) { const w = i * 1.05 + 0.3; m.balken([0, 2.41, 0], [Math.sin(w) * 1.25, 2.39, Math.cos(w) * 1.25], 0.05, '#eefad0', 0.08); } k.saeule(0, 0, 1.75, 2.4, -1);
   },
@@ -60,13 +61,13 @@ export const GARTEN = {
   },
   // Maulwurfsgang: l lang (entlang z), nur geduckt. Seiten aus Erde, oben Bretter mit Lücken, damit man sich sieht
   maulwurfsgang(m, d, k) {
-    const l = d.l || 6, E = '#8a5f3d'; for (const s of [-1, 1]) { m.rundkasten(1.6, 1.5, l, 0.5, E, [s * 1.45, 0.3, 0], undefined, 0.75); k.box(s * 1.45, 0, 1.6, l, 1.05, -1, { glatt: true }); for (let i = 0; i < l; i++) m.kugel(0.35 + k.zuf() * 0.3, ton(E, 0.9 + k.zuf() * 0.3), [s * (1.3 + k.zuf() * 0.8), 0.9 + k.zuf() * 0.2, -l / 2 + i + 0.5], [1.2, 0.7, 1.2]); }
-    for (let i = 0; i < (l - 0.6) / 1.2; i++) m.rund(0.1, 0.1, 2.1, i % 2 ? HOLZ : HOLZ_HELL, [0, 1.42, -l / 2 + 0.5 + i * 1.2], [0, 0, PI / 2]); k.box(0, 0, 1.4, l, 0.95, 0.78, { luftig: true });
+    const l = d.l || 6, E = '#8a5f3d'; m.art = 'lehm'; for (const s of [-1, 1]) { m.rundkasten(1.6, 1.5, l, 0.5, E, [s * 1.45, 0.3, 0], undefined, 0.75); k.box(s * 1.45, 0, 1.6, l, 1.05, -1, { glatt: true }); for (let i = 0; i < l; i++) m.kugel(0.35 + k.zuf() * 0.3, ton(E, 0.9 + k.zuf() * 0.3), [s * (1.3 + k.zuf() * 0.8), 0.9 + k.zuf() * 0.2, -l / 2 + i + 0.5], [1.2, 0.7, 1.2]); }
+    m.art = undefined; const q = k.sicht ? k.sicht() : m; for (let i = 0; i < (l - 0.6) / 1.2; i++) q.rund(0.1, 0.1, 2.1, i % 2 ? HOLZ : HOLZ_HELL, [0, 1.42, -l / 2 + 0.5 + i * 1.2], [0, 0, PI / 2]); k.box(0, 0, 1.4, l, 0.95, 0.78, { luftig: true });
     for (const z of [-l / 2, l / 2]) for (let i = 0; i <= 6; i++) { const w = i / 6 * PI; m.kasten(0.42, 0.3, 0.4, i % 2 ? HOLZ : HOLZ_HELL, [Math.cos(w) * 1.05, 0.3 + Math.sin(w) * 1.3, z], [0, 0, w + PI / 2]); }
   },
   // Zinkgießkanne, so groß wie ein Haus: Ausguss nach +x. Oben am Rand begehbar
   grossekanne(m, d, k) {
-    const f = d.farbe || '#9fb0be'; m.rund(3.2, 3.7, 5.6, f, [0, 2.8, 0], undefined, 0.68); for (const [y, r] of [[0.2, 3.75], [2.6, 3.5], [5.6, 3.25]]) m.ring(r, 0.2, ton(f, 1.14), [0, y, 0], [PI / 2, 0, 0]); m.rund(3.1, 3.1, 0.06, '#5fb9dc', [0, 5.5, 0]); k.saeule(0, 0, 3.6, 5.55, -1);
+    const f = d.farbe || '#9fb0be'; m.rund(3.2, 3.7, 5.6, f, [0, 2.8, 0], undefined, 0.68); for (const [y, r] of [[0.2, 3.75], [2.6, 3.5], [5.6, 3.25]]) m.ring(r, 0.2, ton(f, 1.14), [0, y, 0], [PI / 2, 0, 0]); m.rund(3.1, 3.1, 0.06, '#5fb9dc', [0, 5.5, 0]); if (kunst) { for (const [y, r] of [[0.42, 3.74], [2.38, 3.52], [5.38, 3.26]]) for (let i = 0; i < 22; i++) { const w = i / 22 * PI * 2; m.kugel(0.085, ton(f, 1.25), [Math.sin(w) * r, y, Math.cos(w) * r], [1, 1, 1]); } for (let i = 0; i < 9; i++) { const w = i / 9 * PI * 2 + 0.2, r = 3.36, X = (a, y, v) => [Math.sin(w) * (r + v) + Math.cos(w) * a, y, Math.cos(w) * (r + v) - Math.sin(w) * a]; for (let b = 0; b < 6; b++) { const q = b / 6 * PI * 2; m.teil(new THREE.SphereGeometry(0.3, 12, 8), i % 2 ? '#fbf6ea' : '#f7c9d4', { pos: X(Math.sin(q) * 0.36, 4.0 + Math.cos(q) * 0.36, 0.03), scale: [1, 1, 0.16], rot: [0, w, 0] }); } m.teil(new THREE.SphereGeometry(0.22, 12, 8), '#f2bf3e', { pos: X(0, 4.0, 0.07), scale: [1, 1, 0.3], rot: [0, w, 0] }); } } k.saeule(0, 0, 3.6, 5.55, -1);
     m.balken([3, 1.4, 0], [7.2, 6.2, 0], 1.05, f, 1.05, true); m.teil(new THREE.CylinderGeometry(1.15, 0.55, 1.0, 18), ton(f, 1.1), { pos: [7.5, 6.55, 0], rot: [0, 0, -0.8] }); m.teil(new THREE.TorusGeometry(2.9, 0.26, 10, 26, PI), ton(f, 1.1), { pos: [-0.2, 5.6, 0] }); m.teil(new THREE.TorusGeometry(2.0, 0.26, 10, 22, PI), ton(f, 1.1), { pos: [-3.4, 3.2, 0], rot: [0, 0, PI / 2] });
     k.box(-0.2, 0, 1.6, 0.6, 8.7, 8.2, { luftig: true });
   },

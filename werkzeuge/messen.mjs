@@ -4,7 +4,7 @@
 // "hof3d" ist die eigene Laptop-Version (laptop/). Bildraten zählen nur auf ruhigem Rechner.
 import { starte, warte } from './browser.mjs';
 const rest = process.argv.slice(2), an = (n) => { const a = rest.find((r) => r.startsWith('--' + n + '=')); return a ? a.split('=')[1] : null; }, nur = an('nur'), sek = +(an('sek') || 2.5);
-const liste = (rest.find((r) => !r.startsWith('--')) || 'hof,haus,w1,w2,w3,w4,w5,w6,w7,w8,b1,b2,b3,b4,b5,b6,b7,b8').split(','), werte = {}; let fehler = 0;
+const liste = (rest.find((r) => !r.startsWith('--')) || 'hof,haus,w1,w2,w3,w4,w5,w6,w7,w8,b1,b2,b3,b4,b5,b6,b7,b8,nordlicht').split(','), werte = {}; let fehler = 0;
 // Läuft in der Seite: Figuren an n Stellen setzen, je Stelle "sek" Sekunden Bilder zählen
 async function messe(level, zwei, sek, n) {
   const S = window.__spiel; S.app.ohneSzenen = true; await S.starte(zwei ? '2' : 'ente', level); S.ohneBlick(); const bild = () => new Promise((r) => requestAnimationFrame(r)), W = S.L.welt, st = W.start;

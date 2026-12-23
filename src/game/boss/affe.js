@@ -5,7 +5,7 @@
 // ihn, dann trommelt er länger. Zahlen: content/boss4.json ("phasen", "plattformen").
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
-import { kugel } from '../bau.js';
+import { kugel, kunst } from '../bau.js';
 import { addBox, addCylinder, beweglich, versetze } from '../../engine/collision.js';
 import { bossBasis } from './basis.js';
 import { niete, reif, linie, auge, tupfer, spielende, herzenBei } from './bauhilfe.js';
@@ -42,7 +42,7 @@ export function affe(d, k) {
   st.form('af-hand', () => male((m) => { m.rund(0.23, 0.3, 1.0, ton(FELL, 1.1), [0, -0.55, 0], undefined, 0.85); reif(m, 0.3, 0.07, GOLD, [0, -0.98, 0], [PI / 2, 0, 0], undefined, 12); m.teil(kugel(0.42, 13), CREME, { pos: [0, -1.3, 0.02], scale: [1, 0.95, 0.9], unten: 0.85 }); for (let i = 0; i < 3; i++) m.teil(new THREE.SphereGeometry(0.14, 6, 4), CREME, { pos: [-0.2 + i * 0.2, -1.45, 0.26], scale: [0.9, 1.5, 0.9], rot: [0.5, 0, 0] }); }));
   st.form('af-bein', () => male((m) => { m.rund(0.3, 0.26, 0.7, FELL, [0, -0.3, 0], undefined, 0.85); m.kugel(0.36, CREME, [0, -0.72, 0.2], [0.95, 0.5, 1.4], 0.85); }));
   st.form('af-mango', () => male((m) => { m.kugel(0.42, '#ffb52e', [0, 0.42, 0], [0.88, 1.15, 0.88], '#e8522e'); m.kugel(0.1, '#fff0b8', [-0.14, 0.62, 0.3], [1, 1.3, 0.5]); m.rund(0.035, 0.05, 0.2, '#6b4a30', [0, 0.95, 0]); m.teil(new THREE.SphereGeometry(0.26, 7, 5), LAUB, { pos: [0.2, 0.98, 0], scale: [1, 0.16, 0.5], rot: [0, 0, 0.3] }); }));
-  st.form('af-liane', () => male((m) => { m.rund(0.09, 0.09, 1, '#6f9a44', [0, -0.5, 0]); for (let i = 0; i < 8; i++) m.teil(new THREE.SphereGeometry(0.3, 6, 4), i % 2 ? '#7dbb5b' : LAUB, { pos: [i % 2 ? 0.18 : -0.18, -0.06 - i * 0.12, 0], scale: [1, 0.03, 0.55] }); }));
+  st.form('af-liane', () => male((m) => { if (kunst) { m.rund(0.045, 0.045, 1, '#6f8a44', [0, -0.5, 0]); for (let i = 0; i < 7; i++) m.teil(new THREE.SphereGeometry(0.15, 10, 6), i % 2 ? '#7dbb5b' : LAUB, { pos: [i % 2 ? 0.1 : -0.1, -0.08 - i * 0.13, 0], rot: [0.4, 0, i % 2 ? 0.5 : -0.5], scale: [1, 0.05, 0.6] }); return; } m.rund(0.09, 0.09, 1, '#6f9a44', [0, -0.5, 0]); for (let i = 0; i < 8; i++) m.teil(new THREE.SphereGeometry(0.3, 6, 4), i % 2 ? '#7dbb5b' : LAUB, { pos: [i % 2 ? 0.18 : -0.18, -0.06 - i * 0.12, 0], scale: [1, 0.03, 0.55] }); }));
   // Hängende Plattform: runde Bretter, Seilrand, Moos, drei Seile zum Knoten darüber
   const scheibe = (r, hoch) => (m) => {
     m.rund(r, r * 0.94, 0.34, hoch ? ton(HOLZ, 1.12) : HOLZ, [0, -0.2, 0], undefined, 0.68); const n = Math.round(r * 2 / 0.52); for (let i = 0; i < n; i++) { const x = -r + (i + 0.5) * r * 2 / n, l = Math.sqrt(Math.max(0, r * r - x * x)) * 1.93; m.kasten(r * 2 / n - 0.05, 0.08, l, ton('#c89459', i % 2 ? 1 : 0.88), [x, -0.02, 0]); }
@@ -58,7 +58,7 @@ export function affe(d, k) {
     for (const s of [-1, 1]) {
       m.ab(s * 17.5, 0, -4); m.rund(1.5, 2.7, 30, '#6b4d36', [0, -1, 0], undefined, 0.6); Object.assign(addCylinder(k.solids, s * 17.5, -4, 2, 14, -16), { glatt: true, luftig: true });
       for (let i = 0; i < 6; i++) { const w = i * 1.05; m.balken([Math.sin(w) * 1.5, -2, Math.cos(w) * 1.5], [Math.sin(w) * 4.6, -12.5, Math.cos(w) * 4.6], 1.0, '#5d4230', 0.8, true); }
-      for (let i = 0; i < 9; i++) { const w = i * 2.4, r = i ? 3.2 : 0; m.kugel(2.6 + (i % 3) * 0.5, i % 2 ? '#4a9446' : LAUB, [Math.sin(w) * r, ASTHOEHE + 2.6 + (i % 3), Math.cos(w) * r], [1.2, 0.8, 1.2], 0.72); } for (let i = 0; i < 9; i++) { const w = i * 2.1; m.kugel(0.36, i % 2 ? '#ffb52e' : '#ee6a34', [Math.sin(w) * 4.6, ASTHOEHE + 0.9 - (i % 3) * 0.3, Math.cos(w) * 4.6], [0.85, 1.2, 0.85], '#e8522e'); }
+      if (kunst) m.art = 'krone'; for (let i = 0; i < 9; i++) { const w = i * 2.4, r = i ? 3.2 : 0; m.kugel(2.6 + (i % 3) * 0.5, i % 2 ? '#4a9446' : LAUB, [Math.sin(w) * r, ASTHOEHE + 2.6 + (i % 3), Math.cos(w) * r], [1.2, 0.8, 1.2], 0.72); } m.art = undefined; for (let i = 0; i < 9; i++) { const w = i * 2.1; m.kugel(0.36, i % 2 ? '#ffb52e' : '#ee6a34', [Math.sin(w) * 4.6, ASTHOEHE + 0.9 - (i % 3) * 0.3, Math.cos(w) * 4.6], [0.85, 1.2, 0.85], '#e8522e'); }
       m.ab();
     }
     for (const z of [2.6, -3.6]) { m.balken([-17.5, ASTHOEHE - 1.6, -4], [-8, ASTHOEHE + 0.2, z], 1.0, '#6b4d36', 1, true); m.balken([17.5, ASTHOEHE - 1.6, -4], [8, ASTHOEHE + 0.2, z], 1.0, '#6b4d36', 1, true); m.balken([-8, ASTHOEHE + 0.2, z], [8, ASTHOEHE + 0.2, z], 0.75, '#76553b', 0.75, true); for (let i = 0; i < 11; i++) { const x = -12.5 + i * 2.5; m.kugel(1.15 + (i % 3) * 0.3, i % 2 ? '#4a9446' : '#5fae50', [x, ASTHOEHE + 0.9, z + (i % 2 ? 0.6 : -0.6)], [1.4, 0.62, 1.2], 0.72); } }

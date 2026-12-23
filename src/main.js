@@ -33,7 +33,8 @@ const Q = params.get('q');
 const HIGH = Q === 'high' || (!TV && !MESS && Q !== '720' && Q !== '540');
 const KLEIN = Q === '540' || (TV && Q !== '720' && !HIGH);
 const SPARSAM = params.get('anzeigen') === 'sparsam' || (TV && params.get('anzeigen') !== 'voll');
-const HOCH = params.get('stufe') === 'hoch' || (!TV && !MESS && params.get('stufe') !== 'tv'); // Schatten, mehr Gras und Partikel am Laptop
+const ULTRA = params.get('stufe') === 'ultra';          // wie hoch, dazu feinere Schatten, mehr Gras, mehr Strahlen: für starke Grafikkarten
+const HOCH = ULTRA || params.get('stufe') === 'hoch' || (!TV && !MESS && params.get('stufe') !== 'tv'); // Schatten, mehr Gras und Partikel am Laptop
 
 if (HIGH) document.body.classList.add('q-high');
 if (DEBUG) document.body.classList.add('debug-an');
@@ -59,9 +60,9 @@ async function start() {
     ladeJson('content/aussehen.json').catch((f) => { if (/Tippfehler/.test(f.message)) throw f; return {}; }), ladeJson('content/abspann.json'),
   ]);
   const story = leseStory(storyText), $ = (id) => document.getElementById(id);
-  const { renderer, size, onResize, zeichne, setzeAufloesung } = createRenderer($('spiel'), { high: HIGH, schutz: Q !== 'high', breite: KLEIN ? TV_BREITE : BREITE, hoehe: KLEIN ? TV_HOEHE : HOEHE });
-  if (HOCH) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
-  const camera = new THREE.PerspectiveCamera(55, size.aspect, 0.1, 260);
+  const { renderer, size, onResize, zeichne, setzeAufloesung, setzeMaler } = createRenderer($('spiel'), { high: HIGH, glatt: HIGH && !HOCH, schutz: Q !== 'high', breite: KLEIN ? TV_BREITE : BREITE, hoehe: KLEIN ? TV_HOEHE : HOEHE });
+  const schoen = HOCH ? (await import('./hoch/index.js')).createSchoen({ renderer, ultra: ULTRA }) : null; if (schoen) setzeMaler(schoen.zeichne);
+  const camera = new THREE.PerspectiveCamera(55, size.aspect, 0.1, HOCH ? 900 : 260);
   onResize((s) => { camera.aspect = s.aspect; camera.updateProjectionMatrix(); });
 
   const input = createInput(), host = createHost(input), speicher = createSpeicher();
@@ -73,7 +74,7 @@ async function start() {
   function holeFigur(art) {
     if (!figur[art]) {
       const f = figur[art] = new Spieler(art, figurenDaten[art]); f.herzen = 50;
-      if (HOCH) { f.keinSchatten = false; f.modell.wurzel.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
+      if (HOCH) { f.keinSchatten = false; f.modell.wurzel.traverse((o) => { if (o.isMesh) { o.castShadow = !o.userData.fell; o.receiveShadow = true; } }); }
       if (art === 'ente' || art === 'hase') aussehen.wendeAn(f, aussehen.standard(art));
     }
     return figur[art];
@@ -94,7 +95,7 @@ async function start() {
   const wert = (pfad) => pfad.split('.').reduce((o, t) => (o ? o[t] : undefined), dialoge.texte);
 
   const app = {
-    klang, anzeige, speicher, input, camera, hoch: HOCH, tv: TV, schnell: false, figurenDaten, dialoge, szenen,
+    klang, anzeige, speicher, input, camera, hoch: HOCH, schoen, tv: TV, schnell: false, figurenDaten, dialoge, szenen,
     get duo() { return aktive.length === 2; },
     text(t) { if (Array.isArray(t)) t = t[Math.floor(Math.random() * t.length)]; if (typeof t !== 'string') return ''; if (t[0] !== '@') return t; const w = wert(t.slice(1)); return w === undefined ? t : app.text(w); },
     name: (w) => (figur[w] && figur[w].name) || (dialoge.namen || {})[w] || ((figurenDaten.freunde || {})[w] || {}).name || w,

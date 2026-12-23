@@ -67,13 +67,17 @@ Fernseher Standard. Für 30 stabile Bilder zählt die Zahl der Bilder über 40 m
 - HTML-Anzeigen über dem Bild am Fernseher sparsam (body.sparsam, src/game/anzeige.js und anzeige.css):
   keine box-shadow, text-shadow, filter oder backdrop-filter, keine halbtransparenten Flächen, Bewegung nur
   per transform, ins DOM schreiben nur bei Änderung, nichts pro Bild anfassen, was sich nicht bewegt.
-- Am Fernseher keine Echtzeit-Schatten (runder Fake-Schatten unter Figuren), nirgends Post-Processing.
-- MeshToonMaterial oder MeshLambertMaterial, flat shading. Kein MeshStandardMaterial.
+- Am Fernseher keine Echtzeit-Schatten (runder Fake-Schatten unter Figuren) und kein Post-Processing.
+- Am Fernseher MeshToonMaterial oder MeshLambertMaterial, flat shading. MeshStandardMaterial nur in src/hoch/.
 - Höchstens 150 Draw Calls. Gleiche Objekte als InstancedMesh, statische Welt zusammenfassen.
 - Höchstens 5.000 Dreiecke pro Figur am Fernseher (mitFeinheit in src/game/bau.js rundet einzelne Figuren gröber).
 - Laptop-Stufe "hoch" (von selbst an, wenn kein Fernseher erkannt wird, ?stufe=tv schaltet sie ab, ?stufe=hoch erzwingt sie):
-  Schatten, mehr Gras und Partikel, feinere Rundungen. Sie muss über 55 FPS bleiben. Alles, was sie zusätzlich zeigt,
-  hängt im Code an HOCH oder hoch. Der TV-Pfad bleibt davon unberührt.
+  Himmelslicht, zwei Schattenkarten, dichtes Gras, Laub, Fell, Wasser, Nachbild. Der ganze Code dazu liegt in src/hoch/ und
+  wird nur in dieser Stufe geladen. Sie muss bei 1920x1080 auch geteilt mindestens 60 FPS halten (gemessen auf Intel Arc 140T).
+  Alles, was sie zusätzlich zeigt, hängt im Code an HOCH, hoch oder kunst (bau.js). Der TV-Pfad bleibt davon unberührt.
+- Stufe "ultra" (?stufe=ultra) für starke Grafikkarten: mehr Gras, Fellschalen, Schattenauflösung und Lichtschritte.
+- Licht, Dunst, Gras, Felsen und Pflanzen je Welt stehen in src/hoch/stimmungen.js (alle Felder sind dort oben erklärt). Das Meer von Nordlicht liegt in src/hoch/nordmeer.js. Netze in "hoch" immer mit Index (schweissen.js):
+  Ohne Index kosteten die Ecken 12 von 18 ms je Bild. Deko nur dort durchsichtig, wo sie die Sicht stört.
 - Texturen höchstens 512 px, lieber Vertex-Farben. Alle Assets zusammen unter 20 MB, Herkunft in assets/LIZENZEN.md.
 - URL-Parameter: ?debug=1 zeigt FPS und Draw Calls, ?q=high erzwingt volle Auflösung (ohne das automatische Absenken).
   ?mess=1 startet den Messlauf für das geteilte Bild (src/game/messlauf.js) und zeigt am Ende eine Tabelle,

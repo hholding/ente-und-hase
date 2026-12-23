@@ -5,19 +5,19 @@ import * as THREE from 'three';
 import { glattStufe } from './gelaende.js';
 
 // Länge (m), Richtung (x, z), Tempo der Phase, Höhe bei Brise und bei Sturm (m)
-const WELLEN = [
+export const WELLEN = [
   { l: 17, x: 0.25, z: 0.97, w: 1.45, a: 0.11, b: 0.62 },
   { l: 11, x: -0.36, z: 0.93, w: 1.85, a: 0.08, b: 0.36 },
   { l: 6.5, x: 0.6, z: 0.8, w: 2.4, a: 0.045, b: 0.17 },
   { l: 3.7, x: -0.12, z: 0.99, w: 3.0, a: 0.025, b: 0.07 },
 ];
-const VON = -74, UFER = -2.5, LAUF = 9.5; // Brecher starten bei z = VON und sind nach LAUF Sekunden am Ufer
+export const VON = -74, UFER = -2.5, LAUF = 9.5; // Brecher starten bei z = VON und sind nach LAUF Sekunden am Ufer
 const f = (n) => n.toFixed(4);
 
-export function baueMeer(gelaende, { hoch = false, breite = 40, bis = 9, weit = 190, wasserY = 0 } = {}) {
+export function baueMeer(gelaende, { hoch = false, fein = 1, breite = 40, bis = 9, weit = 190, wasserY = 0 } = {}) {
   // Gitter: am Ufer fein, zum Horizont immer gröber und breiter
-  const nx = hoch ? 132 : 72, zeilen = [];
-  for (let z = bis, s = hoch ? 0.55 : 0.95; z > -weit; z -= s) { zeilen.push([z, s]); if (z < -6) s *= hoch ? 1.035 : 1.06; }
+  const nx = (hoch ? 132 : 72) * fein, zeilen = [];
+  for (let z = bis, s = (hoch ? 0.55 : 0.95) / fein; z > -weit; z -= s) { zeilen.push([z, s]); if (z < -6) s *= fein > 1 ? 1.02 : hoch ? 1.035 : 1.06; }
   zeilen.push([-weit, 12]);
   const pos = [], tief = [], grob = [], idx = [];
   for (const [z, s] of zeilen) {

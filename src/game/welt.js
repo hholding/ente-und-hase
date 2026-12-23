@@ -12,7 +12,7 @@ import { Maler, fuege, ton } from './maler.js';
 import { baueWasser, baueFaelle } from './wasser.js';
 import { createStapel } from './stapel.js';
 import { createPartikel, createWetter } from './partikel.js';
-import { figurenMaterial } from './bau.js';
+import { figurenMaterial, kunst } from './bau.js';
 
 export const zahl = (v, standard) => (typeof v === 'number' && isFinite(v) ? v : standard);
 const FLAGGEN = ['luftig', 'einweg', 'glatt', 'belag', 'kletter', 'bandX', 'bandZ', 'unsicher'];
@@ -94,7 +94,8 @@ function mitBoden(material, g, lichtnetz) {
 }
 
 const _pv = new THREE.Matrix4(), _fr = new THREE.Frustum();
-export function baueWelt(level, { hoch = false } = {}) {
+// schoen: Grafikstufe "hoch" (src/hoch/index.js). S ist ihre Hälfte dieser Welt, am Fernseher gibt es sie nicht.
+export function baueWelt(level, { hoch = false, schoen = null } = {}) {
   const thema = Object.assign({}, THEMEN[level.thema || 'hof'], level.stimmung);
   const scene = new THREE.Scene();
   scene.matrixWorldAutoUpdate = false; // level.js rechnet die Lagen einmal pro Bild, nicht einmal je Bildhälfte
@@ -103,21 +104,22 @@ export function baueWelt(level, { hoch = false } = {}) {
   const windZeit = { value: 0 };
   const tau = { value: new THREE.Vector4(0, 0, 9999, 0) };
   const mitTau = !!level.tau;
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const dingMaterial = mitTau ? new THREE.MeshLambertMaterial({ vertexColors: true }) : material;
-  if (mitTau) { mitSchnee(material, { tau }); mitSchnee(dingMaterial, { tau }); }
+  const S = schoen ? schoen.welt(level, thema, scene) : null;
+  const material = S ? S.material : new THREE.MeshLambertMaterial({ vertexColors: true });
+  const dingMaterial = mitTau && !S ? new THREE.MeshLambertMaterial({ vertexColors: true }) : material;
+  if (mitTau && !S) { mitSchnee(material, { tau }); mitSchnee(dingMaterial, { tau }); }
 
   // ---------- Himmel und Licht ----------
   const unten = new THREE.Color(thema.himmel.unten), oben = new THREE.Color(thema.himmel.oben);
   scene.background = unten;
-  scene.fog = new THREE.Fog(thema.nebel[0], thema.nebel[1], thema.nebel[2]);
+  if (!S) scene.fog = new THREE.Fog(thema.nebel[0], thema.nebel[1], thema.nebel[2]);
   const L = thema.licht;
   const halb = new THREE.HemisphereLight(L.himmel, L.boden, L.rund * 1.15);
-  const sonne = new THREE.DirectionalLight(L.sonne, L.staerke * 1.25);
+  const sonne = S ? S.sonne : new THREE.DirectionalLight(L.sonne, L.staerke * 1.25);
   const richtung = new THREE.Vector3(...L.richtung).normalize();
   sonne.position.copy(richtung).multiplyScalar(40);
-  scene.add(halb, sonne, sonne.target);
-  if (hoch) {
+  if (!S) scene.add(halb, sonne, sonne.target);
+  if (hoch && !S) {
     sonne.castShadow = thema.schatten !== false;
     sonne.shadow.mapSize.set(2048, 2048);
     const c = sonne.shadow.camera; c.left = c.bottom = -26; c.right = c.top = 26; c.near = 1; c.far = 110;
@@ -136,9 +138,9 @@ export function baueWelt(level, { hoch = false } = {}) {
       }`,
   }));
   himmel.name = 'himmel'; himmel.renderOrder = -10; himmel.frustumCulled = false;
-  scene.add(himmel);
+  if (!S) scene.add(himmel);
   let wolken = null;
-  if (thema.wolken && level.wolken !== 0) {
+  if (thema.wolken && level.wolken !== 0 && !S) {
     const m = new Maler(), z = zufall(77);
     for (let i = 0; i < 11; i++) {
       const w = z() * 6.283, r = 95 + z() * 60, y = 30 + z() * 30, g = 4 + z() * 6;
@@ -152,11 +154,11 @@ export function baueWelt(level, { hoch = false } = {}) {
   // ---------- Gelände ----------
   let gelaende = null, gelaendeMesh = null;
   if (level.gelaende) {
-    gelaende = baueGelaende(level.gelaende, thema);
+    gelaende = baueGelaende(S && S.S.weg ? { ...level.gelaende, farben: [...(level.gelaende.farben || []), ...S.S.weg] } : level.gelaende, thema);
     solids.gelaende = gelaende;
-    const bodenMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
-    if (mitTau) mitSchnee(bodenMaterial, { tau });
-    mitBoden(bodenMaterial, gelaende, level.unterwasser ? windZeit : null);
+    const bodenMaterial = S ? S.boden(gelaende) : new THREE.MeshLambertMaterial({ vertexColors: true });
+    if (mitTau && !S) mitSchnee(bodenMaterial, { tau });
+    if (!S) mitBoden(bodenMaterial, gelaende, level.unterwasser ? windZeit : null);
     gelaendeMesh = new THREE.Mesh(gelaende.geometrie, bodenMaterial);
     gelaendeMesh.name = 'gelaende'; gelaendeMesh.receiveShadow = hoch; gelaendeMesh.castShadow = false;
     scene.add(gelaendeMesh);
@@ -181,9 +183,11 @@ export function baueWelt(level, { hoch = false } = {}) {
     if (d === undefined) d = Math.max(0.4, gelaende ? h - gelaendeHoehe(x, z) + 0.8 : h + 1); // bis zum Boden
     const s = { b: zahl(p.b, 2), t: zahl(p.t, zahl(p.b, 2)), r: p.r, d, rund, farbe: p.farbe, pal, z: zufall(blockNr++ * 7919 + 13), schwebt: !!p.schwebt || p.d !== undefined };
     if (p.stil !== 'unsichtbar') {
-      const st = STILE[p.stil || 'wiese'];
+      const schoen = kunst ? kunst.block(p.stil || 'wiese') : null, st = schoen || STILE[p.stil || 'wiese'];
       if (!st) { console.warn('Unbekannter Stil:', p.stil); return null; }
+      if (S) S.umfeldFuer(p.stil || 'wiese');
       (wo || maler).ab(x, h, z); st(wo || maler, s); (wo || maler).ab();
+      if (S) { S.umfeldBau(); if (!wo && ((p.stil || 'wiese') === 'wiese' || (schoen && schoen.gras))) S.blockGras({ x, y: h, z, b: s.b, t: s.t, r: rund ? p.r : 0, farbe: s.farbe || pal.kante || pal.wiese[1] }); }
     }
     if (p.fest === false) return null;
     const o = rund ? addCylinder(solids, x, z, p.r, h, h - d) : addBox(solids, x, z, s.b, s.t, h, h - d);
@@ -245,20 +249,20 @@ export function baueWelt(level, { hoch = false } = {}) {
     if (!f) { console.warn('Unbekannter Bau:', d.art); continue; }
     const x = zahl(d.x, 0), z = zahl(d.z, 0), y = d.y === undefined ? gelaendeHoehe(x, z) : d.y, w = (d.dreh || 0) * Math.PI / 180, g = d.gr || 1;
     const c = Math.round(Math.cos(w)), s = Math.round(Math.sin(w));
-    maler.ab(x, y, z, w, g);
+    maler.ab(x, y, z, w, g); if (S) S.vorBau(d.art, maler);
     const ort = (dx, dz) => [x + (dx * Math.cos(w) + dz * Math.sin(w)) * g, z + (-dx * Math.sin(w) + dz * Math.cos(w)) * g];
     f(maler, d, {
-      stapel, scene, jedesBild, faelle, holzzaun: level.thema !== 'hof', zuf: zufall(Math.floor(x * 31 + z * 17)), pal, hoch, x, y, z, w, ort, hoehe: gelaendeHoehe,
+      stapel, scene, jedesBild, faelle, sicht: S ? () => S.sicht(x, y, z, w, g) : null, holzzaun: level.thema !== 'hof', zuf: zufall(Math.floor(x * 31 + z * 17)), pal, hoch, x, y, z, w, ort, hoehe: gelaendeHoehe,
       // Kollision im Maß des Baus: (dx, dz) Mitte, b breit, t tief, von "unten" bis "oben"
       box(dx, dz, b, t, ob, un, mehr) { const [px, pz] = ort(dx, dz), quer = Math.abs(s) > Math.abs(c); return Object.assign(addBox(solids, px, pz, (quer ? t : b) * g, (quer ? b : t) * g, y + ob * g, y + un * g), mehr); },
       saeule(dx, dz, r, ob, un, mehr) { const [px, pz] = ort(dx, dz); return Object.assign(addCylinder(solids, px, pz, r * g, y + ob * g, y + un * g), mehr); },
     });
-    maler.ab();
+    maler.ab(); if (S) S.nachBau();
   }
 
   // ---------- Deko ----------
   const jeArt = new Map();
-  const dekoHin = (art, x, y, z, g, w) => { if (!jeArt.has(art)) jeArt.set(art, []); jeArt.get(art).push([x, y, z, g, w]); const k = DEKO[art].kollision; if (k) { const o = addCylinder(solids, x, z, k.r * g, y + k.h * g, y - 0.2); o.luftig = true; o.glatt = true; } };
+  const dekoHin = (art, x, y, z, g, w) => { if (!jeArt.has(art)) jeArt.set(art, []); jeArt.get(art).push(S ? S.dekoOrt(art, x, y, z, g, w) : [x, y, z, g, w]); const k = DEKO[art].kollision; if (k) { const o = addCylinder(solids, x, z, k.r * g, y + k.h * g, y - 0.2); o.luftig = true; o.glatt = true; } };
   for (const d of level.deko || []) {
     if (!DEKO[d.art]) { console.warn('Unbekannte Deko:', d.art); continue; }
     const orte = d.orte || [[d.x, d.z, d.gr, d.y]]; // orte: [[x, z, größe, y], ...]
@@ -296,7 +300,8 @@ export function baueWelt(level, { hoch = false } = {}) {
   let blickPunkte = [], duckZeit = 0; // für die Bäume, die sich ducken
   const sparen = []; // Fernseher: je Kamera nur die Deko zeichnen, die im Bild und vor dem Nebel liegt
   for (const [art, liste] of jeArt) {
-    const m = new Maler(!hoch); DEKO[art].bau(m);
+    const m = new Maler(!hoch); if (S) S.vorDeko(art); (S && S.pflanzen[art] || DEKO[art].bau)(m);
+    if (S) { S.deko(art, m, liste, ([x, y, z, g, w]) => _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(HOCH, w), _s.set(g, g, g))); continue; }
     const mesh = new THREE.InstancedMesh(m.geometrie(), material, liste.length);
     mesh.name = 'deko-' + art; mesh.castShadow = hoch; mesh.receiveShadow = false;
     liste.forEach(([x, y, z, g, w], i) => mesh.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(HOCH, w), _s.set(g, g, g))));
@@ -307,7 +312,7 @@ export function baueWelt(level, { hoch = false } = {}) {
 
   // ---------- Gras ----------
   const grasZahl = thema.gras && gelaende && level.gras !== 0 ? Math.round(zahl(level.gras, 1600) * (hoch ? 4 : 1)) : 0;
-  if (grasZahl) {
+  if (grasZahl && !S) {
     const dunkel = ton(thema.gras, 0.84), hell = ton(thema.gras, 1.16), halme = 4;
     const ecken = [], farben = [], normalen = [];
     for (let h = 0; h < halme; h++) {
@@ -350,7 +355,7 @@ export function baueWelt(level, { hoch = false } = {}) {
 
   // ---------- Wasser ----------
   const zonen = level.wasser || [];
-  const wasser = zonen.filter((w) => !w.unsichtbar).length ? baueWasser(zonen.filter((w) => !w.unsichtbar), gelaende, Object.assign({}, thema.wasser, level.wasserFarben), { fein: hoch }) : null;
+  const wasser = zonen.filter((w) => !w.unsichtbar).length ? (S ? S.wasser : baueWasser)(zonen.filter((w) => !w.unsichtbar), gelaende, Object.assign({}, thema.wasser, level.wasserFarben), { fein: hoch }) : null;
   if (wasser) scene.add(wasser.mesh);
 
   const partikel = createPartikel(scene, hoch ? 260 : 130);
@@ -358,8 +363,8 @@ export function baueWelt(level, { hoch = false } = {}) {
 
   // ---------- Startpunkte ----------
   const start = {};
-  const S = level.start || {};
-  const orteStart = S.ente ? S : { ente: { x: (S.x || 0) - 1, z: S.z || 0, y: S.y, blick: S.blick }, hase: { x: (S.x || 0) + 1, z: S.z || 0, y: S.y, blick: S.blick } };
+  const ST = level.start || {};
+  const orteStart = ST.ente ? ST : { ente: { x: (ST.x || 0) - 1, z: ST.z || 0, y: ST.y, blick: ST.blick }, hase: { x: (ST.x || 0) + 1, z: ST.z || 0, y: ST.y, blick: ST.blick } };
   for (const art of ['ente', 'hase']) { const s = orteStart[art]; start[art] = { x: s.x, y: hoeheBei(s.x, s.z, s.y), z: s.z, blick: s.blick === undefined ? undefined : s.blick * Math.PI / 180 }; }
 
   // Steht ein Baum (Krone breit b, hoch h) zwischen Kamera und einer Figur?
@@ -377,7 +382,7 @@ export function baueWelt(level, { hoch = false } = {}) {
   const flaechen = level.belaege || []; // [{ belag: 'eis', x, z, b, t | r }]: Belag auf dem Gelände
   let faelleBild = null;
   const welt = {
-    level, thema, scene, solids, gelaende, material, dingMaterial, figurenMaterial, stapel, partikel, statisch, maler, start, hoch, sonne, halb, himmel, faelle, tau: tau.value, pal, jedesBild, jeKamera, wasser,
+    level, thema, scene, S, solids, gelaende, material, dingMaterial, figurenMaterial, stapel, partikel, statisch, maler, start, hoch, sonne, halb: S ? S.halb : halb, himmel, faelle, tau: tau.value, pal, jedesBild, jeKamera, wasser,
     fallHoehe: zahl(level.fallHoehe, gelaende && level.gelaende.abgrund === undefined ? -30 : -12),
     unterwasser: !!level.unterwasser, luft: zahl(level.luft, 8), decke: level.decke,
     hoeheBei, block, gelaendeHoehe,
@@ -392,15 +397,17 @@ export function baueWelt(level, { hoch = false } = {}) {
     // Nach allen Dingen: feste Geometrie zusammenfassen, Suchzellen füllen
     schliesse() {
       const teile = maler.t.concat(statisch);
-      const felder = new Map(); // in Kacheln, damit nur gezeichnet wird, was vor der Kamera liegt
-      for (const g of teile) { g.computeBoundingSphere(); const c = g.boundingSphere, key = gelaende && c.radius < 24 ? Math.floor((c.center.x + 22) / 44) + ',' + Math.floor((c.center.z + 22) / 44) : ''; if (!felder.has(key)) felder.set(key, []); felder.get(key).push(g); }
+      const kachel = S ? 20 : 44, felder = new Map(); // in Kacheln, damit nur gezeichnet wird, was vor der Kamera liegt
+      for (const g of teile) { g.computeBoundingSphere(); const c = g.boundingSphere, key = (gelaende || S) && c.radius < 24 ? Math.floor((c.center.x + kachel / 2) / kachel) + ',' + Math.floor((c.center.z + kachel / 2) / kachel) : ''; if (!felder.has(key)) felder.set(key, []); felder.get(key).push(g); }
       for (const l of felder.values()) {
-        const mesh = new THREE.Mesh(fuege(l), material);
+        const mesh = new THREE.Mesh(S ? S.schweisse(fuege(l)) : fuege(l), material);
         mesh.name = 'welt'; mesh.castShadow = hoch; mesh.receiveShadow = hoch;
         scene.add(mesh);
       }
+      if (S) S.schliesse(gelaendeMesh, grasZahl ? (x, z) => { if (!gelaende.istFrei(x, z, 0.05)) return false; const h = gelaende.hoehe(x, z); return !(level.grasBis !== undefined && h > level.grasBis) && groundHeightAt(solids, x, z) <= h + 0.02; } : null,
+        (x, z) => { if (!gelaende) return -Infinity; const h = gelaende.hoehe(x, z), o = groundHeightAt(solids, x, z), w = this.wasserAn(x, z); return o > h + 0.02 || (w && w.y > h - 0.05) ? -Infinity : h; });
       maler.t = []; statisch.length = 0;
-      if (faelle.length) { faelleBild = baueFaelle(faelle, Object.assign({}, thema.wasser, level.wasserFarben)); scene.add(faelleBild.mesh); }
+      if (faelle.length) { faelleBild = (S ? S.faelle : baueFaelle)(faelle, Object.assign({}, thema.wasser, level.wasserFarben)); scene.add(faelleBild.mesh); }
       baueSuche(solids);
     },
     setzeTau(x, z, radius, an = 1) { tau.value.set(x, z, radius, an); },
@@ -430,7 +437,8 @@ export function baueWelt(level, { hoch = false } = {}) {
       if (faelleBild) faelleBild.render(zeit);
       if (wetter) wetter.render(zeit, hoehePixel);
       for (const f of jedesBild) f(zeit, dt);
-      if (hoch && punkte.length) { // Schatten dort rechnen, wo die Figuren sind
+      if (S) S.bild(zeit, dt, punkte, mitTau ? tau.value : null);
+      else if (hoch && punkte.length) { // Schatten dort rechnen, wo die Figuren sind
         let x = 0, y = 0, z = 0;
         for (const p of punkte) { x += p.x / punkte.length; y += p.y / punkte.length; z += p.z / punkte.length; }
         const weit = Math.max(26, ...punkte.map((p) => Math.hypot(p.x - x, p.z - z) + 20)), c = sonne.shadow.camera;
@@ -441,12 +449,12 @@ export function baueWelt(level, { hoch = false } = {}) {
       partikel.render(dt);
     },
     entsorge() {
-      stapel.entsorge();
+      stapel.entsorge(); if (S) S.entsorge();
       scene.traverse((o) => {
         if (o.geometry && !o.userData.geteilt) o.geometry.dispose();
         if (o.isInstancedMesh) o.dispose();
         if (o.isSkinnedMesh) o.skeleton.dispose();
-        if (o.material && o.material !== figurenMaterial && !o.userData.geteilt) o.material.dispose();
+        if (o.material && o.material !== figurenMaterial && !o.material.userData.bleibt && !o.userData.geteilt) o.material.dispose();
       });
       if (sonne.shadow && sonne.shadow.map) sonne.shadow.map.dispose();
       scene.clear();

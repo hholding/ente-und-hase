@@ -2,6 +2,7 @@
 // der Oberseite und s = { b, t, d (Breite, Tiefe, Dicke), rund (Radius r statt b, t), z() (Zufall 0..1), pal (Farben), farbe }.
 import * as THREE from 'three';
 import { ton, misch } from './maler.js';
+import { kunst } from './bau.js';
 
 const PI = Math.PI;
 export const HOLZ = '#a0703f', HOLZ_HELL = '#c89459', HOLZ_DUNKEL = '#76502f', STEIN = '#b9b2a3', WEISS = '#f6f0e2';
@@ -58,7 +59,8 @@ export const STILE = {
   erde(m, s) { erdblock(m, s, s.farbe || '#9c7046', ['#7a5335', '#6b472d']); },
   fels(m, s) {
     const f = s.farbe || s.pal.fels[Math.floor(s.z() * s.pal.fels.length)];
-    if (s.rund) m.teil(new THREE.CylinderGeometry(s.r, s.r * (s.schwebt ? 0.5 : 1.12), s.d, Math.max(7, Math.round(s.r * 5)), Math.max(1, Math.round(s.d / 2))), f, { pos: [0, -s.d / 2, 0], unten: 0.7, flach: true });
+    if (s.rund && kunst) m.teil(kunst.felsturm(s.r, s.r * (s.schwebt ? 0.5 : 1.12), s.d), f, { pos: [0, -s.d / 2, 0], unten: 0.7, art: 'stein' });
+    else if (s.rund) m.teil(new THREE.CylinderGeometry(s.r, s.r * (s.schwebt ? 0.5 : 1.12), s.d, Math.max(7, Math.round(s.r * 5)), Math.max(1, Math.round(s.d / 2))), f, { pos: [0, -s.d / 2, 0], unten: 0.7, flach: true });
     else m.rundkasten(s.b, s.d, s.t, 0.16, f, [0, -s.d / 2, 0], undefined, 0.68);
     const k = Math.min(10, Math.round(seiten(s) * Math.min(3, s.d) / 8));
     for (let i = 0; i < k; i++) { const [x, z] = rand(s, s.z()); m.brocken(0.25 + s.z() * 0.3, ton(f, 0.9 + s.z() * 0.25), [x * 0.98, -0.45 - s.z() * Math.max(0.1, s.d - 0.8), z * 0.98], [1.1, 0.8, 1.1], [s.z() * 3, s.z() * 3, 0]); }
@@ -147,14 +149,17 @@ export const STILE = {
     if (!s.schwebt) for (let i = 0; i < 5; i++) { const w = i * 1.26 + s.z(); m.teil(new THREE.SphereGeometry(0.5, 8, 6), ton(f, 0.85), { pos: [Math.sin(w) * r * 1.05, -s.d + 0.2, Math.cos(w) * r * 1.05], rot: [0, w, 0], scale: [r * 0.4, 0.9, r * 0.8] }); }
   },
   heu(m, s) {
-    const f = '#e8c65f';
+    const f = kunst ? '#ecc668' : '#e8c65f';
     if (s.rund) { m.rund(s.r, s.r, s.d, f, [0, -s.d / 2, 0], undefined, 0.76); for (const y of [0.3, 0.7]) m.rund(s.r + 0.02, s.r + 0.02, 0.09, '#a77f3a', [0, -s.d * y, 0]); }
     else {
       m.rundkasten(s.b, s.d, s.t, 0.14, f, [0, -s.d / 2, 0], undefined, 0.76);
-      for (const v of [-0.28, 0.28]) m.rundkasten(s.b + 0.04, s.d + 0.04, 0.1, 0.03, '#a77f3a', [0, -s.d / 2, v * s.t]);
+      for (const v of [-0.28, 0.28]) if (kunst) for (const e of [-0.035, 0.035]) m.rundkasten(s.b + 0.03, s.d + 0.03, 0.035, 0.012, '#b8503c', [0, -s.d / 2, v * s.t + e]); else m.rundkasten(s.b + 0.04, s.d + 0.04, 0.1, 0.03, '#a77f3a', [0, -s.d / 2, v * s.t]);
     }
     const n = Math.min(26, Math.round(seiten(s) * 1.4));
-    for (let i = 0; i < n; i++) { const [x, z] = rand(s, s.z()); m.kasten(0.035, 0.26, 0.035, ton(f, 1.12), [x, -0.03 - s.z() * s.d * 0.9, z], [s.z() * 2 - 1, s.z() * 3, s.z() * 2 - 1]); }
+    if (kunst) { // zottige Kanten: Halme stehen oben und an den Ecken heraus, unten liegt loses Stroh
+      for (let i = 0; i < n * 4; i++) { const [x, z] = rand(s, s.z()), oben = i % 5 < 3, l = 0.22 + s.z() * 0.3; m.kasten(0.02, l, 0.02, ton(f, 0.86 + s.z() * 0.4), [x * (oben ? 0.96 : 1), oben ? -0.02 - s.z() * 0.1 : -0.1 - s.z() * s.d * 0.85, z * (oben ? 0.96 : 1)], [s.z() * 2.6 - 1.3, s.z() * 6, s.z() * 2.6 - 1.3]); }
+      if (!s.schwebt) for (let i = 0; i < n * 2; i++) { const [x, z] = rand(s, s.z()), q = 1.04 + s.z() * 0.22; m.kasten(0.02, 0.24 + s.z() * 0.24, 0.02, ton(f, 0.9 + s.z() * 0.3), [x * q, -s.d + 0.03, z * q], [PI / 2, 0, s.z() * 6]); }
+    } else for (let i = 0; i < n; i++) { const [x, z] = rand(s, s.z()); m.kasten(0.035, 0.26, 0.035, ton(f, 1.12), [x, -0.03 - s.z() * s.d * 0.9, z], [s.z() * 2 - 1, s.z() * 3, s.z() * 2 - 1]); }
   },
   // ---------- Gebautes ----------
   stein(m, s) { // Mauer aus Quadern
@@ -177,6 +182,11 @@ export const STILE = {
     m.rundkasten(s.rund ? s.r * 2 : s.b, s.d, s.rund ? s.r * 2 : s.t, 0.1, f, [0, -s.d / 2, 0], undefined, 0.62);
     const b = s.rund ? s.r * 2 : s.b, t = s.rund ? s.r * 2 : s.t;
     m.rundkasten(b + 0.2, 0.26, t + 0.2, 0.08, ton(f, 1.1), [0, -0.13, 0]);
+    if (kunst) { // Platten obenauf: jede etwas anders getönt, dazwischen dunkle Fugen, in der Mitte großer Blöcke eine Sonne
+      const nb = Math.max(1, Math.round((b - 0.2) / 1.15)), nt = Math.max(1, Math.round((t - 0.2) / 1.15)), pb = (b - 0.16) / nb, pt = (t - 0.16) / nt; m.kasten(b - 0.12, 0.012, t - 0.12, ton(f, 0.5), [0, 0.0, 0]);
+      for (let i = 0; i < nb; i++) for (let j = 0; j < nt; j++) m.rundkasten(pb - 0.07, 0.06, pt - 0.07, 0.025, ton(f, 0.72 + s.z() * 0.3), [-b / 2 + 0.08 + (i + 0.5) * pb, -0.008, -t / 2 + 0.08 + (j + 0.5) * pt]);
+      if (Math.min(b, t) > 3.2) { const r = Math.min(b, t) * 0.27; m.ring(r, 0.05, ton(f, 0.6), [0, 0.012, 0], [PI / 2, 0, 0], [1, 1, 0.5]); m.ring(r * 0.45, 0.05, ton(f, 0.6), [0, 0.012, 0], [PI / 2, 0, 0], [1, 1, 0.5]); for (let i = 0; i < 10; i++) { const w = i / 10 * PI * 2; m.kasten(0.09, 0.03, r * 0.34, ton(f, 0.6), [Math.sin(w) * r * 0.73, 0.015, Math.cos(w) * r * 0.73], [0, w, 0]); } }
+    }
     if (s.d > 1) for (const z of [-1, 1]) for (let i = 0; i < Math.floor(b / 1.1); i++) m.rundkasten(0.6, 0.5, 0.1, 0.05, ton(f, i % 2 ? 0.8 : 1.12), [-b / 2 + 0.7 + i * ((b - 1.4) / Math.max(1, Math.floor(b / 1.1) - 1)), -0.65, z * (t / 2 + 0.01)]);
     // große Blöcke: Fugen, eckige Spiralen und Ranken an allen Seiten
     if (s.d > 2 && Math.max(b, t) > 1.6) for (const [w, l, q] of [[0, b, t], [PI, b, t], [PI / 2, t, b], [-PI / 2, t, b]]) {
@@ -184,7 +194,7 @@ export const STILE = {
       for (let y = -2.6; y > -tief + 0.6; y -= 2.6) { m.rundkasten(w % PI ? 0.1 : l + 0.06, 0.12, w % PI ? l + 0.06 : 0.1, 0.03, ton(f, 0.74), an(0, y + 0.6, 0)); for (let i = 0; i < n; i++) if ((i + Math.round(y)) % 2 === 0 || n === 1) { const u = -l / 2 + (i + 0.5) * l / n, T = g * 0.13, k = ton(f, 0.76), B = (x, yy, bb, h) => m.kasten(bb, h, 0.1, k, an(u + x * g, y - 0.65 + yy * g, 0.02), [0, w, 0]); if (y - 0.65 - g * 0.6 < -tief) continue; B(0, 0.5, g, T); B(0.5, 0, T, g); B(0, -0.5, g, T); B(-0.5, -0.12, T, g * 0.76); B(-0.12, 0.24, g * 0.66, T); B(0.22, 0, T, g * 0.5); B(0.02, -0.22, g * 0.42, T); } }
       for (let i = 0; i < Math.min(5, Math.ceil(l / 1.6)); i++) { const u = (s.z() - 0.5) * (l - 0.4), L = 0.8 + s.z() * Math.min(4, s.d * 0.5), kn = Math.ceil(L / 0.6); m.rundkasten(0.09, L, 0.09, 0.03, '#5a8a3c', an(u, -L / 2, 0.16)); for (let j = 0; j < kn; j++) m.teil(new THREE.SphereGeometry(0.21, 6, 4), j % 2 ? '#8cc850' : '#6cab44', { pos: an(u + (j % 2 ? 0.12 : -0.12), -0.3 - j * 0.6, 0.22), rot: [0.5, w, j], scale: [1.1, 0.35, 0.8] }); }
     }
-    for (let i = 0; i < 7; i++) { const [x, z] = rand({ b, t }, s.z()), l = 0.2 + s.z() * 0.5; m.rundkasten(0.4 + s.z() * 0.7, l, 0.5, 0.06, i % 2 ? '#8cc850' : '#6cab44', [x * 0.96, -l / 2 + 0.03, z * 0.96]); }
+    for (let i = 0; i < 7; i++) { const [x, z] = rand({ b, t }, s.z()), l = 0.2 + s.z() * 0.5; if (kunst) { kunst.gemuese.polster(m, x * 0.96, z * 0.96, 0.4 + s.z() * 0.7, l, i % 2 ? '#8cc850' : '#6cab44', b, t); continue; } m.rundkasten(0.4 + s.z() * 0.7, l, 0.5, 0.06, i % 2 ? '#8cc850' : '#6cab44', [x * 0.96, -l / 2 + 0.03, z * 0.96]); }
   },
   ziegel(m, s) {
     const f = s.farbe || '#c46a4e';
@@ -225,13 +235,13 @@ export const STILE = {
   kissen(m, s) { m.rundkasten(s.b, s.d, s.t, Math.min(0.3, s.d * 0.4), s.farbe || '#c8505a', [0, -s.d / 2, 0], undefined, 0.8); },
   // Topf, Kürbis, Kohl: Gemüse als Plattform (Welt 2)
   topf(m, s) {
-    const f = s.farbe || '#c96f45', r = s.rund ? s.r : s.b / 2;
+    const f = s.farbe || '#c96f45', r = s.rund ? s.r : s.b / 2; if (kunst) m.art = 'matt'; // glatter Ton
     m.rund(r * 0.92, r * 0.92, 0.1, '#5f4029', [0, -0.05, 0]);
     m.ring(r, 0.14, ton(f, 1.1), [0, -0.1, 0], [PI / 2, 0, 0]); m.rund(r + 0.1, r + 0.05, 0.5, ton(f, 1.08), [0, -0.32, 0]);
-    m.rund(r * 0.96, r * 0.72, s.d - 0.5, f, [0, -0.5 - (s.d - 0.5) / 2, 0], undefined, 0.66);
+    m.rund(r * 0.96, r * 0.72, s.d - 0.5, f, [0, -0.5 - (s.d - 0.5) / 2, 0], undefined, 0.66); m.art = undefined;
   },
   kohl(m, s) {
-    const r = s.rund ? s.r : s.b / 2, h = Math.min(s.d, r * 1.5);
+    const r = s.rund ? s.r : s.b / 2, h = Math.min(s.d, r * 1.5); if (kunst) { kunst.gemuese.kohl(m, { r: r * 1.02, h, y: -h, flach: true, saat: s.x || 0 }); return; }
     m.kugel(r * 0.92, '#a9d878', [0, -h * 0.5, 0], [1, h * 0.5 / (r * 0.92), 1], 0.7);
     for (let i = 0; i < 9; i++) { const w = i * 0.7 + (i % 2) * 0.2, k = i % 2 ? 1 : 0.9; m.teil(new THREE.SphereGeometry(r * 0.62, 12, 8, 0, PI * 2, 0, PI * 0.55), i % 2 ? '#7fbf52' : '#94cc62', { pos: [Math.sin(w) * r * 0.62 * k, -h * 0.72, Math.cos(w) * r * 0.62 * k], rot: [Math.cos(w) * 0.9, 0, -Math.sin(w) * 0.9], scale: [1, 0.8, 1], unten: 0.75 }); }
     m.rund(r * 0.62, r * 0.7, 0.1, '#c4e892', [0, -0.03, 0]);

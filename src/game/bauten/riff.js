@@ -2,17 +2,18 @@
 // dazu die Wasseroberfläche von unten und Lichtstrahlen.
 import * as THREE from 'three';
 import { ton } from '../maler.js';
+import { kunst } from '../bau.js';
 import { HOLZ, HOLZ_HELL, HOLZ_DUNKEL } from '../stile.js';
 
 const PI = Math.PI, FELS = ['#6673b8', '#7a68b0', '#5784b8'], MOOS = '#6fbf6a', BUNT = ['#ff7f9e', '#ff9a4a', '#b07be0', '#ffc94e', '#f25f8a'], KNOCHEN = '#f3ead6', RUINE = '#8fb0a8';
-const klumpen = (m, r, f, pos, sk, z) => m.teil(new THREE.IcosahedronGeometry(r * 1.03, r > 0.7 ? 2 : 1), f, { pos, scale: sk, rot: [z() * 3, z() * 6, z() * 3], unten: 0.7 });
+const klumpen = (m, r, f, pos, sk, z) => m.teil(new THREE.IcosahedronGeometry(r * 1.03, r > 0.7 ? 2 : 1), f, { pos, scale: sk, rot: [z() * 3, z() * 6, z() * 3], unten: 0.7, art: 'stein' });
 export function roehre(m, x, y, z, h, r, f) { m.teil(new THREE.CylinderGeometry(r, r * 0.72, h, 14), f, { pos: [x, y + h / 2, z], unten: 0.66 }); m.ring(r * 0.94, r * 0.2, ton(f, 1.18), [x, y + h, z], [PI / 2, 0, 0]); m.rund(r * 0.8, r * 0.8, 0.02, ton(f, 0.42), [x, y + h - 0.01, z]); }
 function aeste(m, x, y, z, gr, f, zu) { const ast = (a, b, c, l, w, k, n) => { const e = [a + Math.sin(k) * Math.sin(w) * l, b + Math.cos(w) * l, c + Math.cos(k) * Math.sin(w) * l]; m.balken([a, b, c], e, (0.1 + n * 0.05) * gr, ton(f, 0.86 + (2 - n) * 0.1), 0.1, true); m.kugel((0.075 + n * 0.02) * gr, ton(f, 1.12), e); if (n > 0) for (const s of [-1, 1]) ast(...e, l * 0.75, w * 0.6 + 0.45, k + s * 1.2 + zu(), n - 1); }; for (let i = 0; i < 3; i++) ast(x, y, z, 0.5 * gr, 0.4, i * 2.1 + zu(), 2); }
 
 export const RIFF = {
   // Felsbank mit Überhang: r breit, oben in h begehbar. Unten schmal, oben Moos und Korallen am Rand
   riffpilz(m, d, k) {
-    const r = d.r || 3, h = d.h || 3, z = k.zuf, n = Math.round(r * 3.4), f = d.farbe ? [d.farbe] : FELS; m.rund(r * 0.5, r * 0.66, h + 0.6, ton(f[0], 0.8), [0, h / 2 - 0.6, 0], undefined, 0.6);
+    const r = d.r || 3, h = d.h || 3, z = k.zuf, n = Math.round(r * 3.4), f = d.farbe ? [d.farbe] : FELS; if (kunst) m.teil(kunst.felsturm(r * 0.62, r * 0.78, h + 0.6), ton(f[0], 0.95), { pos: [0, h / 2 - 0.6, 0], unten: 0.6, art: 'stein' }); else m.rund(r * 0.5, r * 0.66, h + 0.6, ton(f[0], 0.8), [0, h / 2 - 0.6, 0], undefined, 0.6);
     for (let y = 0.2, j = 0; y < h - 1.1; y += 0.95, j++) for (let i = 0; i < 6; i++) { const w = i * 1.05 + j * 0.5, q = r * (0.42 + 0.14 * y / h); klumpen(m, r * 0.26 + 0.2, f[(i + j) % f.length], [Math.sin(w) * q, y, Math.cos(w) * q], [1.3, 0.75, 1.3], z); }
     for (const [y, q, s] of [[h - 0.95, 0.72, 0.8], [h - 0.45, 0.92, 1]]) for (let i = 0; i < n; i++) { const w = i / n * PI * 2 + y; klumpen(m, 0.55 + z() * 0.2, ton(f[i % f.length], 0.92 + z() * 0.16), [Math.sin(w) * (r - 0.35) * q, y, Math.cos(w) * (r - 0.35) * q], [1.3 * s, 0.62, 1.3 * s], z); }
     m.rund(r * 0.94, r * 0.8, 0.8, ton(f[0], 1.02), [0, h - 0.42, 0], undefined, 0.8); m.rund(r * 0.9, r * 0.96, 0.1, MOOS, [0, h - 0.02, 0]); for (let i = 0; i < n; i++) { const w = i / n * PI * 2 + 0.3; m.kugel(0.3 + z() * 0.25, ton(MOOS, 0.88 + z() * 0.2), [Math.sin(w) * r * 0.88, h - 0.14, Math.cos(w) * r * 0.88], [1.4, 0.4, 1.4]); }

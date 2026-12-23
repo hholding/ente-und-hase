@@ -1,0 +1,22 @@
+// Prüft den Direktlink wie ein Mensch, ohne Testzugang: ?level=...&start=2 öffnen, das Level über die Pause verlassen, Figuren und Spielstand
+// wählen, spielen, neu laden, weiterspielen. Bilder landen im Ordner.
+//   node werkzeuge/direktlink.mjs <ordner> [level] [start]
+import { starte, warte } from './browser.mjs';
+const [ordner, level = 'nordlicht', start = '2'] = process.argv.slice(2), t = await starte({}); let schlecht = 0, n = 0;
+const pruefe = (gut, was) => { if (!gut) schlecht++; console.log((gut ? 'ok    ' : 'FEHLT ') + was); }, bild = (name) => t.bild(`${ordner}/${String(++n).padStart(2, '0')}-${name}.jpg`);
+const offen = (id) => `!document.getElementById('${id}').hidden`, stand = () => t.js(`JSON.parse(localStorage.getItem('entehase-stand-1') || 'null')`), knopf = (text) => t.js(`(() => { const b = [...document.querySelectorAll('#menue button')].find((x) => x.textContent.includes(${JSON.stringify(text)})); if (b) b.click(); return !!b; })()`);
+const kino = `document.body.classList.contains('kino')`, waehleFiguren = async () => { await t.bis(offen('lobby')); await warte(900); for (let i = 0; i < 8 && await t.js(offen('lobby')); i++) { await t.tippe('Space'); await warte(400); await t.tippe('Enter'); await warte(700); } await t.bis(offen('menue')); await warte(400); };
+try {
+  await t.oeffne(`/?level=${level}&start=${start}`); await t.bis(offen('pauseknopf'), 40000); await warte(1500); await bild('direktlink');
+  pruefe(await t.js('window.__spiel === undefined'), 'Kein Testzugang, echtes Spiel'); pruefe(await stand() === null, 'Im Direktlink wird noch nichts gespeichert');
+  await t.tippe('Escape'); await t.bis(offen('menue')); await warte(400); pruefe(await knopf('Zurück zum Mühlenhof'), 'Pause: Zurück zum Mühlenhof');
+  await t.bis(offen('lobby')); await warte(900); await bild('figurenwahl'); pruefe(true, 'Figurenwahl erscheint'); await waehleFiguren(); await bild('spielstand');
+  const m = await t.js(`document.getElementById('menue').textContent`); pruefe(/Spielstand wählen/.test(m) && /Ab hier wird gespeichert/.test(m), 'Spielstand wählen, mit Hinweis'); pruefe(!/start=|level=/.test(await t.js('location.search')), 'Adresse ohne start und level');
+  await t.tippe('Space'); await t.bis(kino, 15000); pruefe(true, 'Prolog läuft'); await warte(1500); await bild('prolog');
+  for (let i = 0; i < 24 && await t.js(kino); i++) { await t.tippe('Space'); await warte(300); } pruefe(!await t.js(kino), 'Prolog fertig'); await warte(900); await bild('hof'); pruefe(/0 \/ 120\s*alle Welten/.test(await t.js(`document.getElementById('zaehler').textContent`)), 'Zähler: ' + await t.js(`document.getElementById('zaehler').textContent`));
+  let s = await stand(); pruefe(s && s.gesehen.includes('szene:intro'), 'Spielstand 1 liegt im Speicher'); await t.taste('KeyW', true); await warte(1200); await t.taste('KeyW', false); await t.tippe('Escape'); await t.bis(offen('menue')); await warte(400); s = await stand(); const zeit = s.zeit; pruefe(zeit > 1, 'Spielzeit gespeichert: ' + zeit.toFixed(1) + ' s');
+  await t.js(`(() => { const k = 'entehase-stand-1', d = JSON.parse(localStorage.getItem(k)); d.eier = { hof: [1, 2, 3] }; localStorage.setItem(k, JSON.stringify(d)); })()`); // drei Eier dazu, damit man den Stand wiedererkennt
+  await t.cdp('Page.reload'); await warte(500); await t.bis(offen('start'), 40000); await warte(600); pruefe(true, 'Nach dem Neuladen: Startbild'); await t.js(`document.getElementById('los').click()`); await waehleFiguren(); await bild('nach-neuladen'); pruefe(/3 von 120/.test(await t.js(`document.getElementById('menue').textContent`)), 'Spielstand ist noch da');
+  await t.tippe('Space'); await warte(400); await t.tippe('Space'); await t.bis(offen('pauseknopf'), 15000); await warte(900); pruefe(!await t.js(kino) && /3 \/ 120/.test(await t.js(`document.getElementById('zaehler').textContent`)), 'Weiterspielen ohne Prolog, Zähler ' + await t.js(`document.getElementById('zaehlertext').textContent`)); await bild('weiter');
+} catch (e) { schlecht++; console.log('ABBRUCH', String(e.message).slice(0, 400)); await bild('abbruch'); }
+finally { console.log((schlecht ? schlecht + ' Punkte fehlen' : 'Direktlink klappt') + ' (level=' + level + ', start=' + start + ') · Konsolenfehler: ' + t.fehler.length); for (const f of t.fehler.slice(0, 5)) console.log('  ', f.slice(0, 400)); await t.ende(); process.exitCode = schlecht; }

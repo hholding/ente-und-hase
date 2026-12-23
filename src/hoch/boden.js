@@ -103,7 +103,7 @@ vec3 bodenfarbe(vec3 c) {
 }`;
 export function baueBoden(gelaende, S, { unterwasser = false } = {}) {
   const g = gelaende, F = g.felsFarben, C = (f) => new THREE.Color(f);
-  const u = { uWeg: { value: C(g.wegFarbe) }, uF1: { value: C(F[0]) }, uF2: { value: C(F[1]) }, uF3: { value: C(F[2] || F[0]) }, uMoosfarbe: { value: C(S.moosfarbe) }, uFelsAb: { value: S.felsAb || g.felsAb }, uFurche: { value: S.furchen || 0 } };
+  const u = { uWeg: { value: C(S.wegFarbe || g.wegFarbe) }, uF1: { value: C(F[0]) }, uF2: { value: C(F[1]) }, uF3: { value: C(F[2] || F[0]) }, uMoosfarbe: { value: C(S.moosfarbe) }, uFelsAb: { value: S.felsAb || g.felsAb }, uFurche: { value: S.furchen || 0 } };
   const defines = { GRUND: ARTEN[S.boden] ?? 0 }; if ((S.felsArt || g.felsArt) === 'mauer') defines.MAUER = 1; if (S.nahfrei) defines.NAHFREI = 1; if (unterwasser) defines.UNTERWASSER = 1;
   const name = 'boden' + defines.GRUND + (defines.MAUER || 0) + (unterwasser ? 'u' : '') + (defines.NAHFREI ? 'n' : ''), vert = (s) => 'attribute float weg, fels; varying float vWeg, vFels; varying vec3 vWo, vWn;\n' + setze(s, '#include <project_vertex>', 'vWeg = weg; vFels = fels; vWo = position; vWn = normal;\n#include <project_vertex>');
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }); Object.assign(m.defines, defines);

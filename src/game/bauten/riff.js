@@ -2,6 +2,7 @@
 // dazu die Wasseroberfläche von unten und Lichtstrahlen.
 import * as THREE from 'three';
 import { ton } from '../maler.js';
+import { kunst } from '../bau.js';
 import { HOLZ, HOLZ_HELL, HOLZ_DUNKEL } from '../stile.js';
 
 const PI = Math.PI, FELS = ['#6673b8', '#7a68b0', '#5784b8'], MOOS = '#6fbf6a', BUNT = ['#ff7f9e', '#ff9a4a', '#b07be0', '#ffc94e', '#f25f8a'], KNOCHEN = '#f3ead6', RUINE = '#8fb0a8';
@@ -12,7 +13,7 @@ function aeste(m, x, y, z, gr, f, zu) { const ast = (a, b, c, l, w, k, n) => { c
 export const RIFF = {
   // Felsbank mit Überhang: r breit, oben in h begehbar. Unten schmal, oben Moos und Korallen am Rand
   riffpilz(m, d, k) {
-    const r = d.r || 3, h = d.h || 3, z = k.zuf, n = Math.round(r * 3.4), f = d.farbe ? [d.farbe] : FELS; m.rund(r * 0.5, r * 0.66, h + 0.6, ton(f[0], 0.8), [0, h / 2 - 0.6, 0], undefined, 0.6);
+    const r = d.r || 3, h = d.h || 3, z = k.zuf, n = Math.round(r * 3.4), f = d.farbe ? [d.farbe] : FELS; if (kunst) m.teil(kunst.felsturm(r * 0.62, r * 0.78, h + 0.6), ton(f[0], 0.95), { pos: [0, h / 2 - 0.6, 0], unten: 0.6, art: 'stein' }); else m.rund(r * 0.5, r * 0.66, h + 0.6, ton(f[0], 0.8), [0, h / 2 - 0.6, 0], undefined, 0.6);
     for (let y = 0.2, j = 0; y < h - 1.1; y += 0.95, j++) for (let i = 0; i < 6; i++) { const w = i * 1.05 + j * 0.5, q = r * (0.42 + 0.14 * y / h); klumpen(m, r * 0.26 + 0.2, f[(i + j) % f.length], [Math.sin(w) * q, y, Math.cos(w) * q], [1.3, 0.75, 1.3], z); }
     for (const [y, q, s] of [[h - 0.95, 0.72, 0.8], [h - 0.45, 0.92, 1]]) for (let i = 0; i < n; i++) { const w = i / n * PI * 2 + y; klumpen(m, 0.55 + z() * 0.2, ton(f[i % f.length], 0.92 + z() * 0.16), [Math.sin(w) * (r - 0.35) * q, y, Math.cos(w) * (r - 0.35) * q], [1.3 * s, 0.62, 1.3 * s], z); }
     m.rund(r * 0.94, r * 0.8, 0.8, ton(f[0], 1.02), [0, h - 0.42, 0], undefined, 0.8); m.rund(r * 0.9, r * 0.96, 0.1, MOOS, [0, h - 0.02, 0]); for (let i = 0; i < n; i++) { const w = i / n * PI * 2 + 0.3; m.kugel(0.3 + z() * 0.25, ton(MOOS, 0.88 + z() * 0.2), [Math.sin(w) * r * 0.88, h - 0.14, Math.cos(w) * r * 0.88], [1.4, 0.4, 1.4]); }

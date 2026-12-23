@@ -28,7 +28,7 @@ export function himmelMaterial(hoch) {
           n = n * 0.82 + rau(w * 5.1 + 9.0) * 0.18;
         #endif
         float a = smoothstep(1.0 - decke, 1.32 - decke, n) * smoothstep(-0.02, 0.1, d.y), tiefe = rau(w * 1.4 + vec2(3.0, 0.4));
-        ${hoch ? `{ float klar = 1.0 - smoothstep(0.62, 0.95, decke); n += ((rau(w * 11.0 + 2.0) - 0.5) * 0.15 + (rau(w * 23.0 + 5.0) - 0.5) * 0.08) * klar; a = mix(a, smoothstep(1.02 - decke, 1.17 - decke, n) * smoothstep(-0.02, 0.1, d.y), klar); /* bei Brise Haufenwolken mit klarem Rand */ vec2 q = w + vec2(-0.16, -0.24); float m = (rau(q) * 0.62 + rau(q * 2.3 + 4.0) * 0.38) * 0.82 + rau(q * 5.1 + 9.0) * 0.18, l = clamp((n - m) * 3.2, -1.0, 1.0); vec3 wo = mix(dunkel, hell, clamp(n * 1.2 - 0.3 + (tiefe - 0.5) * 0.4 + l * 0.42, 0.0, 1.0)); wo += (hell - dunkel) * 0.35 * smoothstep(0.35, 0.05, a) * a * 4.0; c = mix(c, wo, a * 0.94 * smoothstep(-0.02, 0.16, d.y)); } /* Licht von links oben: helle Kanten, dunkle Bäuche */` : 'c = mix(c, mix(dunkel, hell, clamp(n * 1.5 - 0.45 + (tiefe - 0.5) * 0.5, 0.0, 1.0)), a * 0.9 * smoothstep(-0.02, 0.22, d.y));'}
+        ${hoch ? `{ float klar = 1.0 - smoothstep(0.62, 0.95, decke); n += ((rau(w * 11.0 + 2.0 + (rau(w * 3.1) - 0.5) * 2.4) - 0.5) * 0.15 + (rau(w * 23.0 + 5.0) - 0.5) * 0.08) * max(klar, 0.72); /* auch Sturmwolken haben zerrissene Ränder */ a = mix(a, smoothstep(1.02 - decke, 1.17 - decke, n) * smoothstep(-0.02, 0.1, d.y), klar); /* bei Brise Haufenwolken mit klarem Rand */ vec2 q = w + vec2(-0.16, -0.24); float m = (rau(q) * 0.62 + rau(q * 2.3 + 4.0) * 0.38) * 0.82 + rau(q * 5.1 + 9.0) * 0.18, l = clamp((n - m) * 3.2, -1.0, 1.0); vec3 wo = mix(dunkel, hell, clamp(n * 1.2 - 0.3 + (tiefe - 0.5) * 0.4 + l * 0.42, 0.0, 1.0)); wo += (hell - dunkel) * 0.35 * smoothstep(0.35, 0.05, a) * a * 4.0; c = mix(c, wo, a * 0.94 * smoothstep(-0.02, 0.16, d.y)); } /* Licht von links oben: helle Kanten, dunkle Bäuche */` : 'c = mix(c, mix(dunkel, hell, clamp(n * 1.5 - 0.45 + (tiefe - 0.5) * 0.5, 0.0, 1.0)), a * 0.9 * smoothstep(-0.02, 0.22, d.y));'}
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -59,13 +59,18 @@ export function baueRegen(hoch) {
 }
 
 // Strandhafer: Büschel, die sich im Wind biegen. Böen laufen als Wellen durch die Dünen. ein Draw Call
-export function baueHafer(orte, farben = ['#8f955c', '#c4bd84']) {
+export function baueHafer(orte, farben = ['#8f955c', '#c4bd84'], hoch = false) {
   const p = [], c = [], n = [], a = new THREE.Color(farben[0]), b = new THREE.Color(farben[1]);
   for (let i = 0; i < 7; i++) { const w = i * 2.4, r = 0.05 + (i % 3) * 0.06, h = 0.55 + (i % 4) * 0.13, x = Math.sin(w) * r, z = Math.cos(w) * r, bx = Math.cos(w) * 0.035, bz = -Math.sin(w) * 0.035, sx = Math.sin(w) * 0.2, sz = Math.cos(w) * 0.2; const A = [x - bx, 0, z - bz], B = [x + bx, 0, z + bz], C = [x + sx, h, z + sz]; p.push(...A, ...B, ...C, ...B, ...A, ...C); for (const k of [a, a, b, a, a, b]) { c.push(k.r, k.g, k.b); n.push(0, 1, 0); } }
+  if (hoch) { // am Laptop feine, überhängende Halme statt sieben breiter Dreiecke
+    p.length = c.length = n.length = 0; a.set('#8c9560'); b.set('#d6cc94');
+    for (let i = 0; i < 11; i++) { const w = i * 2.4, r = 0.03 + (i % 4) * 0.035, h = 0.6 + (i * 5 % 7) * 0.07, s = Math.sin(w), k = Math.cos(w), aus = 0.12 + (i * 3 % 5) * 0.06, P = (q, v) => { const x = r + aus * q * q, e = 0.017 * (1 - q * q) * v; return [s * x + k * e, h * (q - 0.16 * q * q * q), k * x - s * e]; }, dazu = (...l) => { for (const [q, v] of l) { p.push(...P(q, v)); const t = Math.min(1, q * 1.15); c.push(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t); n.push(s * 0.25, 0.95, k * 0.25); } };
+      dazu([0, -1], [0, 1], [0.55, 1], [0, -1], [0.55, 1], [0.55, -1], [0.55, -1], [0.55, 1], [1, 0]); }
+  }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
-  const U = { uWeg: { value: 0 }, uWind: { value: 0.2 } }, mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-  mat.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); sh.vertexShader = 'uniform float uWeg, uWind;\n' + sh.vertexShader.replace('#include <project_vertex>', `{ vec2 o = instanceMatrix[3].xz; float q = dot(o, vec2(0.5, 0.75)) * 0.32 - uWeg * 1.6, k = position.y * position.y * 1.5, b = uWind * (0.62 + 0.3 * sin(q) + 0.12 * sin(q * 3.1 + o.x)) + sin(uWeg * 5.0 + o.x * 3.0 + o.y) * 0.04; vec3 l = inverse(mat3(instanceMatrix)) * vec3(0.55, 0.0, 0.8); transformed += l * b * k * instanceMatrix[1][1]; transformed.y -= b * b * k * 0.42; }\n#include <project_vertex>`); };
-  mat.customProgramCacheKey = () => 'hafer';
+  const U = { uWeg: { value: 0 }, uWind: { value: 0.2 } }, mat = new THREE.MeshLambertMaterial(hoch ? { vertexColors: true, side: THREE.DoubleSide } : { vertexColors: true });
+  mat.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); sh.vertexShader = 'uniform float uWeg, uWind;\n' + sh.vertexShader.replace('#include <project_vertex>', `{ vec2 o = instanceMatrix[3].xz; float q = dot(o, vec2(0.5, 0.75)) * 0.32 - uWeg * 1.6, k = position.y * position.y * 1.5, b = uWind * (0.62 + 0.3 * sin(q) + 0.12 * sin(q * 3.1 + o.x)) + sin(uWeg * 5.0 + o.x * 3.0 + o.y) * 0.04; vec3 l = inverse(mat3(instanceMatrix)) * vec3(0.55, 0.0, 0.8); transformed += l * b * k * instanceMatrix[1][1]; transformed.y -= b * b * k * 0.42; }\n#include <project_vertex>`); if (hoch) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);'); }; // Rückseiten der Halme sind genauso hell
+  mat.customProgramCacheKey = () => (hoch ? 'haferH' : 'hafer');
   const mesh = new THREE.InstancedMesh(g, mat, orte.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   orte.forEach(([x, y, z, gr, w], i) => mesh.setMatrixAt(i, m.compose(P.set(x, y - 0.03, z), q.setFromAxisAngle(Y, w), S.set(gr, gr, gr)))); mesh.name = 'hafer'; mesh.computeBoundingSphere();
   return { mesh, U };

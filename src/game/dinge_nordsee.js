@@ -87,7 +87,7 @@ Object.assign(DINGE, {
     const alt = W.wasserAn; W.wasserAn = (x, z) => { const w = alt.call(W, x, z); if (w) w.y = meer.hoehe(x, z); return w; }; // Schwimmende gehen mit den Wellen auf und ab
     const wege = (W.level.gelaende.farben || []).filter((f) => f.punkte);
     for (let v = 0, n = hoch ? 2600 : 820; v < n * 9 && orte.length < n; v++) { const x = G.x0 + 3 + z0() * (G.x1 - G.x0 - 6), z = 4 + z0() * (G.z1 - 6), h = G.hoehe(x, z), dicht = klemm((h - 1.5) * 0.8); if (h < 1.6 || z0() > 0.12 + dicht || wege.some((f) => abstandLinie(x, z, f.punkte) < f.breite / 2 + 0.3) || (d.frei || []).some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || groundHeightAt(k.solids, x, z) > h + 0.05) continue; orte.push([x, h, z, 0.75 + z0() * 0.75, z0() * 6.283]); }
-    const hafer = baueHafer(orte); W.scene.add(hafer.mesh);
+    const hafer = baueHafer(orte, undefined, hoch); W.scene.add(hafer.mesh);
     // Möwen: segeln nur, solange der Wind freundlich ist
     k.stapel.form('moewe', () => male((m) => { m.kugel(0.17, '#f6f6f2', [0, 0, 0], [0.8, 0.75, 1.9]); m.kugel(0.1, '#ffffff', [0, 0.06, 0.32]); m.kegel(0.035, 0.12, '#f0a53a', [0, 0.04, 0.45], [PI / 2, 0, 0]); for (const s of [-1, 1]) { m.balken([s * 0.08, 0.04, 0.05], [s * 0.62, 0.2, 0.02], 0.045, '#c3ccd2', 0.26); m.balken([s * 0.6, 0.2, 0.02], [s * 1.12, 0.09, -0.14], 0.035, '#aeb9c0', 0.17); m.kugel(0.06, '#3b4147', [s * 1.14, 0.085, -0.15], [1.6, 0.4, 1]); m.kugel(0.014, '#17120f', [s * 0.055, 0.09, 0.39]); } }));
     const moewen = Array.from({ length: 5 }, (_, i) => { const n = k.stapel.neu('moewe'); n.userData.immer = true; return { n, r: 7 + i * 3.1, h: 9 + (i * 5) % 7, w: i * 1.9, v: 0.16 + (i % 3) * 0.05, x: -8 + i * 5, z: -12 - (i % 2) * 9 }; });

@@ -44,6 +44,7 @@ export function zimmerStoff(lampe, ofen) {
         vec3 l = vec3(0.3, 0.255, 0.25), gl = vec3(0.0); { vec3 d = lampe - vL; float e = length(d); d /= max(e, 0.01); float k = 1.2 * (0.28 + 0.72 * max(0.0, dot(n, d))) / (1.0 + e * e * 0.148); l += vec3(1.0, 0.74, 0.42) * k; gl += vec3(1.0, 0.8, 0.5) * pow(max(0.0, dot(n, normalize(d + v))), 36.0) * k; }
         { vec3 d = ofen + vec3(0.0, -0.2, 0.35) - vL; float e = length(d); d /= max(e, 0.01); float k = 1.35 * flacker * (0.2 + 0.8 * max(0.0, dot(n, d))) / (1.0 + e * e * 0.3); l += vec3(1.0, 0.46, 0.17) * k; gl += vec3(1.0, 0.5, 0.2) * pow(max(0.0, dot(n, normalize(d + v))), 24.0) * k; }
         { vec3 d = vec3(fenster.x, fenster.y, fenster.z) - vL; float e = length(d); d /= max(e, 0.01); l += draussen * (0.15 + 0.85 * max(0.0, dot(n, d))) / (1.0 + e * e * 0.16) * smoothstep(-0.1, 0.5, vL.z - fenster.z); } /* Tageslicht oder Polarlicht vom Fenster */
+        { float sch = smoothstep(0.56, 0.4, length((vL - lampe - vec3(0.0, 0.2, 0.0)) * vec3(1.0, 1.5, 1.0))); l += vec3(1.05, 0.66, 0.36) * sch * 1.15; } /* der Lampenschirm leuchtet durch */
         float ecke = smoothstep(0.0, 0.7, min(min(4.2 - abs(vL.x), 3.3 - abs(vL.z)) + 0.12, min(vL.y, 3.1 - vL.y) + 0.2)); l *= 0.72 + 0.28 * ecke; gl_FragColor = vec4(c * l + gl * (0.1 + 0.12 * (1.0 - braun)), 1.0);
       }` });
   return m;

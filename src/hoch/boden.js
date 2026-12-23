@@ -44,7 +44,7 @@ vec3 bodenfarbe(vec3 c) {
     vec3 f = uWeg * mix(vec3(0.8, 0.77, 0.72), vec3(1.1, 1.07, 1.02), a2.r) * (0.9 + 0.2 * a3.r); f *= mix(1.0, 1.06, spur); f *= 0.96 + 0.08 * textureLod(hRauschB, p * 2.7, STUFE(p, 2.7)).a; f = mix(vec3(dot(f, vec3(0.3, 0.55, 0.15))), f, 0.84) * mix(0.84, 1.1, smoothstep(0.32, 0.66, a1.r)); { float gr = smoothstep(0.56, 0.7, a1.g * 0.55 + a2.a * 0.45); f = mix(f, f * vec3(0.74, 0.86, 0.6), gr * 0.7); }
     float dort = smoothstep(0.42, 0.7, a1.b + (a2.a - 0.5) * 0.5), nahK = smoothstep(26.0, 10.0, distance(p, cameraPosition)), s1 = smoothstep(0.36, 0.16, k1.r) * step(0.84 - dort * 0.12, k1.b) * smoothstep(0.1, 0.3, k1.g) * nahK, s2 = smoothstep(0.34, 0.14, k2.r) * step(0.86 - dort * 0.3, k2.b) * smoothstep(0.1, 0.3, k2.g) * nahK; vec3 st = mix(uWeg, vec3(dot(uWeg, vec3(0.34))) * vec3(1.02, 1.0, 0.98), 0.55);
     f = mix(f, st * (0.74 + 0.6 * fract(k2.b * 7.0)), s2 * 0.75); f = mix(f, st * (0.8 + 0.5 * fract(k1.b * 9.0)), s1 * 0.9); 
-    float acker = 0.0; if (uFurche > 0.0) { float fu = abs(sin(0.5 * (p.x * 0.94 + p.z * 0.34 + (a1.r - 0.5) * 1.6 + (a2.r - 0.5) * 0.16) * 4.6)), wo = uFurche * smoothstep(0.34, 0.5, a1.b * 0.7 + a2.g * 0.3 + 0.12); f *= mix(1.0, mix(0.42, 1.16, smoothstep(0.04, 0.7, fu)) * (0.9 + 0.2 * a3.r), wo); f = mix(f, f * vec3(1.06, 0.92, 0.8), wo); acker = fu * wo; } // gepflügtes Beet
+    float acker = 0.0; if (uFurche > 0.0) { float fu = abs(sin(0.5 * (p.x * 0.94 + p.z * 0.34 + (a1.r - 0.5) * 1.1 + (a2.r - 0.5) * 0.05) * 4.6)), wo = uFurche * smoothstep(0.16, 0.5, a1.b * 0.85 + a2.g * 0.15 + 0.12); f *= mix(1.0, mix(0.42, 1.16, smoothstep(0.04, 0.7, fu)) * (0.9 + 0.2 * a3.r), wo); f = mix(f, f * vec3(1.06, 0.92, 0.8), wo); acker = fu * wo; } // gepflügtes Beet
     c = mix(c, c * vec3(0.72, 0.66, 0.58) , saum * 0.75); c = mix(c, f, k); gHoehe = mix(gHoehe, a2.r * 0.35 + a3.r * 0.25 + s1 * 0.3 + s2 * 0.05 + acker * 3.4, k); gRauh = mix(gRauh, 0.9, k); gFunkel *= 1.0 - k; gWegK = k;
   }
   // Fels: ab einer Steigung, mit Noise ausgefranst, oben hängt der Bewuchs über
@@ -60,7 +60,7 @@ vec3 bodenfarbe(vec3 c) {
     #ifdef MAUER
       float reihe = floor(y / 0.95), v = fract(y / 0.95), b = 1.25 + zuf(reihe + 3.0) * 0.7, q = u / b + zuf(reihe) * 7.0 + (a2.g - 0.5) * 0.16, nr = floor(q) + reihe * 17.0, e = fract(q); vec2 m = vec2(min(e, 1.0 - e) * b, min(v, 1.0 - v) * 0.95) + (a3.r - 0.5) * 0.07;
       float rund = min(m.x, m.y) - 0.11 * smoothstep(0.34, 0.0, max(m.x, m.y)), z = zuf(nr); h = smoothstep(0.0, 0.3, rund); float fuge = smoothstep(0.015, 0.085, rund); h = h * 0.9 + (zuf(nr + 9.0) - 0.5) * 0.2 * fuge;
-      stein = mix(mix(uF1, uF2, step(0.55, z)), uF3, step(0.8, z)) * (0.84 + zuf(nr + 5.0) * 0.3); stein *= mix(vec3(0.8, 0.8, 0.84), vec3(1.14, 1.1, 1.0), a2.r) * (0.9 + 0.2 * a3.r); stein = mix(uF2 * 0.3, stein, fuge); gOben = smoothstep(0.45, 0.9, v); h += a3.r * 0.16 + a2.r * 0.12; dunkel = fuge;
+      stein = mix(mix(uF1, uF2, step(0.55, z)), uF3, step(0.8, z)) * (0.84 + zuf(nr + 5.0) * 0.3); stein *= mix(vec3(0.8, 0.8, 0.84), vec3(1.14, 1.1, 1.0), a2.r) * (0.9 + 0.2 * a3.r); stein = mix(uF2 * 0.3, stein, fuge); gOben = smoothstep(0.45, 0.9, v) * smoothstep(0.4, 0.58, textureLod(hRauschA, p * vec3(0.11, 0.2, 0.11), 0.0).g + (zuf(nr + 9.0) - 0.5) * 0.3); h += a3.r * 0.16 + a2.r * 0.12; dunkel = fuge;
     #else
       vec3 rel;
       #if GRUND == 2
@@ -79,7 +79,7 @@ vec3 bodenfarbe(vec3 c) {
       #endif
       #if GRUND == 2
         float n1 = textureLod(hRauschA, p * vec3(0.016, 0.004, 0.016), 0.0).r, n2 = textureLod(hRauschA, p * 0.1, 1.0).r, sk = smoothstep(0.6, 0.7, vWn.y + (n2 - 0.5) * 0.36);
-        float ly = p.y * 0.21 + 0.36 * sin(p.y * 0.43 + n1 * 6.0) + (n1 - 0.5) * 2.2 + (n2 - 0.5) * 0.3 + (a2.r - 0.5) * 0.12 + 0.03 * fract(z * 5.0), kw = max(0.03, fwidth(p.y) * 0.4), lf = fract(ly), dick = clamp((textureLod(hRauschA, vec3(p.x * 0.032, floor(ly) * 0.37, p.z * 0.032), 0.5).r - 0.37) * 2.0, 0.0, 0.46) + (n2 - 0.5) * 0.14, sims = smoothstep(0.0, kw, lf) * smoothstep(dick + 0.012, dick - 0.03, lf) * smoothstep(0.03, 0.09, dick), rund7 = sims * smoothstep(0.0, 0.1, lf) * smoothstep(dick, dick - 0.14, lf);
+        float ly = p.y * 0.21 + 0.36 * sin(p.y * 0.43 + n1 * 6.0) + (n1 - 0.5) * 2.2 + (n2 - 0.5) * 0.3 + (a2.r - 0.5) * 0.12 + 0.03 * fract(z * 5.0), kw = max(0.03, fwidth(p.y) * 0.4), lf = fract(ly), dick = clamp((textureLod(hRauschA, vec3(p.x * 0.032, floor(ly) * 0.37, p.z * 0.032), 0.5).r - 0.5) * 2.0, 0.0, 0.3) + (n2 - 0.5) * 0.14, sims = smoothstep(0.0, kw, lf) * smoothstep(dick + 0.012, dick - 0.03, lf) * smoothstep(0.03, 0.09, dick), rund7 = sims * smoothstep(0.0, 0.1, lf) * smoothstep(dick, dick - 0.14, lf);
         stein *= mix(0.66, 1.0, smoothstep(1.0, 0.86, lf)) * mix(1.1, 0.96, lf); h += smoothstep(1.0, 0.9, lf) * 1.1; sk = max(sk, sims); // Simse: Schnee liegt in Bändern auf den Absätzen, darunter ein Schatten
         stein = mix(stein, vec3(0.9, 0.94, 1.0) * mix(vec3(0.8, 0.87, 0.97), vec3(1.0), max(rund7, smoothstep(0.6, 0.7, vWn.y))), sk); h = mix(h, 1.6 + rund7 * 2.2, sk); // Schnee liegt nur oben auf den Blöcken
       #endif

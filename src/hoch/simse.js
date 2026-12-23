@@ -1,0 +1,35 @@
+// Felsköpfe an den Steilwänden der Alm: runde Blöcke schauen aus der Wand, auf jedem liegt eine dicke Schneehaube mit rundem Rand.
+// Nur Optik. Sie stehen höchstens gut einen Meter vor und bleiben weg, wo Eier, Türen, Blöcke oder begehbarer Boden nah sind.
+import * as THREE from 'three';
+import { Maler, ton } from '../game/maler.js';
+import { zufall, rauschen, glattStufe } from '../game/gelaende.js';
+import { fels } from './felsen.js';
+
+// Weiche Normalen für eine Form ohne Index: Ecken an derselben Stelle teilen sich eine
+function weicheNormalen(g) {
+  const p = g.attributes.position, n = g.attributes.normal, summe = new Map(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), key = (i) => Math.round(p.getX(i) * 500) + '|' + Math.round(p.getY(i) * 500) + '|' + Math.round(p.getZ(i) * 500);
+  for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1).sub(a); c.fromBufferAttribute(p, i + 2).sub(a); b.cross(c); for (let j = 0; j < 3; j++) { const k = key(i + j), s = summe.get(k); if (s) s.add(b); else summe.set(k, b.clone()); } }
+  for (let i = 0; i < p.count; i++) { a.copy(summe.get(key(i))).normalize(); n.setXYZ(i, a.x, a.y, a.z); } return g;
+}
+// Schneehaube zum selben Fels: oben dick, am unteren Rand rund eingeschlagen, darunter im Stein versteckt
+function haube(r, saat, fein, dick) {
+  const g = fels(r, { saat, fein, weich: 24 }), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r, rand = 0.58 + (rauschen(x * 2.2 + saat, z * 2.2) - 0.5) * 0.6, t = glattStufe(rand - 0.12, rand + 0.16, y), f = 0.9 + 0.13 * t; p.setXYZ(i, x * r * f, (y * f + dick * t * (0.6 + 0.4 * y)) * r, z * r * f); }
+  return weicheNormalen(g);
+}
+export function baueSimse(plan, { gelaende: g, level, scene, material, schweisse, eigene }) {
+  const r = zufall(913), farben = plan.farben || g.felsFarben, stellen = [], teile = new Map(), gelegt = [];
+  for (const [name, v] of Object.entries(level)) if (Array.isArray(v) && name !== 'streu' && name !== 'deko') for (const o of v) if (o && typeof o.x === 'number' && typeof o.z === 'number') stellen.push([o.x, o.z, Math.max(o.b || 0, o.t || 0, (o.r || 0) * 2, o.breite || 0) / 2 + 1.0]);
+  const neig = (x, z) => { const e = 0.7, a = g.hoehe(x + e, z), b = g.hoehe(x - e, z), c = g.hoehe(x, z + e), d = g.hoehe(x, z - e); return [a, b, c, d].every(Number.isFinite) ? [(a - b) / (2 * e), (c - d) / (2 * e)] : null; };
+  const um = plan.um; let n = Math.round((plan.fest || 0) + (plan.zahl || 0) * (g.x1 - g.x0) * (g.z1 - g.z0) / 16000);
+  for (let v = n * 60; v > 0 && n > 0; v--) {
+    let x, z; if (um) { const w = r() * 6.2832, l = um[0] + r() * (um[1] - um[0]); x = Math.sin(w) * l; z = Math.cos(w) * l; } else { x = g.x0 + 2 + r() * (g.x1 - g.x0 - 4); z = g.z0 + 2 + r() * (g.z1 - g.z0 - 4); } const q = neig(x, z); if (!q) continue; const s = Math.hypot(q[0], q[1]); if (s < plan.ab) continue;
+    const gr = plan.gr[0] + r() * (plan.gr[1] - plan.gr[0]) * (v > n * 40 ? 1 : 0.45), nx = q[0] / s, nz = q[1] / s, y = g.hoehe(x, z); if (stellen.some(([a, b, w]) => Math.abs(a - x) < w + gr && Math.abs(b - z) < w + gr)) continue;
+    let fuss = Infinity; for (const l of plan.weit || [1.2, 2.2, 3.4]) for (const d of [-gr, 0, gr]) { const h = g.hoehe(x - nx * l - nz * d, z - nz * l + nx * d); if (h !== -Infinity) fuss = Math.min(fuss, h); } if (y - gr * 0.9 - fuss < (plan.fuss ?? 0.8)) continue;
+    if (gelegt.some((o) => Math.hypot(o[0] - x, o[1] - y, o[2] - z) < (o[3] + gr) * (plan.eng || 0.6))) continue; if (!um && gelegt.length > 40 && r() < 0.8 && !gelegt.some((o) => Math.hypot(o[0] - x, o[1] - y, o[2] - z) < (o[3] + gr) * 0.95)) continue; // in Gruppen, damit sie wie gewachsener Fels wirken
+    gelegt.push([x, y, z, gr]); n--;
+    const key = Math.floor(x / 32) + ',' + Math.floor(z / 32); if (!teile.has(key)) teile.set(key, new Maler()); const m = teile.get(key), saat = 1 + Math.floor(r() * 9000), fein = gr > 2.4 ? 5 : gr > 1.1 ? 4 : 3, sk = [0.8 + r() * 0.3, 1.0 + r() * 0.35, 0.62 + r() * 0.12], opt = { pos: [0, 0, -gr * 0.22], scale: sk, rot: [0.1 * r(), 0, (r() - 0.5) * 0.25] };
+    m.ab(x, y, z, Math.atan2(-nx, -nz) + (r() - 0.5) * 0.3); m.teil(fels(gr, { saat, fein, weich: 24 }), ton(farben[Math.floor(r() * farben.length)], 0.86 + r() * 0.2), { ...opt, art: 'stein' }); if (plan.schnee) m.teil(haube(gr, saat, fein, 0.07 + r() * 0.06), plan.schnee, { ...opt, art: 'schnee' });
+  }
+  const netze = []; for (const m of teile.values()) { m.ab(); const q = new THREE.Mesh(schweisse(m.geometrie()), material); q.name = 'simse'; q.castShadow = q.receiveShadow = true; q.matrixAutoUpdate = false; scene.add(q); eigene.push(q.geometry); netze.push(q); }
+  return netze;
+}

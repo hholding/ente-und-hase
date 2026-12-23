@@ -41,27 +41,27 @@ export function rechne(name) {
   return seiten;
 }
 
-const lager = new Map(); // fertige Puffer, bleiben für den nächsten Besuch
+const lager = new Map(); // je Schleife ein Versprechen auf die fertigen Puffer, bleibt für den nächsten Besuch (auch wenn man mitten im Rechnen geht)
 // Rechnen in einem eigenen Faden, damit das Bild am Fernseher dabei nicht stockt
-let arbeiter = null;
-function rechneNebenbei(name) {
-  return new Promise((gut, schlecht) => {
-    if (!arbeiter) arbeiter = new Worker(new URL('./geraeusche_arbeiter.js', import.meta.url), { type: 'module' });
-    const a = arbeiter, fertig = (e) => { if (e.data.name !== name) return; a.removeEventListener('message', fertig); gut(e.data.seiten); }; a.addEventListener('message', fertig); a.onerror = (e) => { arbeiter = null; schlecht(e); }; a.postMessage(name);
-  });
+let arbeiter = null, wartend = 0;
+function hole(name) {
+  if (!lager.has(name)) lager.set(name, new Promise((gut) => {
+    let a; const selbst = () => { ende(); gut(rechne(name)); }, fertig = (e) => { if (e.data.name === name) { ende(); gut(e.data.seiten); } };
+    const ende = () => { if (a) { a.removeEventListener('message', fertig); a.removeEventListener('error', selbst); } if (--wartend === 0 && arbeiter) { arbeiter.terminate(); arbeiter = null; } };
+    wartend++; try { if (!arbeiter) arbeiter = new Worker(new URL('./geraeusche_arbeiter.js', import.meta.url), { type: 'module' }); a = arbeiter; a.addEventListener('message', fertig); a.addEventListener('error', selbst); a.postMessage(name); } catch (e) { selbst(); }
+  }));
+  return lager.get(name);
 }
 export function createGeraeusche(klang) {
   let L = null, bus = null, dumpf = null, aus = false, rausch = null, zuletzt = 0; const stimmen = {}, ist = {};
   async function baue(name) {
-    if (!lager.has(name)) lager.set(name, await rechneNebenbei(name).catch(() => rechne(name)));
-    if (aus || !L) return; const [a, b] = lager.get(name), p = L.ctx.createBuffer(2, a.length, RATE); p.copyToChannel(a, 0); p.copyToChannel(b, 1);
+    const [a, b] = await hole(name); if (aus || !L) return; const p = L.ctx.createBuffer(2, a.length, RATE); p.copyToChannel(a, 0); p.copyToChannel(b, 1);
     const q = L.ctx.createBufferSource(), g = L.ctx.createGain(); q.buffer = p; q.loop = true; g.gain.value = 0; q.connect(g).connect(name === 'dach' || name === 'ofen' ? bus : dumpf); q.start(0, Math.random() * SEK[name]); stimmen[name] = { q, g }; ist[name] = 0; if (name === 'meer') rausch = p;
   }
   async function starte() {
     L = klang.leitung; if (!L || !L.ctx) { L = null; return; }
     bus = L.ctx.createGain(); bus.connect(L.ziel); dumpf = L.ctx.createBiquadFilter(); dumpf.type = 'lowpass'; dumpf.frequency.value = 11000; dumpf.Q.value = 0.3; dumpf.connect(bus);
     for (const n of ['meer', 'wind', 'ofen', 'regen', 'dach', 'grollen']) await baue(n).catch((e) => console.warn('Geräusch "' + n + '" ließ sich nicht rechnen:', e));
-    if (arbeiter) { arbeiter.terminate(); arbeiter = null; }
   }
   return {
     get bereit() { return Object.keys(stimmen).length; }, ist,

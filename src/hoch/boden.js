@@ -80,7 +80,7 @@ vec3 bodenfarbe(vec3 c) {
       #if GRUND == 2
         float n1 = textureLod(hRauschA, p * vec3(0.016, 0.004, 0.016), 0.0).r, n2 = textureLod(hRauschA, p * 0.1, 1.0).r, sk = smoothstep(0.6, 0.7, vWn.y + (n2 - 0.5) * 0.36);
         float ly = p.y * 0.21 + 0.36 * sin(p.y * 0.43 + n1 * 6.0) + (n1 - 0.5) * 2.2 + (n2 - 0.5) * 0.3 + (a2.r - 0.5) * 0.12 + 0.03 * fract(z * 5.0), kw = max(0.03, fwidth(p.y) * 0.4), lf = fract(ly), dick = clamp((textureLod(hRauschA, vec3(p.x * 0.032, floor(ly) * 0.37, p.z * 0.032), 0.5).r - 0.5) * 2.0, 0.0, 0.3) + (n2 - 0.5) * 0.14, sims = smoothstep(0.0, kw, lf) * smoothstep(dick + 0.012, dick - 0.03, lf) * smoothstep(0.03, 0.09, dick), rund7 = sims * smoothstep(0.0, 0.1, lf) * smoothstep(dick, dick - 0.14, lf);
-        stein *= mix(0.66, 1.0, smoothstep(1.0, 0.86, lf)) * mix(1.1, 0.96, lf); h += smoothstep(1.0, 0.9, lf) * 1.1; sk = max(sk, sims); // Simse: Schnee liegt in Bändern auf den Absätzen, darunter ein Schatten
+        stein *= mix(0.66, 1.0, smoothstep(1.0, 0.86, lf)) * mix(1.1, 0.96, lf); h += smoothstep(1.0, 0.9, lf) * 1.1; // Absätze im Fels, der Schnee darauf liegt als echte Haube auf den Blöcken (simse.js)
         stein = mix(stein, vec3(0.9, 0.94, 1.0) * mix(vec3(0.8, 0.87, 0.97), vec3(1.0), max(rund7, smoothstep(0.6, 0.7, vWn.y))), sk); h = mix(h, 1.6 + rund7 * 2.2, sk); // Schnee liegt nur oben auf den Blöcken
       #endif
       dunkel = fuge;
@@ -103,7 +103,7 @@ vec3 bodenfarbe(vec3 c) {
 }`;
 export function baueBoden(gelaende, S, { unterwasser = false } = {}) {
   const g = gelaende, F = g.felsFarben, C = (f) => new THREE.Color(f);
-  const u = { uWeg: { value: C(g.wegFarbe) }, uF1: { value: C(F[0]) }, uF2: { value: C(F[1]) }, uF3: { value: C(F[2] || F[0]) }, uMoosfarbe: { value: C(S.moosfarbe) }, uFelsAb: { value: g.felsAb }, uFurche: { value: S.furchen || 0 } };
+  const u = { uWeg: { value: C(g.wegFarbe) }, uF1: { value: C(F[0]) }, uF2: { value: C(F[1]) }, uF3: { value: C(F[2] || F[0]) }, uMoosfarbe: { value: C(S.moosfarbe) }, uFelsAb: { value: S.felsAb || g.felsAb }, uFurche: { value: S.furchen || 0 } };
   const defines = { GRUND: ARTEN[S.boden] ?? 0 }; if (g.felsArt === 'mauer') defines.MAUER = 1; if (unterwasser) defines.UNTERWASSER = 1;
   const name = 'boden' + defines.GRUND + (defines.MAUER || 0) + (unterwasser ? 'u' : ''), vert = (s) => 'attribute float weg, fels; varying float vWeg, vFels; varying vec3 vWo, vWn;\n' + setze(s, '#include <project_vertex>', 'vWeg = weg; vFels = fels; vWo = position; vWn = normal;\n#include <project_vertex>');
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }); Object.assign(m.defines, defines);

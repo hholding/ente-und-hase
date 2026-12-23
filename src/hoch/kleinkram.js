@@ -21,7 +21,7 @@ const FORM = {
 };
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _a = new THREE.Vector3();
 // orte: gibt eine freie Stelle { x, y, z } oder null. hoehe(x, z): Boden. meiden: [{ x, z }] Eier und wichtige Dinge
-export function baueKleinkram(thema, { scene, material, orte, hoehe, ultra }) {
+export function baueKleinkram(thema, { scene, material, orte, hoehe, ultra, arena }) {
   const J = JE[thema]; if (!J) return null; const r = zufall(4711), gruppen = [], blaetter = [];
   let blattNetz = null; const nB = Math.round(J.n * (ultra ? 1.6 : 1));
   if (nB) {
@@ -31,7 +31,7 @@ export function baueKleinkram(thema, { scene, material, orte, hoehe, ultra }) {
   }
   const schreibB = (b, i) => { _m.compose(_p.set(b.x, b.y, b.z), _q.setFromEuler(_e.set(b.k, b.w, b.k * 0.7)), _s.setScalar(b.g)); blattNetz.setMatrixAt(i, _m); }; blaetter.forEach(schreibB);
   const dinge = (namen, je, kipp) => { for (const n of namen) { const [rad, bau] = FORM[n], m = new Maler(); bau(m); const l = []; for (let i = 0; i < je * 3 && l.length < je; i++) { const o = orte(r, 0.7); if (o) l.push({ x: o.x, y: o.y, z: o.z, x0: o.x, z0: o.z, vx: 0, vz: 0, vy: 0, q: new THREE.Quaternion().setFromAxisAngle(_a.set(0, 1, 0), r() * 6.28), g: 0.8 + r() * 0.45, n1: 0, n2: 0, v1: 0, v2: 0, wach: 1 }); } if (!l.length) continue; const mesh = new THREE.InstancedMesh(m.geometrie(), material, l.length); mesh.name = 'klein-' + n; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh); gruppen.push({ mesh, l, rad, kipp }); } };
-  dinge(J.rollt, ultra ? 26 : 18, false); dinge(J.kippt, 9, true);
+  dinge(J.rollt, ultra ? 26 : 18, false); if (!(arena && thema === 'alm')) dinge(J.kippt, 9, true); /* in der Lawinenbahn sähe eine Kanne wie ein Hindernis aus */
   // Schmetterlinge: zwei Flügel je Tier, sie flattern im Kreis und steigen auf, wenn jemand kommt
   let falterNetz = null; const falter = []; if (J.falter.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(FLUEGEL.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(FLUEGEL.f, 3)); g.computeVertexNormals(); falterNetz = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.7, vertexColors: true }), 32); falterNetz.frustumCulled = false; falterNetz.name = 'falter'; const c = new THREE.Color(); for (let i = 0; i < 16; i++) { const o = orte(r, 0.5); if (!o) break; falter.push({ x: o.x, y: o.y + 0.8, z: o.z, x0: o.x, z0: o.z, ph: r() * 9, auf: 0 }); for (const s of [0, 1]) falterNetz.setColorAt(falter.length * 2 - 2 + s, c.set(J.falter[i % J.falter.length])); } falterNetz.count = falter.length * 2; scene.add(falterNetz); }
   let erst = true;

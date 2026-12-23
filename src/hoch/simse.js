@@ -13,7 +13,7 @@ function weicheNormalen(g) {
 }
 // Schneehaube zum selben Fels: oben dick, am unteren Rand rund eingeschlagen, darunter im Stein versteckt
 function haube(r, saat, fein, dick) {
-  const g = fels(r, { saat, fein, weich: 24 }), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r, rand = 0.58 + (rauschen(x * 2.2 + saat, z * 2.2) - 0.5) * 0.6, t = glattStufe(rand - 0.12, rand + 0.16, y), f = 0.9 + 0.13 * t; p.setXYZ(i, x * r * f, (y * f + dick * t * (0.6 + 0.4 * y)) * r, z * r * f); }
+  const g = fels(r, { saat, fein, weich: 24 }), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r, rand = 0.6 + (rauschen(x * 1.3 + saat, z * 1.3) - 0.5) * 0.34, t = glattStufe(rand - 0.16, rand + 0.2, y), f = 0.9 + 0.13 * t; p.setXYZ(i, x * r * f, (y * f + dick * t * (0.6 + 0.4 * y)) * r, z * r * f); }
   return weicheNormalen(g);
 }
 export function baueSimse(plan, { gelaende: g, level, scene, material, schweisse, eigene }) {
@@ -27,9 +27,10 @@ export function baueSimse(plan, { gelaende: g, level, scene, material, schweisse
     let fuss = Infinity; for (const l of plan.weit || [1.2, 2.2, 3.4]) for (const d of [-gr, 0, gr]) { const h = g.hoehe(x - nx * l - nz * d, z - nz * l + nx * d); if (h !== -Infinity) fuss = Math.min(fuss, h); } if (y - gr * 0.9 - fuss < (plan.fuss ?? 0.8)) continue;
     if (gelegt.some((o) => Math.hypot(o[0] - x, o[1] - y, o[2] - z) < (o[3] + gr) * (plan.eng || 0.6))) continue; if (!um && gelegt.length > 40 && r() < 0.8 && !gelegt.some((o) => Math.hypot(o[0] - x, o[1] - y, o[2] - z) < (o[3] + gr) * 0.95)) continue; // in Gruppen, damit sie wie gewachsener Fels wirken
     gelegt.push([x, y, z, gr]); n--;
-    const key = Math.floor(x / 32) + ',' + Math.floor(z / 32); if (!teile.has(key)) teile.set(key, new Maler()); const m = teile.get(key), saat = 1 + Math.floor(r() * 9000), fein = gr > 2.4 ? 5 : gr > 1.1 ? 4 : 3, sk = [0.8 + r() * 0.3, 1.0 + r() * 0.35, 0.62 + r() * 0.12], opt = { pos: [0, 0, -gr * 0.22], scale: sk, rot: [0.1 * r(), 0, (r() - 0.5) * 0.25] };
+    const key = Math.floor(x / 32) + ',' + Math.floor(z / 32); if (!teile.has(key)) teile.set(key, new Maler()); const m = teile.get(key), saat = 1 + Math.floor(r() * 9000), fein = gr > 2.4 ? 5 : gr > 1.1 ? 4 : 3, sk = plan.platt ? [1.2 + r() * 0.5, 0.82 + r() * 0.24, 0.66 + r() * 0.1] : [0.8 + r() * 0.3, 1.0 + r() * 0.35, 0.62 + r() * 0.12], opt = { pos: [0, 0, -gr * (plan.platt ? 0.36 : 0.22)], scale: sk, rot: [0.1 * r(), 0, (r() - 0.5) * 0.25] };
     m.ab(x, y, z, Math.atan2(-nx, -nz) + (r() - 0.5) * 0.3); m.teil(fels(gr, { saat, fein, weich: 24 }), ton(farben[Math.floor(r() * farben.length)], 0.86 + r() * 0.2), { ...opt, art: 'stein' }); if (plan.schnee) m.teil(haube(gr, saat, fein, 0.07 + r() * 0.06), plan.schnee, { ...opt, art: 'schnee' });
   }
+  if (um) for (const d of level.deko || []) if (d.art === 'kristall') for (const [x, z, s = 1] of d.orte) { const key = Math.floor(x / 32) + ',' + Math.floor(z / 32); if (!teile.has(key)) teile.set(key, new Maler()); const m = teile.get(key), l = Math.hypot(x, z) || 1; for (let i = 0; i < 4; i++) { const w = i * 1.57 + 0.5, q = 0.34 * s, gr = (0.42 + r() * 0.14) * s; m.ab(x + Math.sin(w) * q - x / l * 0.25, g.hoehe(x - x / l * 0.3, z - z / l * 0.3), z + Math.cos(w) * q - z / l * 0.25, w); m.teil(fels(gr, { saat: 31 + i, fein: 3, weich: 24 }), ton(farben[i % farben.length], 0.95), { scale: [1.1, 0.8, 1], art: 'stein' }); } } // Eiszapfen stecken zwischen Steinen
   const netze = []; for (const m of teile.values()) { m.ab(); const q = new THREE.Mesh(schweisse(m.geometrie()), material); q.name = 'simse'; q.castShadow = q.receiveShadow = true; q.matrixAutoUpdate = false; scene.add(q); eigene.push(q.geometry); netze.push(q); }
   return netze;
 }

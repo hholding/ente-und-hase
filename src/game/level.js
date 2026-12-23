@@ -201,9 +201,9 @@ export function createLevel(app, name, level) {
       eier.neu(); leben.baueAnzeige(); if (level.friedlich) leben.verstecke(); k.zeit = 0; app.anzeige.uhr(null);
     },
     verlasse() { for (const f of k.figuren) { welt.scene.remove(f.modell.wurzel, f.schatten); f.dabei = false; } leben.verstecke(); },
-    // Ein Portal suchen, das zu "von" zurückführt: dort kommt man an
-    ankunft(von) {
-      const p = k.dinge.find((o) => o.portal && o.d.ziel === von); if (!p || level.boss) return null; // in der Boss-Arena geht es immer am Start los
+    // Ein Portal suchen, das zu "von" zurückführt (oder das mit der Kennung id): dort kommt man an
+    ankunft(von, id) {
+      const p = k.dinge.find((o) => o.portal && (id ? o.d.id === id : o.d.ziel === von)); if (!p || level.boss) return null; // in der Boss-Arena geht es immer am Start los
       const w = (p.d.dreh || 0) * Math.PI / 180, r = p.d.raus || [p.x + Math.sin(w) * ((p.d.r || 1.2) + 1.6), p.z + Math.cos(w) * ((p.d.r || 1.2) + 1.6)];
       return { x: r[0], z: r[1], y: r[2] === undefined ? p.y : r[2], blick: Math.atan2(r[0] - p.x, r[1] - p.z) };
     },

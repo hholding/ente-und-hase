@@ -84,6 +84,7 @@ async function start() {
   let L = null;              // das laufende Level (game/level.js)
   let zuordnung = [], aktive = [], imLevel = [];
   let kamera = null, teilung = null, wackel = 0, blick = null, zeit = 0;
+  let herkunft = null;       // { welt, ort, id }: durch dieses Bild im Haus ging es in die Welt, dort kommt man auch wieder heraus
   const spaeter = [];        // { in: Sekunden Spielzeit, tu }
   const raumecke = $('raumecke'), hilfe = $('hilfe'), pauseknopf = $('pauseknopf');
   const zuZweit = () => SPLIT && aktive.length === 2 && (zustand === 'spiel' || zustand === 'pause');
@@ -165,14 +166,14 @@ async function start() {
   let tauLauf = null;
   function taue() { if (!L || L.name !== 'hof' || !L.level.tau) return; const v = L.welt.tau.z, z = tauZiel(); if (Math.abs(z - v) < 0.3) return; tauLauf = { v, z, t: 0 }; if (z > v) klang.spiele('zauber'); speicher.stand.tau = z; speicher.sichere(); }
 
-  // Ein Level betreten. von: Name des Levels davor (dann kommt man an dessen Portal heraus)
-  async function betrete(name, von) {
+  // Ein Level betreten. von: Name des Levels davor (dann kommt man an dessen Portal heraus, oder an dem mit der Kennung an)
+  async function betrete(name, von, an) {
     zustand = 'laden'; host.standGeaendert(); anzeige.blende(true); await warte(app.schnell ? 0 : 320);
     await baue(name);
     // Wer Hund oder Katze spielt, kommt als Ente oder Hase im neuen Level an
     aktive.forEach((a, i) => { a.spieler = figur[zuordnung[i].figur]; }); const alle = [figur.ente, figur.hase];
     for (const f of alle) f.wartet = !aktive.some((a) => a.spieler === f);
-    L.betrete(aktive, alle, von ? L.ankunft(von) : null); imLevel = L.k.figuren; kameraPunkte();
+    L.betrete(aktive, alle, von ? L.ankunft(von, an) || (von === 'haus' ? L.ankunft('hof') : null) : null); imLevel = L.k.figuren; kameraPunkte();
     kamera.yaw = (aktive[0].spieler.blick || Math.PI) + Math.PI; kamera.springe();
     zustand = 'spiel'; host.reservierung = 20000; host.standGeaendert(); klang.musik(L.level.musik === false ? null : L.level.musik || name); zaehler(); pauseknopf.hidden = false;
     anzeige.blende(false); speicher.stand.letzte = name;
@@ -183,9 +184,12 @@ async function start() {
   function begruesse() { if (L.level.name && !L.level.boss) anzeige.banner(L.level.name, L.level.motto || '', 2.6, true); if (L.k.boss) anzeige.boss(L.k.boss.name, L.k.boss.hp, L.k.boss.max); }
   function spieleSzene(name, dann) { const s = szenen[name]; if (!s || !L) { console.warn('Szene fehlt:', name); if (dann) dann(); return; } L.spiele(s, () => { zaehler(); if (dann) dann(); }); }
   async function reise(ziel, d) {
-    if (zustand !== 'spiel') return; klang.spiele('portal'); const von = L.name; for (const a of aktive) a.spieler.modus = 'szene';
+    if (zustand !== 'spiel') return; const von = L.name; let an;
+    if (!/^[wb]\d$/.test(von)) herkunft = d && d.bild ? { welt: ziel, ort: von, id: d.id } : null;
+    else if (herkunft && herkunft.welt === von && (ziel === 'hof' || ziel === 'haus')) { ziel = herkunft.ort; an = herkunft.id; }
+    klang.spiele('portal'); for (const a of aktive) a.spieler.modus = 'szene';
     if (d && d.vorSzene && !app.ohneSzenen) await new Promise((r) => spieleSzene(d.vorSzene, r));
-    speicher.sichere(); await betrete(ziel, von).catch(fehler);
+    speicher.sichere(); await betrete(ziel, von, an).catch(fehler);
   }
   function nachBoss(k) {
     const l = k.welt.level, s = l.nachSzene && !app.ohneSzenen ? l.nachSzene : null;
@@ -201,6 +205,7 @@ async function start() {
   const menues = createMenues({ menue, speicher, klang, holeLevel: hole, holeName: (n) => app.name(n) });
 
   async function hofAlsKulisse() {
+    herkunft = null;
     aktive = []; pauseknopf.hidden = true; raumecke.hidden = true; hilfe.hidden = true; host.reservierung = 0; menue.zu(); abspann.zu();
     for (const f of [figur.ente, figur.hase]) f.wartet = false;
     if (!L || L.name !== 'hof' || L.gespielt) { if (L) anzeige.blende(true); speicher.platz = -1; speicher.neu(-1); await baue('hof'); L.welt.setzeTau(0, 0, 999, 0); L.betrete([], [figur.ente, figur.hase], null); lobby.setzeBuehne(L.welt.scene, L.welt); anzeige.blende(false); }

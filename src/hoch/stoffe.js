@@ -83,7 +83,7 @@ const FFARBE = `
     else if (gArt == 11) { float bu = textureLod(hRauschA, vWelt * 0.42, 0.0).r, gr2 = textureLod(hRauschB, vOrt * vec3(3.1, 0.5, 3.1), STUFE(vWelt, 3.1)).r; c = mix(vec3(dot(c, vec3(0.32, 0.56, 0.12))) * vec3(1.2, 1.0, 0.56), c, 0.85) * 1.3; c *= mix(0.6, 1.24, z) * mix(0.78, 1.14, gr2); c *= mix(vec3(0.74, 0.68, 0.6), vec3(1.14, 1.12, 1.06), smoothstep(0.3, 0.68, bu)); vec3 sn = abs(vNormalW); float eb = smoothstep(0.86, 0.98, max(sn.x, max(sn.y, sn.z))); c = mix(c * vec3(0.5, 0.38, 0.26), c, max(1.0 - eb, smoothstep(0.0, 0.2, k))) * vec3(1.08, 0.97, 0.86); gH = (z * 0.6 + smoothstep(0.0, 0.2, k) * 0.3) * (0.25 + 0.75 * eb); }
     else if (gArt == 12) { c *= mix(0.7, 1.2, a) * (0.86 + 0.28 * z); gH = a * 0.6 + z * 0.5; }
     else if (gArt == 19) { // Lehmwand: weiche Erdschichten, darin runde Steine
-      float sch = textureLod(hRauschA, vec3(vOrt.x * 0.05, vOrt.y * 0.55, vOrt.z * 0.05), 0.0).r; vec4 st = textureLod(hRauschB, vOrt * vec3(0.24, 0.32, 0.24) + 0.2, STUFE(vWelt, 0.3)); float r1 = st.r + (a - 0.5) * 0.1, s1 = smoothstep(0.42, 0.36, r1) * smoothstep(0.84, 0.87, st.b) * smoothstep(0.03, 0.14, st.g), s2 = sqrt(max(0.0, 1.0 - r1 / 0.42)) * s1;
+      float sch = textureLod(hRauschA, vec3(vOrt.x * 0.05, vOrt.y * 0.55, vOrt.z * 0.05), 0.0).r; vec4 st = textureLod(hRauschB, vOrt * vec3(0.24, 0.32, 0.24) + 0.2, STUFE(vWelt, 0.3)); float r1 = st.r + (a - 0.5) * 0.1, s1 = smoothstep(0.45, 0.33, r1) * smoothstep(0.84, 0.87, st.b) * smoothstep(0.03, 0.14, st.g), s2 = sqrt(max(0.0, 1.0 - r1 / 0.42)) * s1;
       c *= mix(vec3(0.68, 0.64, 0.62), vec3(1.2, 1.14, 1.02), smoothstep(0.32, 0.66, sch)) * mix(0.84, 1.12, a) * (0.95 + 0.1 * z); c *= 1.0 - 0.25 * smoothstep(0.5, 0.42, r1) * smoothstep(0.84, 0.87, st.b) * (1.0 - s1); c = mix(c, mix(c, vec3(0.27, 0.23, 0.19), 0.55) * (0.9 + 0.5 * fract(st.b * 9.0)) * (0.75 + 0.4 * s2), s1); gH = a * 0.7 + z * 0.16 + s2 * 1.6; }
     else if (gArt == 14) { c *= 0.9 + 0.2 * a; c = mix(c * vec3(0.92, 0.72, 0.5), c, smoothstep(0.0, 0.2, k) * 0.5 + 0.5); gH = z * 0.6; }
     else if (gArt == 15) { c *= 0.94 + 0.12 * a; }
@@ -98,15 +98,15 @@ const FFARBE = `
     #ifndef WEIT
     #define WEIT 1.7
     #endif
-    { float s = freieSicht(vWelt, WEIT);
+    { float s = freieSicht(vWelt, WEIT); if (gArt == 1 || gArt == 4 || gArt == 17) s = min(s, smoothstep(1.4, 3.8, length(vWelt.xz - cameraPosition.xz)) + step(cameraPosition.y, vWelt.y - 2.0)); // steckt die Kamera in einer Krone, verschwindet der ganze Baum
     #ifdef REST
-    s = max(s, REST);
+    if (gArt == 1 && vWelt.y < hFigur[0].y + 1.15) s = 1.0; s = max(s, REST);
     #endif
     if (s < 0.03) discard; diffuseColor.a = s; }
     #endif
     diffuseColor.rgb = c; }`;
 const FNORMAL = `
-  { vec4 W = WERTE[gArt]; if (W.z > 0.0) { float weit = length(vViewPosition); normal = buckel(-vViewPosition, normal, gH, 0.035 * W.z * smoothstep(60.0, 8.0, weit) * smoothstep(0.2, 3.4, weit), faceDirection); }
+  { vec4 W = WERTE[gArt]; if (W.z > 0.0) { float weit = length(vViewPosition); normal = buckel(-vViewPosition, normal, gH, 0.035 * W.z * smoothstep(60.0, 8.0, weit) * smoothstep(1.0, 5.5, weit), faceDirection); }
     roughnessFactor = clamp(W.x + (gA.r - 0.5) * 0.16, 0.05, 1.0); metalnessFactor = W.y;
     if (gArt == 3) roughnessFactor = clamp(0.3 + gB.r * 0.22 + (gA.r - 0.5) * 0.3, 0.12, 0.8);
     // Moos oder Schnee auf der Oberseite von Stein
@@ -131,9 +131,9 @@ const FENDE = `
     outgoingLight = eigenfarbe(outgoingLight, diffuseColor.rgb);
     #endif
     #ifdef NASS
-    if (gArt != 7 && gArt != 4 && gArt != 12 && vNormalW.y > 0.9) { // nasse Straße: Pfützen spiegeln klar, der Rest glänzt verwischt
+    if (gArt != 7 && gArt != 4 && gArt != 10 && gArt != 12 && vNormalW.y > 0.9) { // nasse Straße: Pfützen spiegeln klar, der Rest glänzt verwischt
       float p1 = textureLod(hRauschA, vec3(vWelt.x * 0.045, 0.2, vWelt.z * 0.045), 0.0).r, pf = smoothstep(0.5, 0.6, p1 + (textureLod(hRauschA, vWelt.xzy * 0.21, STUFE(vWelt, 0.21)).r - 0.5) * 0.18); vec3 v = normalize(vWelt - cameraPosition); vec2 w = (textureLod(hRauschA, vec3(vWelt.xz * 0.5, hZeit * 0.06), STUFE(vWelt, 0.5)).ga - 0.5) * mix(0.16, 0.03, pf); for (int i = 0; i < 2; i++) { vec2 q = vWelt.xz - hFigur[i].xz; float d = length(q), da = smoothstep(2.6, 0.2, d) * step(abs(vWelt.y - hFigur[i].y), 0.6) * pf; w += q / max(d, 0.05) * cos(d * 11.0 - hZeit * 8.0) * da * 0.09; }
-      vec3 n = normalize(vec3(w.x, 1.0, w.y)), r = reflect(v, n); r.y = abs(r.y); float fr = mix(0.05, 1.0, pow(1.0 - max(0.0, dot(n, -v)), 4.0)); float an = clamp(fr * mix(0.4, 1.0, pf) + pf * 0.2, 0.0, 0.85); vec4 s = vec4(0.0); if (an > 0.05) s = spiegelung(vWelt + vec3(0.0, 0.03, 0.0), r, fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))))); s.a *= smoothstep(0.05, 0.08, an); vec3 h = mix(hemisphereLights[0].skyColor * 0.3, s.rgb, s.a); outgoingLight = mix(outgoingLight * mix(0.94, 0.66, pf), h, an); }
+      vec3 n = normalize(vec3(w.x, 1.0, w.y)), r = reflect(v, n); r.y = abs(r.y); float fr = mix(0.05, 1.0, pow(1.0 - max(0.0, dot(n, -v)), 4.0)); float an = clamp(fr * mix(0.4, 1.0, pf) + pf * 0.2, 0.0, 0.85); vec4 s = vec4(0.0); if (an > 0.05) s = spiegelung(vWelt + vec3(0.0, 0.03, 0.0), r, 0.5); s.a *= smoothstep(0.05, 0.08, an); vec3 h = mix(hemisphereLights[0].skyColor * 0.3, s.rgb, s.a); outgoingLight = mix(outgoingLight * mix(0.94, 0.66, pf), h, an); }
     #endif
   }`;
 const VKOPF = 'attribute vec4 ort; varying vec3 vOrt, vWelt, vRueck, vNormalW; flat varying float vArt;\n';

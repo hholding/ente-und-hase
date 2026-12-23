@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
 import { bossBasis } from './basis.js';
+import { kunst } from '../bau.js';
 
 const PI = Math.PI, BLECH = '#d5dae2', GOLD = '#f0bd3c', ROT = '#d8453c';
 const PHASEN = [
@@ -18,7 +19,7 @@ export function kikeriki(d, k) {
     for (const z of [-0.75, 0.05]) m.ring(1.2 - Math.abs(z) * 0.22, 0.05, ton(BLECH, 0.68), [0, 1.75, z], undefined, [1, 0.96, 1]);
     for (let i = 0; i < 14; i++) { const w = i / 14 * PI * 2; m.kugel(0.06, '#8d949c', [Math.sin(w) * 1.17, 1.75 + Math.cos(w) * 1.12, 0.05]); }
     for (let i = 0; i < 5; i++) { const s = (i - 2) * 0.3; m.kugel(0.32, ['#2f6d8c', '#d8453c', '#f0bd3c', '#3f8c5a', '#5b4a9a'][i], [s * 0.9, 2.5 + 0.35 * Math.cos(s), -1.5 - 0.25 * Math.cos(s)], [0.45, 2.1, 1.0]); }
-    for (const s of [-1, 1]) m.balken([s * 0.2, 1.05, 1.25], [s * 0.05, 0.9, 1.35], 0.05, '#8d949c', 0.05, true);
+    const v = kunst ? -0.2 : 0, u = kunst ? -0.42 : 0; for (const s of [-1, 1]) m.balken([s * 0.2, 1.05, 1.25 + v], [s * 0.05, 0.9, 1.35 + u], 0.05, '#8d949c', 0.05, true); // in "hoch" sitzt die Naht am Bauch statt davor
   }));
   st.form('kk-hals', () => male((m) => { m.rund(0.42, 0.72, 1.1, ton(BLECH, 1.02), [0, 0.45, 0]); for (let i = 0; i < 10; i++) { const w = i / 10 * PI * 2; m.kugel(0.24, i % 2 ? '#e7a93a' : '#f3c65a', [Math.sin(w) * 0.6, 0.12, Math.cos(w) * 0.6], [0.7, 1.5, 0.7]); } }));
   st.form('kk-kopf', () => male((m) => {

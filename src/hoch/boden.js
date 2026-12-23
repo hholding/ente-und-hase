@@ -51,7 +51,7 @@ vec3 bodenfarbe(vec3 c) {
   if (vFels > uFelsAb - 0.45) {
     bool quer = abs(vWn.x) > abs(vWn.z); float u = quer ? p.z : p.x, y = p.y + (a1.r - 0.5) * 0.9; float kante = vFels + (a2.r - 0.5) * 0.55 + (a3.r - 0.5) * 0.22; 
     #ifdef UNTERWASSER
-    kante = vFels + (a1.r - 0.5) * 0.5 + (a2.r - 0.5) * 0.16; float k = smoothstep(uFelsAb + 0.04, uFelsAb + 0.22, kante);
+    vec2 pw = p.xz + (a2.gb - 0.5) * 2.2 + (a3.gb - 0.5) * 0.7, q0 = (pw - hBereich.xy) * hBereich.zw, e0 = hBereich.zw * 0.8; vec2 sg = vec2(textureLod(hGelaende, q0 + vec2(e0.x, 0.0), 0.0).r - textureLod(hGelaende, q0 - vec2(e0.x, 0.0), 0.0).r, textureLod(hGelaende, q0 + vec2(0.0, e0.y), 0.0).r - textureLod(hGelaende, q0 - vec2(0.0, e0.y), 0.0).r) / 1.6; kante = max(min(length(sg), vFels + 0.35), uFelsAb + 1.0 * smoothstep(0.62, 0.5, vWn.y) - 0.2) + (a1.r - 0.5) * 0.3; float k = smoothstep(uFelsAb + 0.16, uFelsAb + 0.46, kante); // aus der Höhenkarte statt je Dreieck, sonst zackt der Übergang
     #else
     float k = smoothstep(uFelsAb - 0.05, uFelsAb + 0.07, kante);
     #endif

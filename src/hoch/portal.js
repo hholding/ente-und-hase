@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { umbau, setze } from './gemeinsam.js';
 
 export function portalStoff(einseitig) {
-  const m = new THREE.MeshBasicMaterial({ side: einseitig ? THREE.FrontSide : THREE.DoubleSide, transparent: true, depthWrite: false });
+  const m = new THREE.MeshBasicMaterial({ side: einseitig ? THREE.FrontSide : THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40 });
   return umbau(m, 'portal', (sh) => {
     sh.vertexShader = setze('varying vec2 vQ; varying vec3 vPo;\n' + sh.vertexShader, '#include <project_vertex>', 'vQ = position.xy;\n#include <project_vertex>\n#ifdef USE_INSTANCING\n vPo = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;\n#else\n vPo = (modelMatrix * vec4(position, 1.0)).xyz;\n#endif');
     sh.fragmentShader = setze('varying vec2 vQ; varying vec3 vPo;\n' + sh.fragmentShader, '#include <color_fragment>', `

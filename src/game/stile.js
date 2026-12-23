@@ -230,10 +230,10 @@ export const STILE = {
   kissen(m, s) { m.rundkasten(s.b, s.d, s.t, Math.min(0.3, s.d * 0.4), s.farbe || '#c8505a', [0, -s.d / 2, 0], undefined, 0.8); },
   // Topf, Kürbis, Kohl: Gemüse als Plattform (Welt 2)
   topf(m, s) {
-    const f = s.farbe || '#c96f45', r = s.rund ? s.r : s.b / 2;
+    const f = s.farbe || '#c96f45', r = s.rund ? s.r : s.b / 2; if (kunst) m.art = 'matt'; // glatter Ton
     m.rund(r * 0.92, r * 0.92, 0.1, '#5f4029', [0, -0.05, 0]);
     m.ring(r, 0.14, ton(f, 1.1), [0, -0.1, 0], [PI / 2, 0, 0]); m.rund(r + 0.1, r + 0.05, 0.5, ton(f, 1.08), [0, -0.32, 0]);
-    m.rund(r * 0.96, r * 0.72, s.d - 0.5, f, [0, -0.5 - (s.d - 0.5) / 2, 0], undefined, 0.66);
+    m.rund(r * 0.96, r * 0.72, s.d - 0.5, f, [0, -0.5 - (s.d - 0.5) / 2, 0], undefined, 0.66); m.art = undefined;
   },
   kohl(m, s) {
     const r = s.rund ? s.r : s.b / 2, h = Math.min(s.d, r * 1.5); if (kunst) { kunst.gemuese.kohl(m, { r: r * 1.02, h, y: -h, flach: true, saat: s.x || 0 }); return; }

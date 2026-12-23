@@ -105,7 +105,7 @@ const FFARBE = `
     #endif
     { float s = freieSicht(vWelt, WEIT); if (gArt == 1 || gArt == 4 || gArt == 17) s = min(s, smoothstep(1.4, 3.8, length(vWelt.xz - cameraPosition.xz)) + step(cameraPosition.y, vWelt.y - 2.0)); // steckt die Kamera in einer Krone, verschwindet der ganze Baum
     #ifdef NAHWEG
-    s = min(s, smoothstep(2.2, 5.0, length(vWelt - cameraPosition))); // Steine direkt vor der Kamera lösen sich auf
+    s = min(s, smoothstep(4.2, 4.9, length(vWelt - cameraPosition))); // Steine direkt vor der Kamera lösen sich auf
     #endif
     #ifdef REST
     if (gArt == 1 && vWelt.y < hFigur[0].y + 1.15) s = 1.0; s = max(s, REST);

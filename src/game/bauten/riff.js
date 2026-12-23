@@ -6,7 +6,7 @@ import { kunst } from '../bau.js';
 import { HOLZ, HOLZ_HELL, HOLZ_DUNKEL } from '../stile.js';
 
 const PI = Math.PI, FELS = ['#6673b8', '#7a68b0', '#5784b8'], MOOS = '#6fbf6a', BUNT = ['#ff7f9e', '#ff9a4a', '#b07be0', '#ffc94e', '#f25f8a'], KNOCHEN = '#f3ead6', RUINE = '#8fb0a8';
-const klumpen = (m, r, f, pos, sk, z) => m.teil(new THREE.IcosahedronGeometry(r * 1.03, r > 0.7 ? 2 : 1), f, { pos, scale: sk, rot: [z() * 3, z() * 6, z() * 3], unten: 0.7 });
+const klumpen = (m, r, f, pos, sk, z) => m.teil(new THREE.IcosahedronGeometry(r * 1.03, r > 0.7 ? 2 : 1), f, { pos, scale: sk, rot: [z() * 3, z() * 6, z() * 3], unten: 0.7, art: 'stein' });
 export function roehre(m, x, y, z, h, r, f) { m.teil(new THREE.CylinderGeometry(r, r * 0.72, h, 14), f, { pos: [x, y + h / 2, z], unten: 0.66 }); m.ring(r * 0.94, r * 0.2, ton(f, 1.18), [x, y + h, z], [PI / 2, 0, 0]); m.rund(r * 0.8, r * 0.8, 0.02, ton(f, 0.42), [x, y + h - 0.01, z]); }
 function aeste(m, x, y, z, gr, f, zu) { const ast = (a, b, c, l, w, k, n) => { const e = [a + Math.sin(k) * Math.sin(w) * l, b + Math.cos(w) * l, c + Math.cos(k) * Math.sin(w) * l]; m.balken([a, b, c], e, (0.1 + n * 0.05) * gr, ton(f, 0.86 + (2 - n) * 0.1), 0.1, true); m.kugel((0.075 + n * 0.02) * gr, ton(f, 1.12), e); if (n > 0) for (const s of [-1, 1]) ast(...e, l * 0.75, w * 0.6 + 0.45, k + s * 1.2 + zu(), n - 1); }; for (let i = 0; i < 3; i++) ast(x, y, z, 0.5 * gr, 0.4, i * 2.1 + zu(), 2); }
 

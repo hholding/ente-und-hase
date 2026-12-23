@@ -107,7 +107,7 @@ vec4 spurBei(vec3 p) { if (hSpurOrt.w <= 0.0) return vec4(0.5, 0.5, 0.0, 0.0); v
 vec4 spiegelung(vec3 p, vec3 r, float k) {
   if (hBildAn <= 0.0) return vec4(0.0); float s = 0.2 * (1.0 + 0.03 * k), vor = 0.0;
   for (int i = 0; i < 17; i++) { vec4 c = hBildPV * vec4(p + r * s, 1.0); if (c.w <= 0.1) break; vec2 u = c.xy / c.w * 0.5 + 0.5; if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) break; float d = c.w - textureLod(hBild, u, 0.0).a;
-    if (d > c.w * 0.006) { if (d > (s - vor) * 1.3 + 0.08) { vor = s; s *= 1.31; continue; } float a = vor, b = s; for (int j = 0; j < 4; j++) { float m = (a + b) * 0.5; c = hBildPV * vec4(p + r * m, 1.0); u = c.xy / c.w * 0.5 + 0.5; if (c.w > textureLod(hBild, u, 0.0).a) b = m; else a = m; } if (c.w - textureLod(hBild, u, 0.0).a > 0.1 + c.w * 0.012) { vor = s; s *= 1.31; continue; } vec2 e = smoothstep(vec2(0.0), vec2(0.12, 0.1), u) * smoothstep(vec2(1.0), vec2(0.88, 0.9), u); return vec4(textureLod(hBild, u, 0.0).rgb, e.x * e.y * smoothstep(0.1 + c.w * 0.012, 0.0, c.w - textureLod(hBild, u, 0.0).a)); }
+    if (d > c.w * 0.006) { if (d > (s - vor) * 1.3 + 0.08) { vor = s; s *= 1.31; continue; } float a = vor, b = s; for (int j = 0; j < 4; j++) { float m = (a + b) * 0.5; c = hBildPV * vec4(p + r * m, 1.0); u = c.xy / c.w * 0.5 + 0.5; if (c.w > textureLod(hBild, u, 0.0).a) b = m; else a = m; } if (c.w - textureLod(hBild, u, 0.0).a > 0.1 + c.w * 0.012) { vor = s; s *= 1.31; continue; } vec2 e = smoothstep(vec2(0.0), vec2(0.12, 0.1), u) * smoothstep(vec2(1.0), vec2(0.88, 0.9), u); return vec4(textureLod(hBild, u, 0.0).rgb, e.x * e.y * smoothstep(0.05 + c.w * 0.005, 0.0, abs(c.w - textureLod(hBild, u, 0.0).a))); }
     vor = s; s *= 1.31; }
   return vec4(0.0);
 }

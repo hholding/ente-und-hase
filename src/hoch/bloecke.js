@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { rauschen, glattStufe } from '../game/gelaende.js';
 import { ton } from '../game/maler.js';
+import { fels } from './felsen.js';
 
 const PI = Math.PI;
 // Umriss als Punkte mit Richtung nach außen: Kreis oder Rechteck mit runden Ecken. l = Weg am Rand entlang
@@ -49,11 +50,11 @@ function wurzeln(m, s) { // hängen unter der Grasnarbe aus dem Lehm
     m.teil(g, ton('#a07a50', 0.85 + s.z() * 0.3), { art: 'holz' }); }
 }
 function kiesel(m, s, farben) { // Steine stecken flach in der Lehmwand
-  const p = umriss(s, 0.1), n = Math.min(16, Math.round(p.length * 0.1 * Math.min(4, s.d) / 5)); for (let i = 0; i < n; i++) { const q = p[Math.floor(s.z() * p.length)], r = 0.14 + s.z() * s.z() * 0.34, w = Math.atan2(q[2], q[3]); m.teil(new THREE.SphereGeometry(r, 14, 10), farben[i % farben.length], { pos: [q[0] * 1, -0.7 - s.z() * Math.max(0.1, s.d - 1), q[1] * 1], rot: [0, w, (s.z() - 0.5) * 0.6, 'YXZ'], scale: [1.25, 0.85, 0.75], art: 'stein' }); }
+  const p = umriss(s, 0.1), n = Math.min(16, Math.round(p.length * 0.1 * Math.min(4, s.d) / 5)); for (let i = 0; i < n; i++) { const q = p[Math.floor(s.z() * p.length)], r = 0.14 + s.z() * s.z() * 0.34, w = Math.atan2(q[2], q[3]); m.teil(fels(r, { saat: 5 + i * 13, fein: 3, weich: 16 }), farben[i % farben.length], { pos: [q[0] * 1, -0.7 - s.z() * Math.max(0.1, s.d - 1), q[1] * 1], rot: [0, w, (s.z() - 0.5) * 0.6, 'YXZ'], scale: [1.25, 0.85, 0.75], art: 'stein' }); }
 }
 const enger = (s) => (s.rund ? (s.schwebt && s.d < 3 ? 0.5 : 1.1) : 1);
 const BLOCK = {
-  garten: { fels(m, s) { wand(m, s, '#a06f45', { lehm: true, art: 'lehm' }); kiesel(m, s, ['#b7a58c', '#9c8b76', '#c4b59d']); wurzeln(m, s); haube(m, s, s.pal.kante || s.pal.wiese[1], 'laub', { lippe: 0.34, unten: 0.8 }); } },
+  garten: { fels(m, s) { wand(m, s, '#a06f45', { lehm: true, art: 'lehm' }); kiesel(m, s, ['#94816a', '#7f6e5b', '#a39078']); wurzeln(m, s); haube(m, s, s.pal.kante || s.pal.wiese[1], 'laub', { lippe: 0.34, unten: 0.8 }); } },
   pirat: { fels(m, s) { wand(m, s, s.farbe || '#b09a80', { eng: enger(s) }); haube(m, s, s.pal.kante || '#7fb04c', 'laub', { lippe: 0.36, unten: 0.8 }); } },
   alm: {
     schnee(m, s) { wand(m, s, '#9aa0ae', { eng: enger(s) }); haube(m, s, '#ffffff', 'schnee', { lippe: 0.5, dick: 0.2, unten: '#b4c6e6' }); if (s.d > 1.5) zapfen(m, s); },

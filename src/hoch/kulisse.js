@@ -64,6 +64,16 @@ export const KULISSE = {
   },
   // Baumscheibe als Tritt im Gras
   baumscheibe(m) { m.teil(new THREE.CylinderGeometry(1, 1.06, 0.26, 30), '#6b4a30', { pos: [0, 0.02, 0], scale: [1, 1, 0.92], unten: 0.7, art: 'holz' }); m.teil(new THREE.CylinderGeometry(0.9, 0.9, 0.03, 30), '#b98a58', { pos: [0, 0.155, 0], scale: [1, 1, 0.92], art: 'holz' }); for (const r of [0.24, 0.46, 0.68]) m.teil(new THREE.TorusGeometry(r, 0.018, 6, 30).rotateX(PI / 2), '#94683e', { pos: [0.04, 0.166, 0.02], scale: [1, 0.6, 0.92], art: 'holz' }); },
+  // Weg aus alten Planken. punkte: [[x, z], ...]
+  bohlenweg(m, d, k) {
+    m.ab(); let n = 0; for (let i = 0; i < d.punkte.length - 1; i++) { const [a, b] = d.punkte[i], [c, e] = d.punkte[i + 1], l = Math.hypot(c - a, e - b), w = Math.atan2(c - a, e - b), z = Math.round(l / 0.3); for (let j = 0; j < z; j++) { const t = (j + 0.5) / z, x = a + (c - a) * t, q = b + (e - b) * t, s = (n++ * 37 % 11) / 11 - 0.5; m.rundkasten(1.5 + s * 0.22, 0.06, 0.24, 0.02, ton('#a08b6c', 0.86 + (n * 5 % 7) * 0.045), [x + Math.cos(w) * s * 0.1, k.hoehe(x, q) + 0.035, q - Math.sin(w) * s * 0.1], [0, w + s * 0.09, s * 0.03]); } }
+  },
+  // Fischernetz mit Korkschwimmern, Tauring und Krabbenkorb
+  fischernetz(m) {
+    const P = (u, v) => [(u - 0.5) * 2.1 + Math.sin(v * 5) * 0.1, 0.05 + 0.1 * Math.max(0, Math.sin(u * 6.3 + v * 3)) * Math.sin(v * PI), (v - 0.5) * 1.3 + Math.sin(u * 7) * 0.09]; for (let i = 0; i <= 13; i++) for (let j = 0; j < 9; j++) { m.balken(P(i / 13, j / 9), P(Math.min(1, (i + 1) / 13), (j + 1) / 9), 0.017, '#5f7f78', 0.017, true); m.balken(P(i / 13, j / 9), P(Math.max(0, (i - 1) / 13), (j + 1) / 9), 0.017, '#6f8f84', 0.017, true); } for (let i = 0; i < 8; i++) { const p = P(i / 7, 0); m.kapsel(0.075, 0.09, i % 3 ? '#e08a3c' : '#fbf6ea', [p[0], 0.1, p[2]], [0, 0.3 * i, PI / 2]); }
+    for (let i = 0; i < 4; i++) m.ring(0.3 - (i % 2) * 0.05, 0.035, SEIL, [1.55, 0.06 + i * 0.055, 0.2], [PI / 2, 0, 0]);
+    m.rundkasten(0.8, 0.05, 0.52, 0.02, HOLZ, [-1.5, 0.08, -0.1], [0, 0.3, 0]); for (let i = 0; i < 6; i++) m.teil(new THREE.TorusGeometry(0.25, 0.022, 6, 18, PI), i % 5 ? '#c79a62' : HOLZ, { pos: [-1.5 + (i - 2.5) * 0.145 * Math.cos(0.3), 0.1, -0.1 - (i - 2.5) * 0.145 * Math.sin(0.3)], rot: [0, 0.3 + PI / 2, 0], scale: [1, 1.25, 1] }); for (const v of [-0.6, 0, 0.6]) m.balken([-1.86 + 0.25 * Math.sin(v) * 0.3, 0.1 + Math.cos(v) * 0.31, 0.01 + Math.sin(v) * 0.25], [-1.14 + 0.25 * Math.sin(v) * 0.3, 0.1 + Math.cos(v) * 0.31, -0.21 + Math.sin(v) * 0.25], 0.03, HOLZ, 0.03, true);
+  },
   // Gestreiftes Strandtuch mit Korb, Buch und Sonnenhut
   strandtuch(m) {
     m.art = 'stoff';
@@ -90,7 +100,9 @@ export const KULISSE = {
     m.rundkasten(5, 5, 8, 0.1, '#f6ead2', [0, 2.5, 0], undefined, 0.86); for (const s of [-1, 1]) m.kasten(3.7, 0.4, 8.6, '#b5533c', [s * 1.4, 6.0, 0], [0, 0, -s * 0.72]); m.rundkasten(3, 9.5, 3, 0.1, '#fbf1dc', [0, 4.75, 4.6], undefined, 0.88); m.teil(new THREE.ConeGeometry(2.6, 5.4, 4).rotateY(PI / 4), '#a84a38', { pos: [0, 12.1, 4.6], flach: true }); m.kugel(0.3, GOLD, [0, 15, 4.6]); m.kasten(1.2, 2, 0.1, '#7a4f33', [0, 1, 6.12]); m.rund(0.7, 0.7, 0.1, '#4a5a78', [0, 7.4, 6.12], [PI / 2, 0, 0]); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) m.kasten(0.1, 1.8, 0.8, '#5f7a9c', [s * 2.52, 2.8, (i - 1.2) * 2]);
   },
   // Schlanke Pappel (Ferne)
-  pappel(m, d) { m.rund(0.2, 0.3, 2, DUNKEL, [0, 1, 0]); m.teil(new THREE.SphereGeometry(1, 14, 12), d.farbe || '#6f9a44', { pos: [0, 5.2, 0], scale: [1.15, 4.4, 1.15], unten: 0.6, art: 'laub' }); m.teil(new THREE.SphereGeometry(1, 12, 10), ton(d.farbe || '#6f9a44', 1.12), { pos: [0.35, 4.2, 0.3], scale: [1.0, 2.9, 1.0], unten: 0.7, art: 'laub' }); },
+  pappel(m, d) {
+    const f = d.farbe || '#6f9a44'; m.rund(0.2, 0.3, 2, DUNKEL, [0, 1, 0]); for (let i = 0; i < 78; i++) { const y = (i + 0.5) / 78, w = i * 2.4, r = Math.sin(Math.pow(y, 0.72) * PI) * 0.96 + 0.05, g = 0.46 - y * 0.17 + (i * 7 % 5) * 0.03; m.teil(new THREE.IcosahedronGeometry(g, 1), ton(f, 0.86 + (i * 3 % 7) * 0.05), { pos: [Math.sin(w) * r, 1.2 + y * 8.2, Math.cos(w) * r], scale: [0.95, 1.5, 0.95], unten: 0.66, art: 'laub' }); }
+  },
 };
 // Häuser und Scheune in der Ferne stehen auf dem Vorland. Sie benutzen die Bauten vom Hof
 export const FERNBAU = {

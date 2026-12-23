@@ -1,7 +1,7 @@
 // Deko: Formen, die oft vorkommen (je Art ein InstancedMesh). Alle stehen mit dem Fuß auf y = 0 bei Größe 1.
 // kollision: { r, h } runder Stamm. kronen: Höhe einer begehbaren Krone gibt es nicht, dafür sind "bloecke" da.
 import * as THREE from 'three';
-import { ton } from './maler.js';
+import { ton } from './maler.js'; import { kunst } from './bau.js';
 
 const PI = Math.PI;
 const blattKugel = (m, r, farbe, pos, sk) => m.teil(new THREE.SphereGeometry(r, 14, 10), farbe, { pos, scale: sk, unten: 0.72 });
@@ -47,7 +47,7 @@ export const DEKO = {
   baum: { bau: laubbaum('#62a84a', '#74b856', '#83c462'), kollision: { r: 0.38, h: 2.2 } },
   apfelbaum: { bau: (m) => { laubbaum('#5fa548', '#72b553', '#80c05f')(m); for (let i = 0; i < 9; i++) { const w = i * 2.4; m.kugel(0.13, '#e5483f', [Math.sin(w) * 1.15, 2.5 + (i % 4) * 0.33, Math.cos(w) * 1.15]); } }, kollision: { r: 0.38, h: 2.2 } },
   herbstbaum: { bau: laubbaum('#d98a3a', '#e8a54a', '#c96f34'), kollision: { r: 0.38, h: 2.2 } },
-  waldbaum: { bau: (m) => { m.rund(0.42, 0.72, 6.4, '#5d4938', [0, 3.2, 0], undefined, 0.6); for (let i = 0; i < 5; i++) { const w = i * 1.26; m.teil(new THREE.SphereGeometry(0.5, 8, 6), '#54412f', { pos: [Math.sin(w) * 0.75, 0.15, Math.cos(w) * 0.75], rot: [0, w, 0], scale: [0.5, 0.7, 1.4] }); } blattKugel(m, 2.6, '#35684a', [0, 7.4, 0], [1, 0.75, 1]); blattKugel(m, 1.9, '#427a55', [1.5, 8.4, 0.5], [1, 0.8, 1]); blattKugel(m, 1.7, '#3b7050', [-1.5, 8.1, -0.5], [1, 0.8, 1]); }, kollision: { r: 0.62, h: 6 } },
+  waldbaum: { bau: (m) => { if (kunst) { m.rund(0.42, 0.74, 6.4, '#8a6242', [0, 3.2, 0], undefined, 0.6); for (let i = 0; i < 6; i++) { const w = i * 1.05; m.balken([Math.sin(w) * 0.42, 1.2, Math.cos(w) * 0.42], [Math.sin(w) * 1.5, -0.35, Math.cos(w) * 1.5], 0.34, '#7a5538', 0.34, true); } for (let i = 0; i < 4; i++) m.kugel(0.3, '#8fc04a', [Math.sin(i * 1.7) * 0.6, 0.7 + i * 0.95, Math.cos(i * 1.7) * 0.6], [1, 0.5, 1]); const K = ['#4a8f46', '#5a9f4a', '#74b050']; for (let i = 0; i < 6; i++) { const w = i * 2.4, q = i ? 1.35 + (i % 3) * 0.45 : 0; blattKugel(m, 1.9 - (i % 3) * 0.2, K[i % 3], [Math.sin(w) * q, 7.6 + (i % 3) * 0.7 - q * 0.15, Math.cos(w) * q], [1.15, 0.74, 1.15]); } return; } m.rund(0.42, 0.72, 6.4, '#5d4938', [0, 3.2, 0], undefined, 0.6); for (let i = 0; i < 5; i++) { const w = i * 1.26; m.teil(new THREE.SphereGeometry(0.5, 8, 6), '#54412f', { pos: [Math.sin(w) * 0.75, 0.15, Math.cos(w) * 0.75], rot: [0, w, 0], scale: [0.5, 0.7, 1.4] }); } blattKugel(m, 2.6, '#35684a', [0, 7.4, 0], [1, 0.75, 1]); blattKugel(m, 1.9, '#427a55', [1.5, 8.4, 0.5], [1, 0.8, 1]); blattKugel(m, 1.7, '#3b7050', [-1.5, 8.1, -0.5], [1, 0.8, 1]); }, kollision: { r: 0.62, h: 6 } },
   tanne: { bau: nadelbaum('#3f7d5a'), kollision: { r: 0.32, h: 2 } },
   schneetanne: { bau: nadelbaum('#3f7462', true), kollision: { r: 0.32, h: 2 } },
   palme: {

@@ -2,6 +2,7 @@
 // Jede Bauweise bekommt den Maler (Ursprung steht schon), ihre Angaben und k mit hoehe(x, z). wimpelkette und dorf setzen ihre Orte selbst.
 import * as THREE from 'three';
 import { ton } from '../game/maler.js';
+import { DEKO } from '../game/deko.js';
 import { HOF } from '../game/bauten/hof.js';
 
 const PI = Math.PI, HOLZ = '#8a5d39', DUNKEL = '#6b4629', SEIL = '#d9c59a', GOLD = '#f2bf3e', BUNT = ['#e5533d', '#ffd23c', '#4fb0a8', '#fbf6ea', '#f7a22e'];
@@ -9,6 +10,8 @@ const bogen = (a, b, tief, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1])
 function laterne(m, x, y, z) { m.kegel(0.2, 0.18, DUNKEL, [x, y + 0.26, z]); m.art = 'licht'; m.kugel(0.15, '#ffd98a', [x, y + 0.05, z], [1, 1.15, 1]); m.art = undefined; m.rund(0.13, 0.13, 0.05, DUNKEL, [x, y - 0.13, z]); }
 
 export const KULISSE = {
+  // Ein Stück aus der Deko-Sammlung (deko.js) als reine Kulisse. form: Name dort
+  deko(m, d) { DEKO[d.form].bau(m); },
   // Pfosten mit Wimpeln dazwischen. punkte: [[x, z], ...] oder ring: [Radius, Zahl]. h: Höhe der Pfosten. licht: jeder zweite Pfosten trägt eine Laterne
   wimpelkette(m, d, k) {
     const h = d.h || 2.2, B = d.farben || BUNT, O = d.punkte ? d.punkte.slice() : Array.from({ length: d.ring[1] + 1 }, (_, i) => { const w = (i / d.ring[1]) * PI * 2 + (d.ab || 0); return [Math.sin(w) * d.ring[0], Math.cos(w) * d.ring[0]]; }), P = O.map(([x, z]) => [x, k.hoehe(x, z), z]); m.ab(); let n = 0;
@@ -31,14 +34,25 @@ export const KULISSE = {
     for (let i = 0; i < 11; i++) { const w = PI * (0.16 + 0.68 * i / 10), [x, y] = rand(w, 0.96), l = 0.7 + (i * 5 % 4) * 0.36; m.teil(new THREE.ConeGeometry(0.17, l, 8).rotateX(PI), '#cfeeff', { pos: [x, y - l / 2 + 0.1, 0.55], unten: '#8fd4f8', art: 'eis' }); }
     for (const v of [-1, 1]) for (let i = 0; i < 5; i++) { const l = 2.6 - i * 0.38 + (i % 2) * 0.5; m.teil(new THREE.CylinderGeometry(0.06, 0.36 - i * 0.03, l, 6), i % 2 ? '#d6f3ff' : '#8fd4f8', { pos: [v * (b * 0.78 + i * 0.42 - 0.3), l * 0.4, 0.9 + (i % 3) * 0.35], rot: [0.1 * (i % 3), i, -v * (0.12 + i * 0.13)], unten: '#5fb4ea', flach: true, art: 'eis' }); }
   },
-  // Gefrorener Wasserfall an einer Felswand: Eissäulen folgen dem Hang. x, z: Mitte der Oberkante, hang: [dx, dz] bergab, b: Breite, l: Länge in der Karte
+  // Gefrorener Wasserfall in Stufen: An jeder Kante hängt ein Vorhang aus Eiszapfen senkrecht herab. x, z: Mitte der Oberkante, hang: [dx, dz] bergab, b: Breite, l: Länge in der Karte, stufen
   eisfall(m, d, k) {
-    m.ab(); const [hx, hz] = d.hang, b = d.b || 6, l = d.l || 7, n = Math.round(b * 2.6), rau = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5; return v - Math.floor(v); }, F = ['#d3effa', '#b4dff2', '#e8f7fd', '#a0d3ec', '#c4e8f6'];
-    const punkt = (q, s, vor) => { const x = d.x - hz * q + hx * s, z = d.z + hx * q + hz * s, h = k.hoehe(x, z), a = Math.min(3.5, Math.max(0.3, (k.hoehe(x - hx * 0.5, z - hz * 0.5) - k.hoehe(x + hx * 0.5, z + hz * 0.5)))), w = Math.hypot(1, a); return new THREE.Vector3(x + hx * vor * a / w, h + vor / w, z + hz * vor * a / w); };
-    for (let i = 0; i < n; i++) { const q = ((i + 0.5) / n - 0.5) * b + (rau(i, 1) - 0.5) * 0.3, mitte = 1 - Math.abs(q) / b * 1.1, ab = rau(i, 2) * 0.5, bis = l * (0.5 + 0.5 * Math.min(1, mitte * (0.75 + rau(i, 3) * 0.6))), dick = 0.3 + rau(i, 4) * 0.34, vor = 0.75 + rau(i, 5) * 0.55 * mitte, P = []; for (let j = 0; j <= 9; j++) P.push(punkt(q * (1 + 0.12 * j / 9), ab + (bis - ab) * j / 9, vor * (j ? 1 : 0.4)));
-      const kurve = new THREE.CatmullRomCurve3(P), g = new THREE.TubeGeometry(kurve, 34, 1, 8, false), o = g.attributes.position, c = new THREE.Vector3(), voll = bis > l * 0.93; for (let v = 0; v < o.count; v++) { const t = Math.floor(v / 9) / 34; kurve.getPointAt(t, c); const r = dick * (voll ? 0.75 + t * 0.7 : Math.max(0.03, 1 - t ** 3)) * (1 + 0.24 * Math.sin(t * 21 + i * 2.3) + 0.12 * Math.sin(t * 47 + i)); o.setXYZ(v, c.x + (o.getX(v) - c.x) * r, c.y + (o.getY(v) - c.y) * r, c.z + (o.getZ(v) - c.z) * r); } g.computeVertexNormals(); m.teil(g, F[i % 5], { unten: ton(F[i % 5], 0.8), art: 'eis' });
-      if (i % 2 === 0) { const p = punkt(q, ab * 0.4, vor * 0.5); m.teil(new THREE.SphereGeometry(0.8, 16, 10), '#fbfdff', { pos: [p.x, p.y + 0.1, p.z], scale: [1.15, 0.6, 1.15], unten: '#c4d6f0', art: 'schnee' }); }
-      if (voll && i % 2) { const p = punkt(q * 1.2, l, 0.1); m.teil(new THREE.SphereGeometry(0.7 + rau(i, 6) * 0.5, 16, 10), '#e4f6ff', { pos: [p.x, p.y, p.z], scale: [1.2, 0.6, 1.2], unten: '#9fd6f4', art: 'eis' }); } }
+    m.ab(); const [hx, hz] = d.hang, b = d.b || 6, l = d.l || 7, T = d.stufen || 4, rau = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5; return v - Math.floor(v); }, F = ['#d3effa', '#b4dff2', '#e8f7fd', '#a0d3ec', '#c4e8f6'];
+    const ort = (q, s, vor) => { const x = d.x - hz * q + hx * s, z = d.z + hx * q + hz * s; return [x + hx * vor, k.hoehe(x, z), z + hz * vor]; };
+    if (d.strang !== 0) { const n = Math.round(b * 2.1), punkt = (q, s, vor) => { const x = d.x - hz * q + hx * s, z = d.z + hx * q + hz * s, h = k.hoehe(x, z), a = Math.min(3.5, Math.max(0.3, k.hoehe(x - hx * 0.5, z - hz * 0.5) - k.hoehe(x + hx * 0.5, z + hz * 0.5))), w = Math.hypot(1, a); return new THREE.Vector3(x + hx * vor * a / w, h + vor / w, z + hz * vor * a / w); };
+      for (let i = 0; i < n; i++) { const q = ((i + 0.5) / n - 0.5) * b * 0.9, mitte = 1 - Math.abs(q) / b, bis = l * Math.min(1, 0.45 + mitte * (0.4 + rau(i, 13) * 0.5)), dick = 0.42 + rau(i, 14) * 0.34, vor = 0.85 + rau(i, 15) * 0.45, voll = bis > l * 0.95, P = []; for (let j = 0; j <= 9; j++) P.push(punkt(q * (1 + 0.14 * j / 9), bis * j / 9, vor));
+        const kurve = new THREE.CatmullRomCurve3(P), g = new THREE.TubeGeometry(kurve, 34, 1, 9, false), o = g.attributes.position, c = new THREE.Vector3(); for (let v = 0; v < o.count; v++) { const h = Math.floor(v / 10) / 34; kurve.getPointAt(h, c); const r = dick * (voll ? 0.85 + h * 0.6 : Math.max(0.03, 1 - h ** 3.2)) * (1 + 0.2 * Math.sin(h * 21 + i * 2.3) + 0.1 * Math.sin(h * 47 + i)); o.setXYZ(v, c.x + (o.getX(v) - c.x) * r, c.y + (o.getY(v) - c.y) * r, c.z + (o.getZ(v) - c.z) * r); } g.computeVertexNormals(); m.teil(g, F[i % 5], { unten: ton(F[i % 5], 0.8), art: 'eis' }); } }
+    for (let t = 0; t < T; t++) { const s0 = l * t / T, breit = b * (0.62 + 0.38 * Math.sin((t + 1) / T * 2.2)), n = Math.round(breit * 2.3), fall = ort(0, s0, 0)[1] - ort(0, l * (t + 1) / T, 0)[1];
+      for (let i = 0; i < n; i++) { const nr = i + t * 40, q = ((i + 0.5) / n - 0.5) * breit + (rau(nr, 1) - 0.5) * 0.25 + Math.sin(t * 2.1) * 0.5, rand = 1 - Math.abs((i + 0.5) / n - 0.5) * 1.3, vor = d.vor ?? 1.15, [x, y, z] = ort(q, s0 + 0.12, vor + rau(nr, 2) * 0.35), lang = Math.max(1, fall * (0.62 + rau(nr, 3) * 0.75) * rand), r = 0.24 + rau(nr, 4) * 0.2;
+        const g = new THREE.CylinderGeometry(1, 1, 1, 9, 12, false), o = g.attributes.position; for (let v = 0; v < o.count; v++) { const h = 0.5 - o.getY(v), w = r * Math.pow(1 - h, 0.62) * (1 + 0.16 * Math.sin(h * 17 + nr * 2.3)) + 0.012; o.setXYZ(v, o.getX(v) * w + Math.sin(h * 5 + nr) * 0.05, -h * lang, o.getZ(v) * w); } g.computeVertexNormals(); m.teil(g, F[nr % 5], { pos: [x, y + 0.15, z], unten: ton(F[nr % 5], 0.84), art: 'eis' });
+        m.teil(new THREE.SphereGeometry(1, 14, 10), F[(nr + 2) % 5], { pos: [x - hx * 0.55, y + 0.05, z - hz * 0.55], scale: [0.62 + r * 0.6, 0.42 + r * 0.5, 0.62 + r * 0.6], art: 'eis' }); if (i % 2 === 0 && t !== 1) m.teil(new THREE.SphereGeometry(1, 16, 10), '#fbfdff', { pos: [x - hx * 0.75, y + 0.42, z - hz * 0.75], scale: [0.95, 0.34 + rau(nr, 5) * 0.12, 0.95], unten: '#c4d6f0', art: 'schnee' }); } }
+    for (let i = 0; i < 5; i++) { const [x, y, z] = ort((i - 2) * b * 0.17, l, 0.6); m.teil(new THREE.SphereGeometry(0.75 + rau(i, 6) * 0.4, 16, 10), i % 2 ? '#e4f6ff' : '#fbfdff', { pos: [x, y, z], scale: [1.25, 0.5, 1.25], unten: '#9fd6f4', art: i % 2 ? 'eis' : 'schnee' }); }
+  },
+  // Lianen, die über eine Felskante hängen. x, z: Mitte der Kante, hang: [dx, dz] zum Abgrund, b: Breite
+  lianen(m, d, k) {
+    m.ab(); const L = Math.hypot(...d.hang), hx = d.hang[0] / L, hz = d.hang[1] / L, n = Math.round(d.b * 1.7), rau = (i, s) => { const v = Math.sin(i * 91.7 + s * 47.3 + d.x) * 43758.5; return v - Math.floor(v); }, G = ['#5fa63f', '#7cc24c', '#4c8f3c'];
+    for (let i = 0; i < n; i++) { const q = ((i + rau(i, 1)) / n - 0.5) * d.b, x = d.x - hz * q, z = d.z + hx * q; let o = -1.6, y0 = -Infinity; for (let s = -1.6; s < 1; s += 0.2) { const h = k.hoehe(x + hx * s, z + hz * s); if (h > y0 - 0.12) { y0 = Math.max(h, y0); o = s; } } // hier bricht der Boden ab
+      const l = 1.6 + rau(i, 2) * 2.6, aus = 0.55 + rau(i, 3) * 0.35, P = [[-0.7, 0.05], [0, 0.12], [aus * 0.8, -0.25], [aus + 0.1, -l * 0.5], [aus, -l]].map(([s, h]) => new THREE.Vector3(x + hx * (o + s) - hz * 0.12 * Math.sin(h * 3 + i), y0 + h, z + hz * (o + s) + hx * 0.12 * Math.sin(h * 3 + i))), kurve = new THREE.CatmullRomCurve3(P); m.teil(new THREE.TubeGeometry(kurve, 18, 0.035, 5, false), '#4a7a34', { art: 'laub' });
+      const zahl = Math.round(l * 5); for (let j = 1; j <= zahl; j++) { const p = kurve.getPointAt(j / zahl), v = j % 2 ? 1 : -1, g = 0.17 + rau(i * 31 + j, 4) * 0.12; m.teil(new THREE.SphereGeometry(g, 8, 6), G[(i + j) % 3], { pos: [p.x - hz * v * g * 0.8 + hx * 0.08, p.y, p.z + hx * v * g * 0.8 + hz * 0.08], rot: [0.5, Math.atan2(hx, hz), v * 0.7], scale: [1, 0.62, 0.22], unten: 0.75, art: 'blatt' }); } }
   },
   // Schlitten mit Paketen
   schlitten(m) {

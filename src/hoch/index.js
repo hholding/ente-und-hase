@@ -39,7 +39,7 @@ import { Maler } from '../game/maler.js';
 
 const ZIER = { ...FELD, ...FERNBAU, ...KULISSE }; // Bauten, die eine Stimmung als reine Kulisse dazustellt (zier: [{ art, x, z, gr, dreh }])
 const NAH = 12, FERN = 62; // halbe Kantenlänge der zwei Schattenflächen (Meter)
-const WURZELN = new Set(['waldriese', 'urwaldriese']), DUENN = new Set(['eisfall', 'wimpelkette', 'banner', 'skier', 'schlitten']); const KRONEN = new Set(['baum', 'apfelbaum', 'herbstbaum', 'waldbaum', 'waldriese', 'mangobaum', 'urwaldriese', 'hibiskus', 'busch', 'beerenbusch']), TANNEN = new Set(['tanne', 'schneetanne']);
+const WURZELN = new Set(['waldriese', 'urwaldriese']), DUENN = new Set(['eisfall', 'lianen', 'wimpelkette', 'banner', 'skier', 'schlitten']); const KRONEN = new Set(['baum', 'apfelbaum', 'herbstbaum', 'waldbaum', 'waldriese', 'mangobaum', 'urwaldriese', 'hibiskus', 'busch', 'beerenbusch']), TANNEN = new Set(['tanne', 'schneetanne']);
 const WEICH = new Set(['sonnenblume', 'weizen', 'schilf', 'margerite', 'mohn', 'glockenblume', 'farn', 'grossblatt', 'helikonie', 'bananenstaude', 'kelp', 'anemone', 'faecher', 'tomatenbusch']), PALMEN = new Set(['palme', 'bambus']);
 const BAUKRONEN = new Set(['stadtbaum', 'stadtblock', 'eiche', 'altbaum', 'werkstattbaum', 'stumpfhaus', 'moosast', 'lianenast', 'riesenmango', 'stufentempel', 'tempelbogen', 'becken', 'frostomatturm', 'ferninsel']);
 const ERSETZT = new Set(['margerite', 'mohn', 'glockenblume']); // dafür wächst die feinere Wiese (wiese.js)

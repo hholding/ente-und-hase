@@ -65,7 +65,7 @@ vec3 bodenfarbe(vec3 c) {
     #endif
     vec2 br = brocken(p * mb + (textureLod(hRauschA, p * 0.045, 2.6).gba - 0.5) * ver + (textureLod(hRauschA, p * 0.16, 2.0).gba - 0.5) * 0.35, rel);
     #if GRUND != 2
-    kante = mix(kante, vFels, 0.55) + (fract(br.y * 11.0) - 0.5) * 0.5; float zone = smoothstep(uFelsAb + 0.7, uFelsAb + 0.25, kante); kante += zone * (min(br.x, 0.3) - 0.16) * 1.5 + (a3.r - 0.5) * 0.08; float kw = clamp(fwidth(kante) * 0.9, 0.03, 0.22); k = smoothstep(uFelsAb - kw, uFelsAb + kw, kante); /* am Übergang schauen einzelne runde Steine heraus, in den Fugen bleibt der Bewuchs */
+    kante = mix(kante, vFels, 0.55) + (fract(br.y * 11.0) - 0.5) * 0.42 + (textureLod(hRauschA, p * vec3(0.034, 0.05, 0.034) + 0.37, 1.0).r - 0.5) * 1.5; float zone = smoothstep(uFelsAb + 0.42, uFelsAb + 0.05, kante); kante += zone * (min(br.x, 0.24) - 0.12) * 1.3 + (a3.r - 0.5) * 0.08; float kw = clamp(fwidth(kante) * 0.9, 0.03, 0.22); k = smoothstep(uFelsAb - kw, uFelsAb + kw, kante); /* am Übergang schauen einzelne runde Steine heraus, in den Fugen bleibt der Bewuchs */
     #endif
     #endif
     vec3 stein; float h, dunkel = 1.0;

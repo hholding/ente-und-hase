@@ -31,7 +31,7 @@ export function baueWasser(zonen, gelaende, farben, { umgebung, spiegel = {}, ru
         c = mix(c, sp, clamp(fr, 0.0, 0.92)) + hSonnenfarbe * bl * 0.5 * (1.0 - eis * 0.6);
         // Schaum: am Ufer in zwei Säumen, die auf und ab laufen, aufgelöst durch Zellen
         vec2 z = texture(hRauschB, vec3(vP.xz * 0.34 + w.xy * 0.12, hZeit * 0.05)).rg, z2 = texture(hRauschB, vec3(vP.xz * 0.95, 0.5 + hZeit * 0.08)).rg; float atem = 0.5 + 0.5 * sin(hZeit * 0.9 + w.z * 5.0), netz = smoothstep(0.2, 0.02, z.g) * 0.7 + smoothstep(0.24, 0.04, z2.g) * 0.5;
-        float saum = smoothstep(0.34 + 0.16 * atem, 0.03, vT) , welleS = smoothstep(0.13, 0.0, abs(vT - 0.62 - 0.3 * atem)) * 0.75; float sch = clamp(saum * (0.55 + netz) + welleS * netz * 1.3 + sr * (0.35 + netz), 0.0, 1.0); sch = max(sch, smoothstep(0.7, 0.86, w.z) * netz * 0.3 * smoothstep(1.0, 3.0, vT)) * (1.0 - eis);
+        float saum = smoothstep(0.34 + 0.16 * atem, 0.03, vT) , welleS = smoothstep(0.13, 0.0, abs(vT - 0.34 - 0.16 * atem)) * 0.7; float sch = clamp(saum * (0.55 + netz) + welleS * netz * 1.3 + sr * (0.35 + netz), 0.0, 1.0); sch = max(sch, smoothstep(0.7, 0.86, w.z) * netz * 0.3 * smoothstep(1.0, 3.0, vT)) * (1.0 - eis);
         c = mix(c, schaum * (0.45 + 0.3 * hSonnenfarbe), sch);
         if (eis > 0.0) { float ri = smoothstep(0.05, 0.0, z.g) * 0.5 + smoothstep(0.03, 0.0, z2.g) * 0.3; vec3 e = mix(vec3(0.5, 0.74, 0.88), vec3(0.95, 0.99, 1.0), clamp(ri + w.z * 0.4, 0.0, 1.0)); e = mix(e, sp, clamp(fr + 0.12, 0.0, 0.8)); c = mix(c, e, eis); }
         float a = mix(mix(0.42, 1.0, smoothstep(0.0, 2.3, vT)), 1.0, clamp(fr, 0.0, 1.0)); a = max(a, sch); a *= smoothstep(-0.02, 0.07, vT); gl_FragColor = vec4(c, mix(a, 0.96, eis));

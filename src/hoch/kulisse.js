@@ -62,6 +62,22 @@ export const KULISSE = {
     m.rund(0.012, 0.012, 0.42, HOLZ, [0, 0.98, -0.05]); m.teil(new THREE.ConeGeometry(0.11, 0.24, 3).rotateZ(-PI / 2), '#e5533d', { pos: [0.12, 1.09, -0.05], scale: [1, 1, 0.14], art: 'stoff' });
     m.teil(new THREE.CylinderGeometry(0.19, 0.14, 0.3, 20, 1, true), '#3f7fc0', { pos: [1.02, 0.15, 0.34], rot: [0, 0, 0.1] }); m.ring(0.19, 0.022, '#fbf6ea', [1.0, 0.3, 0.34], [PI / 2, 0.1, 0]); m.rund(0.165, 0.16, 0.03, S2, [1.01, 0.25, 0.34]); m.balken([0.86, 0.02, 0.72], [1.24, 0.07, 0.86], 0.035, '#ffd23c', 0.035, true); m.rundkasten(0.16, 0.025, 0.2, 0.01, '#ffd23c', [0.78, 0.03, 0.69], [0.1, 1.2, 0]);
   },
+  // Baumscheibe als Tritt im Gras
+  baumscheibe(m) { m.teil(new THREE.CylinderGeometry(1, 1.06, 0.26, 30), '#6b4a30', { pos: [0, 0.02, 0], scale: [1, 1, 0.92], unten: 0.7, art: 'holz' }); m.teil(new THREE.CylinderGeometry(0.9, 0.9, 0.03, 30), '#b98a58', { pos: [0, 0.155, 0], scale: [1, 1, 0.92], art: 'holz' }); for (const r of [0.24, 0.46, 0.68]) m.teil(new THREE.TorusGeometry(r, 0.018, 6, 30).rotateX(PI / 2), '#94683e', { pos: [0.04, 0.166, 0.02], scale: [1, 0.6, 0.92], art: 'holz' }); },
+  // Gestreiftes Strandtuch mit Korb, Buch und Sonnenhut
+  strandtuch(m) {
+    m.art = 'stoff';
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) { const x = (i - 4) * 0.22, z = (j - 2.5) * 0.22, y = 0.035 + 0.018 * Math.sin(i * 1.3 + j * 0.9); m.rundkasten(0.235, 0.03, 0.235, 0.012, i % 2 ? '#fbf6ea' : '#d9564a', [x, y, z], [0.05 * Math.cos(j), 0, 0.05 * Math.cos(i * 1.3)]); } for (const s of [-1, 1]) for (let j = 0; j < 11; j++) m.kapsel(0.011, 0.07, '#fbf6ea', [s * 1.03, 0.03, (j - 5) * 0.12], [0, 0, PI / 2]); m.art = undefined;
+    m.teil(new THREE.CylinderGeometry(0.24, 0.19, 0.24, 20), '#b98350', { pos: [-0.62, 0.17, -0.3], scale: [1.25, 1, 0.85], unten: 0.8, art: 'stroh' }); for (let i = 0; i < 3; i++) m.ring(0.225 + i * 0.006, 0.014, '#8a5d39', [-0.62, 0.1 + i * 0.08, -0.3], [PI / 2, 0, 0]); m.teil(new THREE.TorusGeometry(0.23, 0.02, 8, 20, PI), '#8a5d39', { pos: [-0.62, 0.28, -0.3], scale: [1.2, 1, 1] }); m.kugel(0.1, '#e5533d', [-0.72, 0.31, -0.27]); m.kugel(0.095, '#f2bf3e', [-0.53, 0.31, -0.32]); m.kugel(0.17, '#fbf6ea', [-0.6, 0.27, -0.38], [1, 0.5, 0.6]);
+    m.teil(new THREE.CylinderGeometry(0.31, 0.33, 0.022, 26), '#ecd08a', { pos: [0.42, 0.075, 0.12], rot: [0.06, 0, 0.05], art: 'stroh' }); m.teil(new THREE.SphereGeometry(0.17, 20, 12), '#f2da9a', { pos: [0.42, 0.09, 0.12], scale: [1, 0.85, 1], art: 'stroh' }); m.ring(0.168, 0.02, '#3f7fc0', [0.42, 0.115, 0.12], [PI / 2, 0, 0]);
+    m.rundkasten(0.26, 0.05, 0.34, 0.015, '#3f7f86', [-0.05, 0.085, 0.3], [0, 0.4, 0]); m.rundkasten(0.22, 0.012, 0.02, 0.004, GOLD, [-0.05, 0.113, 0.25], [0, 0.4, 0]);
+  },
+  // Kleine Insel mit Leuchtturm am Horizont
+  leuchtinsel(m) {
+    for (let i = 0; i < 16; i++) { const w = i * 2.4, r = Math.sqrt(i / 16) * 6.5; m.brocken(1.9 + (i * 7 % 5) * 0.35, ['#8a8f94', '#767c84', '#9a9c9c'][i % 3], [Math.sin(w) * r * 1.5, 0.2, Math.cos(w) * r * 0.8], [1.3, 0.8, 1.1], [i, i * 2, 0]); } m.teil(new THREE.SphereGeometry(1, 24, 14), '#8fa06a', { pos: [0, 0.7, 0], scale: [7.4, 1.9, 4.4], unten: 0.8 });
+    for (let i = 0; i < 5; i++) m.rund(1.28 - (i + 1) * 0.1, 1.28 - i * 0.1, 2.05, i % 2 ? '#fbf6ea' : '#d14a3e', [0, 3.2 + i * 2, 0], undefined, 0.9); m.rund(1.25, 1.1, 0.28, '#5a6470', [0, 12.3, 0]); m.ring(1.2, 0.05, '#fbf6ea', [0, 13, 0], [PI / 2, 0, 0]); for (let i = 0; i < 10; i++) m.rund(0.035, 0.035, 0.7, '#fbf6ea', [Math.sin(i * 0.628) * 1.2, 12.7, Math.cos(i * 0.628) * 1.2]); m.art = 'licht'; m.rund(0.62, 0.62, 1.2, '#ffe09a', [0, 13.1, 0]); m.art = undefined; m.kegel(1.0, 0.9, '#d14a3e', [0, 14.2, 0]); m.kugel(0.16, GOLD, [0, 14.75, 0]);
+    m.rundkasten(3, 1.8, 2.2, 0.1, '#fbf1dc', [-3.2, 2.9, 0.2], undefined, 0.88); for (const s of [-1, 1]) m.kasten(3.4, 0.22, 1.6, '#b5533c', [-3.2, 4.2, 0.2 + s * 0.62], [s * 0.72, 0, 0]); m.kasten(0.5, 1, 0.06, '#5f7a9c', [-3.2, 2.7, 1.32]);
+  },
   // Schlitten mit Paketen
   schlitten(m) {
     for (const s of [-1, 1]) { m.balken([s * 0.42, 0.1, -0.95], [s * 0.42, 0.1, 0.8], 0.09, '#c9463c', 0.09, true); m.teil(new THREE.TorusGeometry(0.28, 0.045, 8, 14, PI * 0.9), '#c9463c', { pos: [s * 0.42, 0.38, 0.8], rot: [0, -PI / 2, 0], scale: [1, 1, 1] }); for (const z of [-0.7, 0.45]) m.rund(0.045, 0.045, 0.36, DUNKEL, [s * 0.42, 0.28, z]); }

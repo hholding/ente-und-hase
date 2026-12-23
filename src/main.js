@@ -26,6 +26,7 @@ const MESS = params.get('mess') === '1';               // Messlauf im geteilten 
 const SPLIT = params.get('split') !== '0' || MESS;     // ?split=0: nie teilen
 const START = params.get('start');                     // ?start=ente, hase oder 2: ohne Menüs direkt ins Spiel
 const LEVEL = /^[a-z0-9]+$/.test(params.get('level') || '') ? params.get('level') : 'hof'; // zusammen mit ?start: hof, haus, w1 bis w8, b1 bis b8
+const TESTLAUF = DEBUG || MESS || params.get('test') === '1'; // Prüfungen und Messungen spielen ohne Spielstand
 const TV = /Silk|AFT/.test(navigator.userAgent) || params.get('tv') === '1';
 const MAX_FPS = TV && params.get('fps') !== '60' && !MESS ? 30 : 0;
 const Q = params.get('q');
@@ -85,6 +86,8 @@ async function start() {
   let L = null;              // das laufende Level (game/level.js)
   let zuordnung = [], aktive = [], imLevel = [];
   let kamera = null, teilung = null, wackel = 0, blick = null, zeit = 0;
+  let schnellstart = !!START && !TESTLAUF, ausLink = false; // über ?start= direkt in ein Level: noch ohne Spielstand (beendeSchnellstart)
+  let herkunft = null;       // { welt, ort, id }: durch dieses Bild im Haus ging es in die Welt, dort kommt man auch wieder heraus
   const spaeter = [];        // { in: Sekunden Spielzeit, tu }
   const raumecke = $('raumecke'), hilfe = $('hilfe'), pauseknopf = $('pauseknopf');
   const zuZweit = () => SPLIT && aktive.length === 2 && (zustand === 'spiel' || zustand === 'pause');
@@ -144,7 +147,7 @@ async function start() {
   function kameraPunkte() { app.punkte = aktive.map((a) => a.spieler.punkt); }
   function zaehler() {
     if (!L) return; const w = L.welche, hub = w === 'hof';
-    anzeige.setzeZaehler(hub ? speicher.gesamt() : speicher.eierIn(w), hub ? EIER_GESAMT : EIER_JE_WELT, hub ? '' : L.level.kurz || '');
+    anzeige.setzeZaehler(hub ? speicher.gesamt() : speicher.eierIn(w), hub ? EIER_GESAMT : EIER_JE_WELT, hub ? 'alle Welten' : L.level.kurz || '');
     anzeige.zeigeZaehler(!L.level.friedlich && (zustand === 'spiel' || zustand === 'pause'));
   }
 
@@ -166,14 +169,14 @@ async function start() {
   let tauLauf = null;
   function taue() { if (!L || L.name !== 'hof' || !L.level.tau) return; const v = L.welt.tau.z, z = tauZiel(); if (Math.abs(z - v) < 0.3) return; tauLauf = { v, z, t: 0 }; if (z > v) klang.spiele('zauber'); speicher.stand.tau = z; speicher.sichere(); }
 
-  // Ein Level betreten. von: Name des Levels davor (dann kommt man an dessen Portal heraus)
-  async function betrete(name, von) {
+  // Ein Level betreten. von: Name des Levels davor (dann kommt man an dessen Portal heraus, oder an dem mit der Kennung an)
+  async function betrete(name, von, an) {
     zustand = 'laden'; host.standGeaendert(); anzeige.blende(true); await warte(app.schnell ? 0 : 320);
     await baue(name);
     // Wer Hund oder Katze spielt, kommt als Ente oder Hase im neuen Level an
     aktive.forEach((a, i) => { a.spieler = figur[zuordnung[i].figur]; }); const alle = [figur.ente, figur.hase];
     for (const f of alle) f.wartet = !aktive.some((a) => a.spieler === f);
-    L.betrete(aktive, alle, von ? L.ankunft(von) : null); imLevel = L.k.figuren; kameraPunkte();
+    L.betrete(aktive, alle, von ? L.ankunft(von, an) || (von === 'haus' ? L.ankunft('hof') : null) : null); imLevel = L.k.figuren; kameraPunkte();
     kamera.yaw = (aktive[0].spieler.blick || Math.PI) + Math.PI; kamera.springe();
     zustand = 'spiel'; host.reservierung = 20000; host.standGeaendert(); klang.musik(L.level.musik === false ? null : L.level.musik || name); zaehler(); pauseknopf.hidden = false;
     anzeige.blende(false); speicher.stand.letzte = name;
@@ -184,9 +187,13 @@ async function start() {
   function begruesse() { if (L.level.name && !L.level.boss) anzeige.banner(L.level.name, L.level.motto || '', 2.6, true); if (L.k.boss) anzeige.boss(L.k.boss.name, L.k.boss.hp, L.k.boss.max); }
   function spieleSzene(name, dann) { const s = szenen[name]; if (!s || !L) { console.warn('Szene fehlt:', name); if (dann) dann(); return; } L.spiele(s, () => { zaehler(); if (dann) dann(); }); }
   async function reise(ziel, d) {
-    if (zustand !== 'spiel') return; klang.spiele('portal'); const von = L.name; for (const a of aktive) a.spieler.modus = 'szene';
+    if (zustand !== 'spiel') return; const von = L.name, welt = (n) => n.replace(/^b(\d)$/, 'w$1'); let an;
+    if (schnellstart && welt(ziel) !== welt(von)) { L.gespielt = true; klang.spiele('portal'); await zeigeLobby(zuordnung.length).catch(fehler); return; }
+    if (!/^[wb]\d$/.test(von)) herkunft = d && d.bild ? { welt: ziel, ort: von, id: d.id } : null;
+    else if (herkunft && herkunft.welt === von && (ziel === 'hof' || ziel === 'haus')) { ziel = herkunft.ort; an = herkunft.id; }
+    klang.spiele('portal'); for (const a of aktive) a.spieler.modus = 'szene';
     if (d && d.vorSzene && !app.ohneSzenen) await new Promise((r) => spieleSzene(d.vorSzene, r));
-    speicher.sichere(); await betrete(ziel, von).catch(fehler);
+    speicher.sichere(); await betrete(ziel, von, an).catch(fehler);
   }
   function nachBoss(k) {
     const l = k.welt.level, s = l.nachSzene && !app.ohneSzenen ? l.nachSzene : null;
@@ -201,7 +208,13 @@ async function start() {
   const abspann = createAbspann({ el: $('abspann'), daten: abspannDaten, speicher });
   const menues = createMenues({ menue, speicher, klang, holeLevel: hole, holeName: (n) => app.name(n) });
 
+  // Aus einem Direktlink (?start=...&level=...) ins normale Spiel: ab jetzt mit Spielstand und Szenen, auch nach dem Neuladen
+  function beendeSchnellstart() {
+    if (!schnellstart) return; schnellstart = false; ausLink = true; app.ohneSzenen = false; L.gespielt = true;
+    const u = new URL(location.href); for (const n of ['start', 'level', 'von', 'eier', 'frei', 'szenen']) u.searchParams.delete(n); history.replaceState(null, '', u);
+  }
   async function hofAlsKulisse() {
+    beendeSchnellstart(); herkunft = null;
     aktive = []; pauseknopf.hidden = true; raumecke.hidden = true; hilfe.hidden = true; host.reservierung = 0; menue.zu(); abspann.zu();
     for (const f of [figur.ente, figur.hase]) f.wartet = false;
     if (!L || L.name !== 'hof' || L.gespielt) { if (L) anzeige.blende(true); speicher.platz = -1; speicher.neu(-1); await baue('hof'); L.welt.setzeTau(0, 0, 999, 0); L.betrete([], [figur.ente, figur.hase], null); lobby.setzeBuehne(L.welt.scene, L.welt); anzeige.blende(false); }
@@ -213,7 +226,7 @@ async function start() {
   function gewaehlt(z) {
     setzeZuordnung(z); lobby.schliesse();
     if (speicher.platz >= 0) { beginne(); return; }
-    zustand = 'menue'; host.standGeaendert(); menues.staende((i, neu) => { if (neu) speicher.neu(i); else speicher.lade(i); beginne(); }, () => zeigeLobby(z.length));
+    zustand = 'menue'; host.standGeaendert(); menues.staende((i, neu) => { if (neu) speicher.neu(i); else speicher.lade(i); ausLink = false; beginne(); }, () => zeigeLobby(z.length), ausLink ? 'Ab hier wird gespeichert. Der Ausflug über den Link zählt noch nicht mit.' : '');
   }
   function setzeZuordnung(z) {
     zuordnung = z; aktive = z.map((e) => ({ spieler: figur[e.figur], eingabe: z.length === 1 ? input.all : input.players[e.platz], platz: e.platz }));
@@ -242,7 +255,7 @@ async function start() {
     if (zustand !== 'spiel') return; speicher.merke('gesehen', 'abspann'); zustand = 'laden'; anzeige.blende(true);
     warte(app.schnell ? 0 : 400).then(async () => {
       await baue('hof'); L.welt.setzeTau(0, 0, 999, 0); L.betrete([], [figur.ente, figur.hase], null); L.gespielt = true; anzeige.zeigeZaehler(false); $('herzanzeige').hidden = true; pauseknopf.hidden = true; raumecke.hidden = true;
-      zustand = 'abspann'; klang.musik('abspann'); anzeige.blende(false); host.standGeaendert(); abspann.zeige(() => { abspann.zu(); epilog().catch(fehler); });
+      zustand = 'abspann'; klang.musik('abspann'); anzeige.blende(false); host.standGeaendert(); abspann.zeige(() => { abspann.zu(); (schnellstart ? zeigeLobby(zuordnung.length) : epilog()).catch(fehler); });
     }).catch(fehler);
   }
   // Nach dem Abspann noch eine kleine Szene (content/abspann.json "epilog"), dann zurück auf den Hof

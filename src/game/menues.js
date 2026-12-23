@@ -6,19 +6,19 @@ const ORTE = [['hof', 'Mühlenhof'], ['w1', 'Sonnenblumenfeld'], ['w2', 'Riesen-
 
 export function createMenues({ menue, speicher, klang, holeLevel }) {
   const M = {
-    // Drei Spielstände. dann(platz, neu)
-    staende(dann, zurueck) {
+    // Drei Spielstände. dann(platz, neu). zeile: ein Satz unter der Überschrift
+    staende(dann, zurueck, zeile) {
       const u = speicher.uebersicht();
       menue.zeige({
-        titel: 'Spielstand wählen', reihe: true, zurueck, fuss: FUSS,
-        eintraege: u.map((s, i) => (s ? { text: 'Spiel ' + (i + 1) + (s.fertig ? ' ★' : ''), klein: s.eier + ' von ' + EIER_GESAMT + ' Eiern · ' + zeitText(s.zeit), tu: () => M.stand(i, s, dann, zurueck) } : { text: 'Spiel ' + (i + 1), klein: 'Neu anfangen', tu: () => dann(i, true) })),
+        titel: 'Spielstand wählen', zeile, reihe: true, zurueck, fuss: FUSS,
+        eintraege: u.map((s, i) => (s ? { text: 'Spiel ' + (i + 1) + (s.fertig ? ' ★' : ''), klein: s.eier + ' von ' + EIER_GESAMT + ' Eiern · ' + zeitText(s.zeit), tu: () => M.stand(i, s, dann, zurueck, zeile) } : { text: 'Spiel ' + (i + 1), klein: 'Neu anfangen', tu: () => dann(i, true) })),
       });
     },
-    stand(i, s, dann, zurueck) {
-      const wieder = () => M.staende(dann, zurueck);
+    stand(i, s, dann, zurueck, zeile) {
+      const wieder = () => M.staende(dann, zurueck, zeile);
       menue.zeige({ titel: 'Spiel ' + (i + 1), zeile: s.eier + ' goldene Eier, ' + s.bosse + ' von 8 Bossen besiegt, ' + zeitText(s.zeit) + ' gespielt', zurueck: wieder, fuss: FUSS, eintraege: [
         { text: 'Weiterspielen', tu: () => dann(i, false) },
-        { text: 'Löschen und neu anfangen', tu: () => menue.zeige({ titel: 'Wirklich löschen?', zeile: 'Alle ' + s.eier + ' Eier von Spiel ' + (i + 1) + ' sind dann weg.', zurueck: wieder, fuss: FUSS, eintraege: [{ text: 'Nein, behalten', tu: wieder }, { text: 'Ja, löschen', tu: () => { speicher.loesche(i); M.staende(dann, zurueck); } }] }) },
+        { text: 'Löschen und neu anfangen', tu: () => menue.zeige({ titel: 'Wirklich löschen?', zeile: 'Alle ' + s.eier + ' Eier von Spiel ' + (i + 1) + ' sind dann weg.', zurueck: wieder, fuss: FUSS, eintraege: [{ text: 'Nein, behalten', tu: wieder }, { text: 'Ja, löschen', tu: () => { speicher.loesche(i); wieder(); } }] }) },
         { text: 'Zurück', tu: wieder },
       ] });
       void PLAETZE;

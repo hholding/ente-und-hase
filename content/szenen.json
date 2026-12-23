@@ -9,19 +9,19 @@
     { "sagt": ["ente", "Meine Eier!"], "sek": 2.2, "klang": "quak", "kamera": [3.4, 1.8, 4.6, 0, 1, 0], "bis": [3.8, 2, 5.4, 0, 1.6, -1],
       "leute": { "maschine": { "nach": [16, -16, 14] }, "ei1": { "weg": true }, "ei2": { "weg": true }, "ei3": { "weg": true }, "ente": { "geste": "autsch", "blick": 130 } } },
     { "text": "Am nächsten Morgen liegt Schnee. Mitten im August.", "sek": 3.4, "blende": 0.5, "tau": 32, "kamera": [1, 3.4, 8, 4, 2, -20], "bis": [-1, 4.6, 5, 2, 2, -30], "leute": { "maschine": { "weg": true }, "ente": { "x": 0, "z": 0, "blick": 160, "geste": null } } },
-    { "sagt": ["hase", "Emmi! Da hinten schneit es. Und alle Freunde sind weg!"], "klang": "tritt", "kamera": [3.6, 1.9, 4.4, 0.4, 0.9, 0], "leute": { "hase": { "weg": false, "x": 7, "z": -3, "nach": [1.3, 0.2] }, "ente": { "blick": 60 } } },
+    { "sagt": ["hase", "Emmi! Da hinten schneit es. Und alle Freunde sind weg!"], "klang": "tritt", "kamera": [3.6, 1.9, 4.4, 0.4, 0.9, 0], "leute": { "hase": { "weg": false, "x": 3.6, "z": -3.4, "nach": [1.3, 0.2] }, "ente": { "blick": 60 } } },
     { "sagt": ["ente", "Er hat meine Eier. Und ich hole sie zurück."], "kamera": [-2.2, 1.5, 3.6, 0.5, 0.8, 0], "leute": { "ente": { "blick": -10 }, "hase": { "blick": -90 } } },
     { "sagt": ["hase", "Wir. WIR holen sie zurück. Und zuerst die Freunde!"], "kamera": [-2.2, 1.5, 3.6, 0.6, 0.8, 0], "bis": [-2.5, 1.7, 4.2, 0.6, 0.8, 0], "leute": { "hase": { "geste": "jubel" } } }
   ] },
-  "freundeFrei": { "figuren": true, "ort": [-14, -6], "schritte": [
+  "freundeFrei": { "figuren": true, "ort": [-22, -8.5], "schritte": [
     { "text": "Plötzlich surrt es über der Windmühle.", "sek": 2.6, "klang": "surren", "kamera": [8, 2.4, 9, -6, 7, -8], "bis": [6, 2, 8, -4, 6, -5],
-      "leute": { "ente": { "x": -0.7, "z": 1.5, "blick": 200 }, "hase": { "x": 0.8, "z": 1.2, "blick": 200 }, "maschine": { "x": -14, "z": -22, "y": 12, "nach": [-3, -3, 4.6] } } },
+      "leute": { "ente": { "x": -0.7, "z": 1.5, "blick": 200 }, "hase": { "x": 0.8, "z": 1.2, "blick": 200 }, "maschine": { "x": -17, "z": -14, "y": 12, "nach": [-3, -3, 4.6] } } },
     { "sagt": ["maschine", "Eure kleinen Freunde sind frei? Wie niedlich!"], "kamera": [1.5, 1.6, 4.4, -2.4, 4.6, -3], "leute": { "maschine": { "blick": 40, "geste": "schuetteln" } } },
     { "sagt": ["maschine", "Aber die Eier gehören meinem Frostomat 3000. Bald ist hier für immer Winter!"], "kamera": [0.2, 3.4, 2.4, -3, 5.4, -3] },
     { "sagt": ["maschine", "Das ... ist Absicht!"], "klang": "stottern", "wackle": 0.15, "puff": ["rauch", -3, 5, -3], "kamera": [1.5, 1.6, 4.4, -2.4, 5, -3], "leute": { "maschine": { "wackeln": 1, "geste": "autsch" } } },
     { "text": "Und weg ist er.", "sek": 2, "kamera": [2.4, 1.6, 4.6, -1, 3, -3], "leute": { "maschine": { "wackeln": 1, "nach": [18, -26, 16] }, "ente": { "blick": 120 }, "hase": { "blick": 120 } } },
-    { "sagt": ["buddel", "Die Eier stecken hinter den Türen in andere Welten."], "klang": "buddeln", "kamera": [1, 1.5, 5.2, 0.2, 0.7, 0], "leute": { "buddel": { "x": 2.2, "z": 2.6, "blick": 230 }, "ente": { "blick": 60 }, "hase": { "blick": 50 } } },
-    { "sagt": ["buddel", "Die große Sonnenblume da, die riecht nach Abenteuer."], "kamera": [-0.6, 1.9, 4.6, 1.2, 0.9, 1], "setze": "blume" }
+    { "sagt": ["buddel", "Die Eier stecken hinter den Türen in andere Welten."], "klang": "buddeln", "kamera": [0.7, 1.6, 5.6, 0.8, 0.8, 1], "leute": { "buddel": { "x": 2.4, "z": 1.3, "blick": -40 }, "ente": { "blick": 70 }, "hase": { "blick": 70 } } },
+    { "sagt": ["buddel", "Die große Sonnenblume da, die riecht nach Abenteuer."], "kamera": [1.6, 1.5, 5, 1.4, 0.8, 1.2], "leute": { "buddel": { "blick": 40, "geste": "zeigen" } }, "setze": "blume" }
   ] },
   "w1": { "figuren": true, "ort": "start", "schritte": [
     { "text": "Das Sonnenblumenfeld. Jede Blume so groß wie ein Haus.", "sek": 3.4, "kamera": [12, 12, 12, 0, 4, -26], "bis": [8, 9, 10, 0, 5, -26], "leute": { "ente": { "blick": 180 }, "hase": { "blick": 180 } } },
@@ -66,14 +66,14 @@
     { "sagt": ["hase", "Blubb! Ich kann unter Wasser reden! Blubb!"], "kamera": [2.6, 1.3, 3.2, 0.6, 0.8, 0], "leute": { "hase": { "blick": 30, "geste": "winken" }, "ente": { "blick": 20 } } },
     { "text": "Emmi findet ein Ei im Sand.", "sek": 2.6, "kamera": [-2.4, 1.1, 2.8, -0.9, 0.5, 0.6], "leute": { "eikalt": { "x": -1.2, "z": 1.1 }, "ente": { "blick": -10 } }, "puff": ["blase", -1.2, 0.4, 1.1] },
     { "sagt": ["ente", "Es ist kälter als die anderen."], "sek": 3.2, "kamera": [-2.2, 1, 2.4, -1, 0.6, 0.5], "leute": { "ente": { "geste": "traurig" } } },
-    { "sagt": ["tilda", "Steig auf. Langsam ist manchmal schneller."], "sek": 3.4, "kamera": [3.4, 1.5, 3.6, 1.2, 0.7, 0.6], "leute": { "eikalt": { "weg": true }, "tilda": { "x": 3.6, "z": -1.4, "nach": [1.9, 0.9], "geste": "winken" }, "hase": { "blick": 60 }, "ente": { "blick": 60, "geste": null } } },
+    { "sagt": ["tilda", "Steig auf. Langsam ist manchmal schneller."], "sek": 3.4, "kamera": [0.4, 1.5, 4.2, 0.9, 0.7, 0.4], "leute": { "eikalt": { "weg": true }, "tilda": { "x": 3.6, "z": -1.4, "nach": [1.9, 0.9], "geste": "winken" }, "hase": { "blick": 60 }, "ente": { "blick": 60, "geste": null } } },
     { "text": "Tildas Tante kennt jede Strömung. Und in der Mitte blubbert eine warme Quelle.", "sek": 4, "kamera": [-3, 5, -26, 4, 1, -37], "bis": [-1, 4.4, -28, 4, 1, -37] }
   ] },
   "w4": { "figuren": true, "ort": "start", "schritte": [
     { "text": "Hinter dem Gemälde rauscht ein ganzer Dschungel.", "sek": 3.6, "kamera": [-3, 9, -14, 0, 6, -56], "bis": [0, 12, -30, 0, 8, -76], "leute": { "ente": { "blick": 190 }, "hase": { "blick": 170 } } },
     { "sagt": ["hase", "Mangos! Überall Mangos! Darf man die einfach ... essen?"], "kamera": [2.6, 1.3, 3.2, 0.6, 0.8, 0], "leute": { "hase": { "blick": 40, "geste": "jubel" }, "ente": { "blick": 60 } } },
     { "sagt": ["ente", "Da sind Pfotenabdrücke. Mila ist schon vorausgeschlichen."], "sek": 3.2, "kamera": [1.9, 2, 3.4, -0.9, 0.3, -0.4], "leute": { "ente": { "blick": -10, "geste": "zeigen" }, "hase": { "geste": null } } },
-    { "text": "Und zwar genau in eine Falle.", "sek": 3, "kamera": [-7.4, 6.2, -46.4, -5.4, 4.6, -53.6], "bis": [-7, 5.4, -48.4, -5.4, 4.8, -53.6], "leute": { "mila": { "x": -5.4, "y": 4.1, "z": -53.6, "blick": -10 } } },
+    { "text": "Und zwar genau in eine Falle.", "sek": 3, "kamera": [-7.4, 6.2, -46.4, -5.4, 4.6, -53.6], "bis": [-7, 5.4, -48.4, -5.4, 4.8, -53.6], "leute": { "mila": { "x": -5.4, "y": 3.86, "z": -53.6, "blick": -10 } } },
     { "sagt": ["mila", "Ich brauch keine Hilfe. Ich häng hier nur ein bisschen ab."], "sek": 3.4, "kamera": [-6.4, 5, -50.4, -5.4, 4.75, -53.6] }
   ] },
   "mila": { "figuren": true, "ort": [-5.4, -11.6], "schritte": [
@@ -89,17 +89,17 @@
   ] },
   "w5": { "figuren": true, "ort": "start", "schritte": [
     { "text": "Salzige Luft. Fässer. Und ein Schiff mit schwarzen Segeln.", "sek": 3.8, "klang": "welle", "kamera": [-26, 15, -8, 16, 5, -70], "bis": [6, 11, -36, 26, 6, -76], "leute": { "ente": { "blick": 180 }, "hase": { "blick": 180 } } },
-    { "sagt": ["quentin", "Wasser ist mein Revier. Haltet euch an mich."], "sek": 3.4, "klang": "platsch", "kamera": [2.4, 1.3, 1.6, 0.4, 0.6, -1.6], "leute": { "quentin": { "x": 0.4, "z": -1.6, "blick": 30, "geste": "winken" }, "ente": { "blick": 150 }, "hase": { "blick": 210 } } },
-    { "sagt": ["hase", "Und wenn ich reinfalle?"], "sek": 2.4, "kamera": [2.6, 1.3, 2.8, 0.6, 0.8, 0], "leute": { "hase": { "blick": 30 }, "quentin": { "geste": null } } },
-    { "sagt": ["quentin", "Dann bist du ein nasser Hase. Quak."], "sek": 2.8, "kamera": [1.6, 0.9, 0.4, 0.4, 0.55, -1.6] },
-    { "sagt": ["ente", "Fässer schwimmen. Hüpf einfach schnell weiter."], "sek": 3.2, "kamera": [-2.4, 1.2, 2.8, -0.5, 0.7, 0], "leute": { "ente": { "blick": -10, "geste": "zeigen" }, "hase": { "blick": -80 } } }
+    { "sagt": ["quentin", "Wasser ist mein Revier. Haltet euch an mich."], "sek": 3.4, "klang": "platsch", "kamera": [0.1, 1.5, 2.6, 0.4, 0.6, -1.6], "leute": { "quentin": { "x": 0.4, "z": -1.6, "blick": 30, "geste": "winken" }, "ente": { "blick": 150 }, "hase": { "blick": 210 } } },
+    { "sagt": ["hase", "Und wenn ich reinfalle?"], "sek": 2.4, "kamera": [0.2, 1.3, 3.2, 0.7, 0.8, 0], "leute": { "hase": { "blick": -10 }, "quentin": { "geste": null } } },
+    { "sagt": ["quentin", "Dann bist du ein nasser Hase. Quak."], "sek": 2.8, "kamera": [0.2, 1.2, 2.2, 0.4, 0.55, -1.6] },
+    { "sagt": ["ente", "Fässer schwimmen. Hüpf einfach schnell weiter."], "sek": 3.2, "kamera": [-1.7, 1.2, 3, -0.5, 0.7, 0], "leute": { "ente": { "blick": -10, "geste": "zeigen" }, "hase": { "blick": -80 } } }
   ] },
   "w6": { "figuren": true, "ort": "start", "schritte": [
     { "text": "Durch die Baumhöhle. Dahinter flüstert ein ganzer Wald.", "sek": 3.8, "kamera": [16, 12, -20, 2, 4, -52], "bis": [10, 8, -14, -8, 5, -43], "leute": { "ente": { "blick": 180 }, "hase": { "blick": 180 } } },
-    { "sagt": ["flitz", "Ich kenn jeden Baum hier! Fast jeden. Ein paar."], "sek": 3.4, "klang": "piep", "kamera": [2.2, 1.3, 1.2, 0.2, 0.6, -2], "leute": { "flitz": { "x": -5, "z": -3.4, "nach": [0.2, -2], "blick": 20, "geste": "zeigen" }, "ente": { "blick": 170 }, "hase": { "blick": 200 } } },
-    { "sagt": ["hase", "Dann lauf vor. Wir kommen schon hinterher."], "sek": 2.8, "kamera": [2.6, 1.3, 2.8, 0.6, 0.8, 0], "leute": { "hase": { "blick": 40 } } },
-    { "sagt": ["flitz", "Hinterher? Das sagen alle. Bis gleich!"], "sek": 2.8, "klang": "sprint", "kamera": [-1.6, 1.4, 2.6, 1, 0.6, -3.4], "leute": { "flitz": { "nach": [5, -4.4], "geste": null } } },
-    { "sagt": ["ente", "Da hinten leuchtet ein Fenster in einem Baum. Wer wohnt denn da?"], "sek": 3.6, "kamera": [-2.4, 1.2, 2.8, -0.5, 0.7, 0], "leute": { "ente": { "blick": -10, "geste": "zeigen" }, "hase": { "blick": -80 } } }
+    { "sagt": ["flitz", "Ich kenn jeden Baum hier! Fast jeden. Ein paar."], "sek": 3.4, "klang": "piep", "kamera": [0.1, 1.5, 2.6, 0.2, 0.6, -2], "leute": { "flitz": { "x": -5, "z": -3.4, "nach": [0.2, -2], "blick": 20, "geste": "zeigen" }, "ente": { "blick": 170 }, "hase": { "blick": 200 } } },
+    { "sagt": ["hase", "Dann lauf vor. Wir kommen schon hinterher."], "sek": 2.8, "kamera": [0.3, 1.3, 3.2, 0.7, 0.8, 0], "leute": { "hase": { "blick": -10 } } },
+    { "sagt": ["flitz", "Hinterher? Das sagen alle. Bis gleich!"], "sek": 2.8, "klang": "sprint", "kamera": [0.1, 1.5, 3, 0.3, 0.6, -3.4], "leute": { "flitz": { "nach": [0.4, -7], "geste": null } } },
+    { "sagt": ["ente", "Da hinten leuchtet ein Fenster in einem Baum. Wer wohnt denn da?"], "sek": 3.6, "kamera": [-1.7, 1.2, 3, -0.5, 0.7, 0], "leute": { "ente": { "blick": -10, "geste": "zeigen" }, "hase": { "blick": -80 }, "flitz": { "weg": true } } }
   ] },
   "werkstatt": { "figuren": true, "ort": [-8, 0], "y": 0.95, "schritte": [
     { "text": "Eine alte Werkstatt. Auf der Bank liegt noch das Werkzeug.", "sek": 3.4, "kamera": [0.6, 2.6, 7.4, 0, 1.6, -2], "bis": [0.4, 2.3, 4, 0, 2, -4], "leute": { "ente": { "x": -0.8, "z": -0.6, "blick": 180 }, "hase": { "x": 0.9, "z": -0.4, "blick": 180 }, "buddel": { "x": 2.2, "z": 1.6, "blick": 200 } } },
@@ -111,7 +111,7 @@
     { "sagt": ["hase", "Dann sagen wir es ihm. Aber erst machen wir die Kiste aus."], "sek": 3.8, "kamera": [2.4, 1.3, 1.6, 0.9, 0.9, -0.4], "leute": { "hase": { "blick": 60, "geste": "jubel" } } }
   ] },
   "w7": { "figuren": true, "ort": "start", "schritte": [
-    { "text": "Ein Schritt in die Schneekugel, und schon beißt die Kälte in die Nase.", "sek": 3.8, "kamera": [22, 13, 2, -6, 6, -44], "bis": [15, 10, -4, -14, 8, -52], "leute": { "ente": { "blick": 180 }, "hase": { "blick": 180 } } },
+    { "text": "Ein Schritt hinein, und schon beißt die Kälte in die Nase.", "sek": 3.8, "kamera": [22, 13, 2, -6, 6, -44], "bis": [15, 10, -4, -14, 8, -52], "leute": { "ente": { "blick": 180 }, "hase": { "blick": 180 } } },
     { "sagt": ["hase", "Berge, Seilbahn, Rutsche! Wohnt der hier? Das ist ja schön."], "sek": 3.6, "kamera": [2.6, 1.3, 2.8, 0.6, 0.8, 0], "leute": { "hase": { "blick": 30, "geste": "jubel" } } },
     { "sagt": ["ente", "Schön und kalt. Die Eier sind hier ganz nah. Ich spüre sie kaum noch."], "sek": 4, "kamera": [-2.4, 1.2, 2.8, -0.5, 0.7, 0], "leute": { "ente": { "blick": -10, "geste": "traurig" }, "hase": { "blick": -80 } } },
     { "sagt": ["hase", "Dann los. Bei der Hütte da drüben brennt Licht."], "sek": 3.2, "kamera": [6, 3.4, 8, -8, 2, -8], "leute": { "hase": { "blick": 220, "geste": "zeigen" }, "ente": { "blick": 220 } } }
@@ -128,8 +128,8 @@
     { "text": "Durch den Fernseher. Mitten hinein in eine Stadt, die es gar nicht geben dürfte.", "sek": 4, "kamera": [26, 16, -8, 0, 12, -56], "bis": [14, 12, 2, 0, 14, -56], "leute": { "ente": { "blick": 180 }, "hase": { "blick": 180 } } },
     { "sagt": ["rotpelz", "Willkommen in Fuchsopolis! Bitte die Pfoten abtreten und das Verlieren nicht vergessen."], "sek": 4.6, "klang": "lachen", "kamera": [-6, 9, -30, 0, 10, -56], "bis": [-3, 8, -36, 0, 9.4, -56] },
     { "sagt": ["bruno", "Alle da? Alle da."], "sek": 2.6, "klang": "wuff", "kamera": [0.4, 2.2, 6.4, 0, 0.8, -0.6], "leute": { "ente": { "blick": 10 }, "hase": { "blick": -10 }, "bruno": { "x": -2.4, "z": -0.8, "blick": 20 }, "mila": { "x": 2.4, "z": -0.8, "blick": -20 }, "quentin": { "x": -3.4, "z": 0.8, "blick": 40 }, "tilda": { "x": 3.4, "z": 0.8, "blick": -40 }, "flitz": { "x": 0, "z": -1.8, "blick": 0, "geste": "jubel" } } },
-    { "sagt": ["hase", "Einer für alle. Und danach red ich mit ihm."], "sek": 3.4, "kamera": [2.6, 1.3, 2.8, 0.6, 0.8, 0], "leute": { "hase": { "blick": 30 } } },
-    { "sagt": ["ente", "Er sitzt ganz oben. Bei den Eiern. Los!"], "sek": 3.2, "kamera": [-2.4, 1.2, 2.8, -0.5, 0.7, 0], "leute": { "ente": { "blick": -10, "geste": "zeigen" } } }
+    { "sagt": ["hase", "Einer für alle. Und danach red ich mit ihm."], "sek": 3.4, "kamera": [1.6, 1.5, 3.6, 0.6, 0.8, 0], "leute": { "hase": { "blick": 30 } } },
+    { "sagt": ["ente", "Er sitzt ganz oben. Bei den Eiern. Los!"], "sek": 3.2, "kamera": [-1.6, 1.5, 3.6, -0.5, 0.7, 0], "leute": { "ente": { "blick": -10, "geste": "zeigen" } } }
   ] },
   "b5": { "figuren": false, "schritte": [
     { "sek": 2.2, "text": "Schwarze Segel, fünf Kanonen, und am Steuer steht jemand mit sehr großem Schnabel.", "kamera": [13, 8, 25, 0, 3, -4], "bis": [2, 6, 15, 0, 5, -9] },
@@ -210,10 +210,10 @@
     { "sek": 2, "kamera": [6, 2.6, 8, 0, 2.6, 0], "bis": [-5, 2.4, 8.6, 0, 2.6, 0], "klang": "welle" }
   ] },
   "nach3": { "figuren": true, "ort": [4, 8.6], "schritte": [
-    { "text": "Die Eier in der warmen Quelle knacken. Alle auf einmal.", "sek": 3.2, "klang": ["piep", "wurf"], "kamera": [2.6, 3, 4.4, 0, 0.2, -4], "bis": [2.2, 2.6, 3.2, 0, 0.3, -4.4], "leute": { "ente": { "x": -1.4, "z": -0.6, "blick": 170 }, "hase": { "x": 1.6, "z": -0.8, "blick": 190 }, "ei1": { "x": -0.8, "z": -4.4, "y": 0.2 }, "ei2": { "x": 0.5, "z": -5, "y": 0.2 }, "ei3": { "x": 0.9, "z": -4, "y": 0.2 } } },
-    { "text": "Ein ganzer Schwarm Küken!", "sek": 2.8, "klang": ["jubel", "piep"], "puff": ["gold", 0, 0.8, -4], "kamera": [2, 1.6, 2.8, 0, 0.4, -1.4], "leute": { "ei1": { "weg": true }, "ei2": { "weg": true }, "ei3": { "weg": true }, "kueken1": { "x": -0.8, "z": -4.4, "nach": [-1, 0.7], "blick": 20 }, "kueken2": { "x": 0.5, "z": -5, "nach": [0.2, 0.4], "blick": 10 }, "kueken3": { "x": 0.9, "z": -4, "nach": [1, 0.9], "blick": -20 }, "kueken4": { "x": 0, "z": -4.2, "nach": [-0.3, 1.2], "blick": 0 }, "ente": { "blick": 20 }, "hase": { "blick": -10 } } },
+    { "text": "Die Eier in der warmen Quelle knacken. Alle auf einmal.", "sek": 3.2, "klang": ["piep", "wurf"], "kamera": [-2.6, 3, 4.4, 0, 0.2, -4], "bis": [-2.2, 2.6, 3.2, 0, 0.3, -4.4], "leute": { "ente": { "x": -1.4, "z": -0.6, "blick": 170 }, "hase": { "x": 1.6, "z": -0.8, "blick": 190 }, "ei1": { "x": -0.8, "z": -4.4, "y": 0.2 }, "ei2": { "x": 0.5, "z": -5, "y": 0.2 }, "ei3": { "x": 0.9, "z": -4, "y": 0.2 } } },
+    { "text": "Ein ganzer Schwarm Küken!", "sek": 2.8, "klang": ["jubel", "piep"], "puff": ["gold", 0, 0.8, -4], "kamera": [-2, 1.6, 2.8, 0, 0.4, -1.4], "leute": { "ei1": { "weg": true }, "ei2": { "weg": true }, "ei3": { "weg": true }, "kueken1": { "x": -0.8, "z": -4.4, "nach": [-1, 0.7], "blick": 20 }, "kueken2": { "x": 0.5, "z": -5, "nach": [0.2, 0.4], "blick": 10 }, "kueken3": { "x": 0.9, "z": -4, "nach": [1, 0.9], "blick": -20 }, "kueken4": { "x": 0, "z": -4.2, "nach": [-0.3, 1.2], "blick": 0 }, "ente": { "blick": 20 }, "hase": { "blick": -10 } } },
     { "sagt": ["ente", "Haha! Halt, nicht alle gleichzeitig!"], "sek": 3, "kamera": [-0.4, 1.2, 3.6, -0.7, 0.6, 0], "leute": { "ente": { "geste": "jubel" } } },
-    { "sagt": ["hase", "Sie lacht wieder. Endlich."], "sek": 2.6, "kamera": [2.8, 1.3, 2.4, 1.2, 0.8, -0.6], "leute": { "hase": { "blick": 40 } } },
-    { "text": "Oben im Haus wird das Gemälde im Flur warm.", "sek": 3, "klang": "zauber", "kamera": [2, 2.4, 5, 0, 0.6, 0], "bis": [2.4, 3.4, 6.4, 0, 0.6, 0] }
+    { "sagt": ["hase", "Sie lacht wieder. Endlich."], "sek": 2.6, "kamera": [0.6, 1.3, 2.9, 1.2, 0.8, -0.6], "leute": { "hase": { "blick": 0 } } },
+    { "text": "Oben im Haus wird das Gemälde im Flur warm.", "sek": 3, "klang": "zauber", "kamera": [-2, 2.4, 5, 0, 0.6, 0], "bis": [-2.4, 3.4, 6.4, 0, 0.6, 0] }
   ] }
 }

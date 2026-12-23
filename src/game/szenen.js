@@ -17,6 +17,8 @@ export function createSzene(k, szene, app, fertig) {
   let nr = -1, t = 0, S = null, ende = false, warSprung = true, warAktion = true, gesamt = 0;
   const boden = (x, z, y) => (y === undefined ? k.boden(x, z, oy + 3) : y + oy);
 
+  // Szenen am Start: Durch eine Tür kommt man ein paar Schritte daneben an, die Kamera schaut aber auf den Startpunkt
+  if (szene.ort === 'start' && szene.figuren !== false) for (const f of k.figuren) { const s = k.welt.start[f.art === 'ente' || f.art === 'hund' ? 'ente' : 'hase']; if (Math.hypot(f.body.x - s.x, f.body.z - s.z) < 12) f.setze(s.x, s.y, s.z); }
   function hole(name) {
     if (leute[name]) return leute[name];
     const f = k.figuren.find((g) => g.art === name); let l;
@@ -66,7 +68,8 @@ export function createSzene(k, szene, app, fertig) {
   weiter();
 
   return {
-    get nr() { return nr; }, weiter, ueberspringe() { while (S && !ende) { if (S.setze) k.setze(S.setze, true); if (S.tau) k.welt.tau.z = S.tau; nr++; S = szene.schritte[nr]; } schluss(); },
+    get nr() { return nr; }, get t() { return t; }, get schritt() { return S; }, leute, weiter, // t, schritt und leute liest nur die Prüfung (werkzeuge/szenen.mjs)
+    ueberspringe() { while (S && !ende) { if (S.setze) k.setze(S.setze, true); if (S.tau) k.welt.tau.z = S.tau; nr++; S = szene.schritte[nr]; } schluss(); },
     step(dt) {
       if (ende) return false; t += dt; gesamt += dt;
       const e = app.input.all, druck = e.jumpDruck || (e.jump && !warSprung) || e.actionDruck || (e.action && !warAktion); warSprung = e.jump; warAktion = e.action;

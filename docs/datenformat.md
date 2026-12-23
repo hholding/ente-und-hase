@@ -89,7 +89,7 @@ Dinge setzen Signale (`setzt`) und hören darauf (`wenn`). Sprache für `wenn`: 
 | ranke | h (absolut), unten, art ranke, tomate, stange, kratz, leiter · nur (katze) |
 | zone | r, setzt, szene (einmal beim Betreten) |
 | gemaelde | wie der Bau gemaelde, hängt aber nur, wenn `wenn` beim Betreten gilt |
-| portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z] (hier kommt man heraus, wenn man aus "ziel" zurückkehrt; in Boss-Arenen geht es immer am Start los), hoch, einseitig (von hinten unsichtbar, für Tore hinter dem Start), still (sagt nichts, solange es zu ist) |
+| portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z] (hier kommt man heraus, wenn man aus "ziel" zurückkehrt; in Boss-Arenen geht es immer am Start los), hoch, einseitig (von hinten unsichtbar, für Tore hinter dem Start), still (sagt nichts, solange es zu ist), id und bild {x, z, dreh, b, h, hoch} (Gemälde, durch das man geht: Maß wie der Bau gemaelde. Ist es offen, leuchtet es. Wer hier hineingeht, kommt auch vor diesem Bild wieder heraus) |
 | tafel, figur, opabuddel | text, falsch · wer, text, nah, geste · tipps |
 | kaefig, korb, laterne, kuekenwiese | freund, dann · wer hund, katze |
 
@@ -125,7 +125,8 @@ kikeriki.js, kaefer.js, krake.js. Texte unter `texte.<art>` in dialoge.json, im 
 `bis` (Kamerafahrt), `leute {name: {x, z, y, blick, nach [x, z], geste, weg, sitzt, gr}}`, `klang`, `musik`, `puff [art, x, y, z]`, `setze`, `wackle`, `blende`, `tau`.
 Namen: ente, hase, bruno, mila, quentin, tilda, flitz, buddel, rotpelz, maschine1, ei1, eikalt, kueken1 (Ziffern unterscheiden mehrere). `rollt: true` lässt ein Ei auf seinem Weg rollen statt sich zu drehen.
 abspann.json: `zeilen` und `epilog {level, szene}` (kleine Szene nach dem Abspann, danach geht es auf dem Hof weiter).
-Steht dieselbe Nebenfigur schon in der Welt, ist sie während der Szene unsichtbar.
+Steht dieselbe Nebenfigur schon in der Welt, ist sie während der Szene unsichtbar. Bei `ort: "start"` stehen Ente und Hase am Startpunkt, egal aus welcher Tür sie kamen.
+Nach jeder Änderung an Ort oder Kamera `node werkzeuge/szenen.mjs NAME` laufen lassen: Es meldet Köpfe, die hinter Geländern, Bäumen oder anderen Figuren stecken.
 
 ## Prüfen
 
@@ -134,6 +135,9 @@ Steht dieselbe Nebenfigur schon in der Welt, ist sie während der Szene unsichtb
     node werkzeuge/pruefe.mjs w1 [--nur=1,2] [--wer=solo|duo] [--bild=ORDNER]
     node werkzeuge/probe.mjs w1 "return k.eier.gold.length"
     node werkzeuge/ablauf.mjs ORDNER [--2] [--intro]
+    node werkzeuge/szenen.mjs [NAME ...] [--knapp] [--bild=ORDNER]        (sieht die Kamera in jeder Szene alle Köpfe?)
+    node werkzeuge/bilder.mjs [--ohne]                                  (Bilder im Haus: zu, offen, hinein, Rückweg)
+    node werkzeuge/direktlink.mjs ORDNER [LEVEL] [2|ente|hase]            (Direktlink, dann Spielstand und Neuladen)
 
 Bildraten messen: EH_MESSUNG=1 davor setzen, dann warten alle anderen Tests so lange.
 

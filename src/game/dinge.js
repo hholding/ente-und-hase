@@ -34,6 +34,19 @@ function festerKoerper(k, d, x, z, h) {
 }
 const steht = (f, s) => f.dabei && f.body.grounded && f.body.auf === s;
 
+// Warmer Schein um ein Gemälde, durch das man gehen kann: Saum hinter dem Rahmen, Schimmer auf dem Bild. Maß 3 x 3,4, alle Bilder zusammen ein Draw Call
+function scheinForm() {
+  const p = [], c = [], n = [], innen = [1.72, 1.92], aussen = [2.75, 2.95], F = new THREE.Color('#ffd766'), ecke = (x, y, z, a) => { p.push(x, y, z); c.push(F.r, F.g, F.b, a); n.push(0, 0, 1); };
+  const viereck = (A, B, C, D) => { for (const e of [A, B, C, A, C, D]) ecke(...e); }, W = 14, kreis = (i) => { const w = i / (W * 4) * PI * 2, x = Math.sin(w), y = Math.cos(w), m = Math.pow(Math.pow(Math.abs(x), 5) + Math.pow(Math.abs(y), 5), -0.2); return [x * m, y * m]; };
+  for (let i = 0; i < W * 4; i++) { const [ax, ay] = kreis(i), [bx, by] = kreis(i + 1); viereck([bx * innen[0], by * innen[1], -0.07, 0.95], [ax * innen[0], ay * innen[1], -0.07, 0.95], [ax * aussen[0], ay * aussen[1], -0.07, 0], [bx * aussen[0], by * aussen[1], -0.07, 0]); }
+  viereck([-1.5, -1.7, 0.09, 0.3], [1.5, -1.7, 0.09, 0.3], [1.5, 1.7, 0.09, 0.06], [-1.5, 1.7, 0.09, 0.06]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return g;
+}
+function bildschein(b, k) {
+  k.stapel.form('bildschein', scheinForm, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  const n = k.stapel.neu('bildschein'); n.position.set(b.x, (b.hoch || 0) + b.h / 2, b.z); n.rotation.y = (b.dreh || 0) * PI / 180; n.b = b.b / 3; n.h = b.h / 3.4; n.visible = false; return n;
+}
+
 export const DINGE = {
   // ---------- Schalter und Tore ----------
   // art: 'platte' (draufstehen), 'stampf', 'ei' (Zielscheibe), 'hebel'. halten: gilt nur, solange jemand draufsteht.
@@ -521,14 +534,15 @@ export const DINGE = {
     const y = k.y(d) + (d.hoch || 0), st = k.stapel, r = d.r || 1.2, w = (d.dreh || 0) * PI / 180, unsichtbar = d.form === 'tuer';
     const art = d.einseitig ? 'portalwirbelvorn' : 'portalwirbel'; // einseitig: von hinten unsichtbar (steht hinter dem Start vor der Kamera)
     st.form(art, () => male((m) => { m.teil(new THREE.CircleGeometry(1, 28), '#fff3b0', { pos: [0, 0, 0] }); for (let i = 0; i < 3; i++) for (let j = 0; j < 7; j++) { const a = i * 2.1 + j * 0.42, q = 0.15 + j * 0.12; m.teil(new THREE.CircleGeometry(0.13 - j * 0.008, 10), j % 2 ? '#ffcf3a' : '#ff9ad0', { pos: [Math.sin(a) * q, Math.cos(a) * q, 0.01 + j * 0.001] }); } }), kunst ? kunst.portal(d.einseitig) : new THREE.MeshBasicMaterial({ vertexColors: true, side: d.einseitig ? THREE.FrontSide : THREE.DoubleSide }));
-    const n = st.neu(art); n.position.set(d.x, y + (d.liegt ? 0.08 : 1.3), d.z); n.rotation.order = 'YXZ'; n.rotation.y = w; if (d.liegt) n.rotation.x = -PI / 2; let an = false, sperre = 1.2, gesagt = 0;
+    const n = st.neu(art); n.position.set(d.x, y + (d.liegt ? 0.08 : 1.3), d.z); n.rotation.order = 'YXZ'; n.rotation.y = w; if (d.liegt) n.rotation.x = -PI / 2; const schein = d.bild ? bildschein(d.bild, k) : null; let an = false, sperre = 1.2, gesagt = 0;
     return {
       x: d.x, y, z: d.z, d, portal: true, get offen() { return an; },
       step(dt) {
         sperre -= dt; gesagt -= dt; an = k.portalOffen(d); if (sperre > 0 || k.inSzene() || (d.still && !an)) return; // still: sagt nichts, solange es zu ist
         for (const a of k.aktive) { const b = a.spieler.body; if (a.spieler.getragenVon || Math.hypot(b.x - d.x, b.z - d.z) > r || b.y < y - 1.2 || b.y > y + 2.6) continue; if (an) { const fern = k.aktive.find((o) => o !== a && Math.hypot(o.spieler.body.x - d.x, o.spieler.body.z - d.z) > 6); if (fern) { if (gesagt <= 0) { gesagt = 4; k.sage({ x: d.x, y, z: d.z }, 2.6, d.name || '', 'Nur zusammen! ' + fern.spieler.name + ' fehlt noch. (Wechseln gedrückt halten holt einen her.)', 3.4); k.klang('schalteraus', d.x, d.z); } continue; } sperre = 5; k.reise(d.ziel, d); return; } if (gesagt <= 0) { gesagt = 4; k.sage({ x: d.x, y, z: d.z }, 2.6, d.name || '', k.portalText(d), 3); k.klang('schalteraus', d.x, d.z); } }
       },
-      bild(zeit) { n.visible = an && !unsichtbar; n.rotation.z = zeit * 1.4; const s = r * (0.9 + Math.sin(zeit * 2.4) * 0.05) * (d.breit || 1); n.scale.set(s, s, 1); if (an && Math.random() < 0.05) k.partikel.puff('glitzer', d.x, y + 1, d.z, { zahl: 1, faktor: 1.6 }); },
+      bild(zeit) { if (schein) { schein.visible = an; const q = 1 + Math.sin(zeit * 1.9 + d.z) * 0.02; schein.scale.set(schein.b * q, schein.h * q, 1); if (an && Math.random() < 0.06) k.partikel.puff('glitzer', d.bild.x + Math.sin(schein.rotation.y) * 0.3, schein.position.y + (Math.random() - 0.5) * d.bild.h, d.bild.z + (Math.random() - 0.5) * d.bild.b, { zahl: 1, faktor: 1.6 }); }
+        n.visible = an && !unsichtbar; n.rotation.z = zeit * 1.4; const s = r * (0.9 + Math.sin(zeit * 2.4) * 0.05) * (d.breit || 1); n.scale.set(s, s, 1); if (an && Math.random() < 0.05) k.partikel.puff('glitzer', d.x, y + 1, d.z, { zahl: 1, faktor: 1.6 }); },
     };
   },
   // Freundeskorb: Hier übernimmt man Hund oder Katze ("wer"), beim zweiten Mal kommt die alte Figur zurück.

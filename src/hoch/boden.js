@@ -9,7 +9,7 @@ const ARTEN = { gras: 0, sand: 1, schnee: 2 };
 const FARBE = `
 uniform vec3 uWeg, uF1, uF2, uF3, uMoosfarbe; uniform float uFelsAb;
 varying float vWeg, vFels; varying vec3 vWo, vWn;
-float gHoehe, gRauh, gFunkel, gFels, gWegK, gTau;
+float gBuck = 1.0, gHoehe, gRauh, gFunkel, gFels, gWegK, gTau;
 float zuf(float k) { return fract(sin(k * 12.9898) * 43758.5); }
 float gOben;
 vec3 wurf3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
@@ -50,7 +50,7 @@ vec3 bodenfarbe(vec3 c) {
   if (vFels > uFelsAb - 0.45) {
     bool quer = abs(vWn.x) > abs(vWn.z); float u = quer ? p.z : p.x, y = p.y + (a1.r - 0.5) * 0.9; float kante = vFels + (a2.r - 0.5) * 0.55 + (a3.r - 0.5) * 0.22; 
     #ifdef UNTERWASSER
-    float k = smoothstep(uFelsAb + 0.08, uFelsAb + 0.4, kante);
+    kante = vFels + (a1.r - 0.5) * 0.5 + (a2.r - 0.5) * 0.16; float k = smoothstep(uFelsAb + 0.02, uFelsAb + 0.3, kante);
     #else
     float k = smoothstep(uFelsAb - 0.05, uFelsAb + 0.07, kante);
     #endif
@@ -61,15 +61,19 @@ vec3 bodenfarbe(vec3 c) {
       stein = mix(mix(uF1, uF2, step(0.55, z)), uF3, step(0.8, z)) * (0.84 + zuf(nr + 5.0) * 0.3); stein *= mix(vec3(0.8, 0.8, 0.84), vec3(1.14, 1.1, 1.0), a2.r) * (0.9 + 0.2 * a3.r); stein = mix(uF2 * 0.3, stein, fuge); h += a3.r * 0.16 + a2.r * 0.12; dunkel = fuge;
     #else
       vec3 rel; vec2 br = brocken(vec3(p.x * 0.31, p.y * 0.48, p.z * 0.31) + (textureLod(hRauschA, p * 0.045, 2.6).gba - 0.5) * 1.6 + (textureLod(hRauschA, p * 0.16, 2.0).gba - 0.5) * 0.35, rel); float z = br.y, fuge = smoothstep(0.0, 0.17, br.x); gOben = smoothstep(0.3, -0.42, rel.y);
-      stein = mix(mix(uF1, uF2, smoothstep(0.3, 0.5, z)), uF3, smoothstep(0.62, 0.85, z)) * (0.86 + 0.26 * fract(z * 5.0)); stein *= mix(vec3(0.8, 0.81, 0.86), vec3(1.16, 1.12, 1.03), a2.r) * (0.88 + 0.24 * a3.r) * (0.8 + 0.3 * gOben); stein *= mix(vec3(0.62, 0.61, 0.64), vec3(1.0), fuge);
+      stein = mix(mix(uF1, uF2, smoothstep(0.3, 0.5, z)), uF3, smoothstep(0.62, 0.85, z)) * (0.86 + 0.26 * fract(z * 5.0)); stein *= mix(vec3(0.8, 0.81, 0.86), vec3(1.16, 1.12, 1.03), a2.r) * (0.88 + 0.24 * a3.r) * (0.8 + 0.3 * gOben); stein *= mix(GRUND == 2 ? vec3(0.76, 0.77, 0.82) : vec3(0.62, 0.61, 0.64), vec3(1.0), fuge);
       h = smoothstep(0.0, 0.6, br.x) * 1.5 + a3.r * 0.22 + a2.r * 0.4;
       #if GRUND == 2
-        float sk = smoothstep(0.5, 0.78, gOben + (a2.r - 0.5) * 0.5 + (fract(z * 3.0) - 0.5) * 0.7 + clamp((p.y - 14.0) / 50.0, 0.0, 0.3)) * smoothstep(0.03, 0.2, br.x); stein = mix(stein, vec3(0.9, 0.94, 1.0) * (0.94 + 0.08 * a3.r), sk); h = h * (1.0 - 0.35 * sk) + sk * 0.5;
+        float sk = smoothstep(0.5, 0.78, gOben + (a2.r - 0.5) * 0.5 + (fract(z * 3.0) - 0.5) * 0.7 + clamp((p.y - 14.0) / 50.0, 0.0, 0.3)) * smoothstep(0.03, 0.2, br.x); { float lager = textureLod(hRauschA, vec3(p.x * 0.03, p.y * 0.09, p.z * 0.03) + 0.4, 0.0).r + (a2.r - 0.5) * 0.12; sk = max(sk, smoothstep(0.5, 0.6, lager)); } stein = mix(stein, vec3(0.9, 0.94, 1.0) * (0.94 + 0.08 * a3.r), sk); h = h * (1.0 - 0.35 * sk) + sk * 0.5;
       #endif
       dunkel = fuge;
     #endif
-    float moos = smoothstep(0.55, 0.75, a1.g * 0.45 + a2.b * 0.5 + (gOben - 0.6) * 0.3) * smoothstep(uFelsAb + 1.6, uFelsAb + 0.2, vFels); stein = mix(stein, uMoosfarbe * (0.6 + 0.5 * a3.r), moos * 0.85);
-    k *= smoothstep(hNass - 0.2, hNass + 0.2, p.y); c = mix(c * (1.0 - 0.35 * smoothstep(uFelsAb - 0.4, uFelsAb, kante) * (1.0 - k)), stein, k); gHoehe = mix(gHoehe, h * 1.9, k); gRauh = mix(gRauh, 0.86, k); gFunkel *= 1.0 - k; gFels = k;
+    float moos = smoothstep(0.55, 0.75, a1.g * 0.45 + a2.b * 0.5 + (gOben - 0.6) * 0.3) * smoothstep(uFelsAb + 1.6, uFelsAb + 0.2, vFels);
+    #ifdef UNTERWASSER
+    moos *= 0.25;
+    #endif
+    stein = mix(stein, uMoosfarbe * (0.6 + 0.5 * a3.r), moos * 0.85);
+    k *= smoothstep(hNass - 0.2, hNass + 0.2, p.y); c = mix(c * (1.0 - 0.35 * smoothstep(uFelsAb - 0.4, uFelsAb, kante) * (1.0 - k)), stein, k); gHoehe = mix(gHoehe, h * 1.9, k); gRauh = mix(gRauh, 0.86, k); gFunkel *= 1.0 - k; gFels = k; gBuck = 1.0 - 3.6 * k * (1.0 - k);
   }
   // Tauender Schnee (Hof), weich und mit Noise am Rand
   gTau = tauSchnee(p, vWn + vec3(0.0, 0.14, 0.0)) * (1.0 - gFels * smoothstep(0.62, 0.38, gOben + (a2.r - 0.5) * 0.4)); if (gTau > 0.0) { float wt = textureLod(hRauschA, vec3(p.x * 0.026, p.y * 0.05, p.z * 0.034), 0.0).r; c = mix(c, vec3(0.88, 0.94, 1.0) * mix(vec3(0.78, 0.86, 0.98), vec3(1.0), smoothstep(0.34, 0.58, wt)) * (0.92 + 0.1 * a2.r), gTau); gHoehe = mix(gHoehe, wt * 4.0 + a1.r * 1.2 + a2.r * 0.35, gTau); gFunkel = max(gFunkel, gTau * 0.4); gRauh = mix(gRauh, 0.68, gTau); }
@@ -87,14 +91,14 @@ export function baueBoden(gelaende, S, { unterwasser = false } = {}) {
     Object.assign(sh.uniforms, u); sh.vertexShader = 'varying vec3 vRueck;\n' + setze(vert(sh.vertexShader), '#include <worldpos_vertex>', '#include <worldpos_vertex>\n vRueck = vec3(0.0); { vec2 q = (position.xz - hBereich.xy) * hBereich.zw; float st = 1.0 - normal.y; vRueck = textureLod(hBodenbild, q, 5.0).rgb * hSonnenfarbe * hRueck * st * 0.4; }'); let f = sh.fragmentShader;
     f = setze(f, '#include <common>', '#include <common>\n#define HOCH_ORT vWo\nvarying vec3 vRueck;' + GLITZER + BUCKEL + FARBE);
     f = setze(f, '#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = bodenfarbe(diffuseColor.rgb); vec4 gS = spurBei(vWo); if (gS.a > 0.0) { gHoehe -= gS.b * 1.5 * (GRUND == 0 ? 0.4 : 1.6); diffuseColor.rgb *= 1.0 - gS.b * (GRUND == 2 ? 0.12 : 0.2) * (1.0 - gFels); }');
-    f = setze(f, '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { float weit = length(vViewPosition); normal = buckel(-vViewPosition, normal, gHoehe, 0.085 * smoothstep(75.0, 6.0, weit), faceDirection); roughnessFactor = gRauh; }');
+    f = setze(f, '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { float weit = length(vViewPosition); normal = buckel(-vViewPosition, normal, gHoehe, 0.085 * gBuck * smoothstep(75.0, 6.0, weit), faceDirection); roughnessFactor = gRauh; }');
     f = setze(f, '#include <lights_fragment_maps>', 'irradiance += vRueck;\n#include <lights_fragment_maps>');
     f = setze(f, '#include <opaque_fragment>', `{ float nv = saturate(dot(normal, geometryViewDir)); if (gFunkel > 0.0) outgoingLight += hSonnenfarbe * glitzer(vWo, vWo - cameraPosition, gFunkel) * gSchatten * 2.6;
       #if GRUND == 2
       outgoingLight += material.diffuseColor * vec3(0.32, 0.5, 0.85) * pow(1.0 - nv, 2.0) * 0.16;
       #endif
       #ifdef UNTERWASSER
-      outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * smoothstep(0.25, 0.85, normal.y) * 0.34;
+      outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * smoothstep(0.25, 0.85, normal.y) * 0.26;
       #else
       if (vWo.y < hNass) outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * smoothstep(0.0, 0.5, hNass - vWo.y) * 0.4;
       #endif

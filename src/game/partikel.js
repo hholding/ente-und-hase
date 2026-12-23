@@ -1,6 +1,7 @@
 // Kleine Teilchen: Staub, Sterne, Spritzer, Funken (createPartikel) und Wetter um die Kamera (createWetter).
 // Alle Teilchen eines Systems sind EIN Draw Call.
 import * as THREE from 'three';
+import { kunst } from './bau.js';
 
 const ARTEN = { // zahl, farben, tempo (m/s), hoch (m/s), schwere, leben (s), groesse (m), breite (Streuung am Anfang)
   staub: { zahl: 7, farben: ['#fff6e0', '#eadfc4'], tempo: 1.8, hoch: 0.9, schwere: -0.6, leben: 0.45, groesse: 0.16, breite: 0.2 },
@@ -25,7 +26,7 @@ const ARTEN = { // zahl, farben, tempo (m/s), hoch (m/s), schwere, leben (s), gr
 };
 
 export function createPartikel(scene, max = 160) {
-  const geo = new THREE.OctahedronGeometry(0.5, 0);
+  const geo = kunst ? new THREE.IcosahedronGeometry(0.42, 1) : new THREE.OctahedronGeometry(0.5, 0);
   const mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: '#ffffff' }), max);
   mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
   mesh.frustumCulled = false; mesh.count = 0; mesh.name = 'partikel';

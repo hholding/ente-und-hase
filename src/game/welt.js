@@ -252,7 +252,7 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
     maler.ab(x, y, z, w, g); if (S) S.vorBau(d.art, maler);
     const ort = (dx, dz) => [x + (dx * Math.cos(w) + dz * Math.sin(w)) * g, z + (-dx * Math.sin(w) + dz * Math.cos(w)) * g];
     f(maler, d, {
-      stapel, scene, jedesBild, faelle, holzzaun: level.thema !== 'hof', zuf: zufall(Math.floor(x * 31 + z * 17)), pal, hoch, x, y, z, w, ort, hoehe: gelaendeHoehe,
+      stapel, scene, jedesBild, faelle, sicht: S ? () => S.sicht(x, y, z, w, g) : null, holzzaun: level.thema !== 'hof', zuf: zufall(Math.floor(x * 31 + z * 17)), pal, hoch, x, y, z, w, ort, hoehe: gelaendeHoehe,
       // Kollision im Maß des Baus: (dx, dz) Mitte, b breit, t tief, von "unten" bis "oben"
       box(dx, dz, b, t, ob, un, mehr) { const [px, pz] = ort(dx, dz), quer = Math.abs(s) > Math.abs(c); return Object.assign(addBox(solids, px, pz, (quer ? t : b) * g, (quer ? b : t) * g, y + ob * g, y + un * g), mehr); },
       saeule(dx, dz, r, ob, un, mehr) { const [px, pz] = ort(dx, dz); return Object.assign(addCylinder(solids, px, pz, r * g, y + ob * g, y + un * g), mehr); },

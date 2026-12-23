@@ -128,7 +128,7 @@ const SCHATTEN = `
     return (gy.x * dot(gx, vec4(a, BLICK(0, -1), BLICK(1, -1), b)) + dot(gx, vec4(BLICK(-1, 0), BLICK(0, 0), BLICK(1, 0), BLICK(2, 0))) + dot(gx, vec4(BLICK(-1, 1), BLICK(0, 1), BLICK(1, 1), BLICK(2, 1))) + gy.w * dot(gx, vec4(d, BLICK(0, 2), BLICK(1, 2), e))) / 9.0;
   }
   float sonnenschatten() {
-    vec3 n = vDirectionalShadowCoord[0].xyz, r = abs(n - 0.5) * 2.0; float weit = max(r.x, r.y);
+    vec3 n = vDirectionalShadowCoord[0].xyz, r = abs(n - 0.5) * 2.0; float weit = max(max(r.x, r.y), r.z); // auch in der Tiefe: hinter der feinen Karte gilt die grobe
     DirectionalLightShadow s0 = directionalLightShadows[0], s1 = directionalLightShadows[1];
     float an = 1.0, nahS = 1.0, k = clamp((weit - 0.9) * 10.0, 0.0, 1.0);
     if (k < 1.0) nahS = karte(directionalShadowMap[0], s0.shadowMapSize, s0.shadowBias, vDirectionalShadowCoord[0]);
@@ -168,9 +168,9 @@ export function richteEin() {
     float f = smoothstep(fogNear, fogFar, l) * 0.94;
     float y0 = cameraPosition.y - hDunst.z, dy = vDunst.y, k = hDunst.y; // Dichte fällt mit der Höhe: Weg durch den Bodendunst
     float weg = abs(dy) < 0.01 ? exp(-k * y0) : (exp(-k * y0) - exp(-k * (y0 + dy))) / (k * dy);
-    f = 1.0 - (1.0 - f) * exp(-hDunst.x * max(0.0, l - 4.0) * clamp(weg, 0.0, 3.0));
+    if (hTiefe.a > 0.0) f = max(f, smoothstep(-13.0, -46.0, cameraPosition.y + vDunst.y) * 0.97); f = 1.0 - (1.0 - f) * exp(-hDunst.x * max(0.0, l - 4.0) * clamp(weg, 0.0, 3.0));
     float s = max(0.0, dot(r, hSonne)); s = s * s; s = s * s;
-    return vec4(mix(fogColor, hTiefe.rgb, hTiefe.a * smoothstep(0.0, -0.55, r.y)) + hSonnenfarbe * (s * hDunst.w), clamp(f, 0.0, 1.0));
+    return vec4(mix(fogColor, hTiefe.rgb, hTiefe.a * smoothstep(0.0, -0.55, r.y)) * (1.0 + hTiefe.a * 0.35 * smoothstep(-0.25, -0.02, r.y)) + hSonnenfarbe * (s * hDunst.w), clamp(f, 0.0, 1.0));
   }
 #endif`;
   C.fog_fragment = '#ifdef USE_FOG\n{ vec4 d = dunst();\n#ifdef OHNE_SCHNEE\nd.a *= hKlar.z;\n#endif\ngl_FragColor.rgb = mix(gl_FragColor.rgb, d.rgb, d.a); }\n#endif';

@@ -59,7 +59,7 @@ export const INNEN = {
   // Gemälde an der Wand: motiv feld, riff, dschungel, alm, stadt, geheim. Unterkante in Höhe "hoch"
   gemaelde(m, d) {
     const b = d.b || 3.2, h = d.h || 3.8, y = (d.hoch === undefined ? 0.7 : d.hoch) + h / 2, oy = m.oy; m.oy = oy + y * m.f;
-    MOTIVE[d.motiv || 'feld'](m, b, h); rahmen(m, b, h); m.oy = oy;
+    m.art = 'bild'; MOTIVE[d.motiv || 'feld'](m, b, h); m.art = undefined; rahmen(m, b, h); m.oy = oy;
   },
   kronleuchter(m, d, k) {
     const r = d.r || 2; m.ring(r, 0.26, '#4a3a30', [0, 0, 0], [PI / 2, 0, 0]); m.rund(r * 0.98, r * 0.9, 0.16, '#6b523f', [0, -0.05, 0]); m.kugel(0.3, '#4a3a30', [0, 0.2, 0]);

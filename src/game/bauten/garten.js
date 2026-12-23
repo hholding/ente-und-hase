@@ -62,7 +62,7 @@ export const GARTEN = {
   // Maulwurfsgang: l lang (entlang z), nur geduckt. Seiten aus Erde, oben Bretter mit Lücken, damit man sich sieht
   maulwurfsgang(m, d, k) {
     const l = d.l || 6, E = '#8a5f3d'; m.art = 'lehm'; for (const s of [-1, 1]) { m.rundkasten(1.6, 1.5, l, 0.5, E, [s * 1.45, 0.3, 0], undefined, 0.75); k.box(s * 1.45, 0, 1.6, l, 1.05, -1, { glatt: true }); for (let i = 0; i < l; i++) m.kugel(0.35 + k.zuf() * 0.3, ton(E, 0.9 + k.zuf() * 0.3), [s * (1.3 + k.zuf() * 0.8), 0.9 + k.zuf() * 0.2, -l / 2 + i + 0.5], [1.2, 0.7, 1.2]); }
-    m.art = undefined; for (let i = 0; i < (l - 0.6) / 1.2; i++) m.rund(0.1, 0.1, 2.1, i % 2 ? HOLZ : HOLZ_HELL, [0, 1.42, -l / 2 + 0.5 + i * 1.2], [0, 0, PI / 2]); k.box(0, 0, 1.4, l, 0.95, 0.78, { luftig: true });
+    m.art = undefined; const q = k.sicht ? k.sicht() : m; for (let i = 0; i < (l - 0.6) / 1.2; i++) q.rund(0.1, 0.1, 2.1, i % 2 ? HOLZ : HOLZ_HELL, [0, 1.42, -l / 2 + 0.5 + i * 1.2], [0, 0, PI / 2]); k.box(0, 0, 1.4, l, 0.95, 0.78, { luftig: true });
     for (const z of [-l / 2, l / 2]) for (let i = 0; i <= 6; i++) { const w = i / 6 * PI; m.kasten(0.42, 0.3, 0.4, i % 2 ? HOLZ : HOLZ_HELL, [Math.cos(w) * 1.05, 0.3 + Math.sin(w) * 1.3, z], [0, 0, w + PI / 2]); }
   },
   // Zinkgießkanne, so groß wie ein Haus: Ausguss nach +x. Oben am Rand begehbar

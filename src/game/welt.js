@@ -262,7 +262,7 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
 
   // ---------- Deko ----------
   const jeArt = new Map();
-  const dekoHin = (art, x, y, z, g, w) => { if (!jeArt.has(art)) jeArt.set(art, []); jeArt.get(art).push([x, y, z, g, w]); const k = DEKO[art].kollision; if (k) { const o = addCylinder(solids, x, z, k.r * g, y + k.h * g, y - 0.2); o.luftig = true; o.glatt = true; } };
+  const dekoHin = (art, x, y, z, g, w) => { if (!jeArt.has(art)) jeArt.set(art, []); jeArt.get(art).push(S ? S.dekoOrt(art, x, y, z, g, w) : [x, y, z, g, w]); const k = DEKO[art].kollision; if (k) { const o = addCylinder(solids, x, z, k.r * g, y + k.h * g, y - 0.2); o.luftig = true; o.glatt = true; } };
   for (const d of level.deko || []) {
     if (!DEKO[d.art]) { console.warn('Unbekannte Deko:', d.art); continue; }
     const orte = d.orte || [[d.x, d.z, d.gr, d.y]]; // orte: [[x, z, größe, y], ...]

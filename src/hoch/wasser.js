@@ -9,18 +9,19 @@ const WELLEN = `
     vec2 g = (a.ga - 0.5) * 0.9 + (b.ag - 0.5) * 0.75 + (c.ga - 0.5) * 0.45 * (1.0 - smoothstep(12.0, 50.0, fern)); return vec3(g, a.r * 0.5 + b.r * 0.3 + c.r * 0.2); }
   vec2 ringe(vec3 p, out float schaumR) { vec2 g = vec2(0.0); schaumR = 0.0; for (int i = 0; i < ${FIGUREN}; i++) { vec2 w = p.xz - hFigur[i].xz; float d = length(w), da = smoothstep(2.0, 0.2, abs(p.y - hFigur[i].y - 0.3)) * smoothstep(3.4, 0.3, d); if (da > 0.0) { g += w / max(d, 0.05) * cos(d * 9.0 - hZeit * 7.0) * da * 0.32; schaumR = max(schaumR, smoothstep(0.24, 0.0, abs(d - hFigur[i].w * 1.15 - 0.05 * sin(hZeit * 3.0))) * da); } } return g; }`;
 
-export function baueWasser(zonen, gelaende, farben, { umgebung, spiegel = {} } = {}) {
+export function baueWasser(zonen, gelaende, farben, { umgebung, spiegel = {}, rund = null } = {}) {
   const w = flach(zonen, gelaende, farben, { fein: true }), alt = w.mesh.material; alt.dispose(); const C = (f) => new THREE.Color(f);
-  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: true, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { flach: { value: C(farben.flach) }, tiefF: { value: C(farben.tief) }, schaum: { value: C(farben.schaum) }, eis: { value: 0 } }]),
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: true, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { flach: { value: C(farben.flach) }, tiefF: { value: C(farben.tief) }, schaum: { value: C(farben.schaum) }, eis: { value: 0 }, rund: { value: new THREE.Vector3(...(rund || [0, 0, 0])) } }]),
     vertexShader: `${KOPF} attribute float tief; varying float vT; varying vec3 vP; uniform float eis;
       #include <fog_pars_vertex>
       void main() { vec3 p = position; vT = tief; float w = (1.0 - eis) * smoothstep(0.0, 1.2, tief); p.y += (sin(p.x * 0.55 + hZeit * 1.3) + sin(p.z * 0.7 - hZeit * 1.05 + p.x * 0.2)) * 0.045 * w; vP = p; vec4 mvPosition = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
       }`,
-    fragmentShader: `${KOPF} uniform samplerCube himmel; uniform vec3 flach, tiefF, schaum; uniform float eis; varying float vT; varying vec3 vP;
+    fragmentShader: `${KOPF} uniform samplerCube himmel; uniform vec3 flach, tiefF, schaum, rund; uniform float eis; varying float vT; varying vec3 vP;
       #include <fog_pars_fragment>
       ${WELLEN}
-      void main() { vec3 zu = vP - cameraPosition; float fern = length(zu); vec3 v = zu / fern; vec3 w = welle(vP.xz, fern); float sr; vec2 rg = ringe(vP, sr); float ruhig = mix(1.0, 0.12, eis), stark = mix(0.46, 0.26, smoothstep(20.0, 110.0, fern)) * ruhig;
+      void main() { if (rund.z > 0.0 && length(vP.xz - rund.xy) > rund.z + (textureLod(hRauschA, vec3(vP.xz * 0.12, 0.3), 0.0).r - 0.5) * 0.7) discard; // rundes Becken statt eckiger Fläche
+        vec3 zu = vP - cameraPosition; float fern = length(zu); vec3 v = zu / fern; vec3 w = welle(vP.xz, fern); float sr; vec2 rg = ringe(vP, sr); float ruhig = mix(1.0, 0.12, eis), stark = mix(0.46, 0.26, smoothstep(20.0, 110.0, fern)) * ruhig;
         vec3 n = normalize(vec3(-(w.x * stark + rg.x * ruhig), 1.0, -(w.y * stark + rg.y * ruhig))); float nv = max(0.02, dot(normalize(n + vec3(0.0, 1.0, 0.0)), -v)), fr = 0.03 + 0.97 * pow(1.0 - nv, 5.0); fr = mix(fr, fr * 0.75, smoothstep(30.0, 120.0, fern));
         vec3 r = reflect(v, n); r.y = abs(r.y) + 0.02; vec3 sp = textureLod(himmel, r, 1.5).rgb; { vec4 s = spiegelung(vP, r, fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))))); sp = mix(sp, s.rgb, s.a); }
         float t = smoothstep(0.0, 3.4, vT + (w.z - 0.5) * 0.7); vec3 c = mix(flach, tiefF, t); c *= 0.42 + 0.3 * hSonnenfarbe * (0.75 + 0.5 * w.z); // das Wasser selbst, von der Sonne durchleuchtet

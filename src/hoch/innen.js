@@ -6,6 +6,28 @@ import { G } from './gemeinsam.js';
 import { Maler } from '../game/maler.js';
 import { zufall } from '../game/gelaende.js';
 
+// Wohnlich machen: Vertäfelung unten an den Wänden, Efeu an den Balken, Wandleuchten, Muster auf den Teppichen, Flickenteppiche.
+// Alles liegt flach an Wand oder Boden oder hängt über Kopfhöhe, also nichts, woran man anzustoßen glaubt.
+function schmuecke(m, level, d, b, t, h, r) {
+  const GRUEN = ['#5f9a45', '#78b352', '#4d8a46', '#8cc060'], loch = d.loch;
+  const wandort = (seite, p, vor, y) => (seite === 'n' ? [p, y, -t / 2 + vor] : [seite === 'w' ? -b / 2 + vor : b / 2 - vor, y, p]), dreh = { n: 0, w: PI / 2, o: -PI / 2 };
+  m.art = 'holz'; for (const [seite, l] of [['w', t], ['o', t], ['n', b]]) { const n = Math.round(l / 0.62); for (let i = 0; i < n; i++) { const p = -l / 2 + (i + 0.5) * l / n; if (seite === 'o' && loch && Math.abs(p - loch[0]) < loch[1] / 2 + 0.36) continue; m.rundkasten(l / n - 0.035, 1.34, 0.05, 0.02, ['#a06c42', '#96623b', '#aa764a'][Math.floor(r() * 3)], wandort(seite, p, 0.03, 0.72), [0, dreh[seite], 0], 0.82); if (i % 2 === 0) m.rundkasten(l / n * 2 + 0.01, 0.13, 0.12, 0.03, '#7d4e2f', wandort(seite, p + l / n / 2, 0.06, 1.42), [0, dreh[seite], 0]); } } m.art = undefined;
+  // Efeu: läuft oben am Balken entlang und hängt an den Pfosten herunter
+  const blatt = (x, y, z, w, g) => m.teil(new THREE.SphereGeometry(1, 6, 3), GRUEN[Math.floor(r() * 4)], { pos: [x, y, z], rot: [0.9 + r() * 0.7, w + (r() - 0.5) * 1.4, r() - 0.5, 'YXZ'], scale: [g * 0.72, g * 0.16, g], art: 'blatt' });
+  const pf = Math.max(2, Math.round(t / 5)); for (const s of [-1, 1]) for (let i = 0; i <= pf; i++) { const z = -t / 2 + i * t / pf, lang = [2.3, 1.2, 3.0, 1.6][(i + (s > 0 ? 2 : 0)) % 4], n = Math.round(lang * 11); for (const q of [-1, 1]) for (let j = 0; j < n; j++) { const y = h * 0.68 + 0.12 - j / n * lang * (q > 0 ? 1 : 0.6); blatt(s * (b / 2 - 0.3 - r() * 0.1), y, z + q * (0.26 + Math.sin(j * 0.7 + i) * 0.09), -s * PI / 2, 0.1 + r() * 0.07 * (1 - j / n * 0.5)); } for (let j = 0; j < 26; j++) blatt(s * (b / 2 - 0.26), h * 0.68 + 0.16 + r() * 0.08, z + (r() - 0.5) * 3.2, -s * PI / 2, 0.12 + r() * 0.07); }
+  // Wandleuchten: Kerze im Glas an jedem zweiten Pfosten
+  for (const s of [-1, 1]) for (let i = 1; i < pf; i++) { const z = -t / 2 + i * t / pf, x = s * (b / 2 - 0.62), y = 3.5; if (level.bauten.some((o) => o.art === 'gemaelde' && o.x * s > 0 && Math.abs(o.z - z) < o.b / 2 + 0.45)) continue; m.balken([s * (b / 2 - 0.3), y - 0.1, z], [x, y - 0.28, z], 0.06, '#4a3a30', 0.06); m.rund(0.17, 0.1, 0.09, '#5a463a', [x, y - 0.26, z]); m.rund(0.07, 0.075, 0.26, '#fff4dc', [x, y - 0.1, z]); m.teil(new THREE.SphereGeometry(0.075, 10, 8), '#ffcf7a', { pos: [x, y + 0.13, z], scale: [0.8, 1.7, 0.8], art: 'licht' }); }
+  // Teppiche: Bordüre und Rauten auf denen aus dem Level, dazu zwei runde Flickenteppiche
+  m.art = 'stoff'; const flach = (bb, tt, f, x, z, w, y) => m.teil(new THREE.PlaneGeometry(bb, tt), f, { pos: [x, y, z], rot: [-PI / 2, 0, w] });
+  for (const k of level.bloecke || []) if (k.stil === 'teppich') { const blau = !!k.farbe, hell = blau ? '#e8dcc0' : '#edc872', zwei = blau ? '#9cc4d4' : '#7c1f2c', y = k.h + 0.012, B = k.b / 2, T = k.t / 2;
+    for (const s of [-1, 1]) for (const [ein, br] of [[0.34, 0.07], [0.5, 0.03]]) { flach(br, k.t - ein * 2, hell, k.x + s * (B - ein), k.z, 0, y); flach(k.b - ein * 2, br, hell, k.x, k.z + s * (T - ein), 0, y); }
+    const lang = k.t > k.b, L = (lang ? k.t : k.b) - 1.6, n = Math.round(L / 1.5); for (let i = 0; i < n; i++) { const p = -L / 2 + (i + 0.5) * L / n, x = lang ? k.x : k.x + p, z = lang ? k.z + p : k.z; flach(0.86, 0.86, zwei, x, z, PI / 4, y); flach(0.6, 0.6, hell, x, z, PI / 4, y + 0.004); flach(0.4, 0.4, zwei, x, z, PI / 4, y + 0.008); flach(0.16, 0.16, hell, x, z, PI / 4, y + 0.012); if (i) for (const s of [-1, 1]) flach(0.2, 0.2, hell, lang ? x + s * 0.72 : x - L / n / 2, lang ? z - L / n / 2 : z + s * 0.9, PI / 4, y); }
+    if (lang) for (const s of [-1, 1]) for (let i = 0; i < 26; i++) flach(0.05, 0.2, hell, k.x - B + 0.08 + i * (k.b - 0.16) / 25, k.z + s * (T + 0.09), 0, 0.014); }
+  for (const [x, z, R, F] of [[-5.4, 10.6, 1.7, ['#c65a4a', '#f0dcb4', '#5f8f8c', '#e6b45a']], [5.7, 9.6, 1.55, ['#5f8f8c', '#f0dcb4', '#c97a4a', '#8fae6a']], [-5.3, 0.6, 1.35, ['#8fae6a', '#f0dcb4', '#c65a4a', '#e6b45a']]]) for (let i = 0; i < 8; i++) { const a = R * (1 - i / 8); m.teil(new THREE.CylinderGeometry(a - 0.03, a, 0.014, 44), F[i % 4], { pos: [x, 0.008 + i * 0.0035, z] }); m.teil(new THREE.TorusGeometry(a - 0.05, 0.022, 5, 48), F[(i + 1) % 4], { pos: [x, 0.014 + i * 0.0035, z], rot: [PI / 2, 0, 0] }); }
+  m.art = undefined;
+  // Blumentöpfe dicht an den Pfosten
+  for (const [x, z, f] of [[-1, 10, '#ff9ab8'], [1, 10.1, '#ffd84a'], [-1, 5, '#ffffff'], [1, -5, '#ff9ab8'], [-1, -10, '#ffd84a']]) { const px = x * (b / 2 - 0.62), pz = z + 0.44; m.rund(0.25, 0.18, 0.36, '#c8693f', [px, 0.18, pz]); m.ring(0.25, 0.035, '#d87c50', [px, 0.36, pz], [PI / 2, 0, 0]); for (let i = 0; i < 26; i++) { const w = i * 2.4, q = 0.08 + (i % 5) * 0.045; blatt(px + Math.sin(w) * q, 0.42 + (i / 26) * 0.34, pz + Math.cos(w) * q, w, 0.11 + r() * 0.05); } for (let i = 0; i < 7; i++) { const w = i * 0.9, q = i ? 0.17 : 0; m.kugel(0.065, f, [px + Math.sin(w) * q, 0.78 + (i % 2) * 0.07, pz + Math.cos(w) * q], [1, 0.7, 1]); m.kugel(0.025, '#f4a92c', [px + Math.sin(w) * q, 0.83 + (i % 2) * 0.07, pz + Math.cos(w) * q]); } }
+}
 const PI = Math.PI, H1 = '#8a5a38', H2 = '#6a432a', H3 = '#a87048';
 export function baueInnen({ level, scene, material, richtung, schweisse }) {
   const d = (level.bauten || []).find((b) => b.art === 'zimmer'); if (!d) return null;
@@ -41,6 +63,7 @@ export function baueInnen({ level, scene, material, richtung, schweisse }) {
   const FARBEN = ['#e2574c', '#f4b83c', '#5fa8a0', '#f3ead6', '#7fae5a'];
   const kette = (a, e, zahl, durch) => { let vor = null; for (let i = 0; i <= zahl; i++) { const q = i / zahl, p = [a[0] + (e[0] - a[0]) * q, a[1] + (e[1] - a[1]) * q - Math.sin(q * PI) * durch, a[2] + (e[2] - a[2]) * q]; if (vor) m.balken(vor, p, 0.025, '#7a5a40', 0.025, true); vor = p; if (i && i < zahl) { const w = Math.atan2(e[0] - a[0], e[2] - a[2]) - PI / 2, f = new THREE.Shape([new THREE.Vector2(-0.24, 0), new THREE.Vector2(0.24, 0), new THREE.Vector2(0, -0.52)]); m.art = 'stoff'; m.platte(f, 0.02, FARBEN[i % 5], p, [0, w, 0]); m.art = undefined; } } };
   kette([-b / 2 + 0.4, h - 2.1, -t / 2 + 6], [b / 2 - 0.4, h - 2.1, -t / 2 + 6], 18, 1.0); kette([-b / 2 + 0.4, h - 2.1, t / 2 - 4], [b / 2 - 0.4, h - 2.1, t / 2 - 4], 18, 1.0);
+  schmuecke(m, level, d, b, t, h, r);
   const netz = new THREE.Mesh(schweisse(m.geometrie()), material); netz.name = 'innenhuelle'; netz.receiveShadow = true; netz.castShadow = false; netz.matrixAutoUpdate = false; scene.add(netz);
 
   // Fenster, durch die die Sonne kommt, und die Lichtbahnen dazu

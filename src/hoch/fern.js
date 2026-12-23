@@ -59,6 +59,7 @@ export function baueFerne(S, dunst) {
         void main() { vec3 n = normalize(gl_FrontFacing ? vN : -vN), c = farbe; bool baum = vT > 0.6 && (art < 2); if (dot(n, vP) > 0.0) n = -n; vec4 a = texture(hRauschA, vP * 0.011), b = texture(hRauschA, vP * 0.05); c *= 0.8 + 0.4 * a.r;
           float w = atan(vP.x, vP.z);
           if (art == 1 && !baum) { vec4 q = texture(hRauschB, vec3(vP.x, 40.0, vP.z) * 0.0034 + (b.r - 0.5) * 0.004); float r = 0.5 + 0.5 * sin(dot(vP.xz, vec2(cos(q.b * 9.0), sin(q.b * 9.0))) * 1.3), rand = smoothstep(0.03, 0.09, q.g); vec3 fe = q.b < 0.3 ? vec3(0.93, 0.74, 0.2) : q.b < 0.5 ? c * vec3(1.2, 1.12, 0.7) : q.b < 0.72 ? c * vec3(0.78, 0.95, 0.66) : c; c = mix(farbe * vec3(0.4, 0.62, 0.38), mix(c, fe * (0.9 + 0.12 * r), 0.75), rand); }
+          if (art == 0 && !baum) { vec4 k = texture(hRauschA, vP * 0.17); n = normalize(n + (b.gba - 0.5) * 0.8 + (k.gba - 0.5) * 0.7); c *= (0.62 + 0.5 * b.r + 0.3 * k.r) * mix(vec3(0.9, 1.0, 0.88), vec3(1.14, 1.05, 0.84), a.g); }
           if (baum) { c = farbe * vec3(0.42, 0.66, 0.42) * (0.7 + 0.6 * b.r); n = normalize(n + (b.gba - 0.5) * 1.2); }
           if (art == 2) { n = normalize(n + (b.gba - 0.5) * 1.1); c *= 0.75 + 0.5 * b.r; float s = smoothstep(schnee - 0.12, schnee + 0.12, vP.y / hoehe + (b.r - 0.5) * 0.5 + n.y * 0.25); c = mix(c, vec3(0.93, 0.96, 1.0), s); }
           if (art == 3) { vec4 k = texture(hRauschA, vP * 0.21); n = normalize(n + (b.gba - 0.5) * 0.9 + (k.gba - 0.5) * 1.5); c *= (0.66 + 0.4 * b.r + 0.3 * k.r) * mix(vec3(0.82, 0.95, 0.9), vec3(1.2, 1.1, 0.8), a.g); }
@@ -66,7 +67,7 @@ export function baueFerne(S, dunst) {
           if (art == 5) { n = normalize(n + (b.gba - 0.5) * 1.2); c = mix(vec3(0.62, 0.52, 0.42), c, smoothstep(0.12, 0.3, vP.y / hoehe + (b.r - 0.5) * 0.3)); }
           vec3 l = c * (hSonnenfarbe * max(0.0, dot(n, hSonne)) * 0.34 + dunst * 0.34);
           if (art == 6) { vec2 f = vec2(w * length(vP.xz) * 0.32, vP.y * 0.3), i = floor(f), q = fract(f) - 0.5; float z = fract(sin(dot(i, vec2(12.99, 78.23))) * 43758.5); float an = step(0.44, z) * step(0.62, fract(sin(dot(vec2(floor(i.x / 5.0), floor(i.y / 2.0)), vec2(41.3, 17.7))) * 9631.7)) * smoothstep(0.32, 0.26, max(abs(q.x), abs(q.y))) * step(abs(n.y), 0.5); l += mix(vec3(1.0, 0.75, 0.36), mix(vec3(1.0, 0.36, 0.8), vec3(0.36, 0.95, 1.0), step(0.93, z)), step(0.86, z)) * an * 0.7; }
-          float d = clamp(luft + (1.0 - luft) * smoothstep(0.5, -0.1, vT) * 0.5, 0.0, 0.96); vec3 r = normalize(vP - cameraPosition); float s = pow(max(0.0, dot(r, hSonne)), 6.0); gl_FragColor = vec4(mix(l, dunst + hSonnenfarbe * s * 0.05, d), 1.0); }` });
+          float d = clamp(luft + (1.0 - luft) * smoothstep(0.5, -0.1, vT) * 0.5, 0.0, 0.96); vec3 r = normalize(vP - cameraPosition); float s = pow(max(0.0, dot(r, hSonne)), 6.0); gl_FragColor = vec4(mix(l, dunst + hSonnenfarbe * s * 0.05, d), 1.0); if (art == 6 && hTiefe.a > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, hTiefe.rgb, smoothstep(-2.0, -26.0, vP.y)); }` });
     if (e.art !== 'skyline') { const m = new THREE.Mesh(ring(e), mat); m.frustumCulled = false; m.renderOrder = -8 + (n - i) * -0.01; gruppe.add(m); } for (const g of besatz(e)) gruppe.add(new THREE.Mesh(g, mat));
   });
   return gruppe;

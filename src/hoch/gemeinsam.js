@@ -132,7 +132,7 @@ const SCHATTEN = `
     DirectionalLightShadow s0 = directionalLightShadows[0], s1 = directionalLightShadows[1];
     float an = 1.0, nahS = 1.0, k = clamp((weit - 0.9) * 10.0, 0.0, 1.0);
     if (k < 1.0) nahS = karte(directionalShadowMap[0], s0.shadowMapSize, s0.shadowBias, vDirectionalShadowCoord[0]);
-    if (k > 0.0) { vec3 f = abs(vDirectionalShadowCoord[1].xyz - 0.5) * 2.0; an = mix(karte(directionalShadowMap[1], s1.shadowMapSize, s1.shadowBias, vDirectionalShadowCoord[1]), 1.0, smoothstep(0.85, 1.0, max(f.x, f.y))); }
+    if (k > 0.0) { vec3 f = abs(vDirectionalShadowCoord[1].xyz - 0.5) * 2.0; an = mix(karte(directionalShadowMap[1], s1.shadowMapSize, s1.shadowBias, vDirectionalShadowCoord[1]), 1.0, smoothstep(0.85, 1.0, max(max(f.x, f.y), f.z))); }
     return mix(nahS, an, k);
   }
 #endif

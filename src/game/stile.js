@@ -149,14 +149,17 @@ export const STILE = {
     if (!s.schwebt) for (let i = 0; i < 5; i++) { const w = i * 1.26 + s.z(); m.teil(new THREE.SphereGeometry(0.5, 8, 6), ton(f, 0.85), { pos: [Math.sin(w) * r * 1.05, -s.d + 0.2, Math.cos(w) * r * 1.05], rot: [0, w, 0], scale: [r * 0.4, 0.9, r * 0.8] }); }
   },
   heu(m, s) {
-    const f = '#e8c65f';
+    const f = kunst ? '#e4b65c' : '#e8c65f';
     if (s.rund) { m.rund(s.r, s.r, s.d, f, [0, -s.d / 2, 0], undefined, 0.76); for (const y of [0.3, 0.7]) m.rund(s.r + 0.02, s.r + 0.02, 0.09, '#a77f3a', [0, -s.d * y, 0]); }
     else {
       m.rundkasten(s.b, s.d, s.t, 0.14, f, [0, -s.d / 2, 0], undefined, 0.76);
       for (const v of [-0.28, 0.28]) m.rundkasten(s.b + 0.04, s.d + 0.04, 0.1, 0.03, '#a77f3a', [0, -s.d / 2, v * s.t]);
     }
     const n = Math.min(26, Math.round(seiten(s) * 1.4));
-    for (let i = 0; i < n; i++) { const [x, z] = rand(s, s.z()); m.kasten(0.035, 0.26, 0.035, ton(f, 1.12), [x, -0.03 - s.z() * s.d * 0.9, z], [s.z() * 2 - 1, s.z() * 3, s.z() * 2 - 1]); }
+    if (kunst) { // zottige Kanten: Halme stehen oben und an den Ecken heraus, unten liegt loses Stroh
+      for (let i = 0; i < n * 4; i++) { const [x, z] = rand(s, s.z()), oben = i % 5 < 3, l = 0.22 + s.z() * 0.3; m.kasten(0.02, l, 0.02, ton(f, 0.86 + s.z() * 0.4), [x * (oben ? 0.96 : 1), oben ? -0.02 - s.z() * 0.1 : -0.1 - s.z() * s.d * 0.85, z * (oben ? 0.96 : 1)], [s.z() * 2.6 - 1.3, s.z() * 6, s.z() * 2.6 - 1.3]); }
+      if (!s.schwebt) for (let i = 0; i < n * 2; i++) { const [x, z] = rand(s, s.z()), q = 1.04 + s.z() * 0.22; m.kasten(0.02, 0.24 + s.z() * 0.24, 0.02, ton(f, 0.9 + s.z() * 0.3), [x * q, -s.d + 0.03, z * q], [PI / 2, 0, s.z() * 6]); }
+    } else for (let i = 0; i < n; i++) { const [x, z] = rand(s, s.z()); m.kasten(0.035, 0.26, 0.035, ton(f, 1.12), [x, -0.03 - s.z() * s.d * 0.9, z], [s.z() * 2 - 1, s.z() * 3, s.z() * 2 - 1]); }
   },
   // ---------- Gebautes ----------
   stein(m, s) { // Mauer aus Quadern

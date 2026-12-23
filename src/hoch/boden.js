@@ -63,7 +63,7 @@ vec3 bodenfarbe(vec3 c) {
     #else
       vec3 rel;
       #if GRUND == 2
-      vec3 mb = vec3(0.17, 0.33, 0.17); float ver = 3.4;
+      vec3 mb = vec3(0.105, 0.23, 0.105); float ver = 2.2;
       #else
       vec3 mb = vec3(0.31, 0.48, 0.31); float ver = 1.6;
       #endif
@@ -74,10 +74,10 @@ vec3 bodenfarbe(vec3 c) {
       stein = mix(stein, vec3(dot(stein, vec3(0.3, 0.55, 0.15))) * vec3(1.12, 1.0, 1.22), 0.5) * 1.12;
       #endif
       #if GRUND == 2
-      { float r1 = textureLod(hRauschA, vec3(p.x * 0.06, p.y * 0.42, p.z * 0.06), STUFE(p, 0.42)).r, r2 = textureLod(hRauschA, DREH * p * 0.24, STUFE(p, 0.24)).g; stein *= 0.82 + 0.36 * smoothstep(0.3, 0.7, r1 * 0.75 + a2.r * 0.25); h += r1 * 1.3 + r2 * 0.12; }
+      vec3 rel2; vec2 b2 = brocken(DREH * p * 0.26 + (textureLod(hRauschA, p * 0.08, 2.0).gba - 0.5) * 0.9, rel2); float ritz = smoothstep(0.0, 0.07, b2.x); stein = mix(uF1, uF2, 0.3 + 0.4 * z) * (1.02 + 0.3 * fract(z * 5.0)) * (0.88 + 0.24 * fract(b2.y * 7.0)) * (0.86 + 0.28 * a2.r) * mix(0.84, 1.0, ritz) * mix(0.72, 1.0, fuge); h = smoothstep(0.0, 0.5, br.x) * 2.6 + smoothstep(0.0, 0.4, b2.x) * 0.5 + a3.r * 0.14; // große Blöcke, in kleinere zerklüftet
       #endif
       #if GRUND == 2
-        float sk = smoothstep(0.5, 0.78, gOben + (a2.r - 0.5) * 0.5 + (fract(z * 3.0) - 0.5) * 0.7 + clamp((p.y - 14.0) / 50.0, 0.0, 0.3)) * smoothstep(0.03, 0.2, br.x); { float lager = textureLod(hRauschA, vec3(p.x * 0.03, p.y * 0.09, p.z * 0.03) + 0.4, 0.0).r + (a2.r - 0.5) * 0.12; sk = max(sk, smoothstep(0.47, 0.56, lager)); } stein = mix(stein, vec3(0.9, 0.94, 1.0) * (0.94 + 0.08 * a3.r), sk); h = h * (1.0 - 0.35 * sk) + sk * 0.5;
+        float sk = smoothstep(0.69, 0.77, smoothstep(0.3, -0.46, rel.y) + (a2.r - 0.5) * 0.26 + (a3.r - 0.5) * 0.1 + (fract(z * 3.0) - 0.5) * 0.24 + clamp((p.y - 14.0) / 60.0, 0.0, 0.16)); stein = mix(stein, vec3(0.9, 0.94, 1.0) * (0.94 + 0.08 * a3.r), sk); h = h * (1.0 - 0.35 * sk) + sk * 0.7; // Schnee liegt nur oben auf den Blöcken
       #endif
       dunkel = fuge;
     #endif
@@ -90,7 +90,9 @@ vec3 bodenfarbe(vec3 c) {
   }
   // Tauender Schnee (Hof), weich und mit Noise am Rand
   gTau = tauSchnee(p, vWn + vec3(0.0, 0.14, 0.0)) * (1.0 - gFels * smoothstep(0.62, 0.38, gOben + (a2.r - 0.5) * 0.4)); if (gTau > 0.0) { float wt = textureLod(hRauschA, vec3(p.x * 0.026, p.y * 0.05, p.z * 0.034), 0.0).r; c = mix(c, vec3(0.88, 0.94, 1.0) * mix(vec3(0.78, 0.86, 0.98), vec3(1.0), smoothstep(0.34, 0.58, wt)) * (0.92 + 0.1 * a2.r), gTau); gHoehe = mix(gHoehe, wt * 4.0 + a1.r * 1.2 + a2.r * 0.35, gTau); gFunkel = max(gFunkel, gTau * 0.4); gRauh = mix(gRauh, 0.68, gTau);
-    float band = textureLod(hRauschA, vec3(p.x * 0.035, p.y * 0.21, p.z * 0.035) + 0.2, 0.0).r + (a2.r - 0.5) * 0.22 + (a3.r - 0.5) * 0.1, fb = smoothstep(0.84, 0.7, vWn.y) * smoothstep(0.49, 0.6, band) * gTau; c = mix(c, mix(uF1, uF2, a1.g) * mix(vec3(0.62, 0.64, 0.72), vec3(1.05, 1.03, 1.0), smoothstep(0.52, 0.72, band)) * (0.8 + 0.4 * a3.r), fb * 0.92); gHoehe += fb * (0.8 + a3.r * 0.5 + a2.r); gFunkel *= 1.0 - fb; }
+    if (vWn.y < 0.88) { // steiler Hang: runde Felsblöcke schauen aus dem Schnee, jeder mit einer Haube
+      vec3 rr; vec2 bb = brocken(p * vec3(0.19, 0.36, 0.19) + (textureLod(hRauschA, p * 0.06, 2.0).gba - 0.5) * 1.7 + (textureLod(hRauschA, p * 0.2, 2.0).gba - 0.5) * 0.4, rr); float raus = step(0.46, bb.y) * smoothstep(0.88, 0.78, vWn.y), rund = smoothstep(0.02, 0.4, bb.x), haube = smoothstep(0.6, 0.72, smoothstep(0.36, -0.42, rr.y) + (a2.r - 0.5) * 0.36 + (a3.r - 0.5) * 0.12), fb = raus * smoothstep(0.03, 0.09, bb.x + (a3.r - 0.5) * 0.06) * (1.0 - haube) * gTau;
+      c *= 1.0 - 0.24 * raus * gTau * smoothstep(0.12, 0.0, bb.x) * smoothstep(-0.1, 0.3, rr.y); c = mix(c, mix(uF1, uF2, fract(bb.y * 7.0)) * (0.62 + 0.3 * a2.r + 0.2 * a3.r) * mix(0.62, 1.06, smoothstep(0.45, -0.3, rr.y)), fb); gHoehe += raus * gTau * (rund * 2.2 + a3.r * 0.3 * (1.0 - haube)); gFunkel *= 1.0 - fb; } }
   // Nasses Ufer
   float nass = smoothstep(hNass + 0.42 + (a2.r - 0.5) * 0.3, hNass + 0.02, p.y); c *= 1.0 - nass * 0.34; gRauh = mix(gRauh, 0.32, nass * 0.8);
   return c;

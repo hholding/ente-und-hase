@@ -43,7 +43,9 @@ function scheibe() {
 }
 // Warnzeichen am Boden: satter und ein Stück näher zur Kamera, damit weder Hang noch Schneefleck sie verdeckt
 function warnung(m) { m.opacity = Math.min(0.88, m.opacity * 1.5); m.color.setScalar(1.1); m.userData.hell = 1; return umbau(m, 'warnung', (sh) => { sh.vertexShader = setze(sh.vertexShader, '#include <fog_vertex>', '#include <fog_vertex>\n gl_Position = projectionMatrix * vec4(mvPosition.xyz * (1.0 - 0.5 / max(2.0, length(mvPosition.xyz))), 1.0);'); }); }
-const pfuetze = () => new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.42, roughness: 0.04, metalness: 0, color: '#3f86ad', depthWrite: false });
+const pfuetze = () => new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.42, roughness: 0.04, metalness: 0, color: '#3f86ad' });
+// Lichtkegel eines Leuchtfeuers: in der Mitte dicht, zum Rand hin weich, sonst sieht man seine Kante quer durchs Bild
+const lichtkegel = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'attribute vec4 color; varying vec4 vF; varying vec3 vN, vV; void main() { vF = color; vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -p.xyz; gl_Position = projectionMatrix * p; }', fragmentShader: 'varying vec4 vF; varying vec3 vN, vV; void main() { float k = abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(vF.rgb * vF.a * k * k * k * smoothstep(0.6, 6.0, length(vV)) * 1.2, 1.0); }' });
 // Eisblock um ein gefrorenes Ei: außen helle, dichte Ränder, in der Mitte klar, damit das Gold leuchtet
 function eisblock() { const m = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 0.08, metalness: 0 }); return umbau(m, 'eisblock', (sh) => { sh.vertexShader = 'varying vec3 vEis, vEisP;\n' + setze(sh.vertexShader, '#include <begin_vertex>', 'vEis = normal; vEisP = position;\n#include <begin_vertex>'); sh.fragmentShader = 'varying vec3 vEis, vEisP;\n' + sh.fragmentShader; sh.fragmentShader = setze(sh.fragmentShader, '#include <opaque_fragment>', '{ vec3 o = abs(normalize(vEis)); float r = pow(1.0 - saturate(dot(normal, geometryViewDir)), 1.7), kante = smoothstep(0.015, 0.16, 1.0 - max(o.x, max(o.y, o.z))), frost = smoothstep(0.52, 0.74, texture(hRauschA, vEisP * 0.55).r + kante * 0.12); outgoingLight = outgoingLight * 0.5 + vec3(0.42, 0.74, 1.0) * (0.12 + r * 0.6) + vec3(0.62, 0.84, 1.0) * max(kante * 0.8, frost * 0.35) + reflectedLight.directSpecular; diffuseColor.a = clamp(0.2 + r * 0.6 + kante * 0.6 + frost * 0.28 + dot(reflectedLight.directSpecular, vec3(0.5)), 0.0, 0.94); }\n#include <opaque_fragment>'); }); }
 export function createSchoen({ renderer, ultra = false }) {
@@ -74,7 +76,7 @@ export function createSchoen({ renderer, ultra = false }) {
   const spuren = createSpuren(renderer);
   setzeKunst({
     schwung: createSchwung(), portal: portalStoff, fels, felsturm, scheibe: scheibe(),
-    schweisse, gemuese, innen: true, eisblock, warnung, pfuetze, boss,
+    schweisse, gemuese, innen: true, eisblock, warnung, pfuetze, lichtkegel, boss,
     fertig(mesh, wurzel) { schweisse(mesh.geometry, mesh.userData.rollen || []); const f = baueFell(mesh, { schalen: ultra ? 22 : 14 }); if (f) wurzel.add(f); },
     figur(geo, g, art, sk) { const a = art.stoff !== undefined ? ART[art.stoff] : artFuer(art.farbe, geo); return ortVorher(g, a, sk) || a; },
     figurDanach(g, o) { return typeof o === 'number' ? ortNachher(g, o) : o; },
@@ -122,7 +124,7 @@ export function createSchoen({ renderer, ultra = false }) {
       // Je weiter weg, desto gröber die Form (stufen.js). Bauten stehen fest, Figuren und Dinge bewegen sich
       let formen = []; const FREMD = /^(ferne|himmel|wasser|vorland|laub|gras|wiese|fell|schwarm|partikel|wetter|gelaende)/, _k = new THREE.Vector3();
       // Leuchtendes und Warnzeichen (MeshBasicMaterial) sind für den Fernseher auf 0 bis 1 gemischt. Neben hellem Sonnenlicht wirken sie matt, deshalb hier heller
-      function helle(o) { const m = o.material; if (m.isMeshBasicMaterial && !m.userData.hell) { m.userData.hell = 1; m.color.multiplyScalar(o.name === 'suchlicht' ? 2.6 : m.transparent ? 1.35 : 1.55); if (o.name === 'suchlicht') m.opacity = 0.4; } }
+      function helle(o) { const m = o.material; if (m.isMeshBasicMaterial && !m.userData.hell) { m.userData.hell = 1; m.color.multiplyScalar(o.name === 'suchlicht' ? 2.6 : m.transparent ? 1.35 : 1.55); if (o.name === 'suchlicht') { m.opacity = 0.5; o.position.y = 0.26; o.matrixAutoUpdate = true; } } }
       function sammleFormen() { formen = []; scene.traverse((o) => { if (o.isMesh) helle(o); if (!o.isMesh || o.userData.haufen || FREMD.test(o.name) || (o.parent && o.parent.name === 'ferne') || o.geometry.isInstancedBufferGeometry) return; const g = feine(o.geometry); if (eckenzahl(g) < 900) return; if (!g.userData.stufen) { if (!g.boundingBox) g.computeBoundingBox(); if (!g.boundingSphere) g.computeBoundingSphere(); bestelle(g, { bereiche: o.userData.rollen }); alleFormen.add(g); } if (g.userData.stufen.length > 1) formen.push(o); }); }
       const alleFormen = new Set();
       function stelleFormen(c, grob) { for (const o of formen) { const g = feine(o.geometry); let d; if (o.name === 'welt') { const b = g.boundingBox; d = b.distanceToPoint(c); } else if (o.isInstancedMesh) { const s = g.boundingSphere, a = o.instanceMatrix.array; d = 1e6; for (let i = 0; i < o.count; i++) { const k = i * 16, q = Math.hypot(a[k + 12] - c.x, a[k + 13] - c.y, a[k + 14] - c.z) - (s.radius + s.center.length()) * Math.hypot(a[k], a[k + 1], a[k + 2]); if (q < d) d = q; } d = Math.max(0, d); } else { const s = o.boundingSphere || g.boundingSphere, e = o.matrixWorld.elements; _k.copy(s.center).applyMatrix4(o.matrixWorld); d = Math.max(0, _k.distanceTo(c) - s.radius * Math.hypot(e[0], e[1], e[2])); } o.geometry = fassung(g, stufeFuer(d, o.name === 'welt' ? grob : grob * 0.4)); } // auf Figuren schaut man genauer als auf Bauten
@@ -143,14 +145,22 @@ export function createSchoen({ renderer, ultra = false }) {
         blockGras(f) { if (S.gras.farbe && thema === 'stadt') f = { ...f, farbe: S.gras.farbe }; if (S.boden === 'gras' || thema === 'pirat' || thema === 'stadt') blockflaechen.push(f); },
         vorBau(art, m) { sammeln = BAUKRONEN.has(art) ? 'kugel' : null; rasen = blockflaechen; bauMaler = m; }, nachBau() { sammeln = null; rasen = null; },
         vorDeko(art) { blume = art === 'sonnenblume'; sammeln = KRONEN.has(art) ? 'kugel' : TANNEN.has(art) ? 'kegel' : null; umfeld = null; },
+        // Nur fürs Auge: Felsen am Hang stecken tief genug, damit unten nichts übersteht, Sonnenblumen schauen zu dem, der ins Level kommt
+        dekoOrt(art, x, y, z, g, w) {
+          if (art === 'sonnenblume') { const b = ((level.start || {}).blick === undefined ? 180 : level.start.blick) * Math.PI / 180; if (-(Math.sin(w) * Math.sin(b) + Math.cos(w) * Math.cos(b)) < -0.15) w += Math.PI; }
+          else if ((art === 'brocken' || art === 'stein') && gel && Math.abs(gel.hoehe(x, z) - y) < 0.12) y -= g * (0.1 + (art === 'stein' ? 0.45 : 0.85) * Math.min(1.1, gel.neigung(x, z).steil || 0));
+          return [x, y, z, g, w];
+        },
         // Deko einer Art. Bäume bekommen Laub. Was davon wann gezeichnet wird, steht in haufen.js
         deko(art, m, liste, matrix) {
           sammeln = null; blume = false; if (ERSETZT.has(art)) return; const kronen = m.kronen, geo = m.geometrie(); schweisse(geo); let blaetter = null;
           if (kronen) { const [material, tiefe] = laub[TANNEN.has(art) ? 'nadel' : 'rund'], stufen = [zweige(kronen, { dicht: ultra ? 1.8 : 1.4, wind: 0.014 }), zweige(kronen, { dicht: 0.8, gross: 1.32, wind: 0.014 })]; eigene.push(...stufen); blaetter = { material, tiefe, stufen }; }
           const durch = WEICH.has(art) ? weich : PALMEN.has(art) ? palme : deko; haufen.push(baueHaufen({ scene, art, geo, matrizen: liste.map((o) => matrix(o).clone()), durch, dicht: dicht.get(durch), laub: blaetter, ultra, stoert, eigene }));
         },
-        wasser(zonen, g, farben) { wasser = baueWasser(zonen, g, farben, { umgebung: himmel.wuerfel.texture }); return wasser; },
-        faelle(teile, farben) { faelle = baueFaelle(teile, farben, gel); return faelle; },
+        wasser(zonen, g, farben) { wasser = baueWasser(zonen, g, farben, { umgebung: himmel.wuerfel.texture, rund: level.boss && level.boss.becken ? [level.boss.x || 0, level.boss.z || 0, level.boss.becken + 0.05] : null }); return wasser; },
+        faelle(teile, farben) { faelle = baueFaelle(teile, farben, gel); if (gel) { // Steine fassen den Anfang ein. Kommt das Wasser mitten aus der Wand, liegen auch darüber welche: eine Quelle
+          umfeld = 'fels'; const m = new Maler(), F = gel.felsFarben; let n = 0; for (const f of teile) { const w = (f.dreh || 0) * Math.PI / 180, h = gel.hoehe(f.x - Math.sin(w) * 1.6, f.z - Math.cos(w) * 1.6), b = f.breite; if (h < f.oben - 0.7) continue; n++; m.ab(f.x, f.oben, f.z, w, 1); for (const s of [-1, 1]) { m.brocken(0.62, F[0], [s * (b / 2 + 0.16), -0.2, 0.1], [1, 0.9, 1], [0.2, s, 0.1]); m.brocken(0.42, F[1], [s * (b / 2 + 0.28), -0.85, 0.2], [1, 1.1, 0.9], [0.4, s * 2, 0]); } if (h > f.oben + 0.5) for (let i = 0; i < 4; i++) m.brocken(0.5 + (i % 2) * 0.16, F[i % 2], [(i / 3 - 0.5) * b * 0.84, 0.32 + (i % 2) * 0.1, 0.12], [1.25, 0.8, 1], [0.2 * i, i, 0.1]); m.ab(); }
+          umfeld = null; if (n) { const q = new THREE.Mesh(schweisse(m.geometrie()), welt); q.name = 'quellsteine'; q.castShadow = q.receiveShadow = true; q.matrixAutoUpdate = false; scene.add(q); eigene.push(q.geometry); } } return faelle; },
         // Nach allem Festen: Karten für Gras und Rücklicht. frei(x, z): wächst hier etwas?
         schliesse(mesh, frei, offen) {
           for (const m of sichtTeile) { const n = new THREE.Mesh(schweisse(m.geometrie()), sichtstoff); n.name = 'sicht'; n.castShadow = n.receiveShadow = true; n.matrixAutoUpdate = false; scene.add(n); eigene.push(n.geometry); }

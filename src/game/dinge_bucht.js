@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { addBox, addCylinder, beweglich, versetze } from '../engine/collision.js';
 import { male, ton } from './maler.js';
+import { kunst } from './bau.js';
 import { HOLZ, HOLZ_HELL, HOLZ_DUNKEL } from './stile.js';
 import { DINGE } from './dinge.js';
 
@@ -57,7 +58,7 @@ Object.assign(DINGE, {
   // Leuchtfeuer: zwei Lichtkegel, die sich drehen (y: Höhe der Lampe)
   leuchtfeuer(d, k) {
     const l = d.l || 26, g = new THREE.CylinderGeometry(0.5, 3.2, l, 20, 1, true).translate(0, -l / 2, 0).rotateX(-PI / 2), n = g.attributes.position.count, c = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const q = Math.max(0, 1 - g.attributes.position.getZ(i) / l); c.set([1, 0.86, 0.45, q * q * 0.2], i * 4); } g.setAttribute('color', new THREE.BufferAttribute(c, 4));
-    const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }), o = new THREE.Group(); for (const w of [0, PI]) { const q = new THREE.Mesh(g, mat); q.rotation.y = w; q.name = 'licht'; o.add(q); } o.position.set(d.x, d.y, d.z); k.scene.add(o);
+    const mat = kunst ? kunst.lichtkegel() : new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }), o = new THREE.Group(); for (const w of [0, PI]) { const q = new THREE.Mesh(g, mat); q.rotation.y = w; q.name = 'licht'; o.add(q); } o.position.set(d.x, d.y, d.z); k.scene.add(o);
     return { x: d.x, y: d.y, z: d.z, d, bild(zeit) { o.rotation.y = zeit * 0.6; } };
   },
 });

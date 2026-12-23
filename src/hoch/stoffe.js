@@ -16,6 +16,7 @@ const _c = new THREE.Color(), _h = { h: 0, s: 0, l: 0 };
 export function artAus(farbe, umfeld) {
   _c.set(farbe); _c.getHSL(_h, THREE.SRGBColorSpace); const h = _h.h * 360, { s, l } = _h;
   if (umfeld === 'stroh' && h > 30 && h < 56) return ART.stroh;
+  if (umfeld === 'erde' && h < 24 && s > 0.38 && l > 0.42) return ART.ziegel; // Tontöpfe sind glatt gebrannt
   if (s > 0.9 && l > 0.73 && l < 0.93 && h > 34 && h < 56) return ART.licht;
   if (h > 66 && h < 165 && s > 0.2) return ART.laub;
   if (h > 184 && h < 212 && l > 0.72 && s > 0.35 && umfeld !== 'figur') return ART.eis;
@@ -79,7 +80,7 @@ const FFARBE = `
     else if (gArt == 6) { float w = sin(vOrt.x * 260.0) * sin(vOrt.y * 260.0 + vOrt.z * 260.0); c *= 0.95 + 0.1 * a; c *= 1.0 + 0.05 * w; gH = a * 0.5; }
     else if (gArt == 9) { c = mix(c * vec3(0.72, 0.9, 1.0), c * 1.1, a); c = mix(vec3(1.0), c, smoothstep(0.0, 0.05, k) * 0.35 + 0.65); gH = a + z * 0.4; }
     else if (gArt == 10) { c *= mix(vec3(0.88, 0.93, 1.0), vec3(1.0), a); gH = a * 0.8 + z * 0.15; }
-    else if (gArt == 11) { c *= mix(0.62, 1.22, z); c *= 0.88 + 0.24 * a; c = mix(c * vec3(0.55, 0.42, 0.3), c, smoothstep(0.0, 0.16, k)); gH = z * 0.8 + smoothstep(0.0, 0.2, k) * 0.4; }
+    else if (gArt == 11) { float bu = textureLod(hRauschA, vWelt * 0.42, 0.0).r, gr2 = textureLod(hRauschB, vOrt * vec3(3.1, 0.5, 3.1), STUFE(vWelt, 3.1)).r; c = mix(vec3(dot(c, vec3(0.32, 0.56, 0.12))) * vec3(1.2, 1.0, 0.56), c, 0.85) * 1.3; c *= mix(0.6, 1.24, z) * mix(0.78, 1.14, gr2); c *= mix(vec3(0.74, 0.68, 0.6), vec3(1.14, 1.12, 1.06), smoothstep(0.3, 0.68, bu)); vec3 sn = abs(vNormalW); float eb = smoothstep(0.86, 0.98, max(sn.x, max(sn.y, sn.z))); c = mix(c * vec3(0.5, 0.38, 0.26), c, max(1.0 - eb, smoothstep(0.0, 0.2, k))) * vec3(1.08, 0.97, 0.86); gH = (z * 0.6 + smoothstep(0.0, 0.2, k) * 0.3) * (0.25 + 0.75 * eb); }
     else if (gArt == 12) { c *= mix(0.7, 1.2, a) * (0.86 + 0.28 * z); gH = a * 0.6 + z * 0.5; }
     else if (gArt == 19) { // Lehmwand: weiche Erdschichten, darin runde Steine
       float sch = textureLod(hRauschA, vec3(vOrt.x * 0.05, vOrt.y * 0.55, vOrt.z * 0.05), 0.0).r; vec4 st = textureLod(hRauschB, vOrt * vec3(0.24, 0.32, 0.24) + 0.2, STUFE(vWelt, 0.3)); float r1 = st.r + (a - 0.5) * 0.1, s1 = smoothstep(0.42, 0.36, r1) * smoothstep(0.84, 0.87, st.b) * smoothstep(0.03, 0.14, st.g), s2 = sqrt(max(0.0, 1.0 - r1 / 0.42)) * s1;
@@ -105,7 +106,7 @@ const FFARBE = `
     #endif
     diffuseColor.rgb = c; }`;
 const FNORMAL = `
-  { vec4 W = WERTE[gArt]; if (W.z > 0.0) { float weit = length(vViewPosition); normal = buckel(-vViewPosition, normal, gH, 0.035 * W.z * smoothstep(60.0, 8.0, weit), faceDirection); }
+  { vec4 W = WERTE[gArt]; if (W.z > 0.0) { float weit = length(vViewPosition); normal = buckel(-vViewPosition, normal, gH, 0.035 * W.z * smoothstep(60.0, 8.0, weit) * smoothstep(0.2, 3.4, weit), faceDirection); }
     roughnessFactor = clamp(W.x + (gA.r - 0.5) * 0.16, 0.05, 1.0); metalnessFactor = W.y;
     if (gArt == 3) roughnessFactor = clamp(0.3 + gB.r * 0.22 + (gA.r - 0.5) * 0.3, 0.12, 0.8);
     // Moos oder Schnee auf der Oberseite von Stein

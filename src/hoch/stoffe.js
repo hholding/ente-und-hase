@@ -66,7 +66,7 @@ varying vec3 vOrt, vWelt, vRueck, vNormalW; flat varying float vArt; float gTauA
 #define HOCH_ORT vWelt
 const vec4 WERTE[21] = vec4[21](${vec(WERTE)});
 const vec4 MASS[21] = vec4[21](${vec(MASS)});
-uniform float uGlut, uGold, uMoos, uNetz; uniform vec3 uMoosfarbe, uLaubton;
+uniform float uFernklar, uGlut, uGold, uMoos, uNetz; uniform vec3 uMoosfarbe, uLaubton;
 float gH; vec4 gA, gB; int gArt; float gGlanz;
 ${GLITZER}${BUCKEL}
 `;
@@ -172,7 +172,7 @@ export function schatteFrag(s, { farbe = '', ende = '' } = {}) {
   return setze(s, '#include <opaque_fragment>', FENDE + ende + '\n#include <opaque_fragment>');
 }
 
-export const STOFF_U = { uGlut: { value: 2.1 }, uGold: { value: 0.45 }, uMoos: { value: 0 }, uNetz: { value: 0 }, uMoosfarbe: { value: new THREE.Color('#6f9a3c') }, uLaubton: { value: new THREE.Color(1, 1, 1) } };
+export const STOFF_U = { uFernklar: { value: 1 }, uGlut: { value: 2.1 }, uGold: { value: 0.45 }, uMoos: { value: 0 }, uNetz: { value: 0 }, uMoosfarbe: { value: new THREE.Color('#6f9a3c') }, uLaubton: { value: new THREE.Color(1, 1, 1) } };
 // mehr: { name, vert(s), frag(s), farbe, ende } für Abwandlungen (Tau-Schnee auf dem Hof, Wind in Deko)
 export function allstoff({ name = '', vert, farbe, ende, uniforms, defines, ...rest } = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, ...rest });

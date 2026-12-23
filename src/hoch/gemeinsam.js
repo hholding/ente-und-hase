@@ -177,7 +177,7 @@ export function richteEin() {
     return vec4(mix(fogColor, hTiefe.rgb, hTiefe.a * smoothstep(0.0, -0.55, r.y)) * (1.0 + hTiefe.a * 0.35 * smoothstep(-0.25, -0.02, r.y)) + hSonnenfarbe * (s * hDunst.w), clamp(f, 0.0, 1.0));
   }
 #endif`;
-  C.fog_fragment = '#ifdef USE_FOG\n{ vec4 d = dunst();\n#ifdef LICHTNEBEL\nif (gArt == 7) d.a = 1.0 - pow(1.0 - d.a, 2.6);\n#endif\n#ifdef OHNE_SCHNEE\nd.a *= hKlar.z;\n#endif\ngl_FragColor.rgb = mix(gl_FragColor.rgb, d.rgb, d.a); }\n#endif';
+  C.fog_fragment = '#ifdef USE_FOG\n{ vec4 d = dunst();\n#ifdef LICHTNEBEL\nif (gArt == 7) d.a = 1.0 - pow(1.0 - d.a, 2.6); d.a = min(d.a, uFernklar);\n#endif\n#ifdef OHNE_SCHNEE\nd.a *= hKlar.z;\n#endif\ngl_FragColor.rgb = mix(gl_FragColor.rgb, d.rgb, d.a); }\n#endif';
   // Jedes Material ohne eigenen Umbau bekommt die gemeinsamen Uniforms von selbst
   THREE.Material.prototype.onBeforeCompile = function (sh) { Object.assign(sh.uniforms, G); };
 }

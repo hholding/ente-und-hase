@@ -1,6 +1,6 @@
 // Bauten in Fuchsopolis (Welt 8): schwebende Stadtblöcke mit Moos und Neon, Frostomat-Turm, Reklame mit Fuchs, Hochhäuser als Kulisse.
 import * as THREE from 'three';
-import { ton, misch } from '../maler.js';
+import { ton, misch } from '../maler.js'; import { kunst } from '../bau.js';
 
 const PI = Math.PI, BETON = '#a69fb4', BETON2 = '#8d87a0', METALL = '#c3cbdc', DUNKEL = '#4b4f70', MOOS = '#9ad24e', MOOS2 = '#74b440', BLAU = '#5ff0ff', PINK = '#ff62c8', LILA = '#a66bff', MESSING = '#d9a441';
 const NEON = [BLAU, PINK, LILA];
@@ -29,7 +29,8 @@ export const STADT = {
   },
   // Hochhaus als Kulisse: b x t, h hoch ab y. Leuchtbänder und Spitze
   hochhaus(m, d, k) {
-    const b = d.b || 9, t = d.t || b, h = d.h || 40, z = k.zuf, f = NEON[Math.floor(z() * 3)], F = misch(d.farbe || '#8f8ac0', '#c7a6e6', z() * 0.6); let y = 0, g = 1; const n = 2 + Math.floor(z() * 2); for (let i = 0; i < n; i++) { const q = h * (i === 0 ? 0.6 : 0.4 / (n - 1)); m.kasten(b * g, q, t * g, ton(F, 0.86 + i * 0.1), [0, y + q / 2, 0], undefined, 0.62); m.kasten(b * g + 0.3, 0.5, t * g + 0.3, ton(F, 1.2), [0, y + q, 0]); for (const s of [-1, 1]) for (const [px, pz] of [[s * b * g * 0.5, t * g * 0.28], [s * b * g * 0.28, s * t * g * 0.5]]) m.kasten(0.3, q * 0.86, 0.3, i % 2 ? BLAU : f, [px, y + q / 2, pz]); for (let j = 0; j < q / 4.4; j++) for (const w of [0, PI / 2]) { const o = w ? t : b; m.kasten(w ? b * g + 0.12 : o * g * 0.7, 0.34, w ? o * g * 0.7 : t * g + 0.12, z() < 0.6 ? '#ffe3a0' : '#bdf4ff', [0, y + 2 + j * 4.4, 0]); } y += q; g *= 0.68; }
+    const b = d.b || 9, t = d.t || b, h = d.h || 40, z = k.zuf, f = NEON[Math.floor(z() * 3)], F = misch(d.farbe || '#8f8ac0', '#c7a6e6', z() * 0.6); let y = 0, g = 1; const n = 2 + Math.floor(z() * 2); for (let i = 0; i < n; i++) { const q = h * (i === 0 ? 0.6 : 0.4 / (n - 1)); m.kasten(b * g, q, t * g, ton(F, 0.86 + i * 0.1), [0, y + q / 2, 0], undefined, 0.62); m.kasten(b * g + 0.3, 0.5, t * g + 0.3, ton(F, 1.2), [0, y + q, 0]); for (const s of [-1, 1]) for (const [px, pz] of [[s * b * g * 0.5, t * g * 0.28], [s * b * g * 0.28, s * t * g * 0.5]]) m.kasten(0.3, q * 0.86, 0.3, i % 2 ? BLAU : f, [px, y + q / 2, pz]); for (let j = 0; j < q / 4.4; j++) for (const w of [0, PI / 2]) { const o = w ? t : b; m.kasten(w ? b * g + 0.12 : o * g * 0.7, 0.34, w ? o * g * 0.7 : t * g + 0.12, z() < 0.6 ? '#ffe3a0' : '#bdf4ff', [0, y + 2 + j * 4.4, 0]); } if (kunst) { const fb = b * g, ft = t * g; for (const [w, l, v] of [[0, fb, ft], [PI, fb, ft], [PI / 2, ft, fb], [-PI / 2, ft, fb]]) { const sp = Math.max(2, Math.floor((l - 0.9) / 1.15)), s = Math.sin(w), c = Math.cos(w); for (let e = 0; e < Math.floor((q - 1.2) / 1.47); e++) { if ((e + 1) % 3 === 0) continue; for (let r = 0; r < sp; r++) { const a = Math.abs(Math.round(k.x * 3 + k.z * 7 + e * 13 + r * 29 + i * 5 + w * 11)) % 13, u = (r - (sp - 1) / 2) * 1.15; m.art = a < 3 ? 'licht' : 'glanz'; m.teil(new THREE.PlaneGeometry(0.72, 1.0), a < 2 ? '#e9b878' : a < 3 ? '#86b4dc' : a < 8 ? '#5a4f9c' : '#6b60b0', { pos: [s * (v / 2 + 0.03) + c * u, y + 1.1 + e * 1.47, c * (v / 2 + 0.03) - s * u], rot: [0, w, 0] }); } } } m.art = undefined; } // "hoch": Fenster
+      y += q; g *= 0.68; }
     m.kegel(b * 0.12, h * 0.18, METALL, [0, y + h * 0.09, 0]); m.kugel(0.5, '#ff5a7a', [0, y + h * 0.18, 0]);
   },
   // Große Leuchttafel mit Rotpelz auf zwei Masten. b breit, h hoch, unten: Unterkante

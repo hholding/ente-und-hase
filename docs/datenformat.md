@@ -89,7 +89,7 @@ Dinge setzen Signale (`setzt`) und hören darauf (`wenn`). Sprache für `wenn`: 
 | ranke | h (absolut), unten, art ranke, tomate, stange, kratz, leiter · nur (katze) |
 | zone | r, setzt, szene (einmal beim Betreten) |
 | gemaelde | wie der Bau gemaelde, hängt aber nur, wenn `wenn` beim Betreten gilt |
-| portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z] (hier kommt man heraus, wenn man aus "ziel" zurückkehrt; in Boss-Arenen geht es immer am Start los), hoch, einseitig (von hinten unsichtbar, für Tore hinter dem Start), still (sagt nichts, solange es zu ist), id und bild {x, z, dreh, b, h, hoch} (Gemälde, durch das man geht: Maß wie der Bau gemaelde. Ist es offen, leuchtet es. Wer hier hineingeht, kommt auch vor diesem Bild wieder heraus) |
+| portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z] (hier kommt man heraus, wenn man aus "ziel" zurückkehrt; in Boss-Arenen geht es immer am Start los), hoch, einseitig (von hinten unsichtbar, für Tore hinter dem Start), still (sagt nichts, solange es zu ist), id und bild {x, z, dreh, b, h, hoch} (Gemälde, durch das man geht: Maß wie der Bau gemaelde. Ist es offen, leuchtet es. Es nimmt nur mit, wer darauf zuläuft, nicht wer an der Wand vorbeigeht. Wer hier hineingeht, kommt auch vor diesem Bild wieder heraus) |
 | tafel, figur, opabuddel | text, falsch · wer, text, nah, geste · tipps |
 | kaefig, korb, laterne, kuekenwiese | freund, dann · wer hund, katze |
 

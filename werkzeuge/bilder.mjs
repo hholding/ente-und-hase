@@ -1,5 +1,5 @@
 // Prüft die Bilder im großen Haus, allein und zu zweit: zu (sagt, was fehlt), offen (leuchtet), hineinlaufen, Ankunft in der Welt,
-// Rückweg durch die Welttür und durch die Pause, und dass die normalen Türen weiter in den Hof führen.
+// Rückweg durch die Welttür und durch die Pause, dass Vorbeilaufen nicht hineinzieht, und dass die normalen Türen weiter in den Hof führen.
 //   node werkzeuge/bilder.mjs [--ohne]     --ohne: ohne Browser (ohne.mjs)
 const ohne = process.argv.includes('--ohne'), BILDER = [['w1', ['w1'], null], ['w3', [], 'w2'], ['w4', [], 'w3'], ['w7', [], 'w6']];
 
@@ -19,7 +19,8 @@ async function einBild(wer, welt, vorher) {
   neu(true); await S.starte(wer === 'duo' ? '2' : 'ente', 'haus'); S.spaeter.length = 0; await lauf(1.5); S.rendere(1, 1 / 60);
   sag(tuer().offen, 'offen'); let schein = 0; S.L.welt.scene.traverse((o) => { if (o.userData.form && o.b && o.visible) schein++; }); sag(schein >= 1, 'leuchtet (' + schein + ' Bilder im Haus)');
   const raus = tuer().d.raus;
-  if (wer === 'duo') { const a = S.aktive[0].spieler, b = S.aktive[1].spieler, d = tuer().d; a.setze(d.x, 0.05, d.z); b.setze(0, 0.05, -4); let t = ''; S.k.sage = (p, h, w, x) => { t = x; }; await lauf(0.4); sag(S.L.name === 'haus' && /Nur zusammen/.test(t), 'zu zweit nur zusammen'); await S.starte('2', 'haus'); S.spaeter.length = 0; await lauf(1.5); }
+  { const d = tuer().d, drin = []; for (const z of [-1, 1]) { S.aktive.forEach((a, i) => a.spieler.setze(d.x, 0.05, d.z + z * (2.2 + i * 0.6))); for (let i = 0; i < 90 && S.L.name === 'haus' && S.zustand() === 'spiel'; i++) { for (const a of S.aktive) { const b = a.spieler.body; b.z -= z * 0.06; b.x = d.x; a.spieler.blick = z > 0 ? Math.PI : 0; if (Math.hypot(b.x - d.x, b.z - d.z) < 0.5) drin.push(1); } S.logik(1 / 60); } } sag(drin.length > 4 && S.L.name === 'haus' && S.zustand() === 'spiel', 'an der Wand vorbeilaufen: bleibt im Haus'); }
+  if (wer === 'duo') { const a = S.aktive[0].spieler, b = S.aktive[1].spieler, d = tuer().d; a.setze(d.x, 0.05, d.z); a.blick = (d.bild.dreh + 180) * Math.PI / 180; b.setze(0, 0.05, -4); let t = ''; S.k.sage = (p, h, w, x) => { t = x; }; await lauf(0.4); sag(S.L.name === 'haus' && /Nur zusammen/.test(t), 'zu zweit nur zusammen'); await S.starte('2', 'haus'); S.spaeter.length = 0; await lauf(1.5); }
   await tun([['tor', welt, id]], 'haus'); sag(S.L.name === welt, 'hineinlaufen führt nach ' + S.L.name);
   const start = S.L.level.start; sag(S.aktive.every((a) => nahe(a.spieler, [start.x, start.z], 7)) && S.aktive.every((a) => a.spieler.body.y > -20), 'Ankunft am Start der Welt');
   await lauf(3); sag(S.L.name === welt && S.zustand() === 'spiel', 'bleibt dort (3 s)');

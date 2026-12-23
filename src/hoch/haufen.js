@@ -34,10 +34,10 @@ export function baueHaufen({ scene, art, geo, matrizen, durch, dicht, laub, ultr
   return {
     art, alle,
     fuerKamera(k, geteilt, halb) {
-      haelfte = halb; const c = k.position, grob = ultra ? 0.5 : geteilt ? 2.6 : 1.8, weit = geteilt ? 38 : ultra ? 110 : 62; sicht.setFromProjectionMatrix(pv.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); sichtbar.length = 0;
+      haelfte = halb; const c = k.position, grob = ultra ? 0.5 : geteilt ? 3.4 : 1.8, weit = geteilt ? 30 : ultra ? 110 : 62; sicht.setFromProjectionMatrix(pv.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); sichtbar.length = 0;
       for (const o of stuecke) {
         o.d = Math.max(0, Math.hypot(o.x - c.x, o.y - c.y, o.z - c.z) - o.r); o.stufe = stufeFuer(o.d, grob * genau / o.g);
-        o.weit = Math.max(geteilt ? 32 : 38, o.gross * weit); if (o.d > o.weit) continue; kugel.center.set(o.x, o.y, o.z); kugel.radius = o.r + 0.2; if (sicht.intersectsSphere(kugel)) sichtbar.push(o);
+        o.weit = Math.max(geteilt ? 26 : 38, o.gross * weit); if (o.d > o.weit) continue; kugel.center.set(o.x, o.y, o.z); kugel.radius = o.r + 0.2; if (sicht.intersectsSphere(kugel)) sichtbar.push(o);
       }
       bilder.forEach(leere); leere(klar); if (blatt) blatt.forEach(leere);
       for (const o of sichtbar) {

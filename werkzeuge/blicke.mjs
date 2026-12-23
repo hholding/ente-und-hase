@@ -74,7 +74,8 @@ if (an('laptop')) {
     if (an('finde')) await writeFile(DATEI, '{\n' + Object.entries(B).map(([k, v]) => ' ' + JSON.stringify(k) + ': [\n  ' + v.map((x) => JSON.stringify(x)).join(',\n  ') + '\n ]').join(',\n') + '\n}\n');
   } finally { console.log('Konsolenfehler:', t.fehler.length); for (const f of t.fehler.slice(0, 6)) console.log('  ', f.slice(0, 900)); for (const m of t.meldungen.filter((x) => /^warn/.test(x)).slice(0, 5)) console.log('  ', m.slice(0, 400)); await t.ende(); }
 }
-await writeFile(`${ordner}/messwerte${an('geteilt') ? '-geteilt' : ''}${an('laptop') ? '-laptop' : ''}${an('nvidia') ? '-stark' : ''}.json`, JSON.stringify(gemessen, null, 1));
+const ablage = `${ordner}/messwerte${an('geteilt') ? '-geteilt' : ''}${an('laptop') ? '-laptop' : ''}${an('nvidia') ? '-stark' : ''}.json`; let alt = {}; try { alt = JSON.parse(await readFile(ablage, 'utf8')); } catch { /* noch keine da */ } // Läufe mit einzelnen Leveln ergänzen die Datei
+if (Object.keys(gemessen).length) await writeFile(ablage, JSON.stringify({ ...alt, ...gemessen }, null, 1));
 
 // In der Seite: Blicke vorschlagen. 1 = Spielkamera am Start, dazu die Spielkamera an drei Eiern, die weit auseinander liegen
 async function finde() {

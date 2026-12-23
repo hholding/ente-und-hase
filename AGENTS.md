@@ -134,6 +134,10 @@ Bildern verloren. Das Handy zählt seine Drücke in jedem Paket mit, weil der Da
 
 Der Code dazu steht in src/engine/camera.js.
 
+- Standard ist die ruhige Kamera (Pausenmenü, Einstellung "kamera"): Sie schaut nach Norden und dreht sich nicht von selbst hinter
+  die Figur, das Bild teilt sich erst ab 20 m und wächst unter 13 m zusammen, im Bosskampf teilt es sich nie. b4 und b5 haben eine
+  feste Blickrichtung ("zonen" in der Level-Datei). Die Werte unten gelten für "dreht mit" und für ?mess=1.
+
 - Solo: eine Kamera von schräg hinten, mit camX drehbar. Das Bild teilt sich nie.
 - Folgt die Kamera einer einzelnen Figur (solo und in jeder Hälfte des geteilten Bildes), dreht sie sich
   nach 1 s ohne Kameraeingabe langsam hinter die Figur (nicht, wenn die Figur auf sie zuläuft).

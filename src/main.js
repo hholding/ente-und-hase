@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createRenderer, BREITE, HOEHE, TV_BREITE, TV_HOEHE } from './engine/renderer.js';
 import { createLoop } from './engine/loop.js';
 import { createInput } from './engine/input.js';
-import { createFollowCamera, createSplitCamera, setzeKamera, setzeNah, setzeFokus } from './engine/camera.js';
+import { createFollowCamera, createSplitCamera, setzeKamera, setzeNah, setzeFokus, setzeRuhig } from './engine/camera.js';
 import { createHost } from './engine/net.js';
 import { createKlang } from './engine/klang.js';
 import { createSpeicher, EIER_GESAMT, EIER_HOF, EIER_JE_WELT } from './engine/speicher.js';
@@ -177,7 +177,7 @@ async function start() {
     aktive.forEach((a, i) => { a.spieler = figur[zuordnung[i].figur]; }); const alle = [figur.ente, figur.hase];
     for (const f of alle) f.wartet = !aktive.some((a) => a.spieler === f);
     L.betrete(aktive, alle, von ? L.ankunft(von, an) || (von === 'haus' ? L.ankunft('hof') : null) : null); imLevel = L.k.figuren; kameraPunkte();
-    kamera.yaw = (aktive[0].spieler.blick || Math.PI) + Math.PI; kamera.springe();
+    kamera.yaw = !MESS && speicher.einstellungen.kamera !== 'dreht' ? 0 : (aktive[0].spieler.blick || Math.PI) + Math.PI; kamera.springe(); // ruhig: immer Blick nach Norden, so sind die Level gebaut
     zustand = 'spiel'; host.reservierung = 20000; host.standGeaendert(); klang.musik(L.level.musik === false ? null : L.level.musik || name); zaehler(); pauseknopf.hidden = false;
     anzeige.blende(false); speicher.stand.letzte = name;
     const erste = (L.level.szenen || []).find((s) => (!speicher.hat('gesehen', 'szene:' + s.name) || s.immer) && L.k.wenn(s.wenn));
@@ -309,12 +309,12 @@ async function start() {
   }
   let male = zeichne;
   function rendere(alpha, dt) {
-    if (mess) mess.nachLogik(); zeit += dt; if (!L) return; setzeFokus(L.k.boss && L.k.boss.hp > 0 && L.level.kamera?.fokus !== false ? L.k.boss : null);
+    if (mess) mess.nachLogik(); zeit += dt; if (!L) return; const ruhig = !MESS && speicher.einstellungen.kamera !== 'dreht'; setzeRuhig(ruhig); setzeFokus(L.k.boss && L.k.boss.hp > 0 && L.level.kamera?.fokus !== false ? L.k.boss : null);
     const kulisse = zustand === 'start' || zustand === 'menue' && !aktive.length || zustand === 'abspann';
     if (zustand === 'lobby' || zustand === 'menue') { lobby.stelle(dt); lobby.kamera(zeit); }
     else if (kulisse || !aktive.length) { const w = zeit * 0.05, r = L.level.rundblick || [0, 4, 0, 26, 12]; camera.position.set(r[0] + Math.sin(w) * r[3], r[4], r[2] + Math.cos(w) * r[3]); camera.lookAt(r[0], r[1], r[2]); }
     else if (L.k.szene || zustand === 'laden') { /* die Szene stellt die Kamera in L.bild, beim Laden bleibt sie stehen */ }
-    else if (zuZweit()) teilung.update(dt, app.punkte, zustand === 'spiel' ? aktive[0].eingabe.camX : 0, zustand === 'spiel' ? aktive[1].eingabe.camX : 0, size.width, size.height, true);
+    else if (zuZweit()) teilung.update(dt, app.punkte, zustand === 'spiel' ? aktive[0].eingabe.camX : 0, zustand === 'spiel' ? aktive[1].eingabe.camX : 0, size.width, size.height, !(ruhig && L.k.boss && L.k.boss.hp > 0)); // im Bosskampf bleibt es ein Bild
     else kamera.update(dt, app.punkte, zustand === 'spiel' ? Math.max(-1, Math.min(1, aktive.reduce((s, a) => s + a.eingabe.camX, 0))) : 0, { auto: zustand === 'spiel', verdeckung: true });
     if (blick && !L.k.szene) stelleBlick(dt);
     if (app.freieKamera) { const f = app.freieKamera; camera.position.set(f[0], f[1], f[2]); camera.lookAt(f[3], f[4], f[5]); } // nur für Prüfbilder (werkzeuge/schau.mjs)

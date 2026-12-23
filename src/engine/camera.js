@@ -30,6 +30,11 @@ const SICHT_BREITE = 0.35;   // zwei weitere Strahlen so weit links und rechts n
 
 export const TEILEN_AB = 14;   // Figuren weiter auseinander: das Bild teilt sich (Meter)
 export const VEREINEN_AB = 12; // Figuren näher zusammen: das Bild wächst wieder zusammen
+// Ruhige Kamera (Einstellung im Pausenmenü, Standard): Sie behält ihre Richtung, statt sich hinter die Figur zu drehen,
+// folgt Bossen nur gemächlich und teilt das Bild später. Ausgeschaltet gelten die Werte oben.
+let RUHIG = false;
+export function setzeRuhig(an) { RUHIG = !!an; }
+const TEILEN_RUHIG = 20, VEREINEN_RUHIG = 13;
 const UEBERGANG = 0.4;         // so lange dauert das Teilen und das Zusammenwachsen (Sekunden)
 
 // Kamera schräg hinter den Punkt (x, y, z) stellen. Sie schaut auf den Blickpunkt 1 m darüber.
@@ -67,8 +72,8 @@ export function setzeFokus(p) { FOKUS = p || null; }
 const FOKUS_RUHE = 0.26, FOKUS_TEMPO = 3; // so weit darf der Boss neben der Bildmitte stehen (rad), höchstes Drehtempo (rad/s)
 function zumFokus(yaw, p, dt) {
   const dx = p.x - FOKUS.x, dz = p.z - FOKUS.z, l = Math.hypot(dx, dz); if (l < 1.2) return 0;
-  const diff = kurz(Math.atan2(dx, dz) - yaw), zuviel = Math.abs(diff) - FOKUS_RUHE; if (zuviel <= 0) return 0;
-  const schritt = Math.min(zuviel, Math.min(FOKUS_TEMPO, zuviel * 3.2) * Math.min(1, (l - 1) / 3) * dt);
+  const diff = kurz(Math.atan2(dx, dz) - yaw), zuviel = Math.abs(diff) - (RUHIG ? 0.55 : FOKUS_RUHE); if (zuviel <= 0) return 0;
+  const schritt = Math.min(zuviel, Math.min(RUHIG ? 1.1 : FOKUS_TEMPO, zuviel * 3.2) * Math.min(1, (l - 1) / 3) * dt);
   return diff < 0 ? -schritt : schritt;
 }
 
@@ -129,6 +134,7 @@ function mitdrehen(yaw, p, dt) {
   if (FOKUS) return zumFokus(yaw, p, dt);
   if (p.kYaw !== undefined) return zurRuhe(yaw, [p], dt);
   if (ZONEN.length) { const z = zuZone(yaw, p, dt); if (z !== null) return z; }
+  if (RUHIG) return 0; // Zonen und Ruhekamera gelten weiter
   const vx = p.vx || 0, vz = p.vz || 0, v = Math.hypot(vx, vz);
   if (v < 0.5) return 0;
   const diff = kurz(Math.atan2(-vx, -vz) - yaw); // 0 = die Figur läuft genau von der Kamera weg
@@ -289,11 +295,11 @@ export function createSplitCamera(gemeinsam, camera, solids) {
     if (teil.geteilt) {
       for (let i = 0; i < 2; i++) if (dreher[i].ruhe >= MITDREHEN_NACH) yaws[i] += mitdrehen(yaws[i], punkte[i], dt);
     }
-    gemeinsam.update(dt, punkte, (dreh0 + dreh1) / 2, { maxStreuung: darfTeilen ? VEREINEN_AB / 2 : Infinity, verdeckung: true });
+    gemeinsam.update(dt, punkte, (dreh0 + dreh1) / 2, { maxStreuung: darfTeilen ? (RUHIG ? TEILEN_RUHIG : VEREINEN_AB) / 2 : Infinity, verdeckung: true });
 
     const a = punkte[0], b = punkte[1];
     const abstand = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-    if (!teil.geteilt && darfTeilen && abstand > TEILEN_AB) {
+    if (!teil.geteilt && darfTeilen && abstand > (RUHIG ? TEILEN_RUHIG : TEILEN_AB)) {
       teil.geteilt = true;
       if (s === 0) {
         yaws[0] = yaws[1] = gemeinsam.yaw;
@@ -302,7 +308,7 @@ export function createSplitCamera(gemeinsam, camera, solids) {
         camera.updateMatrixWorld();
         teil.links = bildX(b) < bildX(a) ? 1 : 0;
       }
-    } else if (teil.geteilt && (abstand < VEREINEN_AB || !darfTeilen)) {
+    } else if (teil.geteilt && (abstand < (RUHIG ? VEREINEN_RUHIG : VEREINEN_AB) || !darfTeilen)) {
       teil.geteilt = false;
       // Die gemeinsame Kamera schaut aus der Mitte zwischen den beiden eigenen Blickrichtungen.
       const d = kurz(yaws[1] - yaws[0]);

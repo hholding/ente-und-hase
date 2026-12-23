@@ -1,6 +1,6 @@
 {
   "name": "Thron des Affenkönigs", "thema": "dschungel", "musik": "boss", "speicher": "w4", "zurueck": "w4", "szenen": [ { "name": "b4" } ], "nachSzene": "nach4",
-  "gras": 500, "sicht": 70, "fallHoehe": -6, "kamera": { "abstand": 13, "neigung": 20 },
+  "gras": 500, "sicht": 70, "fallHoehe": -6, "kamera": { "abstand": 13, "neigung": 20, "fokus": false, "zonen": [ { "x": 0, "z": 0, "b": 200, "t": 200, "blick": 180 } ] },
   "stimmung": { "himmel": { "oben": "#3f9fb8", "unten": "#eaf8cc" }, "nebel": ["#cfe9bc", 40, 150] },
   "start": { "x": 0, "z": 11.6, "blick": 180 },
   "boss": {

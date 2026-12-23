@@ -27,9 +27,11 @@ export function createMenues({ menue, speicher, klang, holeLevel }) {
       const e = speicher.einstellungen, stelle = (k) => (d) => { e[k] = Math.max(0, Math.min(1, Math.round((d < -0.5 ? 0 : e[k] + d) * 10) / 10)); klang.laut(e.musik, e.sound); speicher.sichereEinstellungen(); };
       return [{ text: 'Musik', wert: () => e.musik, stelle: stelle('musik'), tu() {} }, { text: 'Geräusche', wert: () => e.sound, stelle: stelle('sound'), tu() {} }];
     },
-    pause({ hub, weiter, eier, zumHof, ende, figuren }) {
-      menue.zeige({ titel: 'Pause', zeile: speicher.gesamt() + ' von ' + EIER_GESAMT + ' goldenen Eiern · ' + zeitText(speicher.stand.zeit) + ' gespielt', zurueck: weiter, fuss: FUSS, eintraege: [
+    pause(d, start = 0) {
+      const { hub, weiter, eier, zumHof, ende, figuren } = d, e = speicher.einstellungen;
+      menue.zeige({ titel: 'Pause', zeile: speicher.gesamt() + ' von ' + EIER_GESAMT + ' goldenen Eiern · ' + zeitText(speicher.stand.zeit) + ' gespielt', zurueck: weiter, fuss: FUSS, start, eintraege: [
         { text: 'Weiter', tu: weiter }, { text: 'Goldene Eier ansehen', tu: eier }, ...M.regler(),
+        { text: e.kamera === 'dreht' ? 'Kamera: dreht mit' : 'Kamera: ruhig', tu: () => { e.kamera = e.kamera === 'dreht' ? 'ruhig' : 'dreht'; speicher.sichereEinstellungen(); M.pause(d, 4); } },
         ...(hub ? [{ text: 'Figuren wechseln', tu: figuren }] : [{ text: 'Zurück zum Mühlenhof', tu: zumHof }]), { text: 'Speichern und beenden', tu: ende },
       ] });
     },

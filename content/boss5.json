@@ -1,6 +1,6 @@
 {
   "name": "Schiff von Kapitän Pelikan", "thema": "pirat", "musik": "boss", "speicher": "w5", "zurueck": "w5", "szenen": [ { "name": "b5" } ], "nachSzene": "nach5",
-  "gras": 0, "sicht": 90, "fallHoehe": -12, "kamera": { "abstand": 14.5, "neigung": 14 },
+  "gras": 0, "sicht": 90, "fallHoehe": -12, "kamera": { "abstand": 14.5, "neigung": 14, "fokus": false, "zonen": [ { "x": 0, "z": 0, "b": 200, "t": 200, "blick": 180 } ] },
   "start": { "x": 0, "z": 9, "y": 0, "blick": 180 },
   "boss": {
     "art": "pelikan", "x": 0, "z": -9.1, "y": 2.9, "schaden": 10, "siegTitel": "Klar Schiff!", "siegNach": 3.4, "zuege": 3, "nass": 9, "rutsch": 14, "netz": [0.4, 3.4],

@@ -138,6 +138,8 @@ Nach jeder Änderung an Ort oder Kamera `node werkzeuge/szenen.mjs NAME` laufen 
     node werkzeuge/szenen.mjs [NAME ...] [--knapp] [--bild=ORDNER]        (sieht die Kamera in jeder Szene alle Köpfe?)
     node werkzeuge/bilder.mjs [--ohne]                                  (Bilder im Haus: zu, offen, hinein, Rückweg)
     node werkzeuge/direktlink.mjs ORDNER [LEVEL] [2|ente|hase]            (Direktlink, dann Spielstand und Neuladen)
+    node werkzeuge/blicke.mjs ORDNER [w1,w2] [--stufe=hoch|ultra] [--messen] [--geteilt] [--tv]   (feste Kamerablicke aus blicke.json, mit Bildrate)
+    node werkzeuge/vergleich.mjs VORHER NACHHER ZIEL                    (Tafeln vorher und nachher, siehe docs/grafik/README.md)
 
 Bildraten messen: EH_MESSUNG=1 davor setzen, dann warten alle anderen Tests so lange.
 

@@ -91,14 +91,14 @@ export function createNachbild(renderer, { ultra = false } = {}) {
     }`);
 
   const HDR = { type: THREE.HalfFloatType, format: THREE.RGBFormat, internalFormat: 'R11F_G11F_B10F', depthBuffer: false }, RG = { type: THREE.HalfFloatType, format: THREE.RGFormat, depthBuffer: false }, STUFEN = 5;
-  function neuerBlick() {
-    const b = new THREE.WebGLRenderTarget(4, 4, { ...HDR, depthBuffer: true, samples: 4, stencilBuffer: false }); b.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
+  function neuerBlick(halb) { // im geteilten Bild zweifache statt vierfache Kantenglättung: Das spart dort rund ein Zehntel der Zeit
+    const b = new THREE.WebGLRenderTarget(4, 4, { ...HDR, depthBuffer: true, samples: halb && !ultra ? 2 : 4, stencilBuffer: false }); b.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
     const z = (o, f = THREE.LinearFilter) => new THREE.WebGLRenderTarget(4, 4, { ...o, minFilter: f, magFilter: f }), N = THREE.NearestFilter;
     return { b, letzt: null, pv: new THREE.Matrix4(), ao: [z(RG, N), z(RG, N)], licht: [z(RG, N), z(RG, N)], stufen: Array.from({ length: STUFEN + 1 }, () => z(HDR)), ferne: [z({ type: THREE.HalfFloatType, depthBuffer: false }), z({ type: THREE.HalfFloatType, depthBuffer: false })], w: 0, h: 0,
       groesse(w, h) { if (w === this.w && h === this.h) return; this.w = w; this.h = h; const s = (t, k) => t.setSize(Math.max(1, Math.ceil(w / k)), Math.max(1, Math.ceil(h / k))); b.setSize(w, h); this.ao.forEach((t) => s(t, 2)); this.licht.forEach((t) => s(t, 4)); this.ferne.forEach((t) => s(t, 4)); this.stufen.forEach((t, i) => s(t, 2 << i)); if (this.letzt) { this.letzt.dispose(); this.letzt = null; } },
       weg() { for (const t of [b, ...this.ao, ...this.licht, ...this.stufen, ...this.ferne]) t.dispose(); if (this.letzt) this.letzt.dispose(); } };
   }
-  const blicke = [null, null, null], blick = (i) => blicke[i] || (blicke[i] = neuerBlick()), voll = new THREE.Vector2();
+  const blicke = [null, null, null], blick = (i) => blicke[i] || (blicke[i] = neuerBlick(i > 0)), voll = new THREE.Vector2();
   const punkt = (m, t, k = 1) => m.uniforms.punkt.value.set(k / t.width, k / t.height);
 
   function rechne(v, kam, licht) {

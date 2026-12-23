@@ -9,5 +9,6 @@ import { WALD } from './wald.js';
 import { ALM } from './alm.js';
 import { STADT } from './stadt.js';
 import { INNEN } from './innen.js';
+import { NORDSEE } from './nordsee.js';
 
-export const BAUTEN = { ...HOF, ...FELD, ...GARTEN, ...RIFF, ...DSCHUNGEL, ...BUCHT, ...WALD, ...ALM, ...STADT, ...INNEN };
+export const BAUTEN = { ...HOF, ...FELD, ...GARTEN, ...RIFF, ...DSCHUNGEL, ...BUCHT, ...WALD, ...ALM, ...STADT, ...INNEN, ...NORDSEE };

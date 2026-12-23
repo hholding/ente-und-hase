@@ -11,6 +11,7 @@ import './dinge_bucht.js';
 import './dinge_wald.js';
 import './dinge_alm.js';
 import './dinge_stadt.js';
+import './dinge_nordsee.js';
 import { createGegner } from './gegner.js';
 import { createEier } from './eier.js';
 import { createLeben, MAX_HERZEN, STURZ } from './leben.js';
@@ -128,6 +129,7 @@ export function createLevel(app, name, level) {
   }
   // Was kann diese Figur hier mit der Aktionstaste tun? { ding, text } oder null
   function moeglich(f) {
+    if (f.modus === 'griff' && f.griff && f.griff.nutzbar) { const t = f.griff.nutzbar(f); return t ? { ding: f.griff, text: t } : null; } // im Sitzen (dinge_nordsee.js)
     if (f.getragenVon || f.modus !== 'normal' || f.festSeit > 0) return null;
     if (f.traegtDing) { const t = f.traegtDing.nutzbar && f.traegtDing.nutzbar(f); if (t) return { ding: f.traegtDing, text: t }; }
     if (f.traegt) return { huckepack: true, text: 'Absetzen' };
@@ -167,7 +169,7 @@ export function createLevel(app, name, level) {
       else if (n === 'doppelsprung') k.partikel.puff(f.art === 'ente' ? 'federn' : 'staub', b.x, b.y + 0.3, b.z, { zahl: 4 });
       else if (n === 'wandsprung' || n === 'wende') k.partikel.puff('staub', b.x, b.y + 0.2, b.z, { zahl: 3 });
       else if (n === 'zug') k.partikel.puff('blase', b.x, b.y + 0.4, b.z, { zahl: 3 });
-      else if (n === 'zurueck' && !f.wartet && !f.geschuetzt) { nimm(f, STURZ); k.stuerze = (k.stuerze || 0) + 1; }
+      else if (n === 'zurueck' && !f.wartet && !f.geschuetzt && !level.friedlich) { nimm(f, STURZ); k.stuerze = (k.stuerze || 0) + 1; }
     }
     e.length = 0;
   }
@@ -196,7 +198,7 @@ export function createLevel(app, name, level) {
         welt.scene.add(f.modell.wurzel, f.schatten); f.luftMax = welt.unterwasser ? (level.luft || 40) : undefined; f.festSeit = 0; f.dabei = true;
         f.betrete(welt, s); f.herzen = MAX_HERZEN; f.luft = f.luftMax || welt.luft;
       }
-      eier.neu(); leben.baueAnzeige(); k.zeit = 0; app.anzeige.uhr(null);
+      eier.neu(); leben.baueAnzeige(); if (level.friedlich) leben.verstecke(); k.zeit = 0; app.anzeige.uhr(null);
     },
     verlasse() { for (const f of k.figuren) { welt.scene.remove(f.modell.wurzel, f.schatten); f.dabei = false; } leben.verstecke(); },
     // Ein Portal suchen, das zu "von" zurückführt: dort kommt man an
@@ -255,7 +257,7 @@ export function createLevel(app, name, level) {
       welt.stapel.zeichne(orte, level.sicht || 55);
     },
     spiele(szene, fertig) { k.zustand = 'szene'; k.szene = createSzene(k, szene, app, fertig); },
-    entsorge() { L.verlasse(); if (k.boss && k.boss.entsorge) k.boss.entsorge(); welt.entsorge(); },
+    entsorge() { L.verlasse(); if (k.boss && k.boss.entsorge) k.boss.entsorge(); for (const o of k.dinge) if (o.entsorge) o.entsorge(); welt.entsorge(); },
   };
   return L;
 }

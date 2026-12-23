@@ -64,6 +64,12 @@ Zusammenspiel-Stellen brauchen zwei Figuren, allein gehen sie mit Wechseln. Die 
 | w7 Gipfel-Alm | 11 + 1 | 5 Seilbahn mit Strom, 6 Echo-Glocken | Frostling, Schneemann, Hagelkrähe | Frost-Yeti |
 | w8 Fuchsopolis | 11 + 1 | 5 Laserschleuse, 6 Drohnentaxi | alle Sorten | Professor Rotpelz, Finale |
 
+Dazu kommt **Nordlicht** (content/nordlicht.json), ein Strand an der Nordsee zum Ausruhen, für Maven. Keine Gegner, keine Herzen, keine Eier,
+die zählen (es bleibt bei 120). Eingänge: das graue Bild im Mühlenhaus (hängt erst nach dem Abspann) und die versunkene Glockenboje im
+Korallenriff hinten links (immer offen). An der Windfahne dreht man den Wind von Brise bis Sturm. Wer bei Sturm eine Weile warm sitzt
+(Strandkorb oder Kate mit Teestunde), sieht das Polarlicht. Nach dem Abspann liegt bei der Robbe ein goldenes Ei, daraus schlüpft ein
+Möwenküken im Friesennerz. Noch nicht gebaut: Watt mit Fußspuren, Leuchtturm mit Nebelhorn, echte Tonaufnahmen, Extra-Glanz am Laptop.
+
 Prüfen: `node werkzeuge/schnell.mjs LEVEL` (ohne Browser, Sekunden), `node werkzeuge/pruefe.mjs LEVEL` (im Browser),
 `node werkzeuge/ganz.mjs solo|duo [--ohne]` (ganzes Spiel am Stück), `node werkzeuge/handy.mjs ORDNER` (zwei Handys, Figurenwahl, geteiltes Bild),
 `node werkzeuge/ablauf.mjs` (Speichern, Laden, Pause, Lautstärke), `node werkzeuge/messen.mjs` (Messtabelle).
@@ -126,6 +132,7 @@ Gemessen am 22. und 23.12.2026 mit werkzeuge/messen.mjs auf dem Entwicklungsrech
 | b6 Uhu-Wächter | 74 | 191.719 | 119 | 70 |
 | b7 Frost-Yeti | 53 | 171.684 | 118 | 49 |
 | b8 Rotpelz, Finale | 67 | 126.928 | 120 | 72 |
+| nordlicht Strand (Brise, Sturm, Polarlicht) | 53 | 122.987 | 120 | 69 |
 | laptop/ (eigene Laptop-Version) | - | - | 80 | - |
 
 0 Konsolenfehler in allen Läufen. Auf dem Rechner liefen nebenher andere Agenten, ruhiger wird es also eher schneller. Am Fernseher baut maler.js runde

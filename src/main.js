@@ -145,7 +145,7 @@ async function start() {
   function zaehler() {
     if (!L) return; const w = L.welche, hub = w === 'hof';
     anzeige.setzeZaehler(hub ? speicher.gesamt() : speicher.eierIn(w), hub ? EIER_GESAMT : EIER_JE_WELT, hub ? '' : L.level.kurz || '');
-    anzeige.zeigeZaehler(zustand === 'spiel' || zustand === 'pause');
+    anzeige.zeigeZaehler(!L.level.friedlich && (zustand === 'spiel' || zustand === 'pause'));
   }
 
   // ---------- Level laden ----------
@@ -175,7 +175,7 @@ async function start() {
     for (const f of alle) f.wartet = !aktive.some((a) => a.spieler === f);
     L.betrete(aktive, alle, von ? L.ankunft(von) : null); imLevel = L.k.figuren; kameraPunkte();
     kamera.yaw = (aktive[0].spieler.blick || Math.PI) + Math.PI; kamera.springe();
-    zustand = 'spiel'; host.reservierung = 20000; host.standGeaendert(); klang.musik(L.level.musik || name); zaehler(); pauseknopf.hidden = false;
+    zustand = 'spiel'; host.reservierung = 20000; host.standGeaendert(); klang.musik(L.level.musik === false ? null : L.level.musik || name); zaehler(); pauseknopf.hidden = false;
     anzeige.blende(false); speicher.stand.letzte = name;
     const erste = (L.level.szenen || []).find((s) => (!speicher.hat('gesehen', 'szene:' + s.name) || s.immer) && L.k.wenn(s.wenn));
     if (erste && !app.ohneSzenen) { if (!speicher.hat('gesehen', 'szene:' + erste.name)) speicher.merke('gesehen', 'szene:' + erste.name); spieleSzene(erste.name, () => { begruesse(); if (name === 'hof') taue(); }); }

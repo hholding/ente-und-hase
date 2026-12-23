@@ -48,7 +48,7 @@ const RECHNE = `
       vec3 grund = textureLod(hBodenbild, u, 1.0).rgb;
     #endif
     { float gruen = smoothstep(-0.02, 0.1, grund.g - max(grund.r, grund.b)); vec3 wi2 = uWiese * (0.5 + 1.2 * dot(grund, vec3(0.3, 0.6, 0.1))); grund = mix(mix(wi2, grund, 0.25), grund, gruen); } // auch am Wegrand wächst grünes Gras
-    float tau = tauSchnee(fuss, vec3(0.0, 1.0, 0.0)); vec3 spitz = grund * vec3(1.3, 1.24, 0.92) + vec3(0.03, 0.04, 0.0); spitz = mix(spitz, spitz * vec3(1.22, 1.02, 0.6), smoothstep(0.72, 1.0, fract(r2 * 13.7)) * 0.7);
+    float tau = tauSchnee(fuss, vec3(0.0, 1.0, 0.0)); vec3 spitz = grund * vec3(1.2, 1.24, 0.98) + vec3(0.02, 0.04, 0.0); spitz = mix(spitz, spitz * vec3(1.22, 1.02, 0.6), smoothstep(0.72, 1.0, fract(r2 * 13.7)) * 0.7);
     gF = mix(grund * mix(0.86, 1.0, smoothstep(10.0, 40.0, weit)), spitz, smoothstep(0.0, 1.0, gY)); gF = mix(gF, vec3(0.92, 0.96, 1.0), tau * smoothstep(0.1, 0.8, gY)); gP.y -= tau * h * 0.55 * gY; vHalm = vec2(gY, r2); vOrtG = gP;
   }`;
 
@@ -58,7 +58,7 @@ function material(def, uniforms, name) {
     Object.assign(sh.uniforms, uniforms); let v = sh.vertexShader; v = setze(v, '#include <common>', '#include <common>\nvarying vec3 vGras;' + (def.FEST ? '\nattribute vec3 color;' : '') + KOPF(1));
     v = setze(v, '#include <beginnormal_vertex>', RECHNE + '\nvGras = gF; vec3 objectNormal = gN;'); v = setze(v, '#include <begin_vertex>', 'vec3 transformed = gP;'); v = setze(v, '#include <worldpos_vertex>', 'vec4 worldPosition = vec4(gP, 1.0);'); v = setze(v, '#include <project_vertex>', 'vec4 mvPosition = viewMatrix * vec4(gP, 1.0); gl_Position = projectionMatrix * mvPosition;'); sh.vertexShader = v;
     let f = sh.fragmentShader; f = setze(f, '#include <common>', '#include <common>\n#define HOCH_ORT vOrtG\nvarying vec3 vGras, vOrtG; varying vec2 vHalm;'); f = setze(f, '#include <color_fragment>', 'diffuseColor.rgb = vGras;'); f = setze(f, '#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
-    f = setze(f, '#include <opaque_fragment>', `{ vec3 l = directionalLights[0].direction; float durch = pow(saturate(dot(-l, geometryViewDir) * 0.5 + 0.5), 3.0) * vHalm.x; outgoingLight += material.diffuseColor * vec3(1.1, 1.1, 0.5) * hSonnenfarbe * RECIPROCAL_PI * durch * gSchatten * 1.1; outgoingLight *= mix(0.94, 1.12, smoothstep(0.0, 0.7, vHalm.x)); }\n#include <opaque_fragment>`); sh.fragmentShader = f;
+    f = setze(f, '#include <opaque_fragment>', `{ vec3 l = directionalLights[0].direction; float durch = pow(saturate(dot(-l, geometryViewDir) * 0.5 + 0.5), 3.0) * vHalm.x; outgoingLight += material.diffuseColor * vec3(1.0, 1.1, 0.6) * hSonnenfarbe * RECIPROCAL_PI * durch * gSchatten * 1.1; outgoingLight *= mix(0.94, 1.12, smoothstep(0.0, 0.7, vHalm.x)); outgoingLight = pflanzenfarbe(outgoingLight, diffuseColor.rgb); }\n#include <opaque_fragment>`); sh.fragmentShader = f;
   });
   return m;
 }

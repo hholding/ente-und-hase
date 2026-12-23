@@ -40,7 +40,7 @@ export function baueHaufen({ scene, art, geo, matrizen, durch, dicht, laub, ultr
       }
       bilder.forEach(leere); leere(klar); if (blatt) blatt.forEach(leere);
       for (const o of sichtbar) {
-        const g = Math.min(1, Math.ceil((o.weit - o.d) / (o.weit * 0.1) * 32) / 32), im = o.d < 34 && stoert(o, bx, c); lege(im ? klar : bild[o.stufe], o, g, o.d); // am Rand der Sichtweite wachsen die Stücke heran statt aufzuspringen
+        const g = Math.min(1, Math.ceil((o.weit - o.d) / (o.weit * 0.1) * 32) / 32), im = o.d < 34 && stoert(o, bx, c); if (im && art === 'kelp') continue; lege(im ? klar : bild[o.stufe], o, g, o.d); // am Rand der Sichtweite wachsen die Stücke heran statt aufzuspringen
         if (blatt) lege(blatt[o.d < (ultra ? 34 : geteilt ? 8 : 16) ? 0 : 1], o, g, o.d + 0.5);
       }
       bilder.forEach(fertig); fertig(klar); if (blatt) blatt.forEach(fertig);

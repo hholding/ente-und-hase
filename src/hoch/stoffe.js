@@ -4,11 +4,11 @@
 import * as THREE from 'three';
 import { umbau, setze, FIGUREN } from './gemeinsam.js';
 
-export const ART = { matt: 0, holz: 1, stein: 2, metall: 3, laub: 4, fell: 5, stoff: 6, licht: 7, glanz: 8, eis: 9, schnee: 10, stroh: 11, erde: 12, gold: 13, bluete: 14, haut: 15, ziegel: 16, blatt: 17, frucht: 18 };
+export const ART = { matt: 0, holz: 1, stein: 2, metall: 3, laub: 4, fell: 5, stoff: 6, licht: 7, glanz: 8, eis: 9, schnee: 10, stroh: 11, erde: 12, gold: 13, bluete: 14, haut: 15, ziegel: 16, blatt: 17, frucht: 18, lehm: 19 };
 //            Rauheit, Metall, Buckel, Randschimmer
-const WERTE = [[0.62, 0, 0.25, 0.05], [0.72, 0, 0.9, 0.05], [0.88, 0, 1.3, 0.05], [0.42, 0.32, 0.2, 0.1], [0.62, 0, 0.5, 0.18], [0.9, 0, 0.5, 0.75], [0.86, 0, 0.55, 0.4], [0.7, 0, 0, 0], [0.16, 0, 0, 0.05], [0.12, 0, 0.35, 0.4], [0.72, 0, 0.7, 0.22], [0.86, 0, 1.2, 0.3], [0.95, 0, 1.2, 0.05], [0.26, 0.55, 0, 0.5], [0.55, 0, 0.35, 0.35], [0.46, 0, 0.12, 0.22], [0.76, 0, 0.8, 0.05], [0.42, 0, 0.05, 0.12], [0.2, 0, 0.05, 0.12]];
+const WERTE = [[0.62, 0, 0.25, 0.05], [0.72, 0, 0.9, 0.05], [0.88, 0, 1.3, 0.05], [0.42, 0.32, 0.2, 0.1], [0.62, 0, 0.5, 0.18], [0.9, 0, 0.5, 0.75], [0.86, 0, 0.55, 0.4], [0.7, 0, 0, 0], [0.16, 0, 0, 0.05], [0.12, 0, 0.35, 0.4], [0.72, 0, 0.7, 0.22], [0.86, 0, 1.2, 0.3], [0.95, 0, 1.2, 0.05], [0.26, 0.55, 0, 0.5], [0.55, 0, 0.35, 0.35], [0.46, 0, 0.12, 0.22], [0.76, 0, 0.8, 0.05], [0.42, 0, 0.05, 0.12], [0.2, 0, 0.05, 0.12], [0.95, 0, 1.0, 0.05]];
 //            Maßstab für Rauschen A (Wolken) und B (Zellen), je [quer, längs]
-const MASS = [[1.1, 1.1, 2, 2], [1.3, 0.16, 4.2, 0.3], [0.55, 0.55, 0.9, 0.9], [1.2, 1.2, 5, 0.6], [1.6, 1.6, 2.2, 2.2], [4, 4, 9, 9], [3, 3, 14, 14], [1, 1, 1, 1], [1, 1, 1, 1], [0.7, 0.7, 0.8, 0.8], [0.7, 0.7, 2.4, 2.4], [2.6, 0.5, 6, 0.7], [1.1, 1.1, 1.8, 1.8], [1, 1, 1, 1], [2.4, 0.7, 5, 0.8], [1, 1, 2, 2], [1.2, 1.2, 2.2, 2.2], [1.4, 1.4, 2.6, 2.6], [1.2, 1.2, 9, 9]];
+const MASS = [[1.1, 1.1, 2, 2], [1.3, 0.16, 4.2, 0.3], [0.55, 0.55, 0.9, 0.9], [1.2, 1.2, 5, 0.6], [1.6, 1.6, 2.2, 2.2], [4, 4, 9, 9], [3, 3, 14, 14], [1, 1, 1, 1], [1, 1, 1, 1], [0.7, 0.7, 0.8, 0.8], [0.7, 0.7, 2.4, 2.4], [2.6, 0.5, 6, 0.7], [1.1, 1.1, 1.8, 1.8], [1, 1, 1, 1], [2.4, 0.7, 5, 0.8], [1, 1, 2, 2], [1.2, 1.2, 2.2, 2.2], [1.4, 1.4, 2.6, 2.6], [1.2, 1.2, 9, 9], [0.5, 0.5, 1.3, 1.3]];
 const vec = (l) => l.map((w) => 'vec4(' + w.map((v) => v.toFixed(3)).join(',') + ')').join(',');
 
 // ---------- Aus der Farbe auf den Stoff schließen (für Bauten und Deko, die nur Farben nennen) ----------
@@ -62,9 +62,9 @@ vec3 buckel(vec3 p, vec3 n, float h, float st, float fd) {
 const FKOPF = `
 varying vec3 vOrt, vWelt, vRueck, vNormalW; flat varying float vArt; float gTauA = 0.0;
 #define HOCH_ORT vWelt
-const vec4 WERTE[19] = vec4[19](${vec(WERTE)});
-const vec4 MASS[19] = vec4[19](${vec(MASS)});
-uniform float uGlut, uGold, uMoos, uNetz; uniform vec3 uMoosfarbe;
+const vec4 WERTE[20] = vec4[20](${vec(WERTE)});
+const vec4 MASS[20] = vec4[20](${vec(MASS)});
+uniform float uGlut, uGold, uMoos, uNetz; uniform vec3 uMoosfarbe, uLaubton;
 float gH; vec4 gA, gB; int gArt; float gGlanz;
 ${GLITZER}${BUCKEL}
 `;
@@ -74,13 +74,16 @@ const FFARBE = `
     if (gArt == 1) { float ring = 0.5 + 0.5 * sin(a * 46.0 + vOrt.x * 9.0); c *= mix(0.84, 1.12, a) * (0.91 + 0.12 * z + 0.06 * ring); c = mix(c * vec3(0.6, 0.5, 0.44), c, smoothstep(0.0, 0.1, k)); gH = z * 0.55 + ring * 0.2 + smoothstep(0.0, 0.12, k) * 0.35; }
     else if (gArt == 2) { c *= mix(0.72, 1.24, a); c *= 0.94 + 0.12 * gB.a; c = mix(c * 0.62, c, smoothstep(0.0, 0.07, k)); c = mix(c, c * vec3(1.06, 1.0, 0.92), gB.b); gH = a * 0.9 + smoothstep(0.0, 0.09, k) * 0.35 + gB.a * 0.04; }
     else if (gArt == 3) { c *= 0.9 + 0.18 * a; gH = z; }
-    else if (gArt == 4) { c *= mix(vec3(0.78, 0.9, 0.74), vec3(1.2, 1.1, 0.84), a); c *= 0.9 + 0.2 * z; gH = z; }
+    else if (gArt == 4) { c *= mix(vec3(0.78, 0.9, 0.74), vec3(1.2, 1.1, 0.84), a); c *= (0.9 + 0.2 * z) * uLaubton; gH = z; }
     else if (gArt == 5) { c = min(vec3(1.0), c * 1.14 + 0.035) * (0.97 + 0.06 * z); gH = a * 0.4; }
     else if (gArt == 6) { float w = sin(vOrt.x * 260.0) * sin(vOrt.y * 260.0 + vOrt.z * 260.0); c *= 0.95 + 0.1 * a; c *= 1.0 + 0.05 * w; gH = a * 0.5; }
     else if (gArt == 9) { c = mix(c * vec3(0.72, 0.9, 1.0), c * 1.1, a); c = mix(vec3(1.0), c, smoothstep(0.0, 0.05, k) * 0.35 + 0.65); gH = a + z * 0.4; }
     else if (gArt == 10) { c *= mix(vec3(0.88, 0.93, 1.0), vec3(1.0), a); gH = a * 0.8 + z * 0.15; }
     else if (gArt == 11) { c *= mix(0.62, 1.22, z); c *= 0.88 + 0.24 * a; c = mix(c * vec3(0.55, 0.42, 0.3), c, smoothstep(0.0, 0.16, k)); gH = z * 0.8 + smoothstep(0.0, 0.2, k) * 0.4; }
     else if (gArt == 12) { c *= mix(0.7, 1.2, a) * (0.86 + 0.28 * z); gH = a * 0.6 + z * 0.5; }
+    else if (gArt == 19) { // Lehmwand: weiche Erdschichten, darin runde Steine
+      float sch = textureLod(hRauschA, vec3(vOrt.x * 0.05, vOrt.y * 0.55, vOrt.z * 0.05), 0.0).r; vec4 st = textureLod(hRauschB, vOrt * vec3(0.24, 0.32, 0.24) + 0.2, STUFE(vWelt, 0.3)); float r1 = st.r + (a - 0.5) * 0.1, s1 = smoothstep(0.42, 0.36, r1) * smoothstep(0.7, 0.74, st.b), s2 = sqrt(max(0.0, 1.0 - r1 / 0.42)) * s1;
+      c *= mix(vec3(0.68, 0.64, 0.62), vec3(1.2, 1.14, 1.02), smoothstep(0.32, 0.66, sch)) * mix(0.84, 1.12, a) * (0.95 + 0.1 * z); c *= 1.0 - 0.25 * smoothstep(0.5, 0.42, r1) * smoothstep(0.7, 0.74, st.b) * (1.0 - s1); c = mix(c, mix(c, vec3(0.34, 0.31, 0.27), 0.5) * (0.9 + 0.5 * fract(st.b * 9.0)) * (0.75 + 0.4 * s2), s1); gH = a * 0.7 + z * 0.16 + s2 * 1.6; }
     else if (gArt == 14) { c *= 0.9 + 0.2 * a; c = mix(c * vec3(0.92, 0.72, 0.5), c, smoothstep(0.0, 0.2, k) * 0.5 + 0.5); gH = z * 0.6; }
     else if (gArt == 15) { c *= 0.94 + 0.12 * a; }
     else if (gArt == 17) { c *= mix(vec3(0.86, 0.95, 0.84), vec3(1.12, 1.05, 0.88), a); gH = a; }
@@ -150,7 +153,7 @@ export function schatteFrag(s, { farbe = '', ende = '' } = {}) {
   return setze(s, '#include <opaque_fragment>', FENDE + ende + '\n#include <opaque_fragment>');
 }
 
-export const STOFF_U = { uGlut: { value: 2.1 }, uGold: { value: 0.45 }, uMoos: { value: 0 }, uNetz: { value: 0 }, uMoosfarbe: { value: new THREE.Color('#6f9a3c') } };
+export const STOFF_U = { uGlut: { value: 2.1 }, uGold: { value: 0.45 }, uMoos: { value: 0 }, uNetz: { value: 0 }, uMoosfarbe: { value: new THREE.Color('#6f9a3c') }, uLaubton: { value: new THREE.Color(1, 1, 1) } };
 // mehr: { name, vert(s), frag(s), farbe, ende } für Abwandlungen (Tau-Schnee auf dem Hof, Wind in Deko)
 export function allstoff({ name = '', vert, farbe, ende, uniforms, defines, ...rest } = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, ...rest });

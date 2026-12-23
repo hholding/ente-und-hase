@@ -48,7 +48,13 @@ vec3 bodenfarbe(vec3 c) {
   // Fels: ab einer Steigung, mit Noise ausgefranst, oben hängt der Bewuchs über
   gFels = 0.0; gOben = 1.0;
   if (vFels > uFelsAb - 0.45) {
-    bool quer = abs(vWn.x) > abs(vWn.z); float u = quer ? p.z : p.x, y = p.y + (a1.r - 0.5) * 0.9; float kante = vFels + (a2.r - 0.5) * 0.55 + (a3.r - 0.5) * 0.22; float k = smoothstep(uFelsAb - 0.05, uFelsAb + 0.07, kante); vec3 stein; float h, dunkel = 1.0;
+    bool quer = abs(vWn.x) > abs(vWn.z); float u = quer ? p.z : p.x, y = p.y + (a1.r - 0.5) * 0.9; float kante = vFels + (a2.r - 0.5) * 0.55 + (a3.r - 0.5) * 0.22; 
+    #ifdef UNTERWASSER
+    float k = smoothstep(uFelsAb + 0.08, uFelsAb + 0.4, kante);
+    #else
+    float k = smoothstep(uFelsAb - 0.05, uFelsAb + 0.07, kante);
+    #endif
+    vec3 stein; float h, dunkel = 1.0;
     #ifdef MAUER
       float reihe = floor(y / 0.95), v = fract(y / 0.95), b = 1.25 + zuf(reihe + 3.0) * 0.7, q = u / b + zuf(reihe) * 7.0 + (a2.g - 0.5) * 0.16, nr = floor(q) + reihe * 17.0, e = fract(q); vec2 m = vec2(min(e, 1.0 - e) * b, min(v, 1.0 - v) * 0.95) + (a3.r - 0.5) * 0.07;
       float rund = min(m.x, m.y) - 0.11 * smoothstep(0.34, 0.0, max(m.x, m.y)), z = zuf(nr); h = smoothstep(0.0, 0.3, rund); float fuge = smoothstep(0.015, 0.085, rund); h = h * 0.9 + (zuf(nr + 9.0) - 0.5) * 0.2 * fuge;

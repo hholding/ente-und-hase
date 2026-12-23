@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { male, ton } from '../maler.js';
 import { addBox, addCylinder, beweglich, versetze } from '../../engine/collision.js';
 import { bossBasis } from './basis.js';
+import { kunst } from '../bau.js';
 import { niete, reif, linie, auge, tupfer, spielende } from './bauhilfe.js';
 
 const PI = Math.PI, FELL = '#f3f7fd', SCHATTEN = '#c3d3ea', BLAU = '#5f93cf', STAHL = '#8a9ab4', GOLD = '#f2bf3e', EIS = '#a9e2fb', HOLZ = '#96653d', FELS = '#8b94a6', ROT = '#d8433b';
@@ -46,7 +47,7 @@ export function yeti(d, k) {
   const L0 = H.oben - 0.4, L1 = d.ende || 16.6; // Streifen folgt dem Hang
   st.form('ye-bahn', () => { const g = new THREE.BufferGeometry(), p = [], c = [], a = new THREE.Color('#e5383b'), b = new THREE.Color('#ffc2b0'), N = 26; for (let i = 0; i < N; i++) { const z0 = L0 + (L1 - L0) * i / N, z1 = L0 + (L1 - L0) * (i + 1) / N, b0 = 0.6 + i / N * 0.75, b1 = 0.6 + (i + 1) / N * 0.75, y0 = hoehe(z0) + 0.07, y1 = hoehe(z1) + 0.07, f = i % 3 === 1 ? b : a; p.push(-b0, y0, z0, -b1, y1, z1, b0, y0, z0, b0, y0, z0, -b1, y1, z1, b1, y1, z1); for (let j = 0; j < 6; j++) c.push(f.r, f.g, f.b); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g; }, warnMat);
   st.form('ye-schneeball', () => male((m) => { m.kugel(0.5, '#ffffff', [0, 0, 0], undefined, '#bcd3ee'); m.kugel(0.2, '#e3eefb', [0.3, 0.2, 0.2]); }));
-  const eisMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false });
+  const eisMat = kunst ? kunst.eisblock() : new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false });
   st.form('ye-eis', () => male((m) => { m.teil(new THREE.IcosahedronGeometry(1, 0), '#8fd8f8', { scale: [0.8, 1, 0.8], flach: true }); m.teil(new THREE.IcosahedronGeometry(0.6, 0), '#d8f5ff', { pos: [0.35, -0.4, 0.3], flach: true }); m.teil(new THREE.IcosahedronGeometry(0.5, 0), '#ffffff', { pos: [-0.35, 0.35, 0.32], flach: true }); }), eisMat);
   st.form('ye-glocke', () => male((m) => { // hängt am Ursprung
     m.teil(new THREE.CylinderGeometry(0.2, 0.62, 0.95, 16), GOLD, { pos: [0, -0.62, 0], unten: '#c98a22' }); m.teil(new THREE.CylinderGeometry(0.62, 0.72, 0.16, 16), '#ffd970', { pos: [0, -1.12, 0] }); m.kugel(0.24, GOLD, [0, -0.16, 0], [1, 0.7, 1]); m.kugel(0.17, '#7a5a30', [0, -1.26, 0]); reif(m, 0.45, 0.04, '#fff0b0', [0, -0.75, 0], [PI / 2, 0, 0], undefined, 16); m.balken([0, -1.3, 0], [0, -1.75, 0], 0.05, '#c9a26a', 0.05, true); m.kugel(0.09, ROT, [0, -1.78, 0]);

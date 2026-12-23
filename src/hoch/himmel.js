@@ -37,10 +37,10 @@ export function baueHimmel(renderer, S, thema, { ultra = false } = {}) {
   const pmrem = new THREE.PMREMGenerator(renderer), umgebung = pmrem.fromCubemap(wuerfel.texture); pmrem.dispose(); renderer.toneMapping = alt; kasten.geometry.dispose(); kasten.material.dispose();
   // Kuppel: ein großer Würfel um die Kamera, ganz hinten in der Tiefe
   const dreh = { value: 0 }, mesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { bild: { value: wuerfel.texture }, dreh, sonne: u.sonne, glanz: u.glanz, unten: { value: C(thema.nebel[0]) }, art: u.art }, vertexShader: RICHTUNG,
-    fragmentShader: `varying vec3 vD; uniform samplerCube bild; uniform vec3 sonne, glanz, unten; uniform float dreh; uniform int art;
+    uniforms: { hTiefe: G.hTiefe, bild: { value: wuerfel.texture }, dreh, sonne: u.sonne, glanz: u.glanz, unten: { value: C(thema.nebel[0]) }, art: u.art }, vertexShader: RICHTUNG,
+    fragmentShader: `varying vec3 vD; uniform samplerCube bild; uniform vec3 sonne, glanz, unten; uniform vec4 hTiefe; uniform float dreh; uniform int art;
       void main() { vec3 d = normalize(vD); float s = sin(dreh), k = cos(dreh); vec3 r = vec3(d.x * k - d.z * s, max(d.y, 0.004), d.x * s + d.z * k); if (art == 1) r.y = d.y; vec3 c = textureLod(bild, r, 0.0).rgb;
-        c = mix(c, unten, smoothstep(0.035, -0.02, d.y) * (art == 0 ? 1.0 : 0.0)); if (art == 0) { float w = max(0.0, dot(d, sonne)); float frei = 1.0 - smoothstep(0.75, 1.05, dot(textureLod(bild, r, 0.0).rgb, vec3(0.333))) * 0.7; c += glanz * (smoothstep(0.99925, 0.99965, w) * 9.0 + pow(w, 420.0) * 1.4) * frei; }
+        c = mix(c, mix(unten, hTiefe.rgb, hTiefe.a * smoothstep(0.0, -0.55, d.y)), smoothstep(0.035, -0.02, d.y) * (art == 0 ? 1.0 : 0.0)); if (art == 0) { float w = max(0.0, dot(d, sonne)); float frei = 1.0 - smoothstep(0.75, 1.05, dot(textureLod(bild, r, 0.0).rgb, vec3(0.333))) * 0.7; c += glanz * (smoothstep(0.99925, 0.99965, w) * 9.0 + pow(w, 420.0) * 1.4) * frei; }
         gl_FragColor = vec4(c, 1.0); }` }));
   mesh.name = 'himmel'; mesh.renderOrder = -10; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false;
   return { mesh, wuerfel, umgebung, richtung, bild(zeit) { dreh.value = art ? 0 : zeit * 0.0016; }, entsorge() { wuerfel.dispose(); umgebung.dispose(); } };

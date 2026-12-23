@@ -24,7 +24,8 @@ export const G = {
   hSpur: { value: leer }, hSpurOrt: { value: new THREE.Vector4(0, 0, 1 / 48, 0) }, // Spurenkarte: Mitte x, z, 1/Kantenlänge, an
   hTau: { value: new THREE.Vector4(0, 0, 9999, 0) },          // Schnee ab diesem Abstand von (x, z): x, z, Radius, an
   hFleck: { value: 0 },                                       // Lichtflecken im Schatten (Wald, Dschungel)
-  hKlar: { value: new THREE.Vector4(0.3, 1, 1, 0) },         // Figuren und Eier: wie sehr sie ihre eigene Farbe behalten, Helligkeit, Anteil am Dunst
+  hKlar: { value: new THREE.Vector4(0.3, 1, 1, 0) },         // wie sehr Figuren und Eier ihre eigene Farbe behalten, Helligkeit, Anteil am Dunst; dasselbe für Pflanzen
+  hTiefe: { value: new THREE.Vector4(0, 0, 0, 0) },           // Farbe des Abgrunds unter dem Horizont, Stärke (Fuchsopolis)
   hInnen: { value: 0 },                                       // Innenraum: wie hell es außerhalb der Fensterbahnen ist (0 = draußen)
   hFenster: { value: Array.from({ length: 7 }, () => new THREE.Vector4(0, -99, 0, 0)) }, // runde Fenster in Wänden quer zur x-Achse: Mitte, Radius
   hLampe: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, -99, 0, 0.01)) }, hLampenfarbe: { value: Array.from({ length: 5 }, () => new THREE.Color(0)) }, // Feuer, Kerzen, Laternen: Ort, Reichweite
@@ -75,7 +76,7 @@ export const KOPF = `
 #ifndef HOCH_KOPF
 #define HOCH_KOPF
 uniform highp sampler3D hRauschA, hRauschB;
-uniform vec4 hFenster[7], hLampe[5]; uniform vec3 hLampenfarbe[5]; uniform float hInnen, hZeit, hRueck, hNass, hFleck; uniform vec4 hTau, hKlar, hWind, hBereich, hWolken, hDunst, hSpurOrt; uniform vec3 hSonne, hSonnenfarbe; uniform sampler2D hBodenbild, hSpur; uniform highp sampler2D hGelaende; uniform vec4 hFigur[${FIGUREN}]; uniform vec2 hBildmass; uniform highp sampler2D hBild; uniform mat4 hBildPV; uniform float hBildAn;
+uniform vec4 hFenster[7], hLampe[5]; uniform vec3 hLampenfarbe[5]; uniform float hInnen, hZeit, hRueck, hNass, hFleck; uniform vec4 hTau, hTiefe, hKlar, hWind, hBereich, hWolken, hDunst, hSpurOrt; uniform vec3 hSonne, hSonnenfarbe; uniform sampler2D hBodenbild, hSpur; uniform highp sampler2D hGelaende; uniform vec4 hFigur[${FIGUREN}]; uniform vec2 hBildmass; uniform highp sampler2D hBild; uniform mat4 hBildPV; uniform float hBildAn;
 float gSchatten = 1.0;
 // Wichtig: In Verzweigungen nie texture() nehmen. Direct3D rechnet dann immer beide Zweige. Deshalb hier überall textureLod mit eigener Stufe
 #define STUFE(p, s) max(0.0, log2(max(distance(p, cameraPosition), 0.1) * (s) * 0.04))
@@ -97,6 +98,7 @@ float tauSchnee(vec3 p, vec3 n) {
 }
 // Figuren und Eier behalten ihre eigene Farbe (a), auch in blauem oder rosa Licht (l)
 vec3 eigenfarbe(vec3 l, vec3 a) { vec3 g = vec3(0.3, 0.59, 0.11); return mix(l, a * dot(l, g) / max(dot(a, g), 0.03), hKlar.x) * hKlar.y; }
+vec3 pflanzenfarbe(vec3 l, vec3 a) { if (hKlar.w <= 0.0) return l; vec3 g = vec3(0.3, 0.59, 0.11); return mix(l, a * dot(l, g) / max(dot(a, g), 0.03), hKlar.w) * (1.0 + hKlar.w * 0.25); }
 // Freie Sicht: Was zwischen Kamera und Figur steht oder direkt vor der Kamera hängt, löst sich auf (1 = da, 0 = weg)
 float freieSicht(vec3 p, float breit) { vec3 zu = p - cameraPosition; float s = smoothstep(1.0, 3.0, length(zu)); for (int i = 0; i < 2; i++) { vec3 zf = hFigur[i].xyz + vec3(0.0, 0.7, 0.0) - cameraPosition; float w = length(zf); if (w > 30.0) continue; vec3 r = zf / w; float t = dot(zu, r); if (t < w - 0.8) s = min(s, smoothstep(breit * 0.45, breit, length(zu - r * t) + max(0.0, t - w + 2.0) * 0.5)); } return s; }
 // Spurenkarte: xy = Richtung, z = Tiefe, w = innerhalb der Karte
@@ -105,7 +107,7 @@ vec4 spurBei(vec3 p) { if (hSpurOrt.w <= 0.0) return vec4(0.5, 0.5, 0.0, 0.0); v
 vec4 spiegelung(vec3 p, vec3 r, float k) {
   if (hBildAn <= 0.0) return vec4(0.0); float s = 0.2 * (1.0 + 0.1 * k), vor = 0.0;
   for (int i = 0; i < 22; i++) { vec4 c = hBildPV * vec4(p + r * s, 1.0); if (c.w <= 0.1) break; vec2 u = c.xy / c.w * 0.5 + 0.5; if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) break; float d = c.w - textureLod(hBild, u, 0.0).a;
-    if (d > c.w * 0.006) { if (d > (s - vor) * 1.6 + 0.25) { vor = s; s *= 1.23; continue; } float a = vor, b = s; for (int j = 0; j < 4; j++) { float m = (a + b) * 0.5; c = hBildPV * vec4(p + r * m, 1.0); u = c.xy / c.w * 0.5 + 0.5; if (c.w > textureLod(hBild, u, 0.0).a) b = m; else a = m; } vec2 e = smoothstep(vec2(0.0), vec2(0.12, 0.1), u) * smoothstep(vec2(1.0), vec2(0.88, 0.9), u); return vec4(textureLod(hBild, u, 0.0).rgb, e.x * e.y); }
+    if (d > c.w * 0.006) { if (d > (s - vor) * 1.3 + 0.08) { vor = s; s *= 1.23; continue; } float a = vor, b = s; for (int j = 0; j < 4; j++) { float m = (a + b) * 0.5; c = hBildPV * vec4(p + r * m, 1.0); u = c.xy / c.w * 0.5 + 0.5; if (c.w > textureLod(hBild, u, 0.0).a) b = m; else a = m; } if (c.w - textureLod(hBild, u, 0.0).a > 0.1 + c.w * 0.012) { vor = s; s *= 1.23; continue; } vec2 e = smoothstep(vec2(0.0), vec2(0.12, 0.1), u) * smoothstep(vec2(1.0), vec2(0.88, 0.9), u); return vec4(textureLod(hBild, u, 0.0).rgb, e.x * e.y); }
     vor = s; s *= 1.23; }
   return vec4(0.0);
 }
@@ -168,7 +170,7 @@ export function richteEin() {
     float weg = abs(dy) < 0.01 ? exp(-k * y0) : (exp(-k * y0) - exp(-k * (y0 + dy))) / (k * dy);
     f = 1.0 - (1.0 - f) * exp(-hDunst.x * max(0.0, l - 4.0) * clamp(weg, 0.0, 3.0));
     float s = max(0.0, dot(r, hSonne)); s = s * s; s = s * s;
-    return vec4(fogColor + hSonnenfarbe * (s * hDunst.w), clamp(f, 0.0, 1.0));
+    return vec4(mix(fogColor, hTiefe.rgb, hTiefe.a * smoothstep(0.0, -0.55, r.y)) + hSonnenfarbe * (s * hDunst.w), clamp(f, 0.0, 1.0));
   }
 #endif`;
   C.fog_fragment = '#ifdef USE_FOG\n{ vec4 d = dunst();\n#ifdef OHNE_SCHNEE\nd.a *= hKlar.z;\n#endif\ngl_FragColor.rgb = mix(gl_FragColor.rgb, d.rgb, d.a); }\n#endif';

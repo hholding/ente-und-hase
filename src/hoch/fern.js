@@ -57,7 +57,7 @@ export function baueFerne(S, dunst) {
           if (art == 4) { n = normalize(n + (b.gba - 0.5) * 1.4); c *= 0.7 + 0.6 * b.r; }
           if (art == 5) { n = normalize(n + (b.gba - 0.5) * 1.2); c = mix(vec3(0.62, 0.52, 0.42), c, smoothstep(0.12, 0.3, vP.y / hoehe + (b.r - 0.5) * 0.3)); }
           vec3 l = c * (hSonnenfarbe * max(0.0, dot(n, hSonne)) * 0.34 + dunst * 0.34);
-          if (art == 6) { vec2 f = vec2(w * length(vP.xz) * 0.32, vP.y * 0.3), i = floor(f), q = fract(f) - 0.5; float z = fract(sin(dot(i, vec2(12.99, 78.23))) * 43758.5); float an = step(0.62, z) * smoothstep(0.32, 0.26, max(abs(q.x), abs(q.y))) * step(abs(n.y), 0.5); l += mix(vec3(1.0, 0.75, 0.36), mix(vec3(1.0, 0.36, 0.8), vec3(0.36, 0.95, 1.0), step(0.85, z)), step(0.74, z)) * an * 1.1; }
+          if (art == 6) { vec2 f = vec2(w * length(vP.xz) * 0.32, vP.y * 0.3), i = floor(f), q = fract(f) - 0.5; float z = fract(sin(dot(i, vec2(12.99, 78.23))) * 43758.5); float an = step(0.8, z) * smoothstep(0.32, 0.26, max(abs(q.x), abs(q.y))) * step(abs(n.y), 0.5); l += mix(vec3(1.0, 0.75, 0.36), mix(vec3(1.0, 0.36, 0.8), vec3(0.36, 0.95, 1.0), step(0.93, z)), step(0.88, z)) * an * 1.1; }
           float d = clamp(luft + (1.0 - luft) * smoothstep(0.5, -0.1, vT) * 0.5, 0.0, 0.96); vec3 r = normalize(vP - cameraPosition); float s = pow(max(0.0, dot(r, hSonne)), 6.0); gl_FragColor = vec4(mix(l, dunst + hSonnenfarbe * s * 0.05, d), 1.0); }` });
     if (e.art !== 'skyline') { const m = new THREE.Mesh(ring(e), mat); m.frustumCulled = false; m.renderOrder = -8 + (n - i) * -0.01; gruppe.add(m); } for (const g of besatz(e)) gruppe.add(new THREE.Mesh(g, mat));
   });

@@ -1,6 +1,6 @@
 // Goldene Eier, Küken und Wurfeier.
 // - Goldene Eier: level.eier = [{ nr, name, x, z, y oder auf, wenn, mission }]. Schon gesammelte stehen blass da.
-// - Gerettete Eier schlüpfen: Die Küken laufen der Ente hinterher, davor ihre Wurfeier (wie bei Yoshi).
+// - Gerettete Eier schlüpfen: Die Küken warten auf der Wiese im Mühlenhof (kuekenwiese in leute.js). Der Ente folgen nur ihre Wurfeier (wie bei Yoshi).
 // - Wurfeier: Aktion wirft eins auf das nächste Ziel vor der Ente. Es wachsen von selbst welche nach.
 import * as THREE from 'three';
 import { groundHeightAt } from '../engine/collision.js';
@@ -25,8 +25,8 @@ export function createEier(k) {
     return { d, nr: d.nr, name: d.name, x: d.x, y: boden + 0.35, z: d.z, n, b, s, da: false, weg: false, alt: k.spiel.hatEi(d.nr), t: 0, kalt: d.frost && !k.spiel.hatEi(d.nr) ? st.neu('eiblock') : null, sag: 0 };
   });
 
-  // ---------- Gefolge: Spur der Ente, darauf laufen Wurfeier und Küken ----------
-  const spur = []; let lauf = 0; const wurf = []; const kueken = [];
+  // ---------- Gefolge: Spur der Ente, darauf laufen ihre Wurfeier ----------
+  const spur = []; let lauf = 0; const wurf = [];
   const ente = () => k.figuren.find((f) => f.art === 'ente' && f.dabei);
   function neueSpur(b) { spur.length = 0; for (let i = 0; i < 140; i++) spur.push({ x: b.x, y: b.y, z: b.z, w: 0 }); }
   function neuerFolger(form, liste) { const n = st.neu(form), e = ente(), f = { n, x: e ? e.body.x : 0, y: e ? e.body.y : 0, z: e ? e.body.z : 0, w: 0, huepf: Math.random() * 6, neu: 1 }; n.scale.setScalar(0.01); liste.push(f); return f; }
@@ -47,10 +47,10 @@ export function createEier(k) {
   }
 
   const E = {
-    gold, wurf, kueken, flug, wirf,
+    gold, wurf, flug, wirf,
     get vorrat() { return wurf.length; },
     // Am Anfang und nach dem Wechsel des Levels
-    neu() { const e = ente(); neueSpur(e ? e.body : welt.start.ente); while (wurf.length < 3) neuerFolger('wurfei', wurf); const n = Math.min(k.hub ? 6 : 8, k.spiel.kuekenZahl()); while (kueken.length < n) neuerFolger('kueken', kueken); },
+    neu() { const e = ente(); neueSpur(e ? e.body : welt.start.ente); while (wurf.length < 3) neuerFolger('wurfei', wurf); },
     fuelle() { while (wurf.length < WURF_MAX) neuerFolger('wurfei', wurf); },
     // Ein Ei erscheint (Mission geschafft): mit Klang und Blick der Kamera
     step(dt) {
@@ -78,7 +78,7 @@ export function createEier(k) {
         if (d > 6) neueSpur(b); else if (d > 0.12) { spur.unshift({ x: b.x, y: e.schwimmt ? e.wasserY - 0.25 : b.y, z: b.z, w: Math.atan2(b.x - l.x, b.z - l.z) }); if (spur.length > 160) spur.pop(); lauf += d; }
         if (wurf.length < WURF_MAX && e.kann.werfen && (nach += dt) > NACHWUCHS && (wurf.length < 3 || nach > NACHWUCHS * 3)) { nach = 0; neuerFolger('wurfei', wurf); }
         let i = 0;
-        for (const l0 of [wurf, kueken]) for (const f of l0) {
+        for (const f of wurf) {
           const p = spur[Math.min(spur.length - 1, 6 + i * 5)]; i++; const dx = p.x - f.x, dy = p.y - f.y, dz = p.z - f.z, q = Math.min(1, dt * 9), t = Math.hypot(dx, dz);
           f.x += dx * q; f.y += dy * q; f.z += dz * q; if (t > 0.05) f.w = Math.atan2(dx, dz); f.tempo = t; if (f.neu > 0) f.neu -= dt * 3; if (Math.hypot(b.x - f.x, b.z - f.z) > 14) { f.x = b.x; f.y = b.y; f.z = b.z; }
         }
@@ -93,9 +93,8 @@ export function createEier(k) {
       for (const g of gold) { const an = g.da && !g.weg; g.n.visible = an && !g.alt; g.b.visible = an && g.alt; g.s.visible = an && !g.alt && !(g.kalt && !g.los); if (g.kalt) { g.kalt.visible = an && !g.los; g.kalt.position.set(g.x, g.y, g.z); } if (!an) continue; const s = Math.min(1, g.t * 2.5), y = g.y + Math.sin(zeit * 2 + g.nr) * 0.12 + (g.t < 0.6 && g.d.wenn ? Math.sin(g.t / 0.6 * Math.PI) * 1.2 : 0); const o = g.alt ? g.b : g.n; o.position.set(g.x, y, g.z); o.rotation.y = zeit * 1.6 + g.nr; o.scale.setScalar(s); if (!g.alt) { g.s.position.set(g.x, y + 0.5, g.z); g.s.rotation.set(0, k.kameraYaw(), zeit * 0.5); g.s.scale.setScalar(s * (1 + Math.sin(zeit * 3) * 0.08)); if (Math.random() < 0.02) k.partikel.puff('glitzer', g.x, y + 0.5, g.z, { zahl: 1 }); } }
       const e = ente(), da = !!e && !k.gefolgeAus;
       for (const f of wurf) { f.n.visible = da; f.n.position.set(f.x, f.y + Math.abs(Math.sin(zeit * 9 + f.huepf)) * Math.min(0.22, (f.tempo || 0) * 0.5), f.z); f.n.rotation.y = f.w; f.n.rotation.z = Math.sin(zeit * 9 + f.huepf) * Math.min(0.3, (f.tempo || 0) * 0.5); f.n.scale.setScalar(Math.max(0.01, 1 - Math.max(0, f.neu))); }
-      for (const f of kueken) { f.n.visible = da; f.n.position.set(f.x, f.y + Math.abs(Math.sin(zeit * 11 + f.huepf)) * (0.04 + Math.min(0.16, (f.tempo || 0) * 0.4)), f.z); f.n.rotation.y = f.w + ((f.tempo || 0) < 0.1 ? Math.sin(zeit + f.huepf) * 0.6 : 0); f.n.scale.setScalar(Math.max(0.01, 1 - Math.max(0, f.neu))); }
     },
-    schluepfe(x, y, z) { if (kueken.length < 8 && ente()) { const f = neuerFolger('kueken', kueken); f.x = x; f.y = y; f.z = z; } k.partikel.puff('schale', x, y + 0.4, z); k.klang('piep'); },
+    schluepfe(x, y, z) { k.partikel.puff('schale', x, y + 0.4, z); k.klang('piep'); },
   };
   return E;
 }

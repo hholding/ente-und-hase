@@ -73,9 +73,11 @@ export const KOPF = `
 uniform highp sampler3D hRauschA, hRauschB;
 uniform float hZeit, hRueck, hNass, hFleck; uniform vec4 hTau, hWind, hBereich, hWolken, hDunst, hSpurOrt; uniform vec3 hSonne, hSonnenfarbe; uniform sampler2D hBodenbild, hSpur; uniform highp sampler2D hGelaende; uniform vec4 hFigur[${FIGUREN}]; uniform vec2 hBildmass; uniform highp sampler2D hBild; uniform mat4 hBildPV; uniform float hBildAn;
 float gSchatten = 1.0;
-float wolkenschatten(vec3 p) { if (hWolken.x <= 0.0) return 1.0; vec2 q = (p.xz - hSonne.xz / max(0.2, hSonne.y) * p.y) * hWolken.y + hZeit * vec2(0.006, 0.0035); float n = texture(hRauschA, vec3(q, 0.37)).r; return 1.0 - hWolken.x * smoothstep(hWolken.z, hWolken.z + 0.16, n); }
+// Wichtig: In Verzweigungen nie texture() nehmen. Direct3D rechnet dann immer beide Zweige. Deshalb hier überall textureLod mit eigener Stufe
+#define STUFE(p, s) max(0.0, log2(max(distance(p, cameraPosition), 0.1) * (s) * 0.04))
+float wolkenschatten(vec3 p) { if (hWolken.x <= 0.0) return 1.0; vec2 q = (p.xz - hSonne.xz / max(0.2, hSonne.y) * p.y) * hWolken.y + hZeit * vec2(0.006, 0.0035); float n = textureLod(hRauschA, vec3(q, 0.37), 0.0).r; return 1.0 - hWolken.x * smoothstep(hWolken.z, hWolken.z + 0.16, n); }
 // Sonne, die durch ein Blätterdach fällt: weiche runde Flecken, die langsam wandern
-float lichtfleck(vec3 p) { vec2 q = (p.xz - hSonne.xz / max(0.25, hSonne.y) * p.y) * 0.15; float n = texture(hRauschA, vec3(q, 0.3 + hZeit * 0.004)).g * 0.62 + texture(hRauschA, vec3(q * 2.3, 0.7 - hZeit * 0.007)).r * 0.38; return smoothstep(0.5, 0.63, n); }
+float lichtfleck(vec3 p) { vec2 q = (p.xz - hSonne.xz / max(0.25, hSonne.y) * p.y) * 0.15; float l = STUFE(p, 0.3), n = textureLod(hRauschA, vec3(q, 0.3 + hZeit * 0.004), l).g * 0.62 + textureLod(hRauschA, vec3(q * 2.3, 0.7 - hZeit * 0.007), l).r * 0.38; return smoothstep(0.5, 0.63, n); }
 // Wind: breite Böen laufen über das Land, überall dieselben
 vec2 windBei(vec2 p) {
   float b = 0.5 + 0.5 * sin(dot(p, vec2(0.13, 0.08)) - hZeit * 0.85); b = 0.25 + b * b * 0.9 + 0.22 * sin(dot(p, vec2(-0.29, 0.21)) - hZeit * 1.6);
@@ -83,7 +85,7 @@ vec2 windBei(vec2 p) {
 }
 // Schnee auf allem, was nach oben zeigt und weiter als hTau.z von (x, z) weg ist
 float tauSchnee(vec3 p, vec3 n) {
-  if (hTau.w <= 0.0) return 0.0; float r = texture(hRauschA, p * 0.23).r, d = distance(p.xz, hTau.xy) + sin(p.x * 0.31) * 3.0 + sin(p.z * 0.27 + p.x * 0.13) * 3.0 + (r - 0.5) * 3.0;
+  if (hTau.w <= 0.0) return 0.0; float r = textureLod(hRauschA, p * 0.23, STUFE(p, 0.23)).r, d = distance(p.xz, hTau.xy) + sin(p.x * 0.31) * 3.0 + sin(p.z * 0.27 + p.x * 0.13) * 3.0 + (r - 0.5) * 3.0;
   return smoothstep(hTau.z - 1.6, hTau.z + 1.6, d) * smoothstep(0.32, 0.6, n.y + (r - 0.5) * 0.4) * hTau.w;
 }
 // Freie Sicht: Was zwischen Kamera und Figur steht oder direkt vor der Kamera hängt, löst sich auf (1 = da, 0 = weg)
@@ -99,18 +101,27 @@ vec4 spiegelung(vec3 p, vec3 r, float k) {
   return vec4(0.0);
 }
 // Lichtnetze unter Wasser: zwei Zellmuster, die durch die Zeit wandern
-float lichtnetz(vec3 p) { vec3 a = vec3(p.x * 0.11 + p.y * 0.03, hZeit * 0.021, p.z * 0.11), b = vec3(p.z * 0.083 - 0.3, 0.5 - hZeit * 0.017, p.x * 0.083 + p.y * 0.03); a.xz += (texture(hRauschA, a * 0.8).rg - 0.5) * 0.09; float x = 1.0 - smoothstep(0.0, 0.3, textureLod(hRauschB, a, 0.0).g), y = 1.0 - smoothstep(0.0, 0.36, textureLod(hRauschB, b, 0.0).g); return x * x * 0.7 + y * y * 0.45 + x * y * 1.6; }
+float lichtnetz(vec3 p) { vec3 a = vec3(p.x * 0.11 + p.y * 0.03, hZeit * 0.021, p.z * 0.11), b = vec3(p.z * 0.083 - 0.3, 0.5 - hZeit * 0.017, p.x * 0.083 + p.y * 0.03); a.xz += (textureLod(hRauschA, a * 0.8, 0.0).rg - 0.5) * 0.09; float x = 1.0 - smoothstep(0.0, 0.3, textureLod(hRauschB, a, 0.0).g), y = 1.0 - smoothstep(0.0, 0.36, textureLod(hRauschB, b, 0.0).g); return x * x * 0.7 + y * y * 0.45 + x * y * 1.6; }
 #endif
 `;
 // Weicher Schatten aus zwei Karten: um die Figuren fein und scharf, weiter weg grob und weich
 const SCHATTEN = `
 #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS == 2
+  // Kasten von 3 Bildpunkten Breite. Erst die vier Ecken: Sind sie sich einig, spart das zwölf Blicke in die Karte
+  float karte(sampler2D m, vec2 g, float neigung, vec4 ort) {
+    vec3 c = ort.xyz / ort.w; c.z += neigung; if (c.z > 1.0 || min(c.x, c.y) < 0.0 || max(c.x, c.y) > 1.0) return 1.0;
+    vec2 s = c.xy * g - 0.5, i0 = floor(s), f = s - i0; ivec2 i = ivec2(i0);
+    #define BLICK(x, y) step(c.z, unpackRGBAToDepth(texelFetch(m, i + ivec2(x, y), 0)))
+    float a = BLICK(-1, -1), b = BLICK(2, -1), d = BLICK(-1, 2), e = BLICK(2, 2), z = a + b + d + e; if (z < 0.5) return 0.0; if (z > 3.5) return 1.0;
+    vec4 gx = vec4(1.0 - f.x, 1.0, 1.0, f.x), gy = vec4(1.0 - f.y, 1.0, 1.0, f.y);
+    return (gy.x * dot(gx, vec4(a, BLICK(0, -1), BLICK(1, -1), b)) + dot(gx, vec4(BLICK(-1, 0), BLICK(0, 0), BLICK(1, 0), BLICK(2, 0))) + dot(gx, vec4(BLICK(-1, 1), BLICK(0, 1), BLICK(1, 1), BLICK(2, 1))) + gy.w * dot(gx, vec4(d, BLICK(0, 2), BLICK(1, 2), e))) / 9.0;
+  }
   float sonnenschatten() {
     vec3 n = vDirectionalShadowCoord[0].xyz, r = abs(n - 0.5) * 2.0; float weit = max(r.x, r.y);
     DirectionalLightShadow s0 = directionalLightShadows[0], s1 = directionalLightShadows[1];
     float an = 1.0, nahS = 1.0, k = clamp((weit - 0.9) * 10.0, 0.0, 1.0);
-    if (k < 1.0) nahS = getShadow(directionalShadowMap[0], s0.shadowMapSize, s0.shadowIntensity, s0.shadowBias, 1.0, vDirectionalShadowCoord[0]);
-    if (k > 0.0) { vec3 f = abs(vDirectionalShadowCoord[1].xyz - 0.5) * 2.0; an = mix(getShadow(directionalShadowMap[1], s1.shadowMapSize, s1.shadowIntensity, s1.shadowBias, 1.0, vDirectionalShadowCoord[1]), 1.0, smoothstep(0.85, 1.0, max(f.x, f.y))); }
+    if (k < 1.0) nahS = karte(directionalShadowMap[0], s0.shadowMapSize, s0.shadowBias, vDirectionalShadowCoord[0]);
+    if (k > 0.0) { vec3 f = abs(vDirectionalShadowCoord[1].xyz - 0.5) * 2.0; an = mix(karte(directionalShadowMap[1], s1.shadowMapSize, s1.shadowBias, vDirectionalShadowCoord[1]), 1.0, smoothstep(0.85, 1.0, max(f.x, f.y))); }
     return mix(nahS, an, k);
   }
 #endif

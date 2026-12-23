@@ -56,9 +56,9 @@ if (an('laptop')) {
   const t = await starte({ breite: 1920, hoehe: 1080 });
   try {
     const q = ['debug=1', 'test=1', 'q=high', 'frei=1', 'eier=4', 'start=' + (an('geteilt') ? '2' : 'ente'), 'level=' + liste[0]]; if (an('tv')) { q.push('tv=1'); q.splice(2, 1); } if (an('stufe')) q.push('stufe=' + an('stufe'));
-    await t.oeffne('/?' + q.join('&')); await t.bis('window.__spiel && window.__spiel.L && window.__spiel.zustand() === "spiel"', 60000); await t.js(AUS); console.log('Grafikchip:', await t.js(CHIP));
+    await t.oeffne('/?' + q.join('&')); await t.bis('window.__spiel && window.__spiel.L && window.__spiel.zustand() === "spiel"', 60000); await t.js(AUS); console.log('Grafikchip:', await t.js(CHIP)); const FERTIG = '!(__spiel.app.schoen && __spiel.app.schoen.offen) || __spiel.app.schoen.offen() === 0'; // die gröberen Formen für die Ferne sind ausgerechnet
     for (const l of liste) {
-      if (l !== liste[0]) await t.js(`__spiel.app.freieKamera=null; __spiel.app.ohneSzenen=true; __spiel.starte('${an('geteilt') ? '2' : 'ente'}','${l}').then(() => 1)`); await warte(600);
+      if (l !== liste[0]) await t.js(`__spiel.app.freieKamera=null; __spiel.app.ohneSzenen=true; __spiel.starte('${an('geteilt') ? '2' : 'ente'}','${l}').then(() => 1)`); await warte(1200); await t.bis(FERTIG, 30000); await warte(300);
       if (an('finde')) B[l] = await t.js(`(${finde})()`);
       await t.js(`window.__blicke=${JSON.stringify(B[l])}`);
       for (const [i, b] of (B[l] || []).entries()) {

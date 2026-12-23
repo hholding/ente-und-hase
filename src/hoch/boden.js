@@ -21,7 +21,7 @@ vec3 bodenfarbe(vec3 c) {
   #elif GRUND == 1
     float lage = dot(p.xz, vec2(0.62, 0.78)) * 6.2 + a1.r * 13.0 + a2.r * 2.6, r = 0.5 + 0.5 * sin(lage); r = r * r * (3.0 - 2.0 * r); float wo = smoothstep(0.38, 0.62, a1.g + (a2.b - 0.5) * 0.4);
     c *= mix(vec3(0.9, 0.86, 0.8), vec3(1.07, 1.05, 1.0), a1.r); c *= 0.93 + 0.1 * a2.r; c *= mix(1.0, 0.9 + 0.13 * r, wo); c *= 0.95 + 0.1 * texture(hRauschB, p * 3.1).a;
-    float k = texture(hRauschB, vec3(p.x * 0.7, 0.5, p.z * 0.7)).b, kf = texture(hRauschB, vec3(p.x * 0.7, 0.5, p.z * 0.7)).r; float mus = step(0.93, k) * smoothstep(0.2, 0.13, kf); c = mix(c, vec3(1.0, 0.93, 0.86), mus * 0.8);
+    vec4 kv = texture(hRauschB, vec3(p.x * 0.7, 0.5, p.z * 0.7)); float k = kv.b, kf = kv.r; float mus = step(0.93, k) * smoothstep(0.2, 0.13, kf); c = mix(c, vec3(1.0, 0.93, 0.86), mus * 0.8);
     gHoehe = r * 0.42 * wo + a2.r * 0.6 + a3.r * 0.12 + mus * 0.5; gFunkel = 0.22; gRauh = 0.88;
   #else
     float d = a1.r * 0.7 + a2.r * 0.3; c *= mix(vec3(0.8, 0.88, 1.0), vec3(1.0), smoothstep(0.28, 0.62, d)); c *= 0.965 + 0.05 * a3.r; float weh = 0.5 + 0.5 * sin(dot(p.xz, vec2(0.8, -0.35)) * 3.1 + a1.r * 11.0 + a2.r * 3.0);
@@ -30,9 +30,9 @@ vec3 bodenfarbe(vec3 c) {
   // Weg: festgetreten, mit Kieseln, der Rand franst in die Wiese aus
   gWegK = 0.0;
   if (vWeg < 1.6) {
-    vec4 k1 = texture(hRauschB, vec3(p.x * 0.34, 0.2, p.z * 0.34)), k2 = texture(hRauschB, vec3(p.x * 0.95, 0.7, p.z * 0.95)); float w = vWeg + (a2.r - 0.5) * 0.9 + (a3.r - 0.5) * 0.36;
+    vec4 k1 = textureLod(hRauschB, vec3(p.x * 0.34, 0.2, p.z * 0.34), STUFE(p, 0.34)), k2 = textureLod(hRauschB, vec3(p.x * 0.95, 0.7, p.z * 0.95), STUFE(p, 0.95)); float w = vWeg + (a2.r - 0.5) * 0.9 + (a3.r - 0.5) * 0.36;
     float k = smoothstep(0.34, 0.06, w), saum = smoothstep(0.85, 0.2, w) * (1.0 - k), spur = smoothstep(-0.35, -1.0, vWeg + (a2.g - 0.5) * 0.6);
-    vec3 f = uWeg * mix(vec3(0.8, 0.77, 0.72), vec3(1.1, 1.07, 1.02), a2.r) * (0.9 + 0.2 * a3.r); f *= mix(1.0, 1.06, spur); f *= 0.96 + 0.08 * texture(hRauschB, p * 2.7).a; f = mix(vec3(dot(f, vec3(0.3, 0.55, 0.15))), f, 0.84) * mix(0.84, 1.1, smoothstep(0.32, 0.66, a1.r)); { float gr = smoothstep(0.56, 0.7, a1.g * 0.55 + a2.a * 0.45); f = mix(f, f * vec3(0.74, 0.86, 0.6), gr * 0.7); }
+    vec3 f = uWeg * mix(vec3(0.8, 0.77, 0.72), vec3(1.1, 1.07, 1.02), a2.r) * (0.9 + 0.2 * a3.r); f *= mix(1.0, 1.06, spur); f *= 0.96 + 0.08 * textureLod(hRauschB, p * 2.7, STUFE(p, 2.7)).a; f = mix(vec3(dot(f, vec3(0.3, 0.55, 0.15))), f, 0.84) * mix(0.84, 1.1, smoothstep(0.32, 0.66, a1.r)); { float gr = smoothstep(0.56, 0.7, a1.g * 0.55 + a2.a * 0.45); f = mix(f, f * vec3(0.74, 0.86, 0.6), gr * 0.7); }
     float dort = smoothstep(0.42, 0.7, a1.b + (a2.a - 0.5) * 0.5), nahK = smoothstep(26.0, 10.0, distance(p, cameraPosition)), s1 = smoothstep(0.36, 0.16, k1.r) * step(0.84 - dort * 0.12, k1.b) * smoothstep(0.1, 0.3, k1.g) * nahK, s2 = smoothstep(0.34, 0.14, k2.r) * step(0.86 - dort * 0.3, k2.b) * smoothstep(0.1, 0.3, k2.g) * nahK; vec3 st = mix(uWeg, vec3(dot(uWeg, vec3(0.34))) * vec3(1.02, 1.0, 0.98), 0.55);
     f = mix(f, st * (0.74 + 0.6 * fract(k2.b * 7.0)), s2 * 0.75); f = mix(f, st * (0.8 + 0.5 * fract(k1.b * 9.0)), s1 * 0.9); 
     c = mix(c, c * vec3(0.72, 0.66, 0.58) , saum * 0.75); c = mix(c, f, k); gHoehe = mix(gHoehe, a2.r * 0.35 + a3.r * 0.25 + s1 * 0.3 + s2 * 0.05, k); gRauh = mix(gRauh, 0.9, k); gFunkel *= 1.0 - k; gWegK = k;
@@ -46,10 +46,10 @@ vec3 bodenfarbe(vec3 c) {
       float rund = min(m.x, m.y) - 0.11 * smoothstep(0.34, 0.0, max(m.x, m.y)), z = zuf(nr); h = smoothstep(0.0, 0.3, rund); float fuge = smoothstep(0.015, 0.085, rund); h = h * 0.9 + (zuf(nr + 9.0) - 0.5) * 0.2 * fuge;
       stein = mix(mix(uF1, uF2, step(0.55, z)), uF3, step(0.8, z)) * (0.84 + zuf(nr + 5.0) * 0.3); stein *= mix(vec3(0.8, 0.8, 0.84), vec3(1.14, 1.1, 1.0), a2.r) * (0.9 + 0.2 * a3.r); stein = mix(uF2 * 0.3, stein, fuge); h += a3.r * 0.16 + a2.r * 0.12; dunkel = fuge;
     #else
-      float s = GRUND == 2 ? p.y * 0.36 + sin(u * 0.09) * 0.4 + (a1.g - 0.5) * 0.5 + (a2.r - 0.5) * 0.12 : y * 0.72 + (a1.g - 0.5) * 2.2 + (a2.r - 0.5) * 0.7 + sin(u * 0.33) * 0.4, lage = floor(s), f = fract(s), z = zuf(lage); float bauch = smoothstep(0.0, 0.16, f) * (1.0 - 0.55 * f), riss = texture(hRauschB, vec3(u * 0.21 + z * 3.0, lage * 0.37, 0.4)).g;
+      float s = GRUND == 2 ? p.y * 0.36 + sin(u * 0.09) * 0.4 + (a1.g - 0.5) * 0.5 + (a2.r - 0.5) * 0.12 : y * 0.72 + (a1.g - 0.5) * 2.2 + (a2.r - 0.5) * 0.7 + sin(u * 0.33) * 0.4, lage = floor(s), f = fract(s), z = zuf(lage); float bauch = smoothstep(0.0, 0.16, f) * (1.0 - 0.55 * f), riss = textureLod(hRauschB, vec3(u * 0.21 + z * 3.0, lage * 0.37, 0.4), STUFE(p, 0.21)).g;
       stein = mix(mix(uF1, uF2, step(0.4, z)), uF3, step(0.75, z)) * (0.86 + 0.24 * f); stein *= mix(vec3(0.76, 0.77, 0.82), vec3(1.18, 1.13, 1.02), a2.r) * (0.88 + 0.24 * a3.r); float rs = smoothstep(0.0, 0.07, riss); stein *= 0.6 + 0.4 * rs; stein *= 0.66 + 0.34 * smoothstep(0.0, 0.13, f);
       #if GRUND == 2
-        float ls = zuf(lage + 3.0), tiefe = mix(0.0, 0.3, smoothstep(0.45, 0.85, ls * 0.55 + a1.b * 0.6)) * smoothstep(0.42, 0.56, texture(hRauschA, vec3(u * 0.022, lage * 0.31, 0.7)).r) + clamp((p.y - 12.0) / 60.0, 0.0, 0.25), sa = f + (a2.g - 0.5) * 0.2 + (a3.r - 0.5) * 0.08, sk = smoothstep(1.0 - tiefe, 1.06 - tiefe, sa) * step(0.03, tiefe) * smoothstep(1.0, 0.97, f); stein = mix(stein, stein * vec3(1.12, 1.16, 1.24), smoothstep(0.4, 0.7, a1.r)); stein = mix(stein, vec3(0.9, 0.94, 1.0), sk); f = mix(f, 0.2, sk);
+        float ls = zuf(lage + 3.0), tiefe = mix(0.0, 0.3, smoothstep(0.45, 0.85, ls * 0.55 + a1.b * 0.6)) * smoothstep(0.42, 0.56, textureLod(hRauschA, vec3(u * 0.022, lage * 0.31, 0.7), 0.0).r) + clamp((p.y - 12.0) / 60.0, 0.0, 0.25), sa = f + (a2.g - 0.5) * 0.2 + (a3.r - 0.5) * 0.08, sk = smoothstep(1.0 - tiefe, 1.06 - tiefe, sa) * step(0.03, tiefe) * smoothstep(1.0, 0.97, f); stein = mix(stein, stein * vec3(1.12, 1.16, 1.24), smoothstep(0.4, 0.7, a1.r)); stein = mix(stein, vec3(0.9, 0.94, 1.0), sk); f = mix(f, 0.2, sk);
       #endif
       h = bauch * 0.9 + rs * 0.3 + a3.r * 0.3 + a2.r * 0.4; dunkel = smoothstep(0.0, 0.1, f);
     #endif

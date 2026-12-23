@@ -2,6 +2,7 @@
 // zweites Netz mit denselben Knochen, gezeichnet in einem Rutsch (die Grafikkarte zählt die Schalen selbst).
 // Nur Teile aus "fell" bekommen Haare, Kleidung und Augen bleiben glatt. Weit weg werden es weniger Schalen, dann keine.
 import * as THREE from 'three';
+import { bestelle, stufeFuer } from './stufen.js';
 import { umbau, setze } from './gemeinsam.js';
 import { ART } from './stoffe.js';
 
@@ -26,7 +27,7 @@ function material() {
 export function baueFell(mesh, { schalen = 14 } = {}) {
   const g = mesh.geometry, o = g.attributes.ort; if (!o) return null; const idx = []; const I = g.index, n0 = I ? I.count : o.count, ecke = (i) => (I ? I.getX(i) : i); for (let i = 0; i < n0; i += 3) if (Math.round(o.getW(ecke(i))) - 1 === ART.fell) idx.push(ecke(i), ecke(i + 1), ecke(i + 2)); if (idx.length < 90) return null;
   const f = new THREE.InstancedBufferGeometry(); for (const n of ['position', 'normal', 'color', 'ort', 'skinIndex', 'skinWeight']) if (g.attributes[n]) f.setAttribute(n, g.attributes[n]); f.setAttribute('kurz', haarlaenge(g, ART.fell)); f.setIndex(idx); const z = new THREE.InstancedBufferAttribute(new Float32Array(32).fill(schalen), 1); f.setAttribute('schalen', z); f.instanceCount = schalen; f.boundingSphere = g.boundingSphere;
-  const n = new THREE.SkinnedMesh(f, material()); n.bind(mesh.skeleton, mesh.bindMatrix); n.boundingSphere = mesh.boundingSphere; n.castShadow = false; n.receiveShadow = true; n.name = 'fell'; n.renderOrder = 4; n.userData.fell = schalen; n.userData.geteilt = true; return n;
+  const n = new THREE.SkinnedMesh(f, material()); { const b = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color', 'ort']) b.setAttribute(k, g.attributes[k]); b.setIndex(f.index); bestelle(b, { verstreut: true, wennFertig: (l) => { n.userData.stufen = l.map((h) => h.index); } }); } n.bind(mesh.skeleton, mesh.bindMatrix); n.boundingSphere = mesh.boundingSphere; n.castShadow = false; n.receiveShadow = true; n.name = 'fell'; n.renderOrder = 4; n.userData.fell = schalen; n.userData.geteilt = true; return n;
 }
 // Wie lang die Haare an jeder Ecke sind: neben Augen, Schnabel und Kleidung kurz, damit nichts darüber wächst
 function haarlaenge(g, fell) {
@@ -38,5 +39,5 @@ function haarlaenge(g, fell) {
 const _p = new THREE.Vector3();
 // Je Kamera: nah alle Schalen, ab 9 m weniger, ab 24 m keine
 export function stelleFell(netze, kamera, ultra, geteilt) {
-  for (const n of netze) { _p.setFromMatrixPosition(n.matrixWorld); const d = _p.distanceTo(kamera.position) / (ultra ? 1.6 : 1), max = geteilt ? Math.min(10, n.userData.fell) : n.userData.fell, s = d > 24 ? 0 : d < 7 ? max : Math.max(4, Math.round(max * (1 - (d - 7) / 22))); n.visible = s > 0; if (n.geometry.instanceCount !== s) { n.geometry.instanceCount = s; const a = n.geometry.attributes.schalen; a.array.fill(s); a.needsUpdate = true; } }
+  for (const n of netze) { _p.setFromMatrixPosition(n.matrixWorld); const d = _p.distanceTo(kamera.position) / (ultra ? 1.6 : 1), max = geteilt ? Math.min(10, n.userData.fell) : n.userData.fell, s = d > 24 ? 0 : d < 7 ? max : Math.max(4, Math.round(max * (1 - (d - 7) / 22))); n.visible = s > 0; const S = n.userData.stufen; if (S && s) { const x = S[Math.max(ultra ? 0 : 1, Math.min(3, stufeFuer(d, 1.6)))]; if (n.geometry.index !== x) n.geometry.setIndex(x); } if (n.geometry.instanceCount !== s) { n.geometry.instanceCount = s; const a = n.geometry.attributes.schalen; a.array.fill(s); a.needsUpdate = true; } }
 }

@@ -8,7 +8,8 @@ import { portalStoff } from './portal.js';
 import * as gemuese from './gemuese.js';
 import { PFLANZEN } from './pflanzen.js';
 import { fels, felsturm } from './felsen.js';
-import { schweisse, groeber } from './schweissen.js';
+import { schweisse } from './schweissen.js';
+import { bestelle, stufeFuer, fassung, feine, eckenzahl, vergiss, wartend } from './stufen.js';
 import { ART, artAus, ortVorher, ortNachher, allstoff, STOFF_U } from './stoffe.js';
 import { createNachbild } from './nachbild.js';
 import { baueHimmel } from './himmel.js';
@@ -24,6 +25,7 @@ import { createSpuren } from './spuren.js';
 import { baueKleinkram } from './kleinkram.js';
 import { baueWiese } from './wiese.js';
 import { baueSchwarm } from './schwarm.js';
+import { baueHaufen } from './haufen.js';
 import { setzeKunst, setzeFigurenMaterial } from '../game/bau.js';
 
 const NAH = 12, FERN = 62; // halbe Kantenlänge der zwei Schattenflächen (Meter)
@@ -47,7 +49,7 @@ export function createSchoen({ renderer, ultra = false }) {
   const auge = new THREE.Vector3(), weite = (o) => { if (o.userData.z !== undefined) return o.userData.z; const e = o.matrixWorld.elements; return Math.hypot(e[12] - auge.x, e[13] - auge.y, e[14] - auge.z); };
   const SPAET = { gelaende: 4000, vorland: 5000, himmel: 9000 }; const stufe = (z) => (z < 4 ? 0 : z < 12 ? 1 : z < 26 ? 2 : z < 60 ? 3 : z < 3000 ? 4 : z); // in Zonen, darin nach Stoff: weniger Umschalten
   renderer.setOpaqueSort((a, b) => { const x = weite(a.object), y = weite(b.object); return a.groupOrder - b.groupOrder || stufe(x) - stufe(y) || a.material.id - b.material.id || x - y || a.id - b.id; });
-  function reihe(scene, k) { auge.setFromMatrixPosition(k.matrixWorld); scene.traverse((o) => { if (!o.isMesh) return; if (SPAET[o.name]) { o.userData.z = SPAET[o.name]; return; } if (o.parent && o.parent.name === 'ferne') { o.userData.z = 6000; return; } if (o.isSkinnedMesh || (o.matrixAutoUpdate && !o.isInstancedMesh && o.name !== 'welt')) return; const s = o.boundingSphere || o.geometry.boundingSphere; if (s && s.radius < 60) o.userData.z = Math.max(0, Math.hypot(s.center.x - auge.x, s.center.y - auge.y, s.center.z - auge.z) - s.radius) + (o.name === 'laub' ? 0.5 : 0); else if (o.name.startsWith('gras')) o.userData.z = o.name === 'gras0' ? 3 : o.name === 'gras1' ? 16 : 37; }); }
+  function reihe(scene, k) { auge.setFromMatrixPosition(k.matrixWorld); scene.traverse((o) => { if (!o.isMesh || o.userData.haufen) return; if (SPAET[o.name]) { o.userData.z = SPAET[o.name]; return; } if (o.parent && o.parent.name === 'ferne') { o.userData.z = 6000; return; } if (o.isSkinnedMesh || (o.matrixAutoUpdate && !o.isInstancedMesh && o.name !== 'welt')) return; const s = o.boundingSphere || o.geometry.boundingSphere; if (s && s.radius < 60) o.userData.z = Math.max(0, Math.hypot(s.center.x - auge.x, s.center.y - auge.y, s.center.z - auge.z) - s.radius) + (o.name === 'laub' ? 0.5 : 0); else if (o.name.startsWith('gras')) o.userData.z = o.name === 'gras0' ? 3 : o.name === 'gras1' ? 16 : 37; }); }
   setzeFigurenMaterial(figuren);
   const laub = { rund: [laubMaterial('rund'), laubTiefe('rund')], nadel: [laubMaterial('nadel'), laubTiefe('nadel')] };
 
@@ -79,8 +81,10 @@ export function createSchoen({ renderer, ultra = false }) {
   });
 
   let jetzt = null; // die Welt, die gerade gezeichnet wird
+  // Schattenkarten einzeln zeichnen: Dazwischen tauscht die Welt aus, was Schatten wirft (schattenBild)
+  { const karte = renderer.shadowMap, male = karte.render; karte.render = function (lichter, scene, camera) { if (!jetzt || !lichter.length || jetzt.scene !== scene) { male.call(karte, lichter, scene, camera); return; } for (const l of lichter) { if (!l.shadow.needsUpdate && !l.shadow.autoUpdate) continue; const i = jetzt.licht.indexOf(l), nur = () => male.call(karte, [l], scene, camera); if (i < 0) nur(); else jetzt.schattenBild(i, nur); } }; }
   const schoen = {
-    nachbild, figuren, ultra, ART,
+    nachbild, figuren, ultra, ART, offen: wartend,
     zeichne(scene, camera, haelften, vorKamera) { nachbild.zeichne(scene, camera, haelften, (k, i, geteilt) => { k.updateMatrixWorld(); if (jetzt) jetzt.vorKamera(k, i, geteilt); if (vorKamera) vorKamera(k); }, jetzt && jetzt.licht); if (!haelften) nachbild.raeume(); },
     welt(level, th, scene) {
       const S = stimmungFuer(level), C = (f) => new THREE.Color(f); if (S.nebel) th = { ...th, nebel: [S.nebel, ...th.nebel.slice(1)] }; const L = th.licht; thema = level.thema || 'hof'; umfeld = null; sammeln = null;
@@ -90,7 +94,7 @@ export function createSchoen({ renderer, ultra = false }) {
       const licht = [0, 1].map((i) => { const s = new THREE.DirectionalLight(L.sonne, i ? 0 : L.staerke * S.sonne), k = s.shadow.camera, w = i ? FERN : NAH; s.castShadow = schattig; s.shadow.mapSize.setScalar(i ? 2048 : ultra ? 4096 : 2048); k.left = k.bottom = -w; k.right = k.top = w; k.near = 1; k.far = i ? 260 : 130; s.shadow.bias = i ? -0.0006 : -0.0004; s.shadow.normalBias = i ? 0.09 : 0.022; s.shadow.autoUpdate = false; s.shadow.needsUpdate = true; s.shadow.intensity = 1; scene.add(s, s.target); return s; }); scene.add(halb);
       const E = nachbild.einstellung, N = S.nachbild, werte = { ao: 1, strahlen: 0.05, schein: 0.5, schwelle: 1.45, unschaerfe: 0.55, unscharfAb: 70, belichtung: 1.06, saettigung: 1.08, kontrast: 1.04, rand: 0.1, strahlenweit: 45, strahlenmuster: 0, spiegel: S.nass || (level.wasser || []).some((w) => !w.unsichtbar) ? 1 : 0, ...N }; delete werte.tief; delete werte.hell; delete werte.strahlenfarbe;
       if (S.fern.length) { const f = baueFerne(S, th.nebel[0]); scene.add(f); }
-      let gel = null, boden = null, bodenbild = null, gelBild = null, gras = null, maske = null, wasser = null, faelle = null, zeit = 0, bildNr = 0; const dekonetze = []; const spiel = [], blockflaechen = [], kronennetze = [], bereich = new THREE.Vector4(0, 0, 0, 0), punkte = [], sonnenfarbe = new THREE.Color(L.sonne).multiplyScalar(L.staerke * S.sonne), eigene = [];
+      let gel = null, boden = null, bodenbild = null, gelBild = null, gras = null, maske = null, wasser = null, faelle = null, zeit = 0, bildNr = 0; const haufen = []; const spiel = [], blockflaechen = [], kronennetze = [], bereich = new THREE.Vector4(0, 0, 0, 0), punkte = [], sonnenfarbe = new THREE.Color(L.sonne).multiplyScalar(L.staerke * S.sonne), eigene = [];
       let nass = -999; for (const w of level.wasser || []) if (!w.unsichtbar) nass = Math.max(nass, w.y); if (level.unterwasser) nass = -999;
       const rechts = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), richtung).normalize(), auf = new THREE.Vector3().crossVectors(richtung, rechts);
       // Ferner Schatten: Im geteilten Bild hat jede Hälfte ihre eigene Karte, sonst müssten beide jedes Bild neu gezeichnet werden
@@ -106,32 +110,32 @@ export function createSchoen({ renderer, ultra = false }) {
         const punkt = (r, rand, x, z) => { const h = offen(x, z); if (h === -Infinity) return null; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (Math.abs(offen(x + a * Math.max(rand, 0.15), z + b * Math.max(rand, 0.15)) - h) > 0.3) return null; if (rand > 0.1) for (const o of wichtig) if (Math.hypot(o.x - x, o.z - z) < 1.5) return null; return { x, y: h, z }; };
         klein = baueKleinkram(thema, { scene, material: welt, ultra, hoehe: offen, orte(r, rand) { for (let i = 0; i < 12; i++) { let x, z; if (haufen.length > 14 && r() < 0.75) { const h = haufen[Math.floor(r() * haufen.length)], w = r() * 6.28, l = Math.sqrt(r()) * 2.2; x = h.x + Math.sin(w) * l; z = h.z + Math.cos(w) * l; } else { x = g.x0 + r() * (g.x1 - g.x0); z = g.z0 + r() * (g.z1 - g.z0); } const p = punkt(r, rand, x, z); if (p) { if (haufen.length < 60) haufen.push(p); return p; } } return null; } });
       }
-      // Je weiter weg, desto weniger Dreiecke: ab 16 m und ab 38 m eine gröbere Fassung derselben Form
-      const nahFern = !ultra; let weltnetze = null;
-      function formNach(m, d, geteilt) { const f = m.userData.formen, q = geteilt ? 0.6 : 1, i = d > 38 * q ? 2 : d > 16 * q ? 1 : 0; if (i && !f[i]) { const g = m.isInstancedMesh ? Math.max(0.3, Math.min(1, m.userData.gross / 4)) : 1; f[i] = groeber(f[0], (i === 2 ? 0.16 : 0.07) * g); if (f[i] !== f[0]) eigene.push(f[i]); } m.geometry = f[i]; }
-      // Steht etwas aus diesem Feld zwischen Kamera und Figur oder direkt vor der Kamera?
-      function stoert(m, c) {
-        const s = m.boundingSphere; if (Math.hypot(s.center.x - c.x, s.center.y - c.y, s.center.z - c.z) > s.radius + 32) return false; const b = m.geometry.boundingBox, rb = Math.max(b.max.x, -b.min.x, b.max.z, -b.min.z);
-        for (const [x, y, z, g] of m.userData.wo) { const r = rb * g + 1.8, u = y + b.min.y * g, o = y + b.max.y * g, dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz < (r + 1.3) * (r + 1.3) && c.y > u - 3 && c.y < o + 3) return true; for (let i = 0; i < 2 && i < punkte.length; i++) { const p = punkte[i], fx = p.x - c.x, fz = p.z - c.z, l = fx * fx + fz * fz, t = l > 0.01 ? Math.max(0, Math.min(1, (dx * fx + dz * fz) / l)) : 0; if (l > 900) continue; const ex = dx - fx * t, ez = dz - fz * t, h = c.y + (p.y + 0.7 - c.y) * t; if (ex * ex + ez * ez < r * r && h > u - 1.8 && h < o + 1.8) return true; } }
+      // Je weiter weg, desto gröber die Form (stufen.js). Bauten stehen fest, Figuren und Dinge bewegen sich
+      let formen = []; const FREMD = /^(ferne|himmel|wasser|vorland|laub|gras|wiese|fell|schwarm|partikel|wetter|gelaende)/, _k = new THREE.Vector3();
+      function sammleFormen() { formen = []; scene.traverse((o) => { if (!o.isMesh || o.userData.haufen || FREMD.test(o.name) || (o.parent && o.parent.name === 'ferne') || o.geometry.isInstancedBufferGeometry) return; const g = feine(o.geometry); if (eckenzahl(g) < 900) return; if (!g.userData.stufen) { if (!g.boundingBox) g.computeBoundingBox(); if (!g.boundingSphere) g.computeBoundingSphere(); bestelle(g, { bereiche: o.userData.rollen }); alleFormen.add(g); } if (g.userData.stufen.length > 1) formen.push(o); }); }
+      const alleFormen = new Set();
+      function stelleFormen(c, grob) { for (const o of formen) { const g = feine(o.geometry); let d; if (o.name === 'welt') { const b = g.boundingBox; d = b.distanceToPoint(c); } else if (o.isInstancedMesh) { const s = g.boundingSphere, a = o.instanceMatrix.array; d = 1e6; for (let i = 0; i < o.count; i++) { const k = i * 16, q = Math.hypot(a[k + 12] - c.x, a[k + 13] - c.y, a[k + 14] - c.z) - (s.radius + s.center.length()) * Math.hypot(a[k], a[k + 1], a[k + 2]); if (q < d) d = q; } d = Math.max(0, d); } else { const s = o.boundingSphere || g.boundingSphere, e = o.matrixWorld.elements; _k.copy(s.center).applyMatrix4(o.matrixWorld); d = Math.max(0, _k.distanceTo(c) - s.radius * Math.hypot(e[0], e[1], e[2])); } o.geometry = fassung(g, stufeFuer(d, o.name === 'welt' ? grob : grob * 0.4)); } // auf Figuren schaut man genauer als auf Bauten
+ }
+      // Steht dieses Stück Deko zwischen Kamera und Figur oder direkt vor der Kamera?
+      function stoert(o, b, c) {
+        const g = o.g, X = o.e[12], Y = o.e[13], Z = o.e[14], r = Math.max(b.max.x, -b.min.x, b.max.z, -b.min.z) * g + 1.8, u = Y + b.min.y * g, h1 = Y + b.max.y * g, dx = X - c.x, dz = Z - c.z; if (dx * dx + dz * dz < (r + 1.3) * (r + 1.3) && c.y > u - 3 && c.y < h1 + 3) return true;
+        for (let i = 0; i < 2 && i < punkte.length; i++) { const p = punkte[i], fx = p.x - c.x, fz = p.z - c.z, l = fx * fx + fz * fz, t = l > 0.01 ? Math.max(0, Math.min(1, (dx * fx + dz * fz) / l)) : 0; if (l > 900) continue; const ex = dx - fx * t, ez = dz - fz * t, h = c.y + (p.y + 0.7 - c.y) * t; if (ex * ex + ez * ez < r * r && h > u - 1.8 && h < h1 + 1.8) return true; }
         return false;
       }
       // Kronen an Bauten: in Feldern von 20 m, jede Krone nur dort, wo sie steht
       function baueBaukronen(alle) { const felder = new Map(); for (const k of alle) { const q = Math.floor(k.x / 20) + ',' + Math.floor(k.z / 20); if (!felder.has(q)) felder.set(q, []); felder.get(q).push(k); } for (const l of felder.values()) { const L1 = zweige(l, { dicht: ultra ? 1.7 : 1.3, wind: 0.01 }), L2 = zweige(l, { dicht: 0.75, gross: 1.32, wind: 0.01 }); eigene.push(L1, L2); const b = new THREE.Mesh(L1, laub.rund[0]); b.customDepthMaterial = laub.rund[1]; b.name = 'laub'; b.castShadow = b.receiveShadow = true; for (const g of [L1, L2]) g.computeBoundingSphere(); b.boundingSphere = L1.boundingSphere; b.userData.stufen = [L1, L2]; b.matrixAutoUpdate = false; scene.add(b); kronennetze.push(b); } }
       spuren.neu();
       const W = jetzt = {
-        S, licht, himmel, werte, schweisse, pflanzen: PFLANZEN, material: S.nass ? strasse : welt, sonne: licht[0], halb, umfeldFuer(stil) { umfeld = UMFELD[stil] || null; }, umfeldBau() { umfeld = null; },
+        S, scene, licht, himmel, werte, schweisse, pflanzen: PFLANZEN, material: S.nass ? strasse : welt, sonne: licht[0], halb, umfeldFuer(stil) { umfeld = UMFELD[stil] || null; }, umfeldBau() { umfeld = null; },
         boden(g, tau) { if (!S.gras.farbe) S.gras.farbe = th.gras || undefined; gel = g; boden = baueBoden(g, S, { unterwasser: !!level.unterwasser }); bereich.set(g.x0, g.z0, 1 / (g.x1 - g.x0), 1 / (g.z1 - g.z0)); void tau; return boden.material; },
         blockGras(f) { if (S.boden === 'gras' || thema === 'pirat' || thema === 'stadt') blockflaechen.push(f); },
         vorBau(art, m) { sammeln = BAUKRONEN.has(art) ? 'kugel' : null; rasen = blockflaechen; bauMaler = m; }, nachBau() { sammeln = null; rasen = null; },
         vorDeko(art) { blume = art === 'sonnenblume'; sammeln = KRONEN.has(art) ? 'kugel' : TANNEN.has(art) ? 'kegel' : null; umfeld = null; },
-        // Deko einer Art: in Feldern von 30 m, damit Bild und Schatten nur zeichnen, was in der Nähe ist. Bäume bekommen Laub
+        // Deko einer Art. Bäume bekommen Laub. Was davon wann gezeichnet wird, steht in haufen.js
         deko(art, m, liste, matrix) {
-          sammeln = null; blume = false; if (ERSETZT.has(art)) return; const kronen = m.kronen, geo = m.geometrie(), dreiecke = geo.attributes.position.count / 3 * liste.length; schweisse(geo); const felder = new Map(), F = dreiecke > 6000 || kronen ? 26 : 1000; for (const o of liste) { const k = Math.floor(o[0] / F) + ',' + Math.floor(o[2] / F); if (!felder.has(k)) felder.set(k, []); felder.get(k).push(o); }
-          geo.computeBoundingBox(); const formen = [geo, null, null], nadel = TANNEN.has(art), L1 = kronen && zweige(kronen, { dicht: ultra ? 1.8 : 1.4, wind: 0.014 }), L2 = kronen && zweige(kronen, { dicht: 0.8, gross: 1.32, wind: 0.014 }); if (kronen) eigene.push(L1, L2);
-          for (const l of felder.values()) {
-            const mesh = new THREE.InstancedMesh(geo, WEICH.has(art) ? weich : PALMEN.has(art) ? palme : deko, l.length); l.forEach((o, i) => mesh.setMatrixAt(i, matrix(o))); mesh.name = 'deko-' + art; mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); scene.add(mesh); mesh.userData.durch = mesh.material; mesh.userData.dicht = dicht.get(mesh.material); mesh.userData.wo = l.map((o) => { const p = matrix(o).elements; return [p[12], p[13], p[14], Math.hypot(p[0], p[1], p[2])]; }); if (!geo.boundingBox) geo.computeBoundingBox(); { const b = geo.boundingBox; let g = 0; for (const o of mesh.userData.wo) g = Math.max(g, o[3]); mesh.userData.gross = g * Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z); } mesh.userData.formen = formen; dekonetze.push(mesh);
-            if (kronen) { const b = new THREE.InstancedMesh(L1, laub[nadel ? 'nadel' : 'rund'][0], l.length); b.instanceMatrix.array.set(mesh.instanceMatrix.array); b.customDepthMaterial = laub[nadel ? 'nadel' : 'rund'][1]; b.name = 'laub'; b.castShadow = b.receiveShadow = true; b.computeBoundingSphere(); b.userData.stufen = [L1, L2]; scene.add(b); kronennetze.push(b); }
-          }
+          sammeln = null; blume = false; if (ERSETZT.has(art)) return; const kronen = m.kronen, geo = m.geometrie(); schweisse(geo); let blaetter = null;
+          if (kronen) { const [material, tiefe] = laub[TANNEN.has(art) ? 'nadel' : 'rund'], stufen = [zweige(kronen, { dicht: ultra ? 1.8 : 1.4, wind: 0.014 }), zweige(kronen, { dicht: 0.8, gross: 1.32, wind: 0.014 })]; eigene.push(...stufen); blaetter = { material, tiefe, stufen }; }
+          const durch = WEICH.has(art) ? weich : PALMEN.has(art) ? palme : deko; haufen.push(baueHaufen({ scene, art, geo, matrizen: liste.map((o) => matrix(o).clone()), durch, dicht: dicht.get(durch), laub: blaetter, ultra, stoert, eigene }));
         },
         wasser(zonen, g, farben) { wasser = baueWasser(zonen, g, farben, { umgebung: himmel.wuerfel.texture }); return wasser; },
         faelle(teile, farben) { faelle = baueFaelle(teile, farben); return faelle; },
@@ -151,17 +155,22 @@ export function createSchoen({ renderer, ultra = false }) {
           STOFF_U.uGlut.value = S.glut; STOFF_U.uMoos.value = S.moos; STOFF_U.uNetz.value = level.unterwasser ? 1 : 0; STOFF_U.uMoosfarbe.value.set(S.moosfarbe); Object.assign(E, werte); E.tief.set(N.tief || '#ffffff'); E.hell.set(N.hell || '#ffffff'); E.strahlenfarbe.set(N.strahlenfarbe || L.sonne);
           punkte.length = 0; for (const p of pkt) punkte.push(p); const F = G.hFigur.value; for (let i = 0; i < FIGUREN; i++) { const p = punkte[i]; if (p) F[i].set(p.x, p.y, p.z, p.r || 0.42); else F[i].set(0, -999, 0, 0.4); }
           if (W.koerper && punkte.length) { const p = punkte[0]; let n = punkte.length; for (const g of W.koerper) { if (n >= FIGUREN) break; if (!g.an || Math.abs(g.x - p.x) > 16 || Math.abs(g.z - p.z) > 16) continue; F[n++].set(g.x, g.y, g.z, 0.5); } }
-          himmel.bild(t); for (const f of spiel) f(t, dt); if (klein) klein.bild(t, dt, punkte); if (schwarm) schwarm.bild(t, dt, punkte); if (gel) spuren.bild(dt, punkte, spurArt); else G.hSpurOrt.value.w = 0; if (bildNr % 30 === 1) { felle = []; scene.traverse((o) => { if (o.userData.fell) felle.push(o); }); }
+          himmel.bild(t); for (const f of spiel) f(t, dt); if (klein) klein.bild(t, dt, punkte); if (schwarm) schwarm.bild(t, dt, punkte); if (gel) spuren.bild(dt, punkte, spurArt); else G.hSpurOrt.value.w = 0; if (bildNr % 30 === 1) { sammleFormen(); felle = []; scene.traverse((o) => { if (o.userData.fell) felle.push(o); }); }
         },
         // Vor jedem Durchlauf (beim geteilten Bild je Hälfte): Schatten um die Figur dieser Hälfte, Gras und Laub für diese Kamera
         vorKamera(k, i, geteilt) {
           const c = k.position; k.getWorldDirection(_p); const bx = _p.x, by = _p.y, bz = _p.z; let best = null, d0 = 1e9; for (const p of punkte) { const dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z, l = Math.hypot(dx, dy, dz), vorn = (dx * bx + dy * by + dz * bz) / Math.max(l, 0.01); const w = l * (vorn > 0.5 ? 1 : 3); if (w < d0) { d0 = w; best = p; } }
           if (best && d0 < 26) { let x = best.x, y = best.y, z = best.z; if (punkte.length > 1) { const o = punkte[0] === best ? punkte[1] : punkte[0]; if (Math.hypot(o.x - x, o.z - z) < 10) { x = (x + o.x) / 2; y = (y + o.y) / 2; z = (z + o.z) / 2; } } richte(0, x + bx * 2.5, y, z + bz * 2.5); } else richte(0, c.x + bx * 9, c.y + by * 9, c.z + bz * 9);
           haelfte(i); if ((bildNr + i) % 2 === 0 || bildNr < 4 || !licht[1].shadow.map) { const y = best ? best.y : c.y - 4, q = Math.hypot(bx, bz) || 1; richte(1, c.x + bx / q * 38, y, c.z + bz / q * 38); }
-          reihe(scene, k); for (const m of dekonetze) { const s = m.boundingSphere, d = Math.hypot(s.center.x - c.x, s.center.y - c.y, s.center.z - c.z) - s.radius; if (nahFern) formNach(m, d, geteilt); m.visible = d < Math.max(26, m.userData.gross * (geteilt ? 38 : ultra ? 110 : 62)); if (!m.visible) continue; m.material = stoert(m, c) ? m.userData.durch : m.userData.dicht; }
-          if (!weltnetze) { weltnetze = []; scene.traverse((o) => { if (o.isMesh && o.name === 'welt' && o.geometry.index) { o.geometry.computeBoundingSphere(); o.userData.formen = [o.geometry, null, null]; weltnetze.push(o); } }); if (nahFern) for (const m of [...weltnetze, ...dekonetze]) for (const d of [20, 60]) formNach(m, d, false); } for (const m of weltnetze) { const s = m.userData.formen[0].boundingSphere; if (nahFern) formNach(m, Math.hypot(s.center.x - c.x, s.center.y - c.y, s.center.z - c.z) - s.radius, geteilt); } stelleFell(felle, k, ultra, geteilt); if (wiese) wiese.fuerKamera(k, geteilt ? 32 : 46); if (gras) gras.fuerKamera(k, geteilt ? 1.35 : 1); for (const m of kronennetze) { const b = m.boundingSphere, d = Math.hypot(b.center.x - c.x, b.center.y - c.y, b.center.z - c.z) - b.radius; m.geometry = m.userData.stufen[d < (ultra ? 34 : geteilt ? 8 : 16) ? 0 : 1]; }
+          reihe(scene, k); for (const h of haufen) h.fuerKamera(k, geteilt, i);
+          stelleFormen(c, ultra ? 0.5 : geteilt ? 2.6 : 1.8); stelleFell(felle, k, ultra, geteilt); if (wiese) wiese.fuerKamera(k, geteilt ? 32 : 46); if (gras) gras.fuerKamera(k, geteilt ? 1.35 : 1); for (const m of kronennetze) { const b = m.boundingSphere, d = Math.hypot(b.center.x - c.x, b.center.y - c.y, b.center.z - c.z) - b.radius; m.geometry = m.userData.stufen[d < (ultra ? 34 : geteilt ? 8 : 16) ? 0 : 1]; }
         },
-        entsorge() { if (jetzt === W) jetzt = null; himmel.entsorge(); if (bodenbild) bodenbild.dispose(); if (gelBild) gelBild.dispose(); if (maske) maske.dispose(); if (gras) gras.entsorge(); { const m = ablage[1 - halb2].map; if (m) m.dispose(); } if (wiese) wiese.entsorge(); for (const g of eigene) g.dispose(); for (const s of licht) if (s.shadow.map) { s.shadow.map.dispose(); s.shadow.map = null; } if (G.hBodenbild.value === (bodenbild && bodenbild.texture)) { G.hRueck.value = 0; } },
+        // Rund um jede Schattenkarte: nur werfen lassen, was in sie fällt. In der fernen Karte reichen gröbere Formen
+        schattenBild(i, male) {
+          for (const h of haufen) h.fuerSchatten(i, licht[i].target.position, i ? FERN : NAH, rechts, auf, halb2); const zurueck = []; for (const o of formen) { zurueck.push([o, o.geometry]); o.geometry = fassung(feine(o.geometry), ultra ? 1 + i : i ? 4 : 2); } if (!ultra) for (const m of kronennetze) { zurueck.push([m, m.geometry]); m.geometry = m.userData.stufen[1]; }
+          male(); for (const [m, g] of zurueck) m.geometry = g; for (const h of haufen) h.nachSchatten(i);
+        },
+        entsorge() { if (jetzt === W) jetzt = null; for (const h of haufen) h.entsorge(); for (const o of formen) o.geometry = feine(o.geometry); for (const g of alleFormen) vergiss(g); himmel.entsorge(); if (bodenbild) bodenbild.dispose(); if (gelBild) gelBild.dispose(); if (maske) maske.dispose(); if (gras) gras.entsorge(); { const m = ablage[1 - halb2].map; if (m) m.dispose(); } if (wiese) wiese.entsorge(); for (const g of eigene) g.dispose(); for (const s of licht) if (s.shadow.map) { s.shadow.map.dispose(); s.shadow.map = null; } if (G.hBodenbild.value === (bodenbild && bodenbild.texture)) { G.hRueck.value = 0; } },
       };
       void C; void zeit; void sonnenfarbe; void faelle; return W;
     },

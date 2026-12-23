@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { KOPF } from './gemeinsam.js';
 import { zufall, rauschen } from '../game/gelaende.js';
+import { schweisse } from './schweissen.js';
 
 const PROFIL = {
   huegel: (w, r, s) => 0.45 + 0.4 * rauschen(w * 3.1 + s, s) + 0.18 * rauschen(w * 8 + s, 4.2),
@@ -24,8 +25,11 @@ function besatz(e) {
   if (e.art === 'wald' || e.art === 'hecke') for (let i = 0; i < 1150; i++) { const w = r() * 6.2832, d = e.r * (1.0 + r() * 0.26), y = P(w, e.r, S) * e.h * Math.sin(Math.min(1, (d / e.r - 1) / 0.3 + 0.35) * 1.57), g = e.h * (0.07 + r() * r() * 0.11); dazu(new THREE.IcosahedronGeometry(1, 1), Math.sin(w) * d, y + g * 0.35, Math.cos(w) * d, g * 1.15, g * (0.85 + r() * 0.5), g * 1.15, 0.6); }
   if (e.art === 'huegel') for (let i = 0; i < 420; i++) { const gr = Math.floor(r() * r() * 34), w = zufall(gr * 31 + S)() * 6.2832 + (r() - 0.5) * 0.17, d = e.r * (1.05 + zufall(gr * 17 + S)() * 0.13 + r() * 0.035), y = P(w, e.r, S) * e.h * Math.sin((d / e.r - 1) / 0.3 * 1.57), g = e.h * (0.035 + r() * 0.045), spitz = gr % 3 === 0; dazu(spitz ? new THREE.ConeGeometry(1, 2, 7) : new THREE.IcosahedronGeometry(1, 1), Math.sin(w) * d, y + g * (spitz ? 1.1 : 0.55), Math.cos(w) * d, g * (spitz ? 0.75 : 1.1), g * (spitz ? 1.7 : 1), g * (spitz ? 0.75 : 1.1), 0.62); }
   if (e.art === 'skyline') for (let i = 0; i < 90; i++) { const w = i / 90 * 6.2832 + (r() - 0.5) * 0.05, d = e.r * (1 + r() * 0.25), b = e.h * (0.07 + r() * 0.08), h = e.h * (0.3 + r() * r() * 0.8), x = Math.sin(w) * d, z = Math.cos(w) * d; dazu(new THREE.BoxGeometry(2, 2, 2), x, h / 2 - 40, z, b, h / 2 + 40, b, 0.3, w); if (r() < 0.6) dazu(new THREE.BoxGeometry(2, 2, 2), x, h + e.h * 0.05, z, b * 0.62, e.h * 0.09, b * 0.62, 0.6, w); if (r() < 0.35) dazu(new THREE.ConeGeometry(1, 2, 8), x, h + e.h * 0.24, z, b * 0.3, e.h * 0.12, b * 0.3, 0.7); }
-  if (!teile.length) return null; let n = 0; for (const t of teile) n += t.attributes.position.count; const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), tt = new Float32Array(n); let o = 0; for (const t of teile) { pos.set(t.attributes.position.array, o * 3); nor.set(t.attributes.normal.array, o * 3); tt.set(t.attributes.t.array, o); o += t.attributes.position.count; t.dispose(); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('t', new THREE.BufferAttribute(tt, 1)); return g;
+  if (!teile.length) return []; const stuecke = Array.from({ length: 8 }, () => []); for (const t of teile) { const p = t.attributes.position; stuecke[Math.floor((Math.atan2(p.getX(0), p.getZ(0)) / 6.2832 + 1) * 8) % 8].push(t); } return stuecke.filter((l) => l.length).map(verbinde); // nur gezeichnet, was die Kamera sieht
+}
+function verbinde(teile) {
+  let n = 0; for (const t of teile) n += t.attributes.position.count; const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), tt = new Float32Array(n); let o = 0; for (const t of teile) { pos.set(t.attributes.position.array, o * 3); nor.set(t.attributes.normal.array, o * 3); tt.set(t.attributes.t.array, o); o += t.attributes.position.count; t.dispose(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('t', new THREE.BufferAttribute(tt, 1)); schweisse(g); g.computeBoundingSphere(); return g;
 }
 // Vorland: vom Rand des Geländes bis zum ersten Ring, damit dazwischen kein Loch klafft
 export function baueVorland(S, dunst, g, farbe) {
@@ -55,7 +59,7 @@ export function baueFerne(S, dunst) {
           vec3 l = c * (hSonnenfarbe * max(0.0, dot(n, hSonne)) * 0.34 + dunst * 0.34);
           if (art == 6) { vec2 f = vec2(w * length(vP.xz) * 0.32, vP.y * 0.3), i = floor(f), q = fract(f) - 0.5; float z = fract(sin(dot(i, vec2(12.99, 78.23))) * 43758.5); float an = step(0.62, z) * smoothstep(0.32, 0.26, max(abs(q.x), abs(q.y))) * step(abs(n.y), 0.5); l += mix(vec3(1.0, 0.75, 0.36), mix(vec3(1.0, 0.36, 0.8), vec3(0.36, 0.95, 1.0), step(0.85, z)), step(0.74, z)) * an * 1.1; }
           float d = clamp(luft + (1.0 - luft) * smoothstep(0.5, -0.1, vT) * 0.5, 0.0, 0.96); vec3 r = normalize(vP - cameraPosition); float s = pow(max(0.0, dot(r, hSonne)), 6.0); gl_FragColor = vec4(mix(l, dunst + hSonnenfarbe * s * 0.05, d), 1.0); }` });
-    if (e.art !== 'skyline') { const m = new THREE.Mesh(ring(e), mat); m.frustumCulled = false; m.renderOrder = -8 + (n - i) * -0.01; gruppe.add(m); } const g = besatz(e); if (g) { const m = new THREE.Mesh(g, mat); m.frustumCulled = false; gruppe.add(m); }
+    if (e.art !== 'skyline') { const m = new THREE.Mesh(ring(e), mat); m.frustumCulled = false; m.renderOrder = -8 + (n - i) * -0.01; gruppe.add(m); } for (const g of besatz(e)) gruppe.add(new THREE.Mesh(g, mat));
   });
   return gruppe;
 }

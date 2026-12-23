@@ -397,7 +397,7 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
     // Nach allen Dingen: feste Geometrie zusammenfassen, Suchzellen füllen
     schliesse() {
       const teile = maler.t.concat(statisch);
-      const kachel = S ? 28 : 44, felder = new Map(); // in Kacheln, damit nur gezeichnet wird, was vor der Kamera liegt
+      const kachel = S ? 20 : 44, felder = new Map(); // in Kacheln, damit nur gezeichnet wird, was vor der Kamera liegt
       for (const g of teile) { g.computeBoundingSphere(); const c = g.boundingSphere, key = (gelaende || S) && c.radius < 24 ? Math.floor((c.center.x + kachel / 2) / kachel) + ',' + Math.floor((c.center.z + kachel / 2) / kachel) : ''; if (!felder.has(key)) felder.set(key, []); felder.get(key).push(g); }
       for (const l of felder.values()) {
         const mesh = new THREE.Mesh(S ? S.schweisse(fuege(l)) : fuege(l), material);

@@ -5,7 +5,7 @@
 // ihn, dann trommelt er länger. Zahlen: content/boss4.json ("phasen", "plattformen").
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
-import { kugel } from '../bau.js';
+import { kugel, kunst } from '../bau.js';
 import { addBox, addCylinder, beweglich, versetze } from '../../engine/collision.js';
 import { bossBasis } from './basis.js';
 import { niete, reif, linie, auge, tupfer, spielende, herzenBei } from './bauhilfe.js';
@@ -58,7 +58,7 @@ export function affe(d, k) {
     for (const s of [-1, 1]) {
       m.ab(s * 17.5, 0, -4); m.rund(1.5, 2.7, 30, '#6b4d36', [0, -1, 0], undefined, 0.6); Object.assign(addCylinder(k.solids, s * 17.5, -4, 2, 14, -16), { glatt: true, luftig: true });
       for (let i = 0; i < 6; i++) { const w = i * 1.05; m.balken([Math.sin(w) * 1.5, -2, Math.cos(w) * 1.5], [Math.sin(w) * 4.6, -12.5, Math.cos(w) * 4.6], 1.0, '#5d4230', 0.8, true); }
-      for (let i = 0; i < 9; i++) { const w = i * 2.4, r = i ? 3.2 : 0; m.kugel(2.6 + (i % 3) * 0.5, i % 2 ? '#4a9446' : LAUB, [Math.sin(w) * r, ASTHOEHE + 2.6 + (i % 3), Math.cos(w) * r], [1.2, 0.8, 1.2], 0.72); } for (let i = 0; i < 9; i++) { const w = i * 2.1; m.kugel(0.36, i % 2 ? '#ffb52e' : '#ee6a34', [Math.sin(w) * 4.6, ASTHOEHE + 0.9 - (i % 3) * 0.3, Math.cos(w) * 4.6], [0.85, 1.2, 0.85], '#e8522e'); }
+      if (kunst) m.art = 'krone'; for (let i = 0; i < 9; i++) { const w = i * 2.4, r = i ? 3.2 : 0; m.kugel(2.6 + (i % 3) * 0.5, i % 2 ? '#4a9446' : LAUB, [Math.sin(w) * r, ASTHOEHE + 2.6 + (i % 3), Math.cos(w) * r], [1.2, 0.8, 1.2], 0.72); } m.art = undefined; for (let i = 0; i < 9; i++) { const w = i * 2.1; m.kugel(0.36, i % 2 ? '#ffb52e' : '#ee6a34', [Math.sin(w) * 4.6, ASTHOEHE + 0.9 - (i % 3) * 0.3, Math.cos(w) * 4.6], [0.85, 1.2, 0.85], '#e8522e'); }
       m.ab();
     }
     for (const z of [2.6, -3.6]) { m.balken([-17.5, ASTHOEHE - 1.6, -4], [-8, ASTHOEHE + 0.2, z], 1.0, '#6b4d36', 1, true); m.balken([17.5, ASTHOEHE - 1.6, -4], [8, ASTHOEHE + 0.2, z], 1.0, '#6b4d36', 1, true); m.balken([-8, ASTHOEHE + 0.2, z], [8, ASTHOEHE + 0.2, z], 0.75, '#76553b', 0.75, true); for (let i = 0; i < 11; i++) { const x = -12.5 + i * 2.5; m.kugel(1.15 + (i % 3) * 0.3, i % 2 ? '#4a9446' : '#5fae50', [x, ASTHOEHE + 0.9, z + (i % 2 ? 0.6 : -0.6)], [1.4, 0.62, 1.2], 0.72); } }

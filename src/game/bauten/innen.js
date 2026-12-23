@@ -72,7 +72,7 @@ export const INNEN = {
   kronleuchter(m, d, k) {
     const r = d.r || 2; m.ring(r, 0.26, '#4a3a30', [0, 0, 0], [PI / 2, 0, 0]); m.rund(r * 0.98, r * 0.9, 0.16, '#6b523f', [0, -0.05, 0]); m.kugel(0.3, '#4a3a30', [0, 0.2, 0]);
     for (let i = 0; i < 8; i++) { const w = i / 8 * PI * 2, x = Math.sin(w) * r * 0.94, z = Math.cos(w) * r * 0.94; m.rund(0.11, 0.12, 0.5, '#fff4dc', [x, 0.36, z]); m.kugel(0.12, '#ffc94a', [x, 0.72, z], [0.7, 1.4, 0.7]); m.kugel(0.06, '#fff6c0', [x, 0.7, z]); }
-    for (let i = 0; i < 4; i++) { const w = i / 4 * PI * 2 + 0.4; m.balken([Math.sin(w) * r * 0.9, 0.1, Math.cos(w) * r * 0.9], [0, 2.6, 0], 0.07, '#4a3a30', 0.07, true); } m.balken([0, 2.6, 0], [0, d.kette || 6, 0], 0.1, '#4a3a30', 0.1, true);
+    for (let i = 0; i < 4; i++) { const w = i / 4 * PI * 2 + 0.4; m.balken([Math.sin(w) * r * 0.9, 0.1, Math.cos(w) * r * 0.9], [0, 2.6, 0], 0.07, '#4a3a30', 0.07, true); } m.balken([0, 2.6, 0], [0, kunst ? 9 : d.kette || 6, 0], 0.1, '#4a3a30', 0.1, true);
     k.saeule(0, 0, r + 0.1, 0.04, -0.24, { luftig: true });
   },
   // Kamin mit Durchgang nach hinten (nur geduckt): Öffnung 1,8 breit, 0,95 hoch

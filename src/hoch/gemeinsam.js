@@ -146,6 +146,9 @@ export function richteEin() {
   C.lights_fragment_begin = C.lights_fragment_begin.slice(0, von) + `
 #if ( NUM_DIR_LIGHTS == 2 ) && ( NUM_DIR_LIGHT_SHADOWS == 2 ) && defined( RE_Direct ) && defined( USE_SHADOWMAP )
   { getDirectionalLightInfo(directionalLights[0], directLight); gSchatten = receiveShadow ? sonnenschatten() : 1.0;
+    #ifdef HOCH_STREIF
+    if (receiveShadow) gSchatten *= smoothstep(0.02, 0.17, HOCH_STREIF); // streift die Sonne den Hang nur, flimmert die Schattenkarte in Streifen
+    #endif
     #ifdef HOCH_ORT
     if (hFleck > 0.0 && gSchatten < 0.99) gSchatten = max(gSchatten, hFleck * lichtfleck(HOCH_ORT));
     gSchatten *= wolkenschatten(HOCH_ORT); if (hInnen > 0.0) { gSchatten *= mix(hInnen, 1.0, fensterlicht(HOCH_ORT)); reflectedLight.directDiffuse += lampenlicht(HOCH_ORT, inverseTransformDirection(geometryNormal, viewMatrix)) * BRDF_Lambert(material.diffuseColor); }

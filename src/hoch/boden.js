@@ -109,7 +109,7 @@ export function baueBoden(gelaende, S, { unterwasser = false } = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }); Object.assign(m.defines, defines);
   umbau(m, name, (sh) => {
     Object.assign(sh.uniforms, u); sh.vertexShader = 'varying vec3 vRueck;\n' + setze(vert(sh.vertexShader), '#include <worldpos_vertex>', '#include <worldpos_vertex>\n vRueck = vec3(0.0); { vec2 q = (position.xz - hBereich.xy) * hBereich.zw; float st = 1.0 - normal.y; vRueck = textureLod(hBodenbild, q, 5.0).rgb * hSonnenfarbe * hRueck * st * 0.4; }'); let f = sh.fragmentShader;
-    f = setze(f, '#include <common>', '#include <common>\n#define HOCH_ORT vWo\nvarying vec3 vRueck;' + GLITZER + BUCKEL + FARBE);
+    f = setze(f, '#include <common>', '#include <common>\n#define HOCH_ORT vWo\n#define HOCH_STREIF dot(normalize(vWn), hSonne)\nvarying vec3 vRueck;' + GLITZER + BUCKEL + FARBE);
     f = setze(f, '#include <color_fragment>', '#include <color_fragment>\n #ifdef NAHFREI\n if (length(vWo - cameraPosition) < 2.6 + textureLod(hRauschA, vWo * 0.9, 0.0).r * 0.8) discard; /* Rand der Arena direkt vor der Kamera */\n #endif\n diffuseColor.rgb = bodenfarbe(diffuseColor.rgb); vec4 gS = spurBei(vWo); if (gS.a > 0.0) { gHoehe -= gS.b * 1.5 * (GRUND == 0 ? 0.4 : 1.6); diffuseColor.rgb *= 1.0 - gS.b * (GRUND == 2 ? 0.12 : 0.2) * (1.0 - gFels); }');
     f = setze(f, '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { float weit = length(vViewPosition); normal = buckel(-vViewPosition, normal, gHoehe, 0.085 * gBuck * smoothstep(75.0, 6.0, weit), faceDirection); roughnessFactor = gRauh; }');
     f = setze(f, '#include <lights_fragment_maps>', 'irradiance += vRueck;\n#include <lights_fragment_maps>');
@@ -118,7 +118,7 @@ export function baueBoden(gelaende, S, { unterwasser = false } = {}) {
       outgoingLight += material.diffuseColor * vec3(0.32, 0.5, 0.85) * pow(1.0 - nv, 2.0) * 0.16;
       #endif
       #ifdef UNTERWASSER
-      outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * smoothstep(0.25, 0.85, normal.y) * 0.4 * smoothstep(0.22, 0.6, textureLod(hRauschA, vWo * 0.021 + 0.4, 0.0).r) * mix(1.0, 0.55, smoothstep(14.0, 40.0, length(vViewPosition)));
+      outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * (0.4 + 0.6 * gSchatten) * smoothstep(0.25, 0.85, normal.y) * 0.4 * smoothstep(0.22, 0.6, textureLod(hRauschA, vWo * 0.021 + 0.4, 0.0).r) * mix(1.0, 0.55, smoothstep(14.0, 40.0, length(vViewPosition)));
       #else
       if (vWo.y < hNass) outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * smoothstep(0.0, 0.5, hNass - vWo.y) * 0.4;
       #endif

@@ -115,7 +115,7 @@
  ],
  "nordlicht": [
   {"name":"Brise","figur":[1,null,4.6,190],"kamera":[3.2,3.8,12,-1.6,0.7,-6],"see":{"stufe":0,"sturm":0,"welle":-14}},
-  {"name":"Sturm","figur":[2.6,null,4.2,185],"kamera":[6.4,3.3,10,0.4,1.2,-10],"see":{"stufe":4,"sturm":1,"welle":-21}},
+  {"name":"Sturm","figur":[2.6,null,4.2,185],"kamera":[6.4,3.3,10,0.4,1.2,-10],"see":{"stufe":4,"sturm":1,"welle":-31}},
   {"name":"Kate","figur":[8,null,20,120],"kamera":[1,4.8,27,12,3,13],"see":{"stufe":3,"sturm":0.8}},
   {"name":"Teestunde","figur":[11.3,1.74,13.5,180],"kamera":[11.3,4,16.6,11.3,2.75,9.6],"see":{"stufe":4,"sturm":1,"tee":1}},
   {"name":"Polarlicht","figur":[1.6,null,4.4,185],"kamera":[2.6,2.9,12.4,0,3.3,-8],"see":{"stufe":5,"sturm":0.06,"nacht":1}}

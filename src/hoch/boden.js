@@ -30,8 +30,8 @@ vec3 bodenfarbe(vec3 c) {
   #elif GRUND == 1
     float lage = dot(p.xz, vec2(0.62, 0.78)) * 6.2 + a1.r * 13.0 + a2.r * 2.6, r = 0.5 + 0.5 * sin(lage); r = r * r * (3.0 - 2.0 * r); float wo = smoothstep(0.38, 0.62, a1.g + (a2.b - 0.5) * 0.4);
     c *= mix(vec3(0.9, 0.86, 0.8), vec3(1.07, 1.05, 1.0), a1.r); c *= 0.93 + 0.1 * a2.r; c *= mix(1.0, 0.9 + 0.13 * r, wo); c *= 0.95 + 0.1 * texture(hRauschB, p * 3.1).a;
-    vec4 kv = texture(hRauschB, vec3(p.x * 0.7, 0.5, p.z * 0.7)); float k = kv.b, kf = kv.r; float mus = step(0.93, k) * smoothstep(0.2, 0.13, kf); c = mix(c, vec3(1.0, 0.93, 0.86), mus * 0.8);
-    gHoehe = r * 0.42 * wo + a2.r * 0.6 + a3.r * 0.12 + mus * 0.5; gFunkel = 0.22; gRauh = 0.88;
+    vec4 kv = texture(hRauschB, vec3(p.x * 0.7, 0.5, p.z * 0.7)); float k = kv.b, kf = kv.r; float mus = step(0.965, k) * smoothstep(0.2, 0.13, kf); c = mix(c, vec3(0.97, 0.9, 0.82), mus * 0.5);
+    gHoehe = r * 0.42 * wo + a2.r * 0.6 + a3.r * 0.12 + mus * 0.5; gFunkel = 0.07; gRauh = 0.88;
   #else
     float d = a1.r * 0.7 + a2.r * 0.3; c *= mix(vec3(0.8, 0.88, 1.0), vec3(1.0), smoothstep(0.28, 0.62, d)); c *= 0.965 + 0.05 * a3.r; float weh = 0.5 + 0.5 * sin(dot(p.xz, vec2(0.8, -0.35)) * 3.1 + a1.r * 11.0 + a2.r * 3.0), wehe = textureLod(hRauschA, vec3(p.x * 0.021, 0.4, p.z * 0.034), 0.0).r; c *= mix(vec3(0.78, 0.86, 1.0), vec3(1.0), smoothstep(0.34, 0.56, wehe));
     gHoehe = d * 1.3 + a3.r * 0.16 + weh * 0.34 * smoothstep(0.42, 0.6, a1.g) + wehe * 5.0; gFunkel = 0.42; gRauh = 0.66;

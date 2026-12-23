@@ -28,7 +28,7 @@ export function himmelMaterial(hoch) {
           n = n * 0.82 + rau(w * 5.1 + 9.0) * 0.18;
         #endif
         float a = smoothstep(1.0 - decke, 1.32 - decke, n) * smoothstep(-0.02, 0.1, d.y), tiefe = rau(w * 1.4 + vec2(3.0, 0.4));
-        ${hoch ? `{ vec2 q = w + vec2(-0.16, -0.24); float m = (rau(q) * 0.62 + rau(q * 2.3 + 4.0) * 0.38) * 0.82 + rau(q * 5.1 + 9.0) * 0.18, l = clamp((n - m) * 3.2, -1.0, 1.0); vec3 wo = mix(dunkel, hell, clamp(n * 1.2 - 0.3 + (tiefe - 0.5) * 0.4 + l * 0.42, 0.0, 1.0)); wo += (hell - dunkel) * 0.35 * smoothstep(0.35, 0.05, a) * a * 4.0; c = mix(c, wo, a * 0.94 * smoothstep(-0.02, 0.16, d.y)); } /* Licht von links oben: helle Kanten, dunkle Bäuche */` : 'c = mix(c, mix(dunkel, hell, clamp(n * 1.5 - 0.45 + (tiefe - 0.5) * 0.5, 0.0, 1.0)), a * 0.9 * smoothstep(-0.02, 0.22, d.y));'}
+        ${hoch ? `{ float klar = 1.0 - smoothstep(0.62, 0.95, decke); n += ((rau(w * 11.0 + 2.0) - 0.5) * 0.15 + (rau(w * 23.0 + 5.0) - 0.5) * 0.08) * klar; a = mix(a, smoothstep(1.02 - decke, 1.17 - decke, n) * smoothstep(-0.02, 0.1, d.y), klar); /* bei Brise Haufenwolken mit klarem Rand */ vec2 q = w + vec2(-0.16, -0.24); float m = (rau(q) * 0.62 + rau(q * 2.3 + 4.0) * 0.38) * 0.82 + rau(q * 5.1 + 9.0) * 0.18, l = clamp((n - m) * 3.2, -1.0, 1.0); vec3 wo = mix(dunkel, hell, clamp(n * 1.2 - 0.3 + (tiefe - 0.5) * 0.4 + l * 0.42, 0.0, 1.0)); wo += (hell - dunkel) * 0.35 * smoothstep(0.35, 0.05, a) * a * 4.0; c = mix(c, wo, a * 0.94 * smoothstep(-0.02, 0.16, d.y)); } /* Licht von links oben: helle Kanten, dunkle Bäuche */` : 'c = mix(c, mix(dunkel, hell, clamp(n * 1.5 - 0.45 + (tiefe - 0.5) * 0.5, 0.0, 1.0)), a * 0.9 * smoothstep(-0.02, 0.22, d.y));'}
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`,

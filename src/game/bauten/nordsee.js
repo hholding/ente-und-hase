@@ -10,7 +10,7 @@ const PI = Math.PI;
 export const NORDSEE = {
   // Zwei Reihen alter Pfähle ins Meer hinaus (l lang, nach -z), am Fuß dunkel und grün vom Wasser
   buhne(m, d, k) {
-    const l = d.l || 14; for (let i = 0; i < l / 0.95; i++) for (const s of [-1, 1]) { const x = s * 0.24 + (k.zuf() - 0.5) * 0.1, z = -i * 0.95 - (s > 0 ? 0.4 : 0), [wx, wz] = k.ort(x, z), g = k.hoehe(wx, wz) - k.y, h = 0.75 + k.zuf() * 0.35 - i * 0.02; const tief = kunst && k.y + h + Math.max(g, -0.9) < 0.14 ? 0.6 : 0; /* am Laptop ragen nur Pfähle heraus, die man als Pfahl erkennt */ m.rund(0.13, 0.16, h + 1.2, kunst ? (i % 3 ? '#8f7a64' : '#a08a72') : i % 3 ? '#6d5c4c' : '#7b6856', [x, h / 2 - 0.6 + Math.max(g, -0.9) - tief, z], [(k.zuf() - 0.5) * 0.08, 0, (k.zuf() - 0.5) * 0.08], kunst ? '#5c6a4e' : '#3f4a3a'); if (s < 0) Object.assign(k.saeule(0, z, 0.42, h + Math.max(g, -0.9), -3), { luftig: true, glatt: true }); }
+    const l = d.l || 14; for (let i = 0; i < l / 0.95; i++) for (const s of [-1, 1]) { const x = s * 0.24 + (k.zuf() - 0.5) * 0.1, z = -i * 0.95 - (s > 0 ? 0.4 : 0), [wx, wz] = k.ort(x, z), g = k.hoehe(wx, wz) - k.y, h = 0.75 + k.zuf() * 0.35 - i * 0.02; const tief = kunst && k.y + h + Math.max(g, -0.9) < 0.32 ? 0.8 : 0; /* am Laptop ragen nur Pfähle heraus, die man als Pfahl erkennt */ m.rund(0.13, 0.16, h + 1.2, kunst ? (i % 3 ? '#8f7a64' : '#a08a72') : i % 3 ? '#6d5c4c' : '#7b6856', [x, h / 2 - 0.6 + Math.max(g, -0.9) - tief, z], [(k.zuf() - 0.5) * 0.08, 0, (k.zuf() - 0.5) * 0.08], kunst ? '#5c6a4e' : '#3f4a3a'); if (s < 0) Object.assign(k.saeule(0, z, 0.42, h + Math.max(g, -0.9), -3), { luftig: true, glatt: true }); }
   },
   // Felsgruppe am Kap: große, nasse Brocken
   kapfelsen(m, d, k) {

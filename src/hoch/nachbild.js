@@ -21,7 +21,7 @@ export function createNachbild(renderer, { ultra = false } = {}) {
   const L = { nah: { value: 0.1 }, fern: { value: 600 } }, u = (v) => ({ value: v });
   const einstellung = { ao: 1, strahlen: 0, schein: 0.5, schwelle: 1.35, unschaerfe: 0.7, unscharfAb: 60, belichtung: 1, saettigung: 1.06, kontrast: 1.05, tief: new THREE.Color('#ffffff'), hell: new THREE.Color('#ffffff'), rand: 0.16, strahlenfarbe: new THREE.Color('#fff2cf'), strahlenweit: 45, strahlenmuster: 0, spiegel: 0 };
 
-  const ao = material({ tiefe: u(null), P: u(new THREE.Vector4()), punkt: u(new THREE.Vector2()), radius: u(1.15), ...L }, `uniform sampler2D tiefe; uniform vec4 P; uniform vec2 punkt; uniform float radius; varying vec2 vUv; ${LINSE} ${RAUSCH}
+  const ao = material({ tiefe: u(null), P: u(new THREE.Vector4()), punkt: u(new THREE.Vector2()), radius: u(1.15), teile: u(4), ...L }, `uniform int teile; uniform sampler2D tiefe; uniform vec4 P; uniform vec2 punkt; uniform float radius; varying vec2 vUv; ${LINSE} ${RAUSCH}
     vec3 ort(vec2 uv) { float z = weite(texture2D(tiefe, uv).r); return vec3((uv * 2.0 - 1.0) * P.xy * z, -z); }
     void main() {
       vec3 p = ort(vUv); if (-p.z > 95.0) { gl_FragColor = vec4(1.0, -p.z, 0.0, 1.0); return; }
@@ -33,22 +33,22 @@ export function createNachbild(renderer, { ultra = false } = {}) {
         float w = (float(i) + dreh) * 3.14159265 / float(EBENEN); vec2 d = vec2(cos(w), sin(w));
         vec3 eb = normalize(cross(vec3(d, 0.0), v)), ta = cross(v, eb), pn = n - eb * dot(n, eb); float ln = length(pn), g = (dot(pn, ta) < 0.0 ? -1.0 : 1.0) * acos(clamp(dot(pn, v) / max(ln, 0.001), -1.0, 1.0));
         vec2 h; for (int s = 0; s < 2; s++) { float vz = s == 0 ? -1.0 : 1.0, tief0 = cos(g + vz * 1.5707963), c = tief0;
-          for (int j = 0; j < SCHRITTE; j++) { float k = (float(j) + schub) / float(SCHRITTE); k = k * k + 0.03; vec3 e = ort(vUv + d * seiten * vz * k * weit) - p; float le = length(e); c = max(c, mix(tief0, dot(e, v) / max(le, 0.001), clamp(1.25 - le * le / (radius * radius) * 1.25, 0.0, 1.0))); }
+          for (int j = 0; j < teile; j++) { float k = (float(j) + schub) / float(teile); k = k * k + 0.03; vec3 e = ort(vUv + d * seiten * vz * k * weit) - p; float le = length(e); c = max(c, mix(tief0, dot(e, v) / max(le, 0.001), clamp(1.25 - le * le / (radius * radius) * 1.25, 0.0, 1.0))); }
           h[s] = vz * acos(clamp(c, -1.0, 1.0)); }
         h.x = g + max(h.x - g, -1.5707963); h.y = g + min(h.y - g, 1.5707963);
         summe += ln * 0.25 * ((-cos(2.0 * h.x - g) + cos(g) + 2.0 * h.x * sin(g)) + (-cos(2.0 * h.y - g) + cos(g) + 2.0 * h.y * sin(g)));
       }
       gl_FragColor = vec4(mix(clamp(summe / float(EBENEN), 0.0, 1.0), 1.0, smoothstep(60.0, 95.0, -p.z)), -p.z, 0.0, 1.0);
-    }`, { EBENEN: ultra ? 3 : 2, SCHRITTE: ultra ? 6 : 4 });
+    }`, { EBENEN: ultra ? 3 : 2 });
   const glatt = material({ bild: u(null), punkt: u(new THREE.Vector2()) }, `uniform sampler2D bild; uniform vec2 punkt; varying vec2 vUv;
     void main() { vec2 m = texture2D(bild, vUv).rg; float s = 0.0, g = 0.0; for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) { vec2 q = texture2D(bild, vUv + (vec2(float(x), float(y)) + 0.5) * punkt).rg; float w = max(0.001, 1.0 - abs(q.g - m.g) / (0.06 * m.g + 0.05)); s += q.r * w; g += w; } gl_FragColor = vec4(s / g, m.g, 0.0, 1.0); }`);
 
-  const strahlen = material({ tiefe: u(null), P: u(new THREE.Vector4()), innen: u(new THREE.Matrix4()), auge: u(new THREE.Vector3()), karte0: u(null), karte1: u(null), m0: u(new THREE.Matrix4()), m1: u(new THREE.Matrix4()), weit: u(45), muster: u(0), hSonne: G.hSonne, hRauschA: G.hRauschA, hZeit: G.hZeit, ...L }, `#include <packing>
-    uniform sampler2D tiefe, karte0, karte1; uniform vec4 P; uniform mat4 innen, m0, m1; uniform vec3 auge, hSonne; uniform float weit, muster, hZeit; uniform highp sampler3D hRauschA; varying vec2 vUv; ${LINSE} ${RAUSCH}
+  const strahlen = material({ tiefe: u(null), P: u(new THREE.Vector4()), innen: u(new THREE.Matrix4()), auge: u(new THREE.Vector3()), karte0: u(null), karte1: u(null), m0: u(new THREE.Matrix4()), m1: u(new THREE.Matrix4()), weit: u(45), muster: u(0), teile: u(16), hSonne: G.hSonne, hRauschA: G.hRauschA, hZeit: G.hZeit, ...L }, `#include <packing>
+    uniform int teile; uniform sampler2D tiefe, karte0, karte1; uniform vec4 P; uniform mat4 innen, m0, m1; uniform vec3 auge, hSonne; uniform float weit, muster, hZeit; uniform highp sampler3D hRauschA; varying vec2 vUv; ${LINSE} ${RAUSCH}
     float sonne(vec3 p) { vec3 a = (m0 * vec4(p, 1.0)).xyz; vec3 q = abs(a - 0.5); if (max(q.x, max(q.y, q.z)) < 0.49) return step(a.z, unpackRGBAToDepth(texture2D(karte0, a.xy))); vec3 b = (m1 * vec4(p, 1.0)).xyz; q = abs(b - 0.5); if (max(q.x, max(q.y, q.z)) < 0.49) return step(b.z, unpackRGBAToDepth(texture2D(karte1, b.xy))); return 1.0; }
     void main() { float z = weite(texture2D(tiefe, vUv).r); vec3 r = (innen * vec4((vUv * 2.0 - 1.0) * P.xy, -1.0, 0.0)).xyz; float n = min(z, weit), s = 0.0, k = korn(gl_FragCoord.xy);
-      for (int i = 0; i < SCHRITTE; i++) { float t = (float(i) + k) / float(SCHRITTE); vec3 p = auge + r * t * n; float mu = 1.0; if (muster > 0.0) { vec2 q = (p.xz - hSonne.xz / max(0.25, hSonne.y) * p.y) * 0.05; float a = texture(hRauschA, vec3(q, hZeit * 0.012)).r * 0.6 + texture(hRauschA, vec3(q * 2.7, 0.5 + hZeit * 0.02)).r * 0.4; mu = mix(1.0, smoothstep(0.46, 0.62, a) * 2.2, muster); } s += sonne(p) * mu * (0.55 + 0.9 * texture(hRauschA, p * 0.035 + vec3(hZeit * 0.01, hZeit * -0.006, 0.0)).r); }
-      float w = dot(normalize(r), hSonne); gl_FragColor = vec4(s / float(SCHRITTE) * n / weit * (0.35 + 0.65 * pow(0.5 + 0.5 * w, 3.0) * 1.6), z, 0.0, 1.0); }`, { SCHRITTE: ultra ? 28 : 16 });
+      for (int i = 0; i < teile; i++) { float t = (float(i) + k) / float(teile); vec3 p = auge + r * t * n; float mu = 1.0; if (muster > 0.0) { vec2 q = (p.xz - hSonne.xz / max(0.25, hSonne.y) * p.y) * 0.05; float a = texture(hRauschA, vec3(q, hZeit * 0.012)).r * 0.6 + texture(hRauschA, vec3(q * 2.7, 0.5 + hZeit * 0.02)).r * 0.4; mu = mix(1.0, smoothstep(0.46, 0.62, a) * 2.2, muster); } s += sonne(p) * mu * (0.55 + 0.9 * texture(hRauschA, p * 0.035 + vec3(hZeit * 0.01, hZeit * -0.006, 0.0)).r); }
+      float w = dot(normalize(r), hSonne); gl_FragColor = vec4(s / float(teile) * n / weit * (0.35 + 0.65 * pow(0.5 + 0.5 * w, 3.0) * 1.6), z, 0.0, 1.0); }`);
 
   // Leuchten: Warmes zählt mehr als Weißes, sonst glühen eher Schnee und Wolken als Eier und Laternen
   const halbiere = material({ bild: u(null), punkt: u(new THREE.Vector2()), schwelle: u(1.3) }, `uniform sampler2D bild; uniform vec2 punkt; uniform float schwelle; varying vec2 vUv;
@@ -94,7 +94,7 @@ export function createNachbild(renderer, { ultra = false } = {}) {
   function neuerBlick(halb) { // im geteilten Bild zweifache statt vierfache Kantenglättung: Das spart dort rund ein Zehntel der Zeit
     const b = new THREE.WebGLRenderTarget(4, 4, { ...HDR, depthBuffer: true, samples: halb && !ultra ? 2 : 4, stencilBuffer: false }); b.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
     const z = (o, f = THREE.LinearFilter) => new THREE.WebGLRenderTarget(4, 4, { ...o, minFilter: f, magFilter: f }), N = THREE.NearestFilter;
-    return { b, letzt: null, pv: new THREE.Matrix4(), ao: [z(RG, N), z(RG, N)], licht: [z(RG, N), z(RG, N)], stufen: Array.from({ length: STUFEN + 1 }, () => z(HDR)), ferne: [z({ type: THREE.HalfFloatType, depthBuffer: false }), z({ type: THREE.HalfFloatType, depthBuffer: false })], w: 0, h: 0,
+    return { b, halb, letzt: null, pv: new THREE.Matrix4(), ao: [z(RG, N), z(RG, N)], licht: [z(RG, N), z(RG, N)], stufen: Array.from({ length: STUFEN + 1 }, () => z(HDR)), ferne: [z({ type: THREE.HalfFloatType, depthBuffer: false }), z({ type: THREE.HalfFloatType, depthBuffer: false })], w: 0, h: 0,
       groesse(w, h) { if (w === this.w && h === this.h) return; this.w = w; this.h = h; const s = (t, k) => t.setSize(Math.max(1, Math.ceil(w / k)), Math.max(1, Math.ceil(h / k))); b.setSize(w, h); this.ao.forEach((t) => s(t, 2)); this.licht.forEach((t) => s(t, 4)); this.ferne.forEach((t) => s(t, 4)); this.stufen.forEach((t, i) => s(t, 2 << i)); if (this.letzt) { this.letzt.dispose(); this.letzt = null; } },
       weg() { for (const t of [b, ...this.ao, ...this.licht, ...this.stufen, ...this.ferne]) t.dispose(); if (this.letzt) this.letzt.dispose(); } };
   }
@@ -102,6 +102,7 @@ export function createNachbild(renderer, { ultra = false } = {}) {
   const punkt = (m, t, k = 1) => m.uniforms.punkt.value.set(k / t.width, k / t.height);
 
   function rechne(v, kam, licht) {
+    ao.uniforms.teile.value = ultra ? 6 : v.halb ? 3 : 4; strahlen.uniforms.teile.value = ultra ? 28 : v.halb ? 10 : 16; // im geteilten Bild gröbere Schritte
     L.nah.value = kam.near; L.fern.value = kam.far; const p = kam.projectionMatrix.elements, x = 1 / p[0], y = 1 / p[5], T = v.b.depthTexture;
     ao.uniforms.tiefe.value = T; ao.uniforms.P.value.set(x, y, 0, 0); punkt(ao, v.b, 1); if (E.ao > 0) { male(ao, v.ao[0]); glatt.uniforms.bild.value = v.ao[0].texture; punkt(glatt, v.ao[0]); male(glatt, v.ao[1]); }
     const S = strahlen.uniforms, mit = E.strahlen > 0 && licht && licht[0].shadow.map && licht[1].shadow.map;
@@ -115,6 +116,7 @@ export function createNachbild(renderer, { ultra = false } = {}) {
   }
   return {
     einstellung,
+    vorab(scene, camera) { const war = renderer.getRenderTarget(); renderer.setRenderTarget(blick(0).b); renderer.compile(scene, camera); renderer.setRenderTarget(war); }, // Ziel wie beim Zeichnen, sonst entstünden andere Programme
     // haelften: zwei Kameras oder null. vorKamera(kamera, nr): vor jedem Durchlauf. licht: [nahe Sonne, ferne Sonne]
     zeichne(scene, camera, haelften, vorKamera, licht) {
       renderer.getDrawingBufferSize(voll); const B = voll.x, H = voll.y, pr = renderer.getPixelRatio(), n = haelften ? 2 : 1;

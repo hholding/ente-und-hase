@@ -102,12 +102,15 @@ export function createSchoen({ renderer, ultra = false }) {
     fuege(teile, n) { const o = new Float32Array(n * 4); let i = 0; for (const t of teile) { const a = t.attributes.ort, z = t.attributes.position.count; if (a) o.set(a.array, i * 4); else for (let j = 0; j < z; j++) o[(i + j) * 4 + 3] = 1; i += z; } return new THREE.BufferAttribute(o, 4); },
   });
 
-  let jetzt = null, bauMaler = null; // die Welt, die gerade gezeichnet wird
+  let jetzt = null, bauMaler = null; const vorab = new WeakSet(); // die Welt, die gerade gezeichnet wird
   // Schattenkarten einzeln zeichnen: Dazwischen tauscht die Welt aus, was Schatten wirft (schattenBild)
   { const karte = renderer.shadowMap, male = karte.render; karte.render = function (lichter, scene, camera) { if (!jetzt || !lichter.length || jetzt.scene !== scene) { male.call(karte, lichter, scene, camera); return; } for (const l of lichter) { if (!l.shadow.needsUpdate && !l.shadow.autoUpdate) continue; const i = jetzt.licht.indexOf(l), nur = () => male.call(karte, [l], scene, camera); if (i < 0) nur(); else jetzt.schattenBild(i, nur); } }; }
   const schoen = {
     nachbild, figuren, ultra, ART, offen: wartend,
-    zeichne(scene, camera, haelften, vorKamera) { nachbild.zeichne(scene, camera, haelften, (k, i, geteilt) => { k.updateMatrixWorld(); if (jetzt) jetzt.vorKamera(k, i, geteilt); if (vorKamera) vorKamera(k); }, jetzt && jetzt.licht); if (!haelften) nachbild.raeume(); },
+    zeichne(scene, camera, haelften, vorKamera) {
+      // Beim ersten Bild einer Welt alle Stoffe übersetzen lassen, auch die gerade unsichtbaren (verdeckende Deko). Sonst stünde das Bild später mitten im Spiel über eine Sekunde
+      if (jetzt && jetzt.scene === scene && !vorab.has(scene)) { vorab.add(scene); nachbild.vorab(scene, camera); }
+      nachbild.zeichne(scene, camera, haelften, (k, i, geteilt) => { k.updateMatrixWorld(); if (jetzt) jetzt.vorKamera(k, i, geteilt); if (vorKamera) vorKamera(k); }, jetzt && jetzt.licht); if (!haelften) nachbild.raeume(); },
     welt(level, th, scene) {
       // Zimmerwände sind nur innen da: Dort werfen die Vorderseiten Schatten, die Sonne kommt durch die Wand
       const S = stimmungFuer(level), C = (f) => new THREE.Color(f); if (S.nebel) th = { ...th, nebel: [S.nebel, ...th.nebel.slice(1)] }; if (S.richtung) th = { ...th, licht: { ...th.licht, richtung: S.richtung } }; if (S.licht) th = { ...th, licht: { ...th.licht, ...S.licht } }; const innen = S.himmel.art === 'innen'; for (const m of [welt, strasse, ...dicht.values()]) m.shadowSide = THREE.FrontSide; // mit den Rückseiten bliebe am Fuß von Steinen ein heller Saum
@@ -215,7 +218,7 @@ export function createSchoen({ renderer, ultra = false }) {
           if (best && d0 < 26) { let x = best.x, y = best.y, z = best.z; if (punkte.length > 1) { const o = punkte[0] === best ? punkte[1] : punkte[0]; if (Math.hypot(o.x - x, o.z - z) < 10) { x = (x + o.x) / 2; y = (y + o.y) / 2; z = (z + o.z) / 2; } } richte(0, x + bx * 2.5, y, z + bz * 2.5); } else richte(0, c.x + bx * 9, c.y + by * 9, c.z + bz * 9);
           haelfte(i); if ((bildNr + i) % 2 === 0 || bildNr < 4 || !licht[1].shadow.map) { const y = best ? best.y : c.y - 4, q = Math.hypot(bx, bz) || 1; richte(1, c.x + bx / q * 38, y, c.z + bz / q * 38); }
           reihe(scene, k); for (const h of haufen) h.fuerKamera(k, geteilt, i);
-          stelleFormen(c, ultra ? 0.5 : geteilt ? 3.4 : 1.8); stelleFell(felle, k, ultra, geteilt); if (wiese) wiese.fuerKamera(k, geteilt ? 28 : 46); if (gras) gras.fuerKamera(k, geteilt ? 1.5 : 1); for (const m of kronennetze) { const b = m.boundingSphere, d = Math.hypot(b.center.x - c.x, b.center.y - c.y, b.center.z - c.z) - b.radius; m.geometry = m.userData.stufen[d < (ultra ? 34 : geteilt ? 8 : 16) ? 0 : 1]; }
+          stelleFormen(c, ultra ? 0.5 : geteilt ? 3.4 : 1.8); stelleFell(felle, k, ultra, geteilt); if (wiese) wiese.fuerKamera(k, geteilt ? 26 : 46); if (gras) gras.fuerKamera(k, geteilt ? 1.75 : 1); for (const m of kronennetze) { const b = m.boundingSphere, d = Math.hypot(b.center.x - c.x, b.center.y - c.y, b.center.z - c.z) - b.radius; m.geometry = m.userData.stufen[d < (ultra ? 34 : geteilt ? 8 : 16) ? 0 : 1]; }
         },
         // Rund um jede Schattenkarte: nur werfen lassen, was in sie fällt. In der fernen Karte reichen gröbere Formen
         schattenBild(i, male) {

@@ -49,6 +49,14 @@ export function zimmerStoff(lampe, ofen) {
   return m;
 }
 
+// Flamme im Ofen: weich, züngelt nach oben, innen heller
+export function flammenStoff(b, h) {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vQ; varying float vS; void main() { vQ = position.xy; mat4 m = modelMatrix;\n#ifdef USE_INSTANCING\n m = modelMatrix * instanceMatrix;\n#endif\n vS = m[3].x * 7.0; gl_Position = projectionMatrix * viewMatrix * m * vec4(position, 1.0); }',
+    fragmentShader: `${KOPF} varying vec2 vQ; varying float vS;
+      void main() { float x = vQ.x / ${(b / 2).toFixed(3)}, y = vQ.y / ${h.toFixed(3)}, a = textureLod(hRauschA, vec3(vQ.x * 1.2 + vS, vQ.y * 0.9 - hZeit * 0.5, hZeit * 0.1), 0.0).r - 0.5, c = textureLod(hRauschA, vec3(vQ.x * 3.0 - vS, vQ.y * 2.0 - hZeit * 1.1, 0.4 + hZeit * 0.16), 0.0).r - 0.5; x += (a * 2.6 + c * 1.1) * y;
+        float br = 0.94 * sqrt(max(0.0, 1.0 - y)) * smoothstep(-0.14, 0.24, y), f = smoothstep(1.0, 0.4, abs(x) / max(br, 0.01)) * smoothstep(1.0, 0.7, y + c * 0.9), k = f * (1.0 - y * 0.85); vec3 l = mix(vec3(0.9, 0.16, 0.02), vec3(1.0, 0.5, 0.07), smoothstep(0.12, 0.55, k)); l = mix(l, vec3(1.0, 0.86, 0.45), smoothstep(0.55, 0.95, k)); gl_FragColor = vec4(l * 1.25, f * 0.96); }` });
+}
+
 // ---------- Lichthöfe und Laternen ----------
 // lichter: [{ x, y, z, r (Reichweite am Boden), gr (Hof), k (Stärke), farbe }]. Die ersten fünf beleuchten Sand, Holz und Figuren
 export function baueLichter(scene, lichter) {

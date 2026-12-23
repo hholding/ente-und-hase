@@ -30,7 +30,7 @@ import { baueSchwarm } from './schwarm.js';
 import { baueHaufen } from './haufen.js';
 import { baueInnen } from './innen.js';
 import { baueNordmeer } from './nordmeer.js';
-import { scheibenStoff, zimmerStoff, baueLichter } from './nordlicht.js';
+import { scheibenStoff, zimmerStoff, flammenStoff, baueLichter } from './nordlicht.js';
 import { LAMPE, OFEN } from '../game/nordkate.js';
 import { KULISSE, FERNBAU } from './kulisse.js';
 import { FELD } from '../game/bauten/feld.js';
@@ -197,6 +197,7 @@ export function createSchoen({ renderer, ultra = false }) {
             see.bild(dt, O.regnet); { const ruhig = (1 - O.sturm) * (1 - O.nacht); himmelU.oben.value.lerp(_c.set('#5f93b4'), 0.62 * ruhig); himmelU.hell.value.lerp(_c.set('#fbf6ea'), 0.7 * ruhig); himmelU.dunkel.value.lerp(_c.set('#9aabb6'), 0.5 * ruhig); himmelU.decke.value -= 0.1 * ruhig; himmelU.licht.value *= 1.12; } { const m = O.regen.mesh.material; if (!m.userData.fein) { m.userData.fein = 1; m.vertexShader = m.vertexShader.replace('0.006 + 0.0011', '0.0028 + 0.0008'); m.needsUpdate = true; } O.regen.U.staerke.value *= 0.8; } const dunkel = 0.25 + 0.9 * O.sturm * (1 - O.nacht) + 1.25 * O.nacht; if (lichter) lichter.bild(dunkel); if (kate) { const u = kate.innen.material.uniforms; u.flacker.value = 0.82 + (kate.innen.material.color.r - 0.94) * 4; u.draussen.value.copy(P.unten).multiplyScalar(0.75 * (1 - O.nacht)); if (O.licht > 0) { _c.setRGB(0.08, 0.55, 0.34).multiplyScalar(O.licht * 0.8); u.draussen.value.add(_c); } }
           } };
         },
+        flamme: flammenStoff,
         kate(K) { K.scheibe.material = scheibenStoff(K.scheibe.material, K.breite, K.hoehe); K.innen.material.dispose(); K.innen.material = zimmerStoff(LAMPE, OFEN); K.innen.material.color = new THREE.Color(); kate = K; },
         wetter(s, n, q) { if (n > 0) { halb.color.lerp(_c.set('#4fe0a0'), 0.55 * n * (1 - q)); licht[0].color.lerp(_c.set('#7fe8c0'), 0.6 * n * (1 - q)); } halb.intensity *= S.rund * (1 + 1.0 * n); licht[0].intensity *= S.sonne; scene.environmentIntensity = S.umgebung * (1 - 0.42 * s) * (1 - 0.2 * n) * (1 - 0.4 * q); },
         bild(t, dt, pkt, tau) {

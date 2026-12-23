@@ -3,7 +3,7 @@
 //   node werkzeuge/blicke.mjs ORDNER --finde [level]     Blicke neu suchen (schreibt werkzeuge/blicke.json)
 //   node werkzeuge/blicke.mjs ORDNER --laptop            vier Blicke vom Hof in laptop/
 // Die Blicke stehen in blicke.json: figur [x, y, z, Grad] und kamera [x, y, z, zielX, zielY, zielZ]. --wurzel misst einen anderen Stand des Repos.
-// --messen: ohne Bildraten-Grenze, "gpu" ist die Zeit eines Bildes auf dem Grafikchip in Millisekunden.
+// --messen: ohne Bildraten-Grenze, beim ersten Blick nach 5 s Einschwingen, "gpu" ist die Zeit eines Bildes auf dem Grafikchip in Millisekunden.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,7 +62,7 @@ if (an('laptop')) {
       if (an('finde')) B[l] = await t.js(`(${finde})()`);
       await t.js(`window.__blicke=${JSON.stringify(B[l])}`);
       for (const [i, b] of (B[l] || []).entries()) {
-        if (nur && !nur.includes(i + 1)) continue; await t.js(`(${stelle})(${JSON.stringify(b)}, ${!!an('geteilt')})`); await warte(1000);
+        if (nur && !nur.includes(i + 1)) continue; await t.js(`(${stelle})(${JSON.stringify(b)}, ${!!an('geteilt')})`); await warte(!i && an('messen') ? 5000 : 1000); // nach dem Laden schwingt sich der Grafiktreiber erst ein
         const m = an('messen') ? await t.js(`(${misst})(2)`) : null, s = await t.js('({rufe: __spiel.renderer.info.render.calls, dreiecke: __spiel.renderer.info.render.triangles})');
         await t.bild(`${ordner}/${l}-${i + 1}.${endung}`, { q: 90 }); console.log(l, i + 1, b.name, JSON.stringify(m || s)); (gemessen[l] = gemessen[l] || []).push(m || s);
       }

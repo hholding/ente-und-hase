@@ -10,7 +10,7 @@ import { baueMeer } from './meer.js';
 import { himmelMaterial, baueRegen, baueHafer } from './nordwetter.js';
 import { baueInnen, baueHuelle, KATE, TISCH, SESSEL } from './nordkate.js';
 import { INNEN } from './bauten/innen.js';
-import { formAus } from './bau.js';
+import { formAus, kunst } from './bau.js';
 import { eiBau } from './figuren.js';
 import { HOLZ, HOLZ_DUNKEL } from './stile.js';
 
@@ -221,7 +221,7 @@ Object.assign(DINGE, {
         S.step(dt); for (const p of plaetze) { p.tt += dt; const nah = p.wer && p.t > 1.2 && (p.stand > 0 || p.vor === 5) && p.tt < 6; p.kam.tief = nah ? 0.2 : -0.1; p.kam.nah = nah ? 0.42 : 0.5; if (p.sperre > 0) p.sperre -= dt; if (p.trinkt > 0) { p.trinkt -= dt; if (p.trinkt <= 1.1 && p.trinkt + dt > 1.1) p.menge = Math.max(0, p.menge - 0.34); } if (!p.wer && p.trinkt <= 0 && p.stand === 0) p.menge = 0; }
         if (giesst) { const g = giesst, [x, , z] = g.p.ort; g.t += dt; if (g.was === 'tee') { if (g.t > 0.7 && !g.an) { g.an = true; k.klang('teeguss', x, z); } if (g.t > 0.75 && g.t < 2.6) g.p.menge = Math.min(1, g.p.menge + dt / 1.8); if (g.t > 1.15 && !g.knack) { g.knack = true; k.klang('kandis', x, z); if (TX.kandis && g.p.wer) k.sage(g.p.wer.punkt, g.p.wer.modell.kopfHoehe + 0.2, g.p.wer.name, k.text(TX.kandis), 2, g.p.wer.farbe); } if (g.t > 3.3) giesst = null; } else { if (g.t > 0.7 && !g.an) { g.an = true; g.p.sahneT = 0; k.klang('sahne', x, z); } if (g.t > 2 && !g.sagt) { g.sagt = true; if (TX.sahne && g.p.wer) k.sage(g.p.wer.punkt, g.p.wer.modell.kopfHoehe + 0.2, g.p.wer.name, k.text(TX.sahne), 2.6, g.p.wer.farbe); } if (g.t > 2.6) giesst = null; } }
         for (const p of plaetze) if (p.sahneT !== undefined) { p.sahneT += dt; if (p.menge <= 0.01) p.sahneT = undefined; }
-        if ((rauch -= dt) < 0) { rauch = 0.55; k.partikel.puff('rauch', X(2.4), y + h + 5, Z(-0.5), { zahl: 1, faktor: 1.1 + N.sturm * 0.4 }); }
+        if ((rauch -= dt) < 0) { rauch = 0.55; k.partikel.puff('rauch', X(2.4), y + h + 5, Z(-0.5), kunst ? { zahl: 2, faktor: 0.75, farbe: '#8f959b' } : { zahl: 1, faktor: 1.1 + N.sturm * 0.4 }); }
         if ((dampf -= dt) < 0) { dampf = 0.5; for (const p of plaetze) if (p.menge > 0.2) k.partikel.puff('rauch', p.ort[0], p.ort[1] + 0.24, p.ort[2], { zahl: 1, faktor: 0.2, farbe: '#ffffff' }); }
       },
       bild(zeit, dt) {

@@ -15,6 +15,10 @@ export function himmelMaterial(hoch) {
       vec3 vorhang(float az, float y, float y0, float s, float t) {
         float k = y0 + sin(az * 1.6 + t * 0.11 + s) * 0.07 + sin(az * 3.7 - t * 0.17 + s * 2.0) * 0.035, v = (y - k) / 0.42;
         float strahl = 0.62 + 0.38 * sin(az * 19.0 + sin(az * 6.0 + t * 0.35 + s) * 2.4 + t * 0.45), b = smoothstep(0.0, 0.09, v) * exp(-max(v, 0.0) * 3.4) * strahl;
+        #ifdef FEIN
+          strahl = 0.5 + 0.34 * sin(az * 19.0 + sin(az * 6.0 + t * 0.35 + s) * 2.4 + t * 0.45) + 0.34 * pow(0.5 + 0.5 * sin(az * 57.0 + sin(az * 13.0 - t * 0.5 + s) * 3.0 + t * 0.8), 2.0) * exp(-max(v, 0.0) * 1.2); b = (smoothstep(-0.02, 0.07, v) * exp(-max(v, 0.0) * (1.9 + 1.3 * strahl)) * strahl + smoothstep(-0.02, 0.05, v) * smoothstep(0.22, 0.04, v) * 0.5) * 1.35;
+          return mix(vec3(0.16, 1.0, 0.5), mix(vec3(0.08, 0.6, 0.72), vec3(0.72, 0.24, 0.86), smoothstep(0.25, 0.75, v)), smoothstep(0.08, 0.5, v)) * b * (0.68 + 0.32 * sin(az * 1.1 + t * 0.23 + s));
+        #endif
         return mix(vec3(0.12, 0.95, 0.48), mix(vec3(0.1, 0.62, 0.8), vec3(0.62, 0.22, 0.8), smoothstep(0.35, 0.9, v)), smoothstep(0.05, 0.45, v)) * b * (0.65 + 0.35 * sin(az * 1.1 + t * 0.23 + s));
       }
       void main() {
@@ -26,7 +30,11 @@ export function himmelMaterial(hoch) {
           n = n * 0.82 + rau(w * 5.1 + 9.0) * 0.18;
         #endif
         float a = smoothstep(1.0 - decke, 1.32 - decke, n) * smoothstep(-0.02, 0.1, d.y), tiefe = rau(w * 1.4 + vec2(3.0, 0.4));
+        #ifdef FEIN
+          { vec2 q = w + vec2(-0.16, -0.24); float m = (rau(q) * 0.62 + rau(q * 2.3 + 4.0) * 0.38) * 0.82 + rau(q * 5.1 + 9.0) * 0.18, l = clamp((n - m) * 3.2, -1.0, 1.0); vec3 wo = mix(dunkel, hell, clamp(n * 1.2 - 0.3 + (tiefe - 0.5) * 0.4 + l * 0.42, 0.0, 1.0)); wo += (hell - dunkel) * 0.35 * smoothstep(0.35, 0.05, a) * a * 4.0; c = mix(c, wo, a * 0.94 * smoothstep(-0.02, 0.16, d.y)); } /* Licht von links oben: helle Kanten, dunkle Bäuche */
+        #else
         c = mix(c, mix(dunkel, hell, clamp(n * 1.5 - 0.45 + (tiefe - 0.5) * 0.5, 0.0, 1.0)), a * 0.9 * smoothstep(-0.02, 0.22, d.y));
+        #endif
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`,

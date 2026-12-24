@@ -85,7 +85,7 @@ const T = {
   },
   // Beim Springen zeigt ein Fleck die Landestelle, und die Kamera dreht sich nicht von selbst
   async springen() {
-    const stell = (f, x, z, y) => { f.setze(x, y === undefined ? S.L.welt.hoeheBei(x, z) + 0.05 : y, z); }, U = (f) => f.schatten.material.uniforms;
+    const stell = (f, x, z, y) => { f.setze(x, y === undefined ? S.L.welt.hoeheBei(x, z) + 0.05 : y, z); }, U = (f) => { const c = f.schatten.userData.tint; return { luft: { value: c.r }, leer: { value: c.g } }; };
     await level('hof'); let f = S.aktive[0].spieler; stell(f, 0, 14); lauf(30, true); pruefe(f.schatten.visible && U(f).luft.value === 0, 'Am Boden: weicher Schatten'); halte({ jump: true }); lauf(16, true); const hoch = f.body.y - S.L.welt.hoeheBei(0, 14); pruefe(f.schatten.visible && U(f).luft.value === 1 && U(f).leer.value === 0 && f.schatten.scale.x > 0.8 && Math.abs(f.schatten.position.y - S.L.welt.hoeheBei(0, 14)) < 0.1, 'In der Luft (' + hoch.toFixed(1) + ' m): Fleck mit Rand am Boden, fast volle Größe'); lasse(); lauf(60, true); pruefe(U(f).luft.value === 0, 'Gelandet: wieder weich');
     await level('w5', 'hase'); f = S.aktive[0].spieler; stell(f, -14, 41.5, 3); lauf(2, true); pruefe(f.schatten.visible && f.schatten.position.y > -0.1 && f.schatten.renderOrder === 4, 'Über Wasser liegt er auf dem Wasser (Höhe ' + f.schatten.position.y.toFixed(2) + ')');
     let leer = null; for (const n of ['w8', 'w4', 'b8', 'b7']) { await level(n); f = S.aktive[0].spieler; for (let x = -50; x <= 50 && !leer; x += 2) for (let z = -50; z <= 50 && !leer; z += 2) if (groundHeightAt(S.k.solids, x, z, 60) === -Infinity && !S.L.welt.wasserAn(x, z)) leer = [n, x, z]; if (leer) break; }

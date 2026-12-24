@@ -6,16 +6,16 @@
   "boss": {
     "art": "rotpelz", "x": 0, "z": -7.4, "y": 0, "radius": 13, "schaden": 10, "schwer": 15, "frostTakt": 2.6, "siegTitel": "Der Winter ist vorbei!", "siegNach": 6.5,
     "phasen": [
-      { "salven": 3, "takt": 3.3, "flug": 1.45, "abstand": 0.5, "luecke": 5, "heiss": 9 },
-      { "salven": 4, "takt": 2.9, "flug": 1.3, "abstand": 0.42, "luecke": 7, "heiss": 8.5 },
+      { "salven": 3, "takt": 3.3, "flug": 1.45, "abstand": 0.5, "luecke": 5, "heiss": 12 },
+      { "salven": 4, "takt": 2.9, "flug": 1.3, "abstand": 0.42, "luecke": 7, "heiss": 9 },
       { "frostlinge": 3, "offen": 9 },
       { "frostlinge": 5, "offen": 8.5 },
-      { "dreh": 0.8, "offen": 6.5, "gemischt": true, "hebelAb": 9 },
-      { "dreh": 0.68, "offen": 6.5, "klappeAb": 7 }
+      { "dreh": 0.8, "wende": 10, "offen": 7, "gemischt": true, "hebelAb": 9 },
+      { "dreh": 0.68, "wende": 10, "offen": 7, "klappeAb": 7 }
     ],
     "kessel": [ { "x": -7.4, "z": -3 }, { "x": 7.4, "z": -3 } ],
     "hebel": { "x": 9.4, "z": 3.6, "h": 3.3 },
-    "laser": { "warnung": 1.7, "wende": 10 },
+    "laser": { "warnung": 1.7 },
     "alm": [0, 120]
   },
   "gelaende": { "breite": 200, "tiefe": 200, "raster": 5, "basis": -30, "formen": [ { "typ": "wellen", "h": 2, "laenge": 30 } ], "palette": { "wiese": ["#b9a2e0", "#c4aee6", "#ab94d8"], "fels": ["#a08cd0", "#9480c4", "#ae9cda"], "weg": "#b9a2e0" } },

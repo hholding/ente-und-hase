@@ -3,6 +3,7 @@
 // Phase 2 (2 Treffer): Sie schießt Eiskapseln, daraus schlüpfen Frostlinge (lassen Herzen fallen). Sind alle weg, geht die Wärmeklappe auf: Ei hinein oder draufspringen.
 // Phase 3 (2 Treffer): Zwei Laser drehen sich (gelb: hüpfen, rosa: ducken). Der Hase zieht oben den Hebel, dann ist die Klappe kurz offen und die Ente wirft.
 // Nach dem vorletzten Treffer hält der Kampf an (Szene "b8mitte"): Hugo entschuldigt sich, Rotpelz hält die Klappe selbst auf. Ein Wurf noch, dann platzt die Maschine.
+// Was dran ist, leuchtet: erst der klappernde Kessel, dann die Klappe, dann Hebel und Klappe.
 // Zahlen: content/boss8.json ("phasen", "kessel", "hebel", "laser"). Alles ist relativ zur Maschine (B.x0, B.z0), vorn ist +z.
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
@@ -10,7 +11,7 @@ import { kugel, kunst, puls, mische } from '../bau.js';
 import { addCylinder, beweglich, versetze } from '../../engine/collision.js';
 import { baueRotpelz } from '../figuren.js';
 import { animiere } from '../animation.js';
-import { bossBasis, kurz } from './basis.js';
+import { bossBasis, kurz, SIGNAL } from './basis.js';
 import { niete, reif, linie, tupfer, spielende, herzenBei } from './bauhilfe.js';
 
 // Schneewehe für "hoch": ein gewölbtes Kissen mit geschwungenem Umriss, der Rand rollt weich auf den Boden
@@ -26,7 +27,7 @@ const G = 0.88; // Größe der Maschine
 
 export function rotpelz(d, k) {
   const B = bossBasis(d, k, { name: 'Frostomat 3000', leben: 6, hoehe: 7.6, start: 'intro' }), st = k.stapel, S = k.solids, X = B.x0, Z = B.z0, R = d.radius || 13;
-  const P = () => d.phasen[Math.min(d.phasen.length - 1, B.max - B.hp)], neon = new THREE.MeshBasicMaterial({ vertexColors: true }), immer = (n) => { n.userData.immer = true; return n; };
+  const P = B.werte(d.phasen, { fenster: ['heiss', 'offen'], warnung: ['takt', 'flug', 'wende'], tempo: ['dreh'] }), neon = new THREE.MeshBasicMaterial({ vertexColors: true }), immer = (n) => { n.userData.immer = true; return n; };
   const glasig = (o, m = {}) => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: o, depthWrite: false, ...m });
 
   // Es redet Rotpelz, die Blase hängt neben der Maschine, damit man ihn im Cockpit sieht
@@ -72,7 +73,7 @@ export function rotpelz(d, k) {
   st.form('ro-deckel', () => male((m) => { m.teil(new THREE.SphereGeometry(1.24, 16, 5, 0, PI * 2, 0, PI / 2), MESSING, { scale: [1, 0.36, 1], unten: 0.75 }); reif(m, 1.22, 0.1, STAHL, [0, 0.03, 0], [PI / 2, 0, 0], undefined, 18); m.rund(0.16, 0.2, 0.2, STAHL, [0, 0.5, 0]); m.kugel(0.24, '#e5383b', [0, 0.7, 0]); }));
   st.form('ro-sockel', () => male((m) => { m.rund(1.3, 1.45, 5, STAHL, [0, -2.5, 0], undefined, 0.7); m.rund(1.42, 1.42, 0.24, MESSING, [0, -0.13, 0]); m.rund(1.22, 1.22, 0.05, '#c9c3e6', [0, 0.0, 0]); for (let i = 0; i < 4; i++) { const w = i * PI / 2 + PI / 4; m.kasten(0.12, 2.4, 0.1, NEON, [Math.sin(w) * 1.36, -1.7, Math.cos(w) * 1.36], [0, w, 0]); } m.rundkasten(0.7, 0.5, 0.5, 0.08, DUNKEL, [0, 0.25, -0.7]); }));
   st.form('ro-hebel', () => male((m) => { m.rund(0.08, 0.1, 1.2, '#cfd4e6', [0, 0.6, 0]); m.kugel(0.26, '#e5383b', [0, 1.28, 0]); tupfer(m, 0.08, '#ffffff', [0.09, 1.38, 0.18]); }));
-  st.form('ro-pfeil', () => male((m) => { m.kegel(0.46, 0.66, '#ffd23e', [0, 0.33, 0], [PI, 0, 0]); m.rund(0.18, 0.18, 0.66, '#ffd23e', [0, 0.92, 0]); }), neon);
+  st.form('ro-pfeil', () => male((m) => { m.kegel(0.46, 0.66, SIGNAL, [0, 0.33, 0], [PI, 0, 0]); m.rund(0.18, 0.18, 0.66, SIGNAL, [0, 0.92, 0]); }), neon);
   for (const [n, a, b] of [['ro-tief', '#ffb21e', '#fff6c0'], ['ro-hoch', '#ff4fae', '#ffd9ef']]) st.form(n, () => male((m) => { m.teil(new THREE.CylinderGeometry(0.2, 0.2, 1, 8, 1, true), a, { pos: [0, 0, 0.5], rot: [PI / 2, 0, 0] }); m.teil(new THREE.CylinderGeometry(0.09, 0.09, 1, 6, 1, true), b, { pos: [0, 0, 0.5], rot: [PI / 2, 0, 0] }); }), glasig(0.8, { side: THREE.DoubleSide }));
   st.form('ro-streif', () => male((m) => m.kasten(0.7, 0.01, 1, '#ffe08a', [0, 0, 0.5])), glasig(0.35));
   st.form('ro-duese', () => male((m) => { m.rundkasten(0.62, 1.15, 0.6, 0.08, DUNKEL, [0, 0.72, 4.05]); m.kugel(0.2, '#ffd23e', [0, 0.42, 4.36]); m.kugel(0.2, ROSA, [0, 1.06, 4.36]); }));
@@ -135,7 +136,7 @@ export function rotpelz(d, k) {
   // quer: Reihen vor, auf und hinter den Figuren, jede mit einer Lücke. längs: drei Spuren auf eine Figur zu.
   const salve = (art) => {
     const l = spielende(k); if (!l.length) return; const f = l[Math.floor(k.zufall() * l.length)], p = P();
-    if (art === 'quer') { const z0 = Math.max(-1, Math.min(8.5, f.body.z)), L = l.map((g) => Math.max(-9, Math.min(9, g.body.x + (k.zufall() - 0.5) * p.luecke))); for (let i = 0; i < 3; i++) { const z = z0 + (i - 1) * 3; reihen.push({ t: i * p.abstand, tu: () => { for (let x = -12.6; x <= 12.7; x += C) if (drin(x, z) && !L.some((q) => Math.abs(q - x) < C * 0.95)) ball(x, z, p.flug); } }); } }
+    if (art === 'quer') { const z0 = Math.max(-1, Math.min(8.5, f.body.z)), L = l.map((g) => Math.max(-9, Math.min(9, g.body.x + (k.zufall() - 0.5) * p.luecke))); for (let i = 0; i < 3; i++) { const z = z0 + (i - 1) * 3; reihen.push({ t: i * p.abstand, tu: () => { for (let x = -12.6; x <= 12.7; x += C) if (drin(x, z) && !L.some((q) => Math.abs(q - x) < C * (p.spalt || 0.95))) ball(x, z, p.flug); } }); } }
     else { const x0 = Math.max(-9, Math.min(9, f.body.x)); for (let i = 0; i < 6; i++) { const z = -2.2 + i * 2.4; reihen.push({ t: i * p.abstand * 0.42, tu: () => { for (const s of [-1, 0, 1]) if (drin(x0 + s * C, z)) ball(x0 + s * C, z, p.flug); } }); } }
   };
 
@@ -160,16 +161,17 @@ export function rotpelz(d, k) {
     return art === 'ei' && Math.hypot(x - X, z - Z) < 3 && y < 6.5;
   };
   const strahlen = []; let lw = 0, lv = 0, richtung = 1, heiss = 0, wende = 0, runde = 0;
-  const laserAn = (arten) => { strahlen.length = 0; arten.forEach((h, i) => strahlen.push({ w: i / arten.length * PI * 2, hoch: h, n: null })); lw = PI / 2 - 0.35; richtung = 1; heiss = -(d.laser.warnung || 1.6); wende = d.laser.wende || 9; runde = 0; lv = 0; k.klang('laden', X, Z + 6); }, laserAus = () => { strahlen.length = 0; };
+  const laserAn = (arten) => { strahlen.length = 0; arten.forEach((h, i) => strahlen.push({ w: i / arten.length * PI * 2, hoch: h, n: null })); lw = PI / 2 - 0.35; richtung = 1; heiss = -(d.laser.warnung || 1.6); wende = P().wende || 9; runde = 0; lv = 0; k.klang('laden', X, Z + 6); }, laserAus = () => { strahlen.length = 0; };
   const strahlN = ['ro-tief', 'ro-hoch', 'ro-tief', 'ro-hoch'].map((n) => { const o = immer(st.neu(n)), s = immer(st.neu('ro-streif')); o.visible = s.visible = false; return { art: n === 'ro-hoch', o, s }; }), duesen = [0, 1].map(() => { const n = immer(st.neu('ro-duese')); n.position.set(X, 0, Z); n.visible = false; return n; });
   const laser = (dt) => {
     if (!strahlen.length) return; const p = P(), war = heiss; heiss += dt; if (war < 0 && heiss >= 0) { k.klang('laser', X, Z + 6); }
-    wende -= dt; if (wende < 0) { wende = d.laser.wende || 9; richtung = -richtung; heiss = -1.1; runde++; if (runde === 1 && p.gemischt) strahlen[1].hoch = true; k.klang('surren', X, Z + 6); }
+    wende -= dt; if (wende < 0) { wende = p.wende || 9; richtung = -richtung; heiss = -1.1; runde++; if (runde === 1 && p.gemischt) strahlen[1].hoch = true; k.klang('surren', X, Z + 6); }
     lv += ((heiss < 0 ? 0 : p.dreh * richtung) - lv) * Math.min(1, dt * 3); lw += lv * dt; if (heiss < 0) return;
     for (const f of spielende(k)) { const b = f.body, x = b.x - X, z = b.z - Z; for (const s of strahlen) { const w = lw + s.w, vor = x * Math.sin(w) + z * Math.cos(w), quer = Math.abs(x * Math.cos(w) - z * Math.sin(w)); if (vor < 3.6 || quer > 0.42) continue; if (s.hoch ? b.y + b.h > 0.92 && b.y < 1.3 : b.y < 0.5) k.schaden(f, d.schwer || 15, b.x - Math.cos(w) * Math.sign(lv || 1), b.z + Math.sin(w) * Math.sign(lv || 1)); } }
   };
 
   // ---------- Zustände ----------
+  B.chancen = ['heiss', 'offen']; B.chanceJetzt = () => B.zustand === 'heiss' || offen() || (bereit() && auf <= 0); let ohneHebel = 0;
   const T = (n) => '@frostomat.' + n; let fuchsGeste = null, gesteT = 0; const geste = (g, s) => { fuchsGeste = g; gesteT = s; };
   const naechste = () => { const h = B.hp; B.wechsle(h > 4 ? 'reihen' : h > 2 ? 'kapseln' : h > 1 ? 'laser' : 'letzter'); };
   const kocht = () => kessel[B.hp === 6 ? 0 : 1];
@@ -177,12 +179,12 @@ export function rotpelz(d, k) {
     intro(dt, t, neu) { if (neu) { B.sage(T('intro'), 3); k.klang('lachen'); geste('jubel', 2.4); } if (t > 3) B.wechsle('reihen'); },
     reihen(dt, t, neu) { const p = P(); if (neu) { reihen = []; B.sage(T(B.hp === 6 ? 'reihen' : 'reihen2'), 1.8); } if (B.n < p.salven && t > 0.7 + B.n * p.takt) { salve(B.n % 2 === (B.hp === 6 ? 1 : 0) && B.n ? 'laengs' : 'quer'); B.n++; geste('benutzen', 0.8); } if (B.n >= p.salven && t > 0.7 + (p.salven - 1) * p.takt + p.flug + p.abstand * 3 + 0.5) B.wechsle('heiss'); },
     // Überhitzt: Die Kanone glüht, der Deckel eines Kessels tanzt
-    heiss(dt, t, neu) { const q = kocht(), p = P(); if (neu) { B.sage(T('heiss'), 2.4); k.klang('stottern', X, Z + 4); geste('autsch', 1); } if (Math.floor(t / 0.7) !== B.n) { B.n = Math.floor(t / 0.7); k.klang('blase', q.x, q.z); k.partikel.puff('rauch', q.x, 2.3, q.z); k.partikel.puff('rauch', X, 3.6, Z + 4); } if (t > 0.3) for (const f of spielende(k)) if (B.vonOben(f, q.x, 0, q.z, 1.25, 2.35)) { q.platt = 1; k.partikel.puff('bums', q.x, 2.1, q.z); k.partikel.puff('rauch', q.x, 2.4, q.z, { faktor: 2 }); B.getroffen(f); return; } if (t > p.heiss) { B.sage(T('gekuehlt'), 1.8); naechste(); } },
+    heiss(dt, t, neu) { const q = kocht(), p = P(); if (neu) { B.sage(T('heiss'), 2.4); k.klang('stottern', X, Z + 4); geste('autsch', 1); } if (Math.floor(t / 0.7) !== B.n) { B.n = Math.floor(t / 0.7); k.klang('blase', q.x, q.z); if (B.n % 2 === 0) k.klang('klappern', q.x, q.z); k.partikel.puff('rauch', q.x, 2.3, q.z); k.partikel.puff('rauch', X, 3.6, Z + 4); } if (t > 0.3) for (const f of spielende(k)) if (B.vonOben(f, q.x, 0, q.z, 1.25, 2.35)) { q.platt = 1; k.partikel.puff('bums', q.x, 2.1, q.z); k.partikel.puff('rauch', q.x, 2.4, q.z, { faktor: 2 }); B.getroffen(f); return; } if (t > p.heiss) { B.sage(T('gekuehlt'), 1.8); naechste(); } },
     kapseln(dt, t, neu) { const p = P(); if (neu) { B.sage(T(B.hp === 4 ? 'frostlinge' : 'frostlinge2'), 2.2); frostWeg(); } if (B.n < p.frostlinge && t > 0.9 + B.n * 0.55) { const w = -1.15 + (B.n + 0.5) / p.frostlinge * 2.3 + (k.zufall() - 0.5) * 0.2, r = 9.5 + (B.n % 2) * 3; let x = X + Math.sin(w) * r, z = Z + Math.cos(w) * r; const l = Math.hypot(x, z); if (l > R - 1.5) { x *= (R - 1.5) / l; z *= (R - 1.5) / l; } B.n++; stoss = 1; k.klang('schuss', X, Z + 5); geste('benutzen', 0.5); B.wirf('ro-kapsel', [X, 2.8, Z + 3.8], [x, 0, z], 1.25, { schaden: d.schaden || 10, r: 1, puff: 'eis', klang: 'eisbruch', aufschlag: () => setzeFrostling(x, z) }); } if (B.n >= p.frostlinge && t > 0.9 + p.frostlinge * 0.55 + 1.4) B.wechsle('frostlinge'); },
     frostlinge(dt, t, neu) { void neu; if (!lebt()) { if (!B.n) { B.n = 1; B.warte = t; k.klang('kernalle'); dank = 1; } if (t > B.warte + 0.7) B.wechsle('offen'); } else if (t > 45) { frostWeg(); } },
     // Ohne Frostlinge läuft sie heiß und muss die Wärmeklappe öffnen
     offen(dt, t, neu) { const p = P(); if (neu) { B.sage(T('klappe'), 2.4); geste('autsch', 1.2); oeffne(p.offen); } if (Math.floor(t) !== B.n) { B.n = Math.floor(t); k.klang('tick', X, Z + 5); k.partikel.puff('funken', X, 1.6, Z + 3.6); } if (auf <= 0) naechste(); },
-    laser(dt, t, neu) { if (neu) { B.sage(T('laser'), 2.6); laserAn([false, false]); geste('jubel', 1); B.tipp = false; } laser(dt); if (auf > 0 && Math.floor(t * 1.5) !== B.n) { B.n = Math.floor(t * 1.5); k.klang('tick', X, Z + 6); } if (!B.tipp && bereit()) { B.tipp = true; B.sage(T('tipp'), 2.6); k.klang('eisbruch', H.x, H.z); k.partikel.puff('eis', H.x, hoch + 1.2, H.z - 0.7, { faktor: 1.6 }); } },
+    laser(dt, t, neu) { if (neu) { B.sage(T('laser'), 2.6); laserAn([false, false]); geste('jubel', 1); B.tipp = false; ohneHebel = 0; } if (bereit() && auf <= 0 && (ohneHebel += dt) > 20) { ohneHebel = 0; B.verpasse(); } laser(dt); if (auf > 0 && Math.floor(t * 1.5) !== B.n) { B.n = Math.floor(t * 1.5); k.klang('tick', X, Z + 6); } if (!B.tipp && bereit()) { B.tipp = true; B.sage(T('tipp'), 2.6); k.klang('eisbruch', H.x, H.z); k.partikel.puff('eis', H.x, hoch + 1.2, H.z - 0.7, { faktor: 1.6 }); } },
     mitte(dt, t, neu) { if (neu) { auf = 0; laserAus(); } if (t > 0.9 && !B.n) { B.n = 1; const dann = () => { B.wechsle('letzter'); }; if (k.app.ohneSzenen || B.geredet || !k.app.szene) dann(); else { B.geredet = true; k.app.szene('b8mitte', dann); } } },
     // Rotpelz hält die Klappe selbst auf. Ein Wurf noch.
     letzter(dt, t, neu) { if (neu) { B.sage(T('letzter'), 3.4); laserAn([false, true]); geste('winken', 2.4); } if (t > (P().klappeAb || 1)) { if (auf <= 0) B.sage(T('jetzt'), 2.2); oeffne(Math.max(auf, 1)); } laser(dt); if (t > 12 && B.n < Math.floor(t / 12)) { B.n = Math.floor(t / 12); B.sage(T('wirf'), 2.4); geste('winken', 1.6); } },
@@ -201,7 +203,7 @@ export function rotpelz(d, k) {
   B.immer = (dt) => {
     // Den Sockel für den Hebel gibt es so hoch, dass ihn jemand aus der Runde erreicht
     if (!B.sockelFertig && k.figuren) { B.sockelFertig = true; hoch = hat('hase') || hat('katze') ? H.h : 2.1; versetze(hs, H.x, H.z, hoch); }
-    if (auf > 0) auf -= dt; klappe += ((auf > 0 ? 1 : 0) - klappe) * Math.min(1, dt * 7); versetze(kapsitz, X, Z + 3.5, klappe > 0.6 && B.hp > 0 ? 0.62 : -50); if (dank > 0) dank -= dt; if (gesteT > 0) gesteT -= dt; if (schirmT > 0) schirmT -= dt; stoss = Math.max(0, stoss - dt * 4);
+    if (auf > 0) { auf -= dt; if (auf <= 0 && B.zustand === 'laser') { ohneHebel = 0; B.verpasse(); } } klappe += ((auf > 0 ? 1 : 0) - klappe) * Math.min(1, dt * 7); versetze(kapsitz, X, Z + 3.5, klappe > 0.6 && B.hp > 0 ? 0.62 : -50); if (dank > 0) dank -= dt; if (gesteT > 0) gesteT -= dt; if (schirmT > 0) schirmT -= dt; stoss = Math.max(0, stoss - dt * 4);
     for (const r of reihen.slice()) { r.t -= dt; if (r.t <= 0) { reihen.splice(reihen.indexOf(r), 1); r.tu(); stoss = 1; k.klang('schuss', X, Z + 5); k.partikel.puff('schnee', X, 3.2, Z + 4.6); } }
     reihum(dt); for (const g of frostlinge) if (!g.an && !g.gezaehlt8) { g.gezaehlt8 = true; k.herz(g.x, 0.6, g.z); k.partikel.puff('gold', g.x, 0.8, g.z); dank = 0.4; }
     // Auf die offene Klappe springen (Phase 2, und in Phase 3, wenn niemand werfen kann)
@@ -232,7 +234,8 @@ export function rotpelz(d, k) {
     sockel.position.y = hoch; st.farbe(hebel, z === 'laser' && !bereit() ? '#8fd6ff' : null); hebel.rotation.x += ((auf > 0 && z === 'laser' ? 0.9 : -0.6) - hebel.rotation.x) * Math.min(1, dt * 12);
     // Laser
     for (const s of strahlN) s.o.visible = s.s.visible = false; strahlen.forEach((s, i) => { const q = strahlN.find((n) => !n.o.visible && !n.s.visible && n.art === s.hoch), a = lw + s.w, an = heiss >= 0; if (!q) return; const y = s.hoch ? 1.06 : 0.42; q.o.visible = true; q.o.position.set(X + Math.sin(a) * 4.3, y, Z + Math.cos(a) * 4.3); q.o.rotation.y = a; { const dick = an ? 1 + Math.sin(zt * 12) * 0.08 : 0.12 + 0.2 * puls(zt); q.o.scale.set(dick, dick, 24); } q.s.visible = true; q.s.position.set(X, 0.1, Z); q.s.rotation.y = a; q.s.scale.set(1, 1, 28); st.farbe(q.s, s.hoch ? '#ffb0dc' : null); if (duesen[i]) { duesen[i].rotation.y = a; } }); duesen.forEach((n, i) => { n.visible = i < strahlen.length; });
-    // Pfeil
+    // Leuchtzeichen und Pfeil: Kessel, Klappe (dazu das Wurfei der Ente), Hebel
+    if (!inSz && B.hp > 0) { if (z === 'heiss') { const q = kocht(); B.leuchte(q.x, 2.1 + q.h, q.z, 1.35); } else if (offen()) { B.leuchte(X, 1.35, Z + 3.4, 1.05); B.leuchteWerfer(); } else if (bereit()) B.leuchte(H.x, hoch + 1.1, H.z - 0.7, 0.8); }
     let po = null; if (z === 'heiss') { const q = kocht(); po = [q.x, 3.3, q.z]; } else if (offen() && B.hp > 0) po = [X, 1.75, Z + 4.4]; else if (bereit()) po = [H.x, hoch + 2.3, H.z]; pfeil.visible = !!po && !inSz; if (po) { pfeil.position.set(po[0], po[1] + Math.abs(Math.sin(zt * 5)) * 0.4, po[2]); pfeil.rotation.y = zt * 3; pfeil.scale.setScalar(po[1] < 2 ? 0.7 : 1); }
     // Rotpelz: im Cockpit, nach dem Knall springt er herunter
     const zeigeFuchs = !(B.hp <= 0 && inSz); fuchs.wurzel.visible = zeigeFuchs; const sprung = B.hp <= 0 ? Math.max(0, Math.min(1, (t - 1.25) / 0.95)) : 0, fx = FO.x + (ZIEL[0] - FO.x) * sprung, fz = FO.z + (ZIEL[2] - FO.z) * sprung, fy = FO.y * (1 - sprung) + Math.sin(sprung * PI) * 3.2; fuchs.wurzel.position.set(fx + leib.position.x, fy + (sprung ? 0 : Math.abs(Math.sin(zt * 6)) * (fuchsGeste === 'jubel' && gesteT > 0 ? 0.16 : 0)), fz); const fz0 = f0 ? Math.atan2(f0.body.x - fx, f0.body.z - fz) : 0; fw += kurz((sprung >= 1 ? fz0 : Math.max(-0.8, Math.min(0.8, fz0))) - fw) * Math.min(1, dt * 5); fuchs.wurzel.rotation.y = fw;

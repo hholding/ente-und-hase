@@ -212,6 +212,9 @@ const SOUNDS = {
   wirbel: (w, t) => w.rausch(t, 0.24, { laut: 0.18, f0: 500, f1: 2400, q: 1.4 }),
   schalter: (w, t) => { w.ton(180, t, 0.06, { art: 'square', laut: 0.12 }); w.ton(620, t + 0.05, 0.12, { art: 'triangle', laut: 0.16 }); },
   schalteraus: (w, t) => { w.ton(520, t, 0.07, { art: 'triangle', laut: 0.12 }); w.ton(300, t + 0.05, 0.1, { art: 'triangle', laut: 0.12 }); },
+  schwachstelle: (w, t) => [72, 79, 84].forEach((m, i) => w.glocke(m, t + i * 0.16, 0.09)), // Bosse: Hier ist gerade die Schwachstelle
+  klappern: (w, t) => { for (let i = 0; i < 5; i++) { w.ton(520 + (i % 2) * 130, t + i * 0.09, 0.06, { art: 'triangle', laut: 0.1 }); w.ton(210, t + i * 0.09, 0.05, { art: 'square', laut: 0.03 }); } },
+  glockeleise: (w, t) => { w.ton(660, t, 0.9, { laut: 0.05 }); w.ton(660 * 2.4, t, 0.5, { laut: 0.02 }); },
   tick: (w, t) => w.ton(1400, t, 0.03, { art: 'square', laut: 0.04 }),
   tor: (w, t) => { w.rausch(t, 0.5, { laut: 0.16, filter: 'lowpass', f0: 300, f1: 700 }); w.ton(90, t, 0.5, { f1: 150, art: 'sawtooth', laut: 0.05 }); },
   feder: (w, t) => { w.ton(180, t, 0.34, { f1: 900, art: 'triangle', laut: 0.24 }); w.ton(270, t + 0.03, 0.3, { f1: 1200, laut: 0.1 }); },

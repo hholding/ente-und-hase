@@ -29,7 +29,7 @@ export const TAKTIK = {
     const { b, boss } = o, z = boss.zustand; if (wellen(o)) return;
     if (z === 'stecken') return draufspringen(o, boss.x + Math.sin(boss.blick) * 1.9, boss.z + Math.cos(boss.blick) * 1.9, 1.9);
     const dx = b.x - boss.x, dz = b.z - boss.z, d = Math.hypot(dx, dz);
-    if (z === 'sturm') { const w = boss.blick, seite = Math.sin(Math.atan2(dx, dz) - w) >= 0 ? 1 : -1; return o.zu(b.x + Math.sin(w + halb) * seite * 4, b.z + Math.cos(w + halb) * seite * 4); }
+    if (z === 'sturm' || z === 'finte') { const w = boss.blick, seite = Math.sin(Math.atan2(dx, dz) - w) >= 0 ? 1 : -1; return o.zu(b.x + Math.sin(w + halb) * seite * 4, b.z + Math.cos(w + halb) * seite * 4); }
     if (z === 'zielen') { o.m.w = (o.m.w || 0); const w = Math.atan2(dx, dz) + 0.6; return o.zu(boss.x + Math.sin(w) * 6.5, boss.z + Math.cos(w) * 6.5); }
     if (d < 6) o.zu(b.x + dx, b.z + dz); else if (d > 8) o.zu(boss.x + dx / d * 7, boss.z + dz / d * 7);
   },
@@ -48,7 +48,7 @@ TAKTIK.krake = (o) => {
   const da = boss.arme.filter((a) => a.z === 'hoch' || a.z === 'schlag'); for (const a of da) { const q = Math.atan2(Math.sin(w - a.ziel), Math.cos(w - a.ziel)); if (Math.abs(q) * l < 2.3) return auf(w + (q >= 0 ? 0.35 : -0.35)); }
   if (z === 'offen') { o.m.t = (o.m.t || 0) + 1;
     if (f.kann.wurf) { const m = boss.mund(), q = Math.atan2(m.x - boss.x, m.z - boss.z), dq = Math.atan2(Math.sin(q - w), Math.cos(q - w)); if (Math.abs(dq) > 0.4) return auf(w + Math.sign(dq) * 0.35, 10.6); if (o.m.t % 40 === 0) o.tat(); else if (o.m.t % 40 > 34) o.zu(m.x, m.z, 0.3); return; }
-    const e = boss.eier.filter((q) => q.t > 0.4).sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z))[0]; if (e) { const de = Math.hypot(e.x - b.x, e.z - b.z); if (de < 1.2) { if (o.m.t % 12 === 0) o.tat(); return; } const we = Math.atan2(e.x - boss.x, e.z - boss.z), dq = Math.atan2(Math.sin(we - w), Math.cos(we - w)); return Math.abs(dq) > 0.4 ? auf(w + Math.sign(dq) * 0.35, 11) : o.zu(e.x, e.z); } return; }
+    const e = boss.eier.filter((q) => q.t > 0.4 && boss.vorn(q)).sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z))[0]; if (e) { const de = Math.hypot(e.x - b.x, e.z - b.z); if (de < 1.2) { if (o.m.t % 12 === 0) o.tat(); return; } const we = Math.atan2(e.x - boss.x, e.z - boss.z), dq = Math.atan2(Math.sin(we - w), Math.cos(we - w)); return Math.abs(dq) > 0.4 ? auf(w + Math.sign(dq) * 0.35, 11) : o.zu(e.x, e.z); } return; }
   if (l < 10 || l > 13) auf(w);
 };
 
@@ -134,7 +134,7 @@ TAKTIK.yeti = (o) => {
   if (z === 'taub') { if (solo || f.art === 'ente') { if (Math.hypot(b.x - boss.x, b.z - boss.z) > 7) return o.zu(boss.x + (b.x < 0 ? -0.5 : 0.5), boss.z + 5.4); return draufspringen(o, boss.x, boss.z + 1.7, 2.5); } return; }
   if (weiche(o, 1)) return;
   const zu = boss.bahnen.map((c) => c.warnt > 0 || boss.baelle.some((q) => q.x === c.x && q.z < b.z + 1.5)), gut = (x) => boss.bahnen.every((c, i) => !zu[i] || Math.abs(c.x - x) > 1.9 || boss.felsen.some((r) => Math.abs(r.x - c.x) < 0.7 && b.z > r.z + 1 && b.z < r.z + 6));
-  if (zu.some(Boolean)) { if (!gut(b.x)) { let best = null; for (let x = -10.5; x <= 10.5; x += 0.3) if (gut(x) && (best === null || Math.abs(x - b.x) < Math.abs(best - b.x))) best = x; if (best !== null) o.zu(best, b.z); } return; }
+  if (zu.some(Boolean)) { if (!gut(b.x)) { let best = null; for (let x = -10.5; x <= 10.5; x += 0.3) if (gut(x) && (best === null || Math.abs(x - b.x) < Math.abs(best - b.x))) best = x; if (best !== null) o.zu(best, b.z); return; } if (!boss.frei()) return; }
   const g = boss.frei(); if (g && (solo || f.art === 'hase')) {
     if (!g.h) return o.zu(g.x, g.z + 0.9); const l = Math.hypot(g.x - b.x, g.z - b.z); if (b.grounded) { m.zwei = false; if (b.y > g.y - 0.5) return o.zu(g.x, g.z + 0.3); const zx = g.x - Math.sign(g.x) * 2.7, zz = g.z + 1.2; if (Math.hypot(zx - b.x, zz - b.z) > 0.5 && !m.nah) return o.zu(zx, zz); m.nah = true; if (!E.jump) { o.spring(); m.nah = false; } return; }
     if (b.vy < 1.2 && !m.zwei && f.doppelFrei) { if (E.jump) E.jump = false; else { o.spring(); m.zwei = true; } } if (b.y > g.y - 0.3 || l > 2.4) o.zu(g.x, g.z, l < 0.5 ? 0.3 : 1); return;

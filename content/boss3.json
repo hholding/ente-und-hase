@@ -20,7 +20,7 @@
     { "art": "kelp", "n": 60, "b": 78, "t": 78, "innen": 21, "saat": 5, "abstand": 2.4, "gr": [1.4, 2.8], "steil": 1.4 },
     { "art": ["seestern", "muschel", "anemone"], "n": 26, "b": 33, "t": 33, "innen": 15.2, "saat": 7, "abstand": 1.4, "gr": [0.9, 1.5] }
   ],
-  "dinge": [ { "typ": "portal", "ziel": "w3", "x": 0, "z": 16.4, "r": 1.2, "dreh": 180, "name": "Zurück ins Riff", "wenn": "ei12" } ],
+  "dinge": [ { "typ": "tafel", "x": 3.6, "z": 14.4, "dreh": -20, "text": "@krake.tafel" }, { "typ": "portal", "ziel": "w3", "x": 0, "z": 16.4, "r": 1.2, "dreh": 180, "name": "Zurück ins Riff", "wenn": "ei12" } ],
   "herzen": [ { "x": -14.6, "z": 5 }, { "x": 14.6, "z": 5 }, { "x": 0, "z": -15 } ],
   "eier": [ { "nr": 12, "name": "Mecha-Krake", "mission": "Besiege die Mecha-Krake", "x": 0, "z": 10.6, "auf": 0.3, "wenn": "sieg" } ]
 }

@@ -120,6 +120,10 @@ Meer und siebte Welle: src/game/meer.js. Himmel, Regen, Strandhafer: nordwetter.
 
 `boss {art, x, z, radius, schaden, siegTitel, ...}`. art steht in src/game/boss/index.js. Werkzeug: src/game/boss/basis.js, Vorbilder
 kikeriki.js, kaefer.js, krake.js. Texte unter `texte.<art>` in dialoge.json, im Code als "@art.wort".
+Jeder Boss hat dort `tafel` (Tafel am Eingang) und `buddel` (drei Sätze, einer je Drittel des Kampfes, nach drei verpassten Gelegenheiten).
+Die Werte je Runde stehen bei Boss 1 bis 3 oben in ihrer Datei (`PHASEN`), bei 4 bis 8 im Level unter `phasen`. Zeichensprache, Hilfe und Erleichterung
+stehen für alle in basis.js. Neu in `phasen`: boss4 `schwuenge` 0 (ohne Lianenschwung), boss5 ohne `guesse` (kein Wasser), boss7 `wellen` 0 (keine Lawine),
+ohne `ball` (er wirft in der Pause nicht), boss8 `wende` (Sekunden, bis der Laser die Richtung wechselt).
 
 ## Szenen
 

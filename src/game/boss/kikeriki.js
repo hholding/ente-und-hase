@@ -1,5 +1,6 @@
 // Welt 1: der Kikeriki-Kaiser. Kräht (Wellen am Boden, drüberspringen; ab Phase 2 auch hohe rosa Wellen: ducken),
 // rennt quer durch die Arena (Pick-Sturm) und bleibt mit dem Schnabel stecken: jetzt auf den Kopf springen.
+// Runde 1: nur der Pick-Sturm, zum Lernen. Runde 2: Er täuscht erst einen Lauf an (finte). Runde 3: Er rennt zweimal und steckt erst nach dem zweiten Mal fest.
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
 import { bossBasis } from './basis.js';
@@ -7,9 +8,9 @@ import { kunst } from '../bau.js';
 
 const PI = Math.PI, BLECH = '#d5dae2', GOLD = '#f0bd3c', ROT = '#d8453c';
 const PHASEN = [
-  { wellen: ['t'], abstand: 0.9, tempo: 6, sturm: 9.5, stecken: 3.4 },
-  { wellen: ['t', 'h'], abstand: 1.0, tempo: 6.8, sturm: 11.5, stecken: 2.8 },
-  { wellen: ['t', 'h', 't'], abstand: 0.85, tempo: 7.6, sturm: 13.5, stecken: 2.4 },
+  { wellen: [], abstand: 1, tempo: 6, zielen: 1.5, sturm: 9, stecken: 6 },
+  { wellen: ['t', 'h'], abstand: 1.0, tempo: 6.8, zielen: 1.1, sturm: 11.5, stecken: 3.6 },
+  { wellen: ['t', 'h', 't'], abstand: 0.85, tempo: 7.6, zielen: 0.95, sturm: 13, stecken: 3.2 },
 ];
 
 export function kikeriki(d, k) {
@@ -36,21 +37,26 @@ export function kikeriki(d, k) {
   const leib = st.neu('kk-leib', pose), hals = st.neu('kk-hals', pose), kopf = st.neu('kk-kopf', hals), fl = [st.neu('kk-fluegel', pose), st.neu('kk-fluegel', pose)], be = [st.neu('kk-bein', w), st.neu('kk-bein', w)], sl = st.neu('kk-schluessel', pose);
   for (const o of [leib, hals, kopf, ...fl, ...be, sl]) o.userData.immer = true;
   hals.position.set(0, 2.55, 0.5); kopf.position.set(0, 1.0, 0.05); fl[0].position.set(1.15, 2.15, -0.1); fl[1].position.set(-1.15, 2.15, -0.1); fl[1].scale.x = -1; be[0].position.set(0.45, 0.86, 0); be[1].position.set(-0.45, 0.86, 0); sl.position.set(0, 1.95, -1.3);
-  let sx = 0, sz = 1, lauf = 0, stapfen = 0; const P = () => PHASEN[Math.min(2, B.phase)];
+  let sx = 0, sz = 1, lauf = 0, stapfen = 0; const P = B.werte(PHASEN, { fenster: ['stecken'], warnung: ['zielen', 'abstand'], tempo: ['tempo', 'sturm'] }); B.chancen = ['stecken']; let finten = 0, laeufe = 0;
   st.setze(w, B.x, B.y, B.z, 0, true);
 
   Object.assign(B.zustaende, {
     intro(dt, t, neu) { if (neu) { k.klang('kikeriki'); B.sage('@kikeriki.intro', 3); } B.dreheZu(B.naechster(), dt); if (t > 2.4) B.wechsle('kraehen'); },
     kraehen(dt, t, neu) {
-      const p = P(); if (neu) k.klang('laden'); B.dreheZu(B.naechster(), dt, 2);
+      const p = P(); if (neu) { k.klang('laden'); finten = p.finten || 0; laeufe = (p.laeufe || 1) - 1; } B.dreheZu(B.naechster(), dt, 2);
       const n = t < 1 ? 0 : Math.min(p.wellen.length, 1 + Math.floor((t - 1) / p.abstand));
       while (B.n < n) { const hoch = p.wellen[B.n] === 'h'; B.welle(p.tempo, { hoch, max: R + 9, r: 1.2 }); B.n++; k.klang('kikeriki'); k.wackle(0.12); }
       if (B.n >= p.wellen.length && t > 1 + p.wellen.length * p.abstand + 0.6) B.wechsle('zielen');
     },
-    zielen(dt, t) { const f = B.naechster(); B.dreheZu(f, dt, 4); if ((stapfen += dt) > 0.22) { stapfen = 0; k.klang('tritt'); k.partikel.puff('staub', B.x - Math.sin(B.blick), B.y, B.z - Math.cos(B.blick), { zahl: 2 }); } if (t > (B.phase > 1 ? 0.85 : 1.1)) { sx = Math.sin(B.blick); sz = Math.cos(B.blick); B.wechsle('sturm'); k.klang('surren'); } },
+    zielen(dt, t) { const f = B.naechster(); B.dreheZu(f, dt, 4); if ((stapfen += dt) > 0.22) { stapfen = 0; k.klang('tritt'); k.partikel.puff('staub', B.x - Math.sin(B.blick), B.y, B.z - Math.cos(B.blick), { zahl: 2 }); } if (t > P().zielen) { sx = Math.sin(B.blick); sz = Math.cos(B.blick); k.klang('surren'); if (finten > 0) { finten--; B.wechsle('finte'); } else B.wechsle('sturm'); } },
+    // Angetäuscht: drei Schritte, Vollbremsung, dann zielt er neu
+    finte(dt, t) { if (t < 0.4) { const v = P().sturm * 0.6; if (!k.koerperBei(B.x + sx * 1.7, B.y + 0.7, B.z + sz * 1.7, 0.3)) { B.x += sx * v * dt; B.z += sz * v * dt; } lauf += dt * 17; } else if (!B.n) { B.n = 1; k.klang('lachen', B.x, B.z); k.partikel.puff('staub', B.x + sx, B.y, B.z + sz, { faktor: 1.4 }); } if (t > 1.1) B.wechsle('zielen'); },
+    // Abgeprallt, aber nicht stecken geblieben: gleich noch mal
+    pralle(dt, t) { if (t > 0.8) B.wechsle('zielen'); },
     sturm(dt, t) {
       const v = P().sturm; B.x += sx * v * dt; B.z += sz * v * dt; lauf += dt * 17; if ((stapfen += dt) > 0.13) { stapfen = 0; k.partikel.puff('staub', B.x, B.y, B.z, { zahl: 2 }); }
-      const wand = k.koerperBei(B.x + sx * 1.7, B.y + 0.7, B.z + sz * 1.7, 0.3), rand = Math.hypot(B.x - B.x0, B.z - B.z0) > R;
+      const wand = k.koerperBei(B.x + sx * 1.7, B.y + 0.7, B.z + sz * 1.7, 0.3), rand = Math.hypot(B.x - B.x0, B.z - B.z0) > R && (B.x - B.x0) * sx + (B.z - B.z0) * sz > 0;
+      if ((wand || rand || t > 3) && laeufe > 0) { laeufe--; B.wechsle('pralle'); k.klang('kiste', B.x, B.z); k.klang('stottern', B.x, B.z); k.wackle(0.3); k.partikel.puff('staub', B.x + sx * 1.6, B.y + 0.4, B.z + sz * 1.6, { faktor: 1.5 }); return; }
       if (wand || rand || t > 3) { B.wechsle('stecken'); k.klang('rums'); k.wackle(0.4); k.partikel.puff('erde', B.x + sx * 1.9, B.y + 0.2, B.z + sz * 1.9, { faktor: 1.6 }); k.herz(B.x - sx * 1.5, B.y + 1.6, B.z - sz * 1.5); }
     },
     stecken(dt, t) { if (t > P().stecken) B.wechsle('zurueck'); },
@@ -70,18 +76,22 @@ export function kikeriki(d, k) {
     void dt;
   };
   B.zurueck = () => { B.x = B.x0; B.z = B.z0; B.wechsle('kraehen'); };
+  // Roter Streifen, wo er gleich rennt: bis zur Wand oder zum Rand
+  const streifen = () => { const bx = Math.sin(B.blick), bz = Math.cos(B.blick); let l = 2; for (; l < 28; l += 0.5) { const x = B.x + bx * l, z = B.z + bz * l; if (k.koerperBei(x, B.y + 0.7, z, 0.3) || (Math.hypot(x - B.x0, z - B.z0) > R + 1.7 && (x - B.x0) * bx + (z - B.z0) * bz > 0)) break; } B.bahn(B.x, B.z, B.blick, l, 2.6); };
   B.zeichne = (zeit, dt) => {
     const t = B.zeit, z = B.zustand; let rx = 0, rz = 0, py = B.hopp || 0, hx = 0, hs = 1, flug = 0, bein = 0;
-    if (z === 'kraehen') { const q = Math.min(1, t), kr = t > 1 ? Math.sin(Math.min(1, ((t - 1) % P().abstand) * 4) * PI) : 0; hs = 1 + q * 0.35 + kr * 0.3; hx = -q * 0.35 + kr * 0.5; rx = -0.12 * q; rz = t < 1 ? Math.sin(t * 18) * 0.02 : 0; flug = q * 0.5 + kr * 0.8; }
+    if (z === 'kraehen') { const q = Math.min(1, t), kr = t > 1 && P().wellen.length ? Math.sin(Math.min(1, ((t - 1) % P().abstand) * 4) * PI) : 0; hs = 1 + q * 0.35 + kr * 0.3; hx = -q * 0.35 + kr * 0.5; rx = -0.12 * q; rz = t < 1 ? Math.sin(t * 18) * 0.02 : 0; flug = q * 0.5 + kr * 0.8; }
     else if (z === 'intro') { hs = 1 + Math.sin(t * 9) * 0.1; hx = -0.2; flug = 0.4 + Math.sin(t * 16) * 0.4; }
     else if (z === 'zielen') { rx = 0.16; py = Math.abs(Math.sin(t * 9)) * 0.12; hx = 0.3; bein = Math.sin(t * 15) * 0.7; flug = 0.3; }
-    else if (z === 'sturm') { rx = 0.42; hx = 0.55; py = Math.abs(Math.sin(lauf)) * 0.2; rz = Math.sin(lauf) * 0.07; bein = Math.sin(lauf) * 1.1; flug = 0.7 + Math.sin(lauf * 2) * 0.3; }
+    else if (z === 'finte' && t >= 0.4) { rx = -0.12; hx = -0.2; hs = 1.15; flug = 0.6 + Math.sin(t * 16) * 0.4; rz = Math.sin(t * 9) * 0.05; }
+    else if (z === 'pralle') { rx = -0.2 * Math.max(0, 1 - t * 2); rz = Math.sin(t * 18) * 0.09 * Math.max(0, 1 - t); hx = -0.15; flug = 0.4; }
+    else if (z === 'sturm' || z === 'finte') { rx = 0.42; hx = 0.55; py = Math.abs(Math.sin(lauf)) * 0.2; rz = Math.sin(lauf) * 0.07; bein = Math.sin(lauf) * 1.1; flug = 0.7 + Math.sin(lauf * 2) * 0.3; }
     else if (z === 'stecken') { rx = 0.72; hx = 0.95; hs = 1.1; rz = Math.sin(t * 18) * 0.03; flug = 0.5 + Math.sin(t * 18) * 0.5; bein = Math.sin(t * 18) * 0.3; }
     else if (z === 'zurueck') { bein = Math.sin(lauf) * 0.7; py = Math.abs(Math.sin(lauf)) * 0.12; }
     else if (z === 'getroffen') { flug = 1.2 + Math.sin(t * 18) * 0.5; hs = 0.8; }
     else if (z === 'besiegt') { const q = Math.min(1, t / 0.6); rz = q * 1.45; py = q * 0.5; hx = 0.4; flug = 0.2; }
     const n = Math.min(1, dt * 14); pose.rotation.x += (rx - pose.rotation.x) * n; pose.rotation.z += (rz - pose.rotation.z) * n; pose.position.y = py + (z === 'stecken' ? -0.15 : 0); hals.rotation.x += (hx - hals.rotation.x) * n; hals.scale.y += (hs - hals.scale.y) * n; kopf.scale.y = 1 / hals.scale.y; kopf.rotation.x = -hals.rotation.x * 0.4;
-    fl[0].rotation.z = flug; fl[1].rotation.z = -flug; be[0].rotation.x = bein; be[1].rotation.x = -bein; be[0].position.y = be[1].position.y = 0.86 + (B.hopp || 0); be[0].visible = be[1].visible = z !== 'besiegt'; sl.rotation.z = z === 'besiegt' ? 0 : zeit * (z === 'sturm' ? 14 : z === 'stecken' ? 1 : 4);
+    fl[0].rotation.z = flug; fl[1].rotation.z = -flug; be[0].rotation.x = bein; be[1].rotation.x = -bein; be[0].position.y = be[1].position.y = 0.86 + (B.hopp || 0); be[0].visible = be[1].visible = z !== 'besiegt'; sl.rotation.z = z === 'besiegt' ? 0 : z === 'stecken' ? Math.sin(zeit * 15) * 0.55 : zeit * (z === 'sturm' ? 14 : 4); sl.scale.setScalar(z === 'stecken' ? 1.25 : 1); if (z === 'zielen') streifen(); if (z === 'stecken') B.leuchteAn(sl, 0.95); // der Schlüssel wackelt und leuchtet
     st.setze(w, B.x, B.y, B.z, B.blick);
   };
   return B;

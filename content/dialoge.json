@@ -380,6 +380,7 @@
       "buddel": "Der Bauplan bleibt hängen. Sonst vergesse ich, wie schön das mal gemeint war."
     },
     "affe": {
+      "buddel": ["Krrk! Buddel hier. Trommelt der König, ist seine Brust offen. Werft eine Mango hinein!", "Krrk! Sammelt Mangos im Korb. Geworfen wird, wenn er trommelt!", "Krrk! Die Klappe geht auf und zu. Werft, wenn sie offen ist!"],
       "tafel": "Wartet, bis der König trommelt. Dann zu einer Mango gehen und Aktion drücken! Vorher könnt ihr Mangos im Korb sammeln.",
       "intro": "Uh-uh-ah! Münze rein, Ärger raus!",
       "schwung": "Achtung, der König kommt!",
@@ -390,6 +391,7 @@
       "besiegt": "Bitte ... neue Münze ... einwerfen."
     },
     "pelikan": {
+      "buddel": ["Krrk! Buddel hier. Muss er nachladen, wackelt ein Tau an der Reling. Zieht dreimal!", "Krrk! Jetzt wackelt das Tau oben am Mast. Da kommt der Hase hin.", "Krrk! Das Tau hängt an der Boje im Wasser. Schwimmen kann die Ente!"],
       "tafel": "Rote Streifen: weg da! Muss der Käpt'n nachladen, ist ein Tau locker. Dreimal ziehen! Oben am Mast hilft der Hase, im Wasser die Ente.",
       "intro": "Ahoi! Besuch auf meinem Schiff? Dann wird gespielt!",
       "feuer": "Möhren marsch!",
@@ -406,6 +408,7 @@
       "besiegt": "Har har har! So viel Spaß hatte ich seit Jahren nicht. Hier, das Ei gehört euch!"
     },
     "frostomat": {
+      "buddel": ["Krrk! Buddel hier. Klappert ein Kessel, springt auf den Deckel!", "Krrk! Erst alle Frostlinge wegstampfen. Dann geht die Klappe auf, und ein Ei muss hinein!", "Krrk! Der Hase zieht oben den Hebel. Dann wirft die Ente ein Ei in die Klappe."],
       "tafel": "FROSTOMAT 3000. Bitte nicht auf kochende Deckel springen! Bitte keine warmen Eier in die Klappe werfen! Gezeichnet: Professor Rotpelz",
       "intro": "Willkommen im Winter! Ich habe extra für euch gestreut.",
       "reihen": "Schneekanone, Feuer frei!",
@@ -430,6 +433,7 @@
       "besiegt": "Es ist ... warm."
     },
     "yeti": {
+      "buddel": ["Krrk! Buddel hier. Läutet die Glocke ohne Eis! Dann springt ihm auf den Kopf.", "Krrk! Die Glocke hängt jetzt auf dem Felsen. Springt hinauf und läutet!", "Krrk! Ganz oben hängt die Glocke. So hoch springt nur der Hase."],
       "tafel": "Rollt der Schnee, dann ab hinter einen Felsen! Stampft der Yeti: springen! Glocken mag er gar nicht.",
       "intro": "UAAAH! Mein Gipfel! Mein Schnee!",
       "lawine": "Achtung, Lawiiine!",
@@ -444,6 +448,7 @@
       "besiegt": "Mir wird ... ganz warm. Das ist ja ... schön."
     },
     "uhu": {
+      "buddel": ["Krrk! Buddel hier. Leuchtet eine Schraube, schaut er gerade weg. Schnell hin und drehen!", "Krrk! Winkt hinter einem Versteck. Dann schaut er dorthin und nicht zur Schraube.", "Krrk! Geht leise durchs Laub. Und dreht nur, wenn die Schraube leuchtet."],
       "tafel": "Psst! Bleibt aus dem Licht. Hinter Pilzen und Felsen seid ihr sicher. Einer winkt, der andere schraubt!",
       "intro": "Uhuuu! Hier kommt keiner vorbei. Ich sehe alles!",
       "wer": "Uhu? Wer winkt da?",
@@ -453,12 +458,16 @@
       "besiegt": "Uhuuu ... ich seh nur noch Sternchen."
     },
     "kikeriki": {
+      "tafel": "Der Kaiser rennt immer mit dem Schnabel voran. Ob das wohl gut geht?",
+      "buddel": ["Krrk! Buddel hier. Steckt sein Schnabel fest, dann springt ihm auf den Kopf!", "Krrk! Der schummelt beim Rennen! Springt erst, wenn der Schnabel feststeckt.", "Krrk! Er rennt zweimal. Danach steckt er fest, und ihr hüpft drauf!"],
       "intro": "KIKERIKIII! Wer stört den Kaiser beim Sonnenaufgang?",
       "eins": "Meine Krone wackelt! Das ist verboten!",
       "zwei": "Jetzt werde ich LAUT!",
       "besiegt": "Kiki ... riki ... püh."
     },
     "kaefer": {
+      "tafel": "Was ist rund, orange und stärker als jeder Käfer?",
+      "buddel": ["Krrk! Buddel hier. Stellt euch hinter einen Kürbis und lockt ihn an!", "Krrk! Der Kürbis wirft ihn um. Dann springt ihm auf den Bauch!", "Krrk! Nur noch zwei Kürbisse? Dann stellt euch genau dahinter!"],
       "intro": "Brumm! Mein Beet! Meine Kartoffeln! MEIN ROHR!",
       "liegt": "Hilfe! Ich lieg auf dem Rücken!",
       "eins": "Aua, mein Bauch! Mehr Kartoffeln!",
@@ -466,6 +475,8 @@
       "besiegt": "Brumm ... ich werd ... Kompost."
     },
     "krake": {
+      "tafel": "Außen Blech und innen eiskalt. Wovon wird einer Krake wohl warm?",
+      "buddel": ["Krrk! Buddel hier. Ist die Düse offen, muss ein warmes Ei hinein!", "Krrk! Schlagen zwei Arme zugleich, bleibt in der Mitte. Und dann ein warmes Ei in die Düse!", "Krrk! Die Düse dreht sich weg? Lauft ihr hinterher und werft!"],
       "intro": "Blubb! Wer stört mein Bad?",
       "strahl": "Zeit zum Zufrieren!",
       "offen": "Hatschi! Meine Düse klemmt!",

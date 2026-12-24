@@ -3,11 +3,12 @@
 // Bodenstampfer: Er springt, eine Frostwelle läuft über den Hang. Wer am Boden ist, friert fest. Der andere kann ihn freiklopfen.
 // Vom Stampfer springt das Eis von einer Glocke. Läuten: Er hält sich die Ohren zu und hockt sich hin. Dann auf den Kopf springen.
 // Die Glocken hängen von Phase zu Phase höher: am Boden, auf einem Fels (2,2 m), auf einem hohen Fels (3,4 m, nur der Hase).
+// Runde 1: nur der Stampfer. Runde 3: Auch in seiner Pause rollen einzelne Schneebälle ("roller").
 // Zahlen: content/boss7.json ("phasen", "hang", "glocken", "felsen").
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
 import { addBox, addCylinder, beweglich, versetze } from '../../engine/collision.js';
-import { bossBasis } from './basis.js';
+import { bossBasis, SIGNAL } from './basis.js';
 import { kunst, puls, mische } from '../bau.js';
 import { niete, reif, linie, auge, tupfer, spielende } from './bauhilfe.js';
 
@@ -15,7 +16,7 @@ const PI = Math.PI, FELL = '#f3f7fd', SCHATTEN = '#c3d3ea', BLAU = '#5f93cf', ST
 const RINGE = 52; // Ecken der Frostwelle
 
 export function yeti(d, k) {
-  const B = bossBasis(d, k, { name: 'Frost-Yeti', hoehe: 4.7, start: 'intro' }), st = k.stapel, P = () => d.phasen[Math.min(d.phasen.length - 1, B.phase)];
+  const B = bossBasis(d, k, { name: 'Frost-Yeti', hoehe: 4.7, start: 'intro' }), st = k.stapel, P = B.werte(d.phasen, { fenster: ['frei', 'taub'], warnung: ['warnung', 'takt'], tempo: ['tempo', 'frost'] }); B.chancen = ['muede', 'taub'];
   const H = d.hang, hoehe = (z) => H.h * Math.max(0, Math.min(1, (H.unten - z) / (H.unten - H.oben)));
   // ---------- Formen: der Yeti ----------
   const zotteln = (m, n, r, y, g, tief = 1) => { for (let i = 0; i < n; i++) { const w = i / n * PI * 2; m.kegel(g, g * 2.1, i % 2 ? FELL : SCHATTEN, [Math.sin(w) * r, y, Math.cos(w) * r * tief], [PI - Math.cos(w) * 0.35, 0, Math.sin(w) * -0.35]); } };
@@ -52,7 +53,7 @@ export function yeti(d, k) {
   st.form('ye-glocke', () => male((m) => { // hängt am Ursprung
     const art = kunst ? 'glanz' : undefined, G = kunst ? '#ffb81f' : GOLD; m.teil(new THREE.CylinderGeometry(0.2, 0.62, 0.95, 16), G, { pos: [0, -0.62, 0], unten: kunst ? '#f0a51c' : '#c98a22', art }); m.teil(new THREE.CylinderGeometry(0.62, 0.72, 0.16, 16), '#ffd970', { pos: [0, -1.12, 0], art }); m.art = art; m.kugel(0.24, G, [0, -0.16, 0], [1, 0.7, 1]); m.art = undefined; m.kugel(0.17, '#7a5a30', [0, -1.26, 0]); reif(m, 0.45, 0.04, '#fff0b0', [0, -0.75, 0], [PI / 2, 0, 0], undefined, 16); m.balken([0, -1.3, 0], [0, -1.75, 0], 0.05, '#c9a26a', 0.05, true); m.kugel(0.09, ROT, [0, -1.78, 0]);
   }));
-  st.form('ye-pfeil', () => male((m) => { m.kegel(0.42, 0.6, '#ffd23e', [0, 0.3, 0], [PI, 0, 0]); m.rund(0.17, 0.17, 0.6, '#ffd23e', [0, 0.85, 0]); }), leucht);
+  st.form('ye-pfeil', () => male((m) => { m.kegel(0.42, 0.6, SIGNAL, [0, 0.3, 0], [PI, 0, 0]); m.rund(0.17, 0.17, 0.6, SIGNAL, [0, 0.85, 0]); }), leucht);
   st.form('ye-gondel', () => male((m) => { m.rundkasten(2, 1.6, 1.5, 0.2, ROT, [0, -2.2, 0]); m.rundkasten(1.7, 0.7, 1.56, 0.1, '#d8f0fb', [0, -1.95, 0]); m.rundkasten(1.56, 0.7, 1.4, 0.1, '#d8f0fb', [0, -1.95, 0], [0, PI / 2, 0]); m.rundkasten(2.1, 0.22, 1.6, 0.08, '#fbfdff', [0, -1.36, 0]); m.balken([0, -1.3, 0], [0, 0, 0], 0.12, STAHL, 0.12, true); m.rundkasten(0.7, 0.2, 0.2, 0.05, STAHL, [0, 0, 0]); }));
 
   // ---------- Bergwiese ----------
@@ -74,11 +75,12 @@ export function yeti(d, k) {
   const BAHNEN = d.bahnen || [-9, -6, -3, 0, 3, 6, 9], bahnen = BAHNEN.map((x) => { const n = st.neu('ye-bahn'), b = st.neu('ye-ball'); n.position.x = x; n.visible = b.visible = false; n.userData.immer = b.userData.immer = true; return { x, n, b, warnt: 0, dauer: 1 }; }), baelle = [];
   const spielt = () => spielende(k), bahnBei = (x) => BAHNEN.reduce((a, c, i) => (Math.abs(c - x) < Math.abs(BAHNEN[a] - x) ? i : a), 0);
   const lawine = (n) => { const w = new Set(); for (const f of spielt()) w.add(bahnBei(f.body.x)); for (let v = 0; w.size < n && v < 60; v++) w.add(Math.floor(k.zufall() * BAHNEN.length)); for (const i of w) { const c = bahnen[i]; if (c.warnt <= 0) c.warnt = c.dauer = P().warnung; } k.klang('gebruell', 0, B.z0 + 8); k.klang('lawine'); k.wackle(0.18); };
+  const einzeln = () => { const l = spielt(), f = l[Math.floor(k.zufall() * l.length)]; if (!f) return; const c = bahnen[bahnBei(f.body.x)]; if (c.warnt <= 0) { c.warnt = c.dauer = P().warnung + 0.3; k.klang('laden', c.x, f.body.z); } };
   const rollt = (c) => { const n = st.bewege(st.neu('ye-ball')); n.userData.immer = true; const o = { n, x: c.x, z: L0, y: 0, r: 0.6, v: P().tempo * 0.6, t: 0 }; o.y = hoehe(o.z) + o.r; st.setze(n, o.x, o.y, o.z, 0, true); baelle.push(o); k.klang('welle', c.x, L0 + 6); };
   const platzt = (o) => { const i = baelle.indexOf(o); if (i < 0) return; baelle.splice(i, 1); st.entferne(o.n); k.klang('platsch', o.x, o.z); k.partikel.puff('schnee', o.x, o.y, o.z, { faktor: 1.2 + o.r }); k.partikel.puff('staub', o.x, o.y, o.z, { farbe: '#ffffff', faktor: 1 + o.r * 0.6 }); };
 
   // ---------- Frostwelle ----------
-  const fronten = [], frostGeo = () => { const g = new THREE.BufferGeometry(), idx = [], c = new Float32Array((RINGE + 1) * 3 * 3), A = [new THREE.Color('#e8fbff'), new THREE.Color('#ffffff'), new THREE.Color('#57b8ec')]; for (let i = 0; i <= RINGE; i++) for (let j = 0; j < 3; j++) { A[j].toArray(c, (i * 3 + j) * 3); if (i < RINGE && j < 2) { const a = i * 3 + j; idx.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } } g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((RINGE + 1) * 9), 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setIndex(idx); return g; };
+  const fronten = [], frostGeo = () => { const g = new THREE.BufferGeometry(), idx = [], c = new Float32Array((RINGE + 1) * 3 * 3), A = [new THREE.Color('#e8fbff'), new THREE.Color('#ffe27a') /* gelber Kamm: hüpfen */, new THREE.Color('#57b8ec')]; for (let i = 0; i <= RINGE; i++) for (let j = 0; j < 3; j++) { A[j].toArray(c, (i * 3 + j) * 3); if (i < RINGE && j < 2) { const a = i * 3 + j; idx.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } } g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((RINGE + 1) * 9), 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setIndex(idx); return g; };
   const frostMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }), pool = [0, 1, 2].map(() => { const m = new THREE.Mesh(frostGeo(), frostMat); m.name = 'frostwelle'; m.frustumCulled = false; m.visible = false; m.renderOrder = 3; k.scene.add(m); return m; });
   const frost = () => { const m = pool.find((q) => !fronten.some((f) => f.m === q)); if (m) fronten.push({ m, x: B.x, z: B.z, r: 1.4, tempo: P().frost, tot: new Set() }); };
   const vereist = new Map(), eisblock = [0, 1].map(() => { const n = st.neu('ye-eis'); n.userData.immer = true; n.visible = false; return n; });
@@ -96,16 +98,16 @@ export function yeti(d, k) {
   B.y = B.y0 = hoehe(B.z0); let hoch = 0; const TAUB = 2.5, VOR = 1.7; // so hoch und so weit vorn ist der Kopf, wenn er kauert
   Object.assign(B.zustaende, {
     intro(dt, t, neu) { if (neu) { B.sage('@yeti.intro', 3); k.klang('gebruell'); } if (t > 2.6) B.wechsle('lawine'); },
-    lawine(dt, t, neu) { if (neu) { vereise(); B.sage(B.phase ? '@yeti.lawine2' : '@yeti.lawine', 1.5); } const p = P(), takt = p.takt; if (B.n < p.wellen && t > 0.6 + B.n * takt) { B.n++; B.haut = 0.7; lawine(p.baelle); } const aus = 0.6 + (p.wellen - 1) * takt + p.warnung + 1.6; if (B.n === p.wellen && t > aus - 1.2) { B.n++; B.sage('@yeti.stampf', 1.5); } if (t > aus) B.wechsle('stampfer'); },
+    lawine(dt, t, neu) { const p = P(), takt = p.takt; if (neu) { vereise(); if (p.wellen) B.sage(B.phase > 1 ? '@yeti.lawine2' : '@yeti.lawine', 1.5); } if (B.n < p.wellen && t > 0.6 + B.n * takt) { B.n++; B.haut = 0.7; lawine(p.baelle); } const aus = p.wellen ? 0.6 + (p.wellen - 1) * takt + p.warnung + 1.6 : 1.6; if (B.n === p.wellen && t > aus - 1.2) { B.n++; B.sage('@yeti.stampf', 1.5); } if (t > aus) B.wechsle('stampfer'); },
     // Er geht in die Knie, springt hoch, beim Aufprall läuft die Frostwelle los
     stampfer(dt, t, neu) {
       const p = P(), T = 2.05, i = Math.floor(t / T), q = t - i * T; if (i >= p.stampfer) { hoch = 0; if (!fronten.length) B.wechsle('muede'); return; }
       if (q < 0.85) { hoch = 0; if (B.n === i * 2) { B.n++; k.klang('laden', B.x, B.z + 6); } } else { const s = Math.min(1, (q - 0.85) / 0.62); hoch = Math.sin(s * PI) * 2.6; if (s >= 1 && B.n === i * 2 + 1) { B.n++; hoch = 0; k.klang('rums', B.x, B.z + 8); k.klang('frost', 0, 0); k.wackle(0.5); k.partikel.puff('bums', B.x, B.y + 0.1, B.z); k.partikel.puff('schnee', B.x, B.y + 0.4, B.z, { faktor: 2 }); frost(); if (i === p.stampfer - 1) { const g = glocke(); if (g && g.eis) { g.eis = false; g.schwung = 0.25; k.klang('eisbruch', g.x, g.z); k.partikel.puff('eis', g.x, g.y + 1.9, g.z, { faktor: 1.6 }); } } } }
     },
     // Er verschnauft und wirft nur einzelne Bälle: Zeit für die Glocke
-    muede(dt, t, neu) { if (neu) B.sage('@yeti.muede' + (B.phase + 1), 2.6); const p = P(); if (t > 1.8 + B.n * p.ball && t < p.frei - 1.6) { B.n++; wirfBall(); } if (t > p.frei) B.wechsle('lawine'); },
+    muede(dt, t, neu) { const p = P(), g = glocke(); if (neu) { B.sage('@yeti.muede' + (B.phase + 1), 2.6); B.kam = B.klingt = 0; } if (p.ball && t > 1.8 + B.n * p.ball && t < p.frei - 1.6) { B.n++; wirfBall(); } if (p.roller && t > 2.4 + B.kam * p.roller && t < p.frei - 2) { B.kam++; einzeln(); } if (g && !g.eis && t > B.klingt * 1.9) { B.klingt++; g.schwung = Math.max(g.schwung, 0.55); k.klang('glockeleise', g.x, g.z); } /* die freie Glocke schwingt und klingt leise */ if (t > p.frei) B.wechsle('lawine'); },
     // Glocke: Ohren zu, er hockt sich hin
-    taub(dt, t, neu) { if (neu) { B.raeumeAuf(); B.sage('@yeti.taub', 2.4); k.klang('stottern', B.x, B.z); } const n = Math.floor(t / 1.1); if (n !== B.n && t < P().taub - 0.8) { B.n = n; B.schreck.schwung = 1; k.klang('bergglocke', B.schreck.x, B.schreck.z); } if (t > 0.45) for (const f of spielt()) if (B.vonOben(f, B.x, B.y, B.z + VOR, 1.5, TAUB)) { B.getroffen(f); return; } if (t > P().taub) B.wechsle('lawine'); },
+    taub(dt, t, neu) { if (neu) { B.raeumeAuf(); for (const c of bahnen) c.warnt = 0; B.sage('@yeti.taub', 2.4); k.klang('stottern', B.x, B.z); } const n = Math.floor(t / 1.1); if (n !== B.n && t < P().taub - 0.8) { B.n = n; B.schreck.schwung = 1; k.klang('bergglocke', B.schreck.x, B.schreck.z); } if (t > 0.45) for (const f of spielt()) if (B.vonOben(f, B.x, B.y, B.z + VOR, 1.5, TAUB)) { B.getroffen(f); return; } if (t > P().taub) B.wechsle('lawine'); },
     getroffen(dt, t, neu) { if (neu) { vereise(); B.sage(B.hp === 2 ? '@yeti.eins' : '@yeti.zwei', 2.6); k.klang('gebruell', B.x, B.z + 6); k.partikel.puff('eis', B.x, B.y + 2.6, B.z + 0.5, { faktor: 1.6 }); for (const f of spielt()) if (Math.hypot(f.body.x - B.x, f.body.z - B.z) < 2.6) { f.body.vz = 7; f.luftLahm = 0.35; } } if (t > 2.4) B.wechsle('lawine'); },
     besiegt(dt, t, neu) { if (neu) { B.sage('@yeti.besiegt', 4.5); k.klang('stottern', B.x, B.z); } if (t < 2) for (const f of spielt()) if (Math.hypot(f.body.x - B.x, f.body.z - B.z) < 2.7) f.schubZ += 7; if (t > 1.2 && !B.n) { B.n = 1; k.klang('rums', B.x, B.z + 6); k.wackle(0.45); k.partikel.puff('schnee', B.x, B.y + 1, B.z, { faktor: 2.4 }); k.partikel.puff('bums', B.x, B.y, B.z); } },
   });
@@ -153,7 +155,7 @@ export function yeti(d, k) {
     for (const o of baelle) { o.n.scale.setScalar(o.r); o.n.rotation.x = o.t * o.v / o.r * 0.8; if (Math.random() < 0.3) k.partikel.puff('schnee', o.x, o.y - o.r * 0.6, o.n.position.z - o.r * 0.6, { zahl: 1 }); }
     for (const f of fronten) { f.m.visible = true; const p = f.m.geometry.attributes.position.array; for (let i = 0; i <= RINGE; i++) { const v = -PI * 0.62 + i / RINGE * PI * 1.24; for (let j = 0; j < 3; j++) { const r = f.r + (j - 1.2) * 0.75, x = Math.max(-H.breit, Math.min(H.breit, f.x + Math.sin(v) * r)), zz = Math.min(L1, f.z + Math.cos(v) * r), o = (i * 3 + j) * 3; p[o] = x; p[o + 1] = hoehe(zz) + (j === 1 ? 0.42 + Math.sin(i * 1.9 + zt * 9) * 0.07 : 0.06); p[o + 2] = zz; } } f.m.geometry.attributes.position.needsUpdate = true; }
     let i = 0; for (const f of vereist.keys()) { const e = eisblock[i++]; if (e) { e.visible = true; e.position.set(f.body.x, f.body.y + 0.68, f.body.z); e.scale.setScalar(1.02 + Math.sin(zt * 18) * 0.02); } } for (; i < 2; i++) eisblock[i].visible = false;
-    const G = frei(); for (const g of glocken) { g.n.rotation.z = Math.sin(zt * 8.5) * g.schwung * 0.75; g.e.visible = g.eis; g.e.rotation.y = g.i; g.n.scale.setScalar(1 + (g === G ? Math.max(0, Math.sin(zt * 7)) * 0.1 : 0)); } pfeil.visible = !!G; if (G) { pfeil.position.set(G.x, G.y + 3.3 + Math.abs(Math.sin(zt * 4.5)) * 0.4, G.z - 0.2); pfeil.rotation.y = zt * 3; } if (z === 'taub' && t > 0.4) { pfeil.visible = true; pfeil.position.set(B.x, B.y + 3.7 + Math.abs(Math.sin(zt * 6)) * 0.35, B.z + VOR); pfeil.rotation.y = zt * 4; }
+    const G = frei(); for (const g of glocken) { g.n.rotation.z = Math.sin(zt * 8.5) * g.schwung * 0.75; g.e.visible = g.eis; g.e.rotation.y = g.i; g.n.scale.setScalar(1 + (g === G ? Math.max(0, Math.sin(zt * 7)) * 0.1 : 0)); } pfeil.visible = !!G; if (G) B.leuchte(G.x, G.y + 1.95, G.z - 0.2, 0.95); if (z === 'taub' && t > 0.4) B.leuchte(B.x, B.y + TAUB, B.z + VOR, 1.25); if (G) { pfeil.position.set(G.x, G.y + 3.3 + Math.abs(Math.sin(zt * 4.5)) * 0.4, G.z - 0.2); pfeil.rotation.y = zt * 3; } if (z === 'taub' && t > 0.4) { pfeil.visible = true; pfeil.position.set(B.x, B.y + 3.7 + Math.abs(Math.sin(zt * 6)) * 0.35, B.z + VOR); pfeil.rotation.y = zt * 4; }
     gondeln.forEach((g, i) => { const [p, q] = bahn, s = ((zt * 0.018 + i * 0.5) % 1); g.position.set(p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s - 0.1, p[2] + (q[2] - p[2]) * s); g.rotation.set(0, Math.atan2(q[0] - p[0], q[2] - p[2]) + PI / 2, Math.sin(zt * 1.1 + i) * 0.05); });
   };
   Object.assign(B, { glocken, frei, bahnen, baelle, fronten, felsen: d.felsen, kopfHoehe: TAUB });

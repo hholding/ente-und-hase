@@ -2,7 +2,8 @@
 // Mangos regnen (Marke am Boden) und bleiben liegen: Unten hebt man sie auf und wirft sie in die Körbe auf den höheren Plattformen.
 // Dann schwingt der Affe an einer Liane durch eine rot blinkende Plattform und kippt sie um.
 // Zurück auf dem Thron trommelt er mit offener Brustklappe: jetzt eine Mango hineinwerfen, vom Korb aus oder eine, die gerade neben einem liegt. Ein Ei der Ente kitzelt
-// ihn, dann trommelt er länger. Zahlen: content/boss4.json ("phasen", "plattformen").
+// ihn, dann trommelt er länger. Runde 1 kommt ohne Lianenschwung aus, in Runde 3 geht die Klappe im Trommeltakt auf und zu ("klappe").
+// Zahlen: content/boss4.json ("phasen", "plattformen").
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
 import { kugel, kunst, puls, mische } from '../bau.js';
@@ -14,7 +15,7 @@ const PI = Math.PI, KUPFER = '#c07a3e', FELL = '#7b4a2e', CREME = '#f6d9a8', GOL
 const ASTHOEHE = 13;
 
 export function affe(d, k) {
-  const B = bossBasis(d, k, { name: 'Affenkönig-Automat', hoehe: 5.6, start: 'intro' }), st = k.stapel, P = () => d.phasen[Math.min(d.phasen.length - 1, B.phase)];
+  const B = bossBasis(d, k, { name: 'Affenkönig-Automat', hoehe: 5.6, start: 'intro' }), st = k.stapel, P = B.werte(d.phasen, { fenster: ['trommeln'], warnung: ['takt', 'warnung', 'schwung'] }); B.chancen = ['trommeln'];
   st.form('af-leib', () => male((m) => {
     m.kugel(1.3, KUPFER, [0, 1.75, -0.05], [1, 1.08, 0.92], 0.72); m.rund(0.95, 1.12, 0.6, ton(FELL, 1.05), [0, 0.72, 0], undefined, 0.8); reif(m, 1.13, 0.1, GOLD, [0, 0.98, 0], [PI / 2, 0, 0], undefined, 20);
     for (let i = 0; i < 10; i++) { const w = i / 10 * PI * 2; niete(m, 0.07, '#ffe9b0', [Math.sin(w) * 1.19, 1.12, Math.cos(w) * 1.12]); }
@@ -109,7 +110,7 @@ export function affe(d, k) {
   // Zum Korb: lieber dorthin, wo der andere steht, sonst zum nächsten
   const korbFuer = (f) => { const da = hoheP.filter((p) => fest(p) && p.korb < 3); return da.sort((a, c) => wert(a) - wert(c))[0] || null; function wert(p) { return Math.hypot(p.x - f.body.x, p.z - f.body.z) - (k.figuren.some((g) => g !== f && g.dabei && auf(g) === p) ? 30 : 0) - (p.korb ? 0 : 1); } };
   const brust = () => ({ x: B.x + Math.sin(B.blick) * 1.4, y: B.y + 2.95, z: B.z + Math.cos(B.blick) * 1.4 });
-  const offen = () => B.zustand === 'trommeln' && B.zeit > 0.35;
+  const auf_ = () => { const c = P().klappe; return !c || (B.zeit - 0.42) % (c[0] + c[1]) < c[0]; }, offen = () => B.zustand === 'trommeln' && B.zeit > 0.42 && auf_(); // klappe: [Sekunden offen, Sekunden zu]
   B.nutzbar = (f) => { const p = auf(f, 0.1), o = liegtBei(f); if (p && p.hoch) { if (offen() && (o || p.korb)) return 'Mango werfen!'; if (o && p.korb < 3) return 'Mango in den Korb'; return null; } if (!o) return null; return offen() ? 'Mango werfen!' : korbFuer(f) ? 'Mango in den Korb' : 'Körbe voll! Gleich werfen'; };
   B.nutze = (f) => {
     const b = f.body, p = auf(f, 0.1); let o = liegtBei(f); if (!offen() && !(p && p.hoch ? p.korb < 3 : korbFuer(f))) return; f.zeige('wurf', 0.35); k.klang('wurf', b.x, b.z);
@@ -130,7 +131,7 @@ export function affe(d, k) {
 
   Object.assign(B.zustaende, {
     intro(dt, t, neu) { if (neu) { k.klang('affe'); B.sage('@affe.intro', 3); } if (t > 2.6) B.wechsle('regen'); },
-    regen(dt, t, neu) { if (neu) { W = 0; k.klang('laden', 0, 0); } B.dreheZu(B.naechster(), dt, 2); const p = P(); if (B.n < p.wuerfe && t > 0.9 + B.n * p.takt) { B.n++; regne(); k.wackle(0.12); } if (B.n >= p.wuerfe && t > 0.9 + p.wuerfe * p.takt + 0.9) B.wechsle('hoch'); },
+    regen(dt, t, neu) { if (neu) { W = 0; k.klang('laden', 0, 0); } B.dreheZu(B.naechster(), dt, 2); const p = P(); if (B.n < p.wuerfe && t > 0.9 + B.n * p.takt) { B.n++; regne(); k.wackle(0.12); } if (B.n >= p.wuerfe && t > 0.9 + p.wuerfe * p.takt + 0.9) B.wechsle(p.schwuenge ? 'hoch' : 'trommeln'); },
     // Er springt an die Liane am Rand, die Plattform blinkt rot
     hoch(dt, t, neu) { if (neu) { ziel = waehle(); seite = W % 2 ? -seite : (spielt()[0] || { body: { x: 1 } }).body.x > ziel.x ? 1 : -1; von = [B.x, B.y, B.z]; ziel.warnt = 1; k.klang('sprung', B.x, B.z); k.klang('pfiff'); if (!W) B.sage('@affe.schwung', 1.6); } const q = Math.min(1, t / 0.75); setze(flug(von, bahn(0), q, 3)); B.blick += Math.atan2(Math.sin(-seite * PI / 2 - B.blick), Math.cos(-seite * PI / 2 - B.blick)) * Math.min(1, dt * 8); if (q >= 1) B.wechsle('zielen'); },
     zielen(dt, t) { setze(bahn(0)); if (t > P().warnung) { B.wechsle('schwung'); k.klang('affe', ziel.x, ziel.z); } },
@@ -140,7 +141,7 @@ export function affe(d, k) {
       if (q >= 1) { W++; if (W < P().schwuenge) B.wechsle('hoch'); else B.wechsle('zurueck'); }
     },
     zurueck(dt, t, neu) { if (neu) { von = [B.x, B.y, B.z]; k.klang('sprung', B.x, B.z); } const q = Math.min(1, t / 0.8); setze(flug(von, thron, q, 3.4)); B.blick += Math.atan2(Math.sin(-B.blick), Math.cos(-B.blick)) * Math.min(1, dt * 6); if (q >= 1) { k.wackle(0.3); k.klang('rums', B.x, B.z + 6); k.partikel.puff('bums', B.x, B.y, B.z); B.wechsle('trommeln'); } },
-    trommeln(dt, t, neu) { if (neu) { B.kitzel = 0; B.sage('@affe.trommeln', 2.2); k.klang('schalter'); } B.blick *= 1 - Math.min(1, dt * 6); const n = Math.floor(t / 0.42); if (n !== B.n) { B.n = n; k.klang('trommel', B.x, B.z + 8); k.partikel.puff('stern', B.x + (n % 2 ? 0.8 : -0.8), B.y + 3, B.z + 1.4, { zahl: 2 }); } if (t > P().trommeln && !mangos.some((o) => o.z === 'fliegt')) B.wechsle('regen'); },
+    trommeln(dt, t, neu) { if (neu) { B.kitzel = 0; B.sage('@affe.trommeln', 2.2); k.klang('schalter'); } B.blick *= 1 - Math.min(1, dt * 6); const c = offen(); if (c !== B.klappt) { B.klappt = c; if (P().klappe) k.klang(c ? 'schalter' : 'absetzen', B.x, B.z + 8); } const n = Math.floor(t / 0.42); if (n !== B.n) { B.n = n; k.klang('trommel', B.x, B.z + 8); k.partikel.puff('stern', B.x + (n % 2 ? 0.8 : -0.8), B.y + 3, B.z + 1.4, { zahl: 2 }); } if (t > P().trommeln && !mangos.some((o) => o.z === 'fliegt')) B.wechsle('regen'); },
     getroffen(dt, t, neu) { if (neu) { B.sage(B.hp === 2 ? '@affe.eins' : '@affe.zwei'); k.klang('affe', B.x, B.z); k.partikel.puff('rauch', B.x, B.y + 3, B.z + 1, { faktor: 2 }); k.partikel.puff('erde', B.x, B.y + 3, B.z + 1.4, { farbe: '#ffb52e', faktor: 1.6 }); } if (t > 2.2) B.wechsle('regen'); },
     besiegt(dt, t, neu) { if (neu) { B.sage('@affe.besiegt', 4); k.klang('stottern', B.x, B.z); } if (t < 1.8 && Math.random() < 0.3) k.partikel.puff('funken', B.x + Math.sin(t * 9), B.y + 3, B.z + 1); },
   });
@@ -191,8 +192,12 @@ export function affe(d, k) {
     if (z === 'trommeln') for (const i of [0, 1]) { // Fäuste abwechselnd auf den Rahmen der Brustklappe
       const s = i ? -1 : 1, q = 1 - Math.max(0, Math.sin(t / 0.42 * PI) * s) ** 0.6, e = [s * 0.42, -0.92, 0.42 - q * 0.2]; _u.set(...e).normalize(); _v.set(s * (0.8 + q * 0.75) - s * 1.45 - _u.x * 1.25, -0.42 + q * 0.5 - _u.y * 1.25, 1.55 + q * 0.2 - _u.z * 1.25).normalize(); arm[i].quaternion.setFromUnitVectors(AB, _u); hand[i].quaternion.setFromUnitVectors(AB, _v).premultiply(_q.copy(arm[i].quaternion).invert());
     }
-    klapp += ((z === 'trommeln' || z === 'besiegt' ? 1 : 0) - klapp) * Math.min(1, dt * 9); kl[0].rotation.y = klapp * 2.2; kl[1].rotation.y = -klapp * 2.2; kern.visible = klapp > 0.1 && z !== 'besiegt'; kern.rotation.z = zt * 1.6; kern.scale.setScalar(1 + Math.sin(zt * 11) * 0.1);
+    klapp += ((offen() || z === 'besiegt' ? 1 : 0) - klapp) * Math.min(1, dt * 9); kl[0].rotation.y = klapp * 2.2; kl[1].rotation.y = -klapp * 2.2; kern.visible = klapp > 0.1 && z !== 'besiegt'; kern.rotation.z = zt * 1.6; kern.scale.setScalar(1 + Math.sin(zt * 11) * 0.1);
     st.setze(w, B.x, B.y, B.z, B.blick);
+    if (z === 'trommeln') { // offene Klappe und die nächste Mango jeder Figur leuchten gleich, auch die im Korb
+      const m = brust(); if (offen()) B.leuchte(m.x, m.y, m.z, 1.05); const hell = new Set(); for (const f of spielt()) { const p = auf(f, 0.1); if (p && p.hoch && p.korb) { hell.add(p); continue; } let o = null, l0 = 1e9; for (const q of mangos) if (q.z === 'liegt') { const l = Math.hypot(q.x - f.body.x, q.zz - f.body.z) + Math.abs(q.y - f.body.y) * 3; if (l < l0) { l0 = l; o = q; } } if (o) hell.add(o); }
+      for (const o of hell) if (o.korb !== undefined) B.leuchte(o.x + o.kx, o.y + 0.5, o.z + o.kz, 0.75); else B.leuchte(o.x, o.y + 0.35, o.zz, 0.65);
+    }
     // Liane, an der er hängt: vom Ast über dem Ziel bis zur Hand
     aste.visible = (z === 'hoch' && t > 0.5) || z === 'zielen' || z === 'schwung'; if (aste.visible && ziel) { const hy = w.position.y + HAND, dx = w.position.x - ziel.x, dy = 19 - hy, l = Math.hypot(dx, dy); aste.position.set(ziel.x, 19, ziel.z); aste.rotation.set(0, 0, Math.atan2(dx, dy)); aste.scale.set(1.5, l, 1.5); }
     for (const p of platten) {

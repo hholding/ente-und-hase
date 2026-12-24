@@ -13,6 +13,33 @@ Jeder Kampf findet am Frostturm der Welt statt. Wer gewinnt, bekommt das goldene
 - **Ente und Hase zusammen:** In jedem Kampf gibt es einen Teil, den die Ente besser kann (flattern, schwimmen, werfen) und einen für den Hasen (hoch springen, schnell laufen). Allein geht es auch, nur langsamer.
 - **Warnung vor jedem Angriff:** Der Boss blinkt, zittert oder kräht vorher. Kinder sollen jeden Treffer kommen sehen.
 
+## Zeichensprache (seit 24.12.2026)
+
+Alle Bosse sprechen dieselbe Sprache, damit man sie nur einmal lernen muss:
+
+| Farbe | Bedeutung |
+|---|---|
+| Rot | weg da |
+| Gelb | hüpfen |
+| Rosa | ducken |
+| Leuchtgrün (Ring, der sich dreht, dazu drei leise Glockentöne) | hier ist die Schwachstelle. Was man darauf werfen soll, leuchtet genauso |
+
+- Leuchtgrün gibt es bei keiner Warnung. Es kommt aus einer Stelle: `SIGNAL` und `leuchte()` in src/game/boss/basis.js.
+- **Runde 1 ist zum Lernen:** ein Angriff, langes Zeitfenster.
+- **Zwei verpasste Gelegenheiten:** Das Zeichen wird größer und bekommt eine Lichtsäule, das Fenster wird länger. **Nach der dritten** hilft Opa Buddel mit einem Satz.
+- Auf der Tafel am Eingang steht bei Boss 1 bis 3 ein Rätsel, keine Anleitung.
+
+| Boss | Was zeigt die Schwachstelle? |
+|---|---|
+| 1 Kikeriki | Der Schnabel steckt fest, der Aufziehschlüssel wackelt und leuchtet |
+| 2 Käfer | Seine Rennbahn ist vorher rot zu sehen, der Kürbis darauf wackelt und leuchtet. Danach leuchtet der Bauch |
+| 3 Krake | Die offene Düse und die warmen Eier leuchten gleich |
+| 4 Affe | Die offene Brustklappe und die nächste Mango leuchten gleich |
+| 5 Pelikan | Das lockere Tau schwingt, knarrt und leuchtet |
+| 6 Uhu | Eine Schraube leuchtet, solange sie im Schatten liegt |
+| 7 Yeti | Die Glocke ohne Eis schwingt und klingt leise, danach leuchtet sein Kopf |
+| 8 Rotpelz | Der Kessel klappert, dann leuchtet die Klappe, zuletzt Hebel und Klappe |
+
 ## 1. Kikeriki-Kaiser (Sonnenblumenfeld)
 
 Ein riesiger Blechhahn mit Krone und Aufziehschlüssel auf dem Rücken. Die Arena ist ein runder Hof aus Heuballen.

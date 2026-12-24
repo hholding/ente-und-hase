@@ -1,5 +1,6 @@
 // Welt 2: der Kartoffelkäfer-Panzer. Schießt Kartoffeln im Bogen (Marke am Boden), dann rast er geradeaus. Trifft er einen
 // Riesenkürbis, kippt er auf den Rücken: auf den Bauch springen. Jeder gerammte Kürbis platzt, sind alle weg, wachsen neue.
+// Runde 1: Er rast nur, zum Lernen. Runde 3: Er rast zweimal hintereinander, und nur noch zwei Kürbisse stehen.
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
 import { kunst } from '../bau.js';
@@ -7,7 +8,7 @@ import { addCylinder } from '../../engine/collision.js';
 import { bossBasis } from './basis.js';
 
 const PI = Math.PI, GELB = '#f2b632', DUNKEL = '#4a3328', STAHL = '#8f98a5', ORANGE = '#e07a34';
-const PHASEN = [{ schuss: 2, salve: 1, tempo: 10, liegt: 4.2 }, { schuss: 2, salve: 3, tempo: 12, liegt: 3.6 }, { schuss: 3, salve: 3, tempo: 14, liegt: 3.2 }];
+const PHASEN = [{ schuss: 0, salve: 0, zielen: 1.8, tempo: 9.5, liegt: 7 }, { schuss: 2, salve: 3, zielen: 1.35, tempo: 12, liegt: 4.4 }, { schuss: 2, salve: 3, zielen: 1.2, tempo: 13.5, liegt: 4 }];
 
 export function kaefer(d, k) {
   const B = bossBasis(d, k, { name: 'Kartoffelkäfer-Panzer', hoehe: 3.2, start: 'intro' }), st = k.stapel, R = d.radius || 14;
@@ -50,29 +51,31 @@ export function kaefer(d, k) {
 
   const kuerbisse = (d.kuerbisse || [[-7, 3], [7, 3], [-6, -8], [6, -8], [0, 8]]).map(([x, z]) => { const y = k.welt.hoeheBei(x, z), n = st.neu('riesenkuerbis'), s = addCylinder(k.solids, x, z, 1.45, y + 2.1, y - 0.5); n.position.set(x, y, z); n.userData.immer = true; s.luftig = true; return { x, y, z, n, s, da: true, t: 1 }; }); B.kuerbisse = kuerbisse;
   const platzt = (q) => { q.da = false; q.s.off = true; q.n.visible = false; k.klang('rums', q.x, q.z); k.klang('platsch', q.x, q.z); k.partikel.puff('erde', q.x, q.y + 1, q.z, { faktor: 1.8 }); k.partikel.puff('blaetter', q.x, q.y + 1.4, q.z); k.herz(q.x, q.y + 1.2, q.z); };
-  const wachse = () => { for (const q of kuerbisse) if (!q.da) { q.da = true; q.t = 0; q.s.off = false; q.n.visible = true; k.partikel.puff('blaetter', q.x, q.y + 0.4, q.z); } k.klang('erscheint'); };
-  let sx = 0, sz = 1, roll = 0, stau = 0; const P = () => PHASEN[Math.min(2, B.phase)];
+  const wachse = (n = 99) => { for (const q of kuerbisse.slice(0, n)) if (!q.da) { q.da = true; q.t = 0; q.s.off = false; q.n.visible = true; k.partikel.puff('blaetter', q.x, q.y + 0.4, q.z); } k.klang('erscheint'); };
+  let sx = 0, sz = 1, roll = 0, stau = 0; const P = B.werte(PHASEN, { fenster: ['liegt'], warnung: ['zielen'], tempo: ['tempo'] }); B.chancen = ['liegt']; let nochmal = 0;
+  // Seine Rennbahn: bis zum ersten Kürbis oder zum Rand. { l, q }
+  const strecke = () => { const bx = Math.sin(B.blick), bz = Math.cos(B.blick); let l = 2, q = null; while (l < 30 && !(Math.hypot(B.x + bx * l - B.x0, B.z + bz * l - B.z0) > R + 1.5 && (B.x + bx * l - B.x0) * bx + (B.z + bz * l - B.z0) * bz > 0)) l += 0.5; for (const o of kuerbisse) if (o.da) { const t = (o.x - B.x) * bx + (o.z - B.z) * bz, s = Math.abs((o.x - B.x) * bz - (o.z - B.z) * bx); if (t > 0 && s < 2.2 && t < l + 1) { l = t; q = o; } } return { l, q }; };
 
   Object.assign(B.zustaende, {
     intro(dt, t, neu) { if (neu) { k.klang('rakete'); B.sage('@kaefer.intro', 3); } B.dreheZu(B.naechster(), dt); if (t > 2.4) B.wechsle('schiessen'); },
     schiessen(dt, t, neu) {
-      const p = P(); if (neu) k.klang('laden'); const f = B.naechster(); B.dreheZu(f, dt, 2.2); const n = Math.floor((t - 0.9) / 1.15) + 1;
+      const p = P(); if (neu) { nochmal = (p.rasen || 1) - 1; k.klang('laden'); } const f = B.naechster(); B.dreheZu(f, dt, 2.2); const n = Math.floor((t - 0.9) / 1.15) + 1;
       if (f && n > B.n && B.n < p.schuss) {
         B.n++; k.klang('schuss', B.x, B.z); const mx = B.x + Math.sin(B.blick) * 1.1, mz = B.z + Math.cos(B.blick) * 1.1; k.partikel.puff('rauch', mx, B.y + 3.4, mz);
         for (let i = 0; i < p.salve; i++) { const a = i * 2.1 + t, q = i ? 2.8 : 0, x = f.body.x + (f.body.vx || 0) * 0.35 + Math.sin(a) * q, z = f.body.z + (f.body.vz || 0) * 0.35 + Math.cos(a) * q; B.wirf('kartoffel', [mx, B.y + 3.3, mz], [x, undefined, z], 1.35 + i * 0.12, { r: 1.25, puff: 'erde' }); }
       }
       if (B.n >= p.schuss && t > 0.9 + p.schuss * 1.15 + 0.7) B.wechsle('zielen');
     },
-    zielen(dt, t, neu) { if (neu) { k.klang('surren', B.x, B.z); if (!kuerbisse.some((q) => q.da)) wachse(); } B.dreheZu(B.naechster(), dt, 3.2); roll += dt * 9; if ((stau += dt) > 0.1) { stau = 0; k.partikel.puff('staub', B.x - Math.sin(B.blick) * 2, B.y + 0.2, B.z - Math.cos(B.blick) * 2, { zahl: 2 }); } if (t > 1.25) { sx = Math.sin(B.blick); sz = Math.cos(B.blick); B.wechsle('rammen'); k.klang('rakete', B.x, B.z); } },
+    zielen(dt, t, neu) { if (neu) { k.klang('surren', B.x, B.z); if (!kuerbisse.some((q) => q.da)) wachse(P().kuerbisse); } B.dreheZu(B.naechster(), dt, 3.2); roll += dt * 9; if ((stau += dt) > 0.1) { stau = 0; k.partikel.puff('staub', B.x - Math.sin(B.blick) * 2, B.y + 0.2, B.z - Math.cos(B.blick) * 2, { zahl: 2 }); } if (t > P().zielen) { sx = Math.sin(B.blick); sz = Math.cos(B.blick); B.wechsle('rammen'); k.klang('rakete', B.x, B.z); } },
     rammen(dt, t) {
       const v = P().tempo * Math.min(1, 0.4 + t * 2); B.x += sx * v * dt; B.z += sz * v * dt; roll += dt * v * 1.2; if ((stau += dt) > 0.07) { stau = 0; k.partikel.puff('staub', B.x - sx * 2, B.y + 0.1, B.z - sz * 2, { zahl: 2 }); }
       for (const q of kuerbisse) if (q.da && Math.hypot(q.x - B.x - sx * 1.4, q.z - B.z - sz * 1.4) < 2.3) { platzt(q); k.wackle(0.5); B.wechsle('liegt'); return; }
-      if (Math.hypot(B.x - B.x0, B.z - B.z0) > R || t > 3) { B.wechsle('bremst'); k.klang('stottern', B.x, B.z); k.wackle(0.2); }
+      if (Math.hypot(B.x - B.x0, B.z - B.z0) > R && (B.x - B.x0) * sx + (B.z - B.z0) * sz > 0 || t > 3) { B.wechsle('bremst'); k.klang('stottern', B.x, B.z); k.wackle(0.2); }
     },
-    bremst(dt, t) { if (t > 0.9) B.wechsle('zurueck'); },
+    bremst(dt, t) { if (t > 0.9) { if (nochmal > 0) { nochmal--; B.wechsle('zielen'); } else { B.verpasse(); B.wechsle('zurueck'); } } },
     liegt(dt, t, neu) { if (neu) { k.klang('rums', B.x, B.z); B.sage('@kaefer.liegt', 2); } if (t > P().liegt) { k.klang('stampfen', B.x, B.z); B.wechsle('zurueck'); } },
     zurueck(dt, t) { roll += dt * 6; if (t > 0.4 && B.geheZu(B.x0, B.z0, dt, 6)) B.wechsle('schiessen'); },
-    getroffen(dt, t, neu) { if (neu) { B.vx = B.x; B.vz = B.z; B.sage(B.hp === 2 ? '@kaefer.eins' : '@kaefer.zwei'); k.klang('schraube', B.x, B.z); } const q = Math.min(1, t / 1.3); B.x = B.vx + (B.x0 - B.vx) * q; B.z = B.vz + (B.z0 - B.vz) * q; B.hopp = Math.sin(q * PI) * 2.6; if (q >= 1) { B.hopp = 0; k.wackle(0.3); k.klang('rums', B.x, B.z); k.partikel.puff('staub', B.x, B.y, B.z, { faktor: 1.6 }); B.wechsle('schiessen'); } },
+    getroffen(dt, t, neu) { if (neu) { B.vx = B.x; B.vz = B.z; B.sage(B.hp === 2 ? '@kaefer.eins' : '@kaefer.zwei'); k.klang('schraube', B.x, B.z); const n = P().kuerbisse; if (n) { kuerbisse.forEach((q, i) => { if (i >= n && q.da) platzt(q); }); wachse(n); } } const q = Math.min(1, t / 1.3); B.x = B.vx + (B.x0 - B.vx) * q; B.z = B.vz + (B.z0 - B.vz) * q; B.hopp = Math.sin(q * PI) * 2.6; if (q >= 1) { B.hopp = 0; k.wackle(0.3); k.klang('rums', B.x, B.z); k.partikel.puff('staub', B.x, B.y, B.z, { faktor: 1.6 }); B.wechsle('schiessen'); } },
     besiegt(dt, t, neu) { if (neu) { B.sage('@kaefer.besiegt', 4); k.klang('stottern', B.x, B.z); } if (t < 1.4 && Math.random() < 0.25) k.partikel.puff('funken', B.x, B.y + 1.6, B.z); },
   });
   B.immer = (dt) => {
@@ -96,7 +99,8 @@ export function kaefer(d, k) {
     const n = z === 'liegt' || z === 'besiegt' || z === 'getroffen' ? 1 : Math.min(1, dt * 12); pose.rotation.x += (rx - pose.rotation.x) * n; pose.rotation.z += (rz - pose.rotation.z) * n; pose.position.y = py; kopf.rotation.x += (kx - kopf.rotation.x) * Math.min(1, dt * 10); kopf.position.y = 1.05 + Math.sin(zeit * 3) * 0.03;
     for (const [g, o] of glieder) { const q = ((o + roll * 0.05) % 1 + 1) % 1, l = q * 2; if (l < 1) g.position.set(g.position.x, 0.98, -1.7 + l * 3.4); else g.position.set(g.position.x, -0.02, 1.7 - (l - 1) * 3.4); }
     for (const q of kuerbisse) if (q.da) { const e = 1 - Math.pow(1 - q.t, 3); q.n.scale.setScalar(Math.max(0.01, e) * (1 + (z === 'zielen' ? Math.sin(zeit * 18 + q.x) * 0.012 : 0))); }
-    st.setze(w, B.x, B.y, B.z, B.blick);
+    { const s = z === 'zielen' || z === 'rammen' ? strecke() : null; if (z === 'zielen') B.bahn(B.x, B.z, B.blick, s.l, 3.6); for (const q of kuerbisse) q.n.rotation.z = s && s.q === q ? Math.sin(zeit * 15) * 0.07 : 0; if (s && s.q) B.leuchte(s.q.x, s.q.y + 1.1, s.q.z, 1.9); } // roter Streifen, der Kürbis darauf wackelt und leuchtet
+    if (z === 'liegt') B.leuchte(B.x, B.y + 1.9, B.z, 1.3); st.setze(w, B.x, B.y, B.z, B.blick);
   };
   return B;
 }

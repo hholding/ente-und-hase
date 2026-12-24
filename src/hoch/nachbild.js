@@ -19,7 +19,7 @@ export function createNachbild(renderer, { ultra = false } = {}) {
   const material = (uniforms, fragmentShader, defines) => new THREE.ShaderMaterial({ uniforms, defines: defines || {}, vertexShader: VERTEX, fragmentShader, depthTest: false, depthWrite: false });
   function male(mat, ziel) { flaeche.material = mat; renderer.setRenderTarget(ziel); renderer.render(szene, kamera); }
   const L = { nah: { value: 0.1 }, fern: { value: 600 } }, u = (v) => ({ value: v });
-  const einstellung = { ao: 1, strahlen: 0, schein: 0.5, schwelle: 1.35, unschaerfe: 0.7, unscharfAb: 60, belichtung: 1, saettigung: 1.06, kontrast: 1.05, tief: new THREE.Color('#ffffff'), hell: new THREE.Color('#ffffff'), rand: 0.16, strahlenfarbe: new THREE.Color('#fff2cf'), strahlenweit: 45, strahlenmuster: 0, spiegel: 0 };
+  const einstellung = { ao: 1, strahlen: 0, schein: 0.5, schwelle: 1.35, unschaerfe: 0.7, unscharfAb: 60, belichtung: 1, saettigung: 1.06, kontrast: 1.05, tief: new THREE.Color('#ffffff'), hell: new THREE.Color('#ffffff'), rand: 0.16, strahlenfarbe: new THREE.Color('#fff2cf'), strahlenweit: 45, strahlenmuster: 0, spiegel: 0, dichte: 1 }; // dichte: Anteil der vollen Kantenlänge, mit dem die Welt gezeichnet wird (fertig rechnet scharf hoch, Anzeigen bleiben voll)
 
   const ao = material({ tiefe: u(null), P: u(new THREE.Vector4()), punkt: u(new THREE.Vector2()), radius: u(1.15), teile: u(4), ...L }, `uniform int teile; uniform sampler2D tiefe; uniform vec4 P; uniform vec2 punkt; uniform float radius; varying vec2 vUv; ${LINSE} ${RAUSCH}
     vec3 ort(vec2 uv) { float z = weite(texture2D(tiefe, uv).r); return vec3((uv * 2.0 - 1.0) * P.xy * z, -z); }
@@ -69,12 +69,15 @@ export function createNachbild(renderer, { ultra = false } = {}) {
   const merke = material({ bild: u(null), tiefe: u(null), ...L }, `uniform sampler2D bild, tiefe; varying vec2 vUv; ${LINSE} void main() { gl_FragColor = vec4(min(texture2D(bild, vUv).rgb, vec3(6.0)), weite(texture2D(tiefe, vUv).r)); }`);
 
   const E = einstellung;
-  const fertig = material({ bild: u(null), tiefe: u(null), dunkel: u(null), licht: u(null), schein: u(null), ferne: u(null), punkt2: u(new THREE.Vector2()), punkt4: u(new THREE.Vector2()), A: u(new THREE.Vector4()), B: u(new THREE.Vector4()), C: u(new THREE.Vector4()), tief: u(E.tief), hell: u(E.hell), strahl: u(E.strahlenfarbe), ...L }, `
-    uniform sampler2D bild, tiefe, dunkel, licht, schein, ferne; uniform vec2 punkt2, punkt4; uniform vec4 A, B, C; uniform vec3 tief, hell, strahl; varying vec2 vUv; ${LINSE} ${RAUSCH}
+  const fertig = material({ bild: u(null), tiefe: u(null), dunkel: u(null), licht: u(null), schein: u(null), ferne: u(null), punkt2: u(new THREE.Vector2()), punkt4: u(new THREE.Vector2()), mass: u(new THREE.Vector3()), A: u(new THREE.Vector4()), B: u(new THREE.Vector4()), C: u(new THREE.Vector4()), tief: u(E.tief), hell: u(E.hell), strahl: u(E.strahlenfarbe), ...L }, `
+    uniform sampler2D bild, tiefe, dunkel, licht, schein, ferne; uniform vec2 punkt2, punkt4; uniform vec3 mass; uniform vec4 A, B, C; uniform vec3 tief, hell, strahl; varying vec2 vUv; ${LINSE} ${RAUSCH}
     // Aus dem kleinen Bild nur Nachbarn nehmen, die gleich weit weg sind: Kanten bleiben scharf
     float fein(sampler2D t, vec2 punkt, float z) { vec2 p = vUv / punkt - 0.5, i = floor(p), f = p - i; float s = 0.0, g = 0.0; for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) { vec2 o = vec2(float(x), float(y)), q = texture2D(t, (i + o + 0.5) * punkt).rg; float w = (x == 0 ? 1.0 - f.x : f.x) * (y == 0 ? 1.0 - f.y : f.y) + 0.02; w *= max(0.0005, 1.0 - abs(q.g - z) / (0.05 * z + 0.06)); s += q.r * w; g += w; } return s / g; }
+    // Weniger Bildpunkte gezeichnet als gezeigt: mit einem scharfen Filter (Catmull-Rom, 5 Griffe) hochrechnen, sonst würden Kanten weich
+    vec3 scharf(vec2 uv) { vec2 p = uv * mass.xy, m = floor(p - 0.5) + 0.5, f = p - m, a = f * (-0.5 + f * (1.0 - 0.5 * f)), b = 1.0 + f * f * (-2.5 + 1.5 * f), d = f * (0.5 + f * (2.0 - 1.5 * f)), e = f * f * (-0.5 + 0.5 * f), g = b + d; vec2 v = 1.0 / mass.xy, t0 = (m - 1.0) * v, t1 = (m + d / g) * v, t2 = (m + 2.0) * v;
+      vec4 s = vec4(texture2D(bild, vec2(t1.x, t0.y)).rgb, 1.0) * (g.x * a.y) + vec4(texture2D(bild, vec2(t0.x, t1.y)).rgb, 1.0) * (a.x * g.y) + vec4(texture2D(bild, t1).rgb, 1.0) * (g.x * g.y) + vec4(texture2D(bild, vec2(t2.x, t1.y)).rgb, 1.0) * (e.x * g.y) + vec4(texture2D(bild, vec2(t1.x, t2.y)).rgb, 1.0) * (g.x * e.y); return max(s.rgb / s.a, vec3(0.0)); }
     void main() {
-      vec3 c = texture2D(bild, vUv).rgb; float z = weite(texture2D(tiefe, vUv).r);
+      vec3 c = mass.z > 0.5 ? scharf(vUv) : texture2D(bild, vUv).rgb; float z = weite(texture2D(tiefe, vUv).r);
       float a = fein(dunkel, punkt2, z); a = mix(1.0, a, A.x); float h = dot(c, vec3(0.3, 0.55, 0.15));
       c *= mix(vec3(a), pow(vec3(a), vec3(0.72, 0.85, 0.8)), 0.6) * (1.0 - smoothstep(1.2, 3.0, h)) + smoothstep(1.2, 3.0, h);
       if (B.x > 0.0) { vec4 f = texture2D(ferne, vUv); c = mix(c, f.rgb / max(f.a, 0.0005), smoothstep(B.y, B.y * 2.2, z) * B.x * smoothstep(0.02, 0.3, f.a)); }
@@ -112,7 +115,7 @@ export function createNachbild(renderer, { ultra = false } = {}) {
     const auto = renderer.autoClear; renderer.autoClear = false; for (let i = STUFEN; i > 0; i--) { hoch.uniforms.bild.value = v.stufen[i].texture; punkt(hoch, v.stufen[i], 0.5); hoch.uniforms.kraft.value = 0.85; male(hoch, v.stufen[i - 1]); } renderer.autoClear = auto;
     if (E.unschaerfe > 0) { sammle.uniforms.bild.value = v.b.texture; sammle.uniforms.tiefe.value = T; sammle.uniforms.ab.value = E.unscharfAb; male(sammle, v.ferne[0]); wische.uniforms.bild.value = v.ferne[0].texture; punkt(wische, v.ferne[0]); male(wische, v.ferne[1]); }
     const F = fertig.uniforms; F.bild.value = v.b.texture; F.tiefe.value = T; F.dunkel.value = v.ao[1].texture; F.licht.value = v.licht[1].texture; F.schein.value = v.stufen[0].texture; F.ferne.value = v.ferne[1].texture; F.punkt2.value.set(1 / v.ao[1].width, 1 / v.ao[1].height); F.punkt4.value.set(1 / v.licht[1].width, 1 / v.licht[1].height);
-    F.A.value.set(E.ao, mit ? E.strahlen : 0, E.schein * 0.2, E.belichtung); F.B.value.set(E.unschaerfe, E.unscharfAb, 0, 0); F.C.value.set(E.saettigung, E.kontrast - 1, E.rand, 0);
+    F.mass.value.set(v.b.width, v.b.height, v.voll ? 0 : 1); F.A.value.set(E.ao, mit ? E.strahlen : 0, E.schein * 0.2, E.belichtung); F.B.value.set(E.unschaerfe, E.unscharfAb, 0, 0); F.C.value.set(E.saettigung, E.kontrast - 1, E.rand, 0);
   }
   return {
     einstellung,
@@ -121,8 +124,8 @@ export function createNachbild(renderer, { ultra = false } = {}) {
     zeichne(scene, camera, haelften, vorKamera, licht) {
       renderer.getDrawingBufferSize(voll); const B = voll.x, H = voll.y, pr = renderer.getPixelRatio(), n = haelften ? 2 : 1;
       for (let i = 0; i < n; i++) {
-        const kam = haelften ? haelften[i] : camera, x0 = i ? B >> 1 : 0, w = haelften ? (i ? B - x0 : B >> 1) : B, v = blick(haelften ? 1 + i : 0); v.groesse(w, H);
-        if (vorKamera) vorKamera(kam, i, !!haelften); G.hBildmass.value.set(w, H); G.hBildAn.value = E.spiegel > 0 && v.letzt ? (haelften && !ultra ? 2 : 1) : 0; if (v.letzt) { G.hBild.value = v.letzt.texture; G.hBildPV.value.copy(v.pv); } renderer.setRenderTarget(v.b); renderer.render(scene, kam);
+        const kam = haelften ? haelften[i] : camera, x0 = i ? B >> 1 : 0, w = haelften ? (i ? B - x0 : B >> 1) : B, v = blick(haelften ? 1 + i : 0), q = ultra ? 1 : E.dichte, vw = Math.round(w * q), vh = Math.round(H * q); v.groesse(vw, vh); v.voll = q >= 1;
+        if (vorKamera) vorKamera(kam, i, !!haelften); G.hBildmass.value.set(vw, vh); G.hBildAn.value = E.spiegel > 0 && v.letzt ? (haelften && !ultra ? 2 : 1) : 0; if (v.letzt) { G.hBild.value = v.letzt.texture; G.hBildPV.value.copy(v.pv); } renderer.setRenderTarget(v.b); renderer.render(scene, kam);
         const auto = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; rechne(v, kam, licht);
         if (E.spiegel > 0) { if (!v.letzt) v.letzt = new THREE.WebGLRenderTarget(Math.ceil(w / 2), Math.ceil(H / 2), { type: THREE.HalfFloatType, depthBuffer: false }); merke.uniforms.bild.value = v.b.texture; merke.uniforms.tiefe.value = v.b.depthTexture; male(merke, v.letzt); v.pv.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse); }
         renderer.setRenderTarget(null); renderer.setViewport(x0 / pr, 0, w / pr, H / pr); const cl = renderer.autoClear; renderer.autoClear = false; male(fertig, null); renderer.autoClear = cl; renderer.shadowMap.autoUpdate = auto;

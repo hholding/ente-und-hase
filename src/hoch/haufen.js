@@ -2,7 +2,7 @@
 // Vor jedem Durchlauf wird Stück für Stück entschieden, was die Kamera sieht und wie fein es sein muss.
 // Für die Schatten gibt es eigene, kürzere Listen: Jede Schattenkarte zeichnet nur, was wirklich in sie fällt.
 import * as THREE from 'three';
-import { bestelle, stufeFuer, eckenzahl, FEHLER } from './stufen.js';
+import { bestelle, stufeFuer, FEHLER } from './stufen.js';
 
 const kugel = new THREE.Sphere(), sicht = new THREE.Frustum(), pv = new THREE.Matrix4();
 
@@ -32,8 +32,7 @@ export function baueHaufen({ scene, art, geo, matrizen, durch, dicht, laub, ultr
   bestelle(geo, { wennFertig(stufen) { stufen.forEach((g, i) => { if (!i) return; if (g === stufen[i - 1]) bild[i] = bild[i - 1]; else { eigene.push(g); bild[i] = neu(g, dicht, name); bilder.push(bild[i]); } }); wurf.forEach((m, i) => { m.geometry = stufen[ultra ? 1 + i : i ? 4 : 2]; }); } });
   const sichtbar = [], genau = art === 'sonnenblume' && n < 80 ? 0.4 : 1; // wenige Sonnenblumen: Blätter bleiben auch fern erhalten
   return {
-    art, alle, schwer: n * eckenzahl(geo) * 0.3, // grob, wie viel dieser Haufen im fernen Schatten kostet
-    werfer: (i) => wurfBlatt ? [wurf[i], wurfBlatt[i]] : [wurf[i]],
+    art, alle,
     fuerKamera(k, geteilt, halb) {
       haelfte = halb; const c = k.position, grob = ultra ? 0.5 : geteilt ? 3.4 : 1.8, weit = geteilt ? 30 : ultra ? 110 : 62; sicht.setFromProjectionMatrix(pv.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse)); sichtbar.length = 0;
       for (const o of stuecke) {

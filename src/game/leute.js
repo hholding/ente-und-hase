@@ -63,7 +63,7 @@ Object.assign(DINGE, {
   // Rotpelz' Flugmaschine schwebt irgendwo und surrt, solange "wenn" gilt
   flugmaschine(d, k) {
     const y = k.y(d), m = baueFlugmaschine(); k.scene.add(m.wurzel); let t = 0;
-    return { x: d.x, y, z: d.z, d, step(dt) { if (k.wenn(d.wenn) && (t -= dt) <= 0) { t = 3.4; k.klang('surren', d.x, d.z); } }, bild(zeit, dt) { const w = m.wurzel; w.visible = k.wenn(d.wenn); if (!w.visible) return; w.position.set(d.x, y + Math.sin(zeit * 2.1) * 0.12, d.z); w.rotation.set(Math.sin(zeit * 1.3) * 0.04, (d.dreh || 0) * Math.PI / 180 + Math.sin(zeit * 0.5) * 0.5, Math.sin(zeit * 1.7) * 0.05); m.rotor.rotation.y += dt * 26; animiere(m.fuchs, { tempo: 0, amBoden: true, geste: null, gesteT: 0 }, zeit, dt); } };
+    return { x: d.x, y, z: d.z, d, step(dt) { if (k.wenn(d.wenn) && (t -= dt) <= 0) { t = 3.4; k.klang('surren', d.x, d.z); } }, bild(zeit, dt) { const w = m.wurzel; w.visible = k.wenn(d.wenn); if (!w.visible) return; w.position.set(d.x, y + Math.sin(zeit * 2.1) * 0.12, d.z); w.rotation.set(Math.sin(zeit * 1.3) * 0.04, (d.dreh || 0) * Math.PI / 180 + Math.sin(zeit * 0.5) * 0.5, Math.sin(zeit * 1.7) * 0.05); m.rotor.rotation.y += dt * 5; animiere(m.fuchs, { tempo: 0, amBoden: true, geste: null, gesteT: 0 }, zeit, dt); } };
   },
   // Jemand steht da und redet. wer: Name aus FIGUREN, text: Kennwort in dialoge.json ("leute") oder Satz
   figur(d, k) {

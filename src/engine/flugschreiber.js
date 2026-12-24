@@ -1,7 +1,7 @@
 // Flugschreiber (?flug=1): hält die letzten 20 Sekunden Bild für Bild fest, um Ruckler zu finden. Ohne den Schalter wird diese Datei nicht geladen.
 // Taste F9 oder der Knopf unten links speichert alles als Datei. Auswerten: node werkzeuge/flugbericht.mjs DATEI
 // Felder je Bild (Zeiten in ms): t Uhr, ganz Abstand zum vorigen Bild, logik, zeichnen, skript (alles zusammen), gpu (Grafikkarte, wenn der Browser
-// es verrät), rufe und dreiecke, shader/geo/tex: wie viele neu dazukamen, nah/fern/scheibe/bewegt: erneuerte Schattenkarten, sammeln: Formenliste neu,
+// es verrät), rufe und dreiecke, shader/geo/tex: wie viele neu dazukamen, nah/fern: erneuerte Schattenkarten, sammeln: Formenliste neu,
 // formen: im Hintergrund fertig gewordene Formen, speicher in MB, level, ort, geteilt, zustand, lang: über 33 ms
 const DAUER = 20000, LANG = 33;
 

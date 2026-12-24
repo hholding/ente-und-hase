@@ -18,7 +18,7 @@ try {
   await t.tippe('Space'); await z('spiel'); await t.bis('!!(__spiel.k && __spiel.k.szene)', 8000); pruefe(true, 'Intro läuft beim neuen Spiel');
   if (intro) for (let i = 0; i < 12 && await S('!!S.k.szene'); i++) { await warte(1500); await bild('intro-' + i); await warte(1100); }
   if (await S('!!S.k.szene')) await t.tippe('Escape'); await warte(300); for (let i = 0; i < 14 && await S('!!S.k.szene'); i++) { await t.tippe('Space'); await warte(250); }
-  pruefe(!await S('!!S.k.szene'), 'Intro lässt sich überspringen'); await warte(600); await bild('hof');
+  pruefe(!await S('!!S.k.szene'), 'Intro lässt sich überspringen'); await warte(1600); await t.bis('!__spiel.app.blickt()', 12000).catch(() => {}); await bild('hof'); // ein Kamerablick auf das Ziel darf zu Ende laufen
   const x0 = await S('S.aktive[0].spieler.body.z'); await t.taste('KeyW', true); await warte(900); await t.taste('KeyW', false); pruefe(await S('S.aktive[0].spieler.body.z') < x0 - 2, 'Laufen mit W');
   await t.tippe('Space', 120); await warte(120); pruefe(await S('S.aktive[0].spieler.body.y') > 0.3, 'Springen mit Leertaste'); await warte(900);
   if (!zwei) { const a = await S('S.aktive[0].spieler.art'); await t.tippe('KeyX'); await warte(300); pruefe(await S('S.aktive[0].spieler.art') !== a, 'Wechseln mit X'); }

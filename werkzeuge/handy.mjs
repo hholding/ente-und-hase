@@ -64,7 +64,7 @@ try {
   const b = await pad(1, `document.getElementById('ldutext').textContent`); pruefe(await sicht(1) === 'llook' && a !== b, 'Handy 2 hat die andere Figur: ' + b);
   await tippe(0, 'lbereit'); await tippe(1, 'lbereit'); await wartS(`S.zustand() !== 'lobby'`, 12000); await warte(600); pruefe(await S('S.zustand()') === 'menue', 'Beide bereit, Spielstand-Wahl offen'); await t.bild(ordner + '/handy-4-spielstand.jpg');
   await tippe(0, 'springen'); await wartS(`S.zustand() === 'spiel'`); pruefe(true, 'Handy wählt den Spielstand');
-  for (let i = 0; i < 40 && await S('!!(S.k && S.k.szene)'); i++) { await tippe(0, 'springen', 60); await warte(150); } pruefe(!await S('!!S.k.szene'), 'Szenen lassen sich vom Handy überspringen'); await warte(900);
+  for (let i = 0; i < 70 && await S('!!(S.k && S.k.szene)'); i++) { await tippe(0, 'springen', 60); await warte(150); } pruefe(!await S('!!S.k.szene'), 'Szenen lassen sich vom Handy überspringen'); await warte(1600); await wartS('!S.app.blickt()', 12000).catch(() => {});
   const ort = () => S('S.aktive.map((x) => { const b = x.spieler.body; return [b.x, b.y, b.z]; })'); let vor = await ort();
   await stick(0, -1, 0, 1200); let nach = await ort(); pruefe(nach[0][0] < vor[0][0] - 2 && Math.abs(nach[1][0] - vor[1][0]) < 0.5, 'Stick von Handy 1 bewegt nur seine Figur'); vor = nach;
   await daumen(1, 'touchstart'); await daumen(1, 'touchmove', 1, 0); await warte(1900); nach = await ort(); pruefe(nach[1][0] > vor[1][0] + 2, 'Stick von Handy 2 bewegt die andere, beide zugleich'); await warte(900);

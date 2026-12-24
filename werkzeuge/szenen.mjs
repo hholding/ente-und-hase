@@ -20,15 +20,15 @@ for (const datei of readdirSync(INHALT).filter((f) => f.endsWith('.json') && f !
 }
 
 // ---------- Läuft im Spiel selbst (Browser oder Node) ----------
-async function betritt(level, von) {
+async function betritt(level, von, name) {
   const S = window.__spiel, st = S.speicher.stand, n = +(/\d/.exec(level) || [0])[0]; S.app.ohneSzenen = true;
-  st.freunde = ['freund1', 'freund2', 'freund3', 'freund4', 'freund5']; st.bosse = []; st.eier = {}; for (let i = 1; i < n; i++) { st.bosse.push('w' + i); st.eier['w' + i] = [1, 2, 3, 4, 5, 6, 7, 8]; }
+  st.freunde = ['freund1', 'freund4', 'freund2', 'freund3', 'freund5'].slice(0, /^(intro|aufbruch)$/.test(name) ? 0 : n ? Math.max(0, n - 1 - (/^w\d$/.test(name) ? 1 : 0)) : 5); /* so weit befreit wie beim ersten Betreten */ st.bosse = []; st.eier = {}; for (let i = 1; i < n; i++) { st.bosse.push('w' + i); st.eier['w' + i] = [1, 2, 3, 4, 5, 6, 7, 8]; }
   await S.starte('2', level, von); S.halte(true); S.spaeter.length = 0; return 1;
 }
 function beginne(name) { const S = window.__spiel; S.ohneBlick(); S.spieleSzene(name); return S.app.szenen[name].schritte.length; }
 // Im Schritt bis zum Anfang (0.3 s, dann haben sich Bäume weggeduckt) oder bis kurz vor das Ende vorspulen und messen
 function miss(ende) {
-  const S = window.__spiel, T = S.THREE, k = S.k, z = k.szene; if (!z) return null; const nr = z.nr, schritt = z.schritt, dt = 1 / 60, cam = S.camera;
+  const S = window.__spiel, T = S.THREE, k = S.k, z = k.szene; if (!z || !z.schritt) return null; const nr = z.nr, schritt = z.schritt, dt = 1 / 60, cam = S.camera;
   const bis = ende ? schritt.d - 0.05 : 0.3; for (let i = 0; i < 2000 && z.t < bis && k.szene; i++) { S.logik(dt); if (i % 2) { S.rendere(1, dt * 2); S.L.welt.fuerKamera(cam); } }
   S.rendere(1, 0); S.L.welt.fuerKamera(cam); cam.updateMatrixWorld();
   const V = (x, y, q) => new T.Vector3(x, y, q), treffer = [], leute = z.leute, eigene = new Set(), koepfe = {};
@@ -63,7 +63,7 @@ try {
   let jetzt = null;
   for (const name of Object.keys(szenen)) {
     if (nur.length && !nur.includes(name)) continue; if (!wo[name]) { console.log('FEHLT  ' + name + ': keine Stelle im Spiel gefunden'); schlecht++; continue; }
-    void jetzt; await js(betritt, wo[name], /^nach/.test(name) ? 'b' + name.slice(4) : ['w4', 'w7', 'w8'].includes(name) ? 'haus' : 'hof'); jetzt = wo[name]; const n = await js(beginne, name), zeilen = []; let v = 0, kn = 0;
+    void jetzt; await js(betritt, wo[name], /^nach/.test(name) ? 'b' + name.slice(4) : ['w4', 'w7', 'w8'].includes(name) ? 'haus' : 'hof', name); jetzt = wo[name]; const n = await js(beginne, name), zeilen = []; let v = 0, kn = 0;
     for (let i = 0; i < n; i++) {
       for (const ende of [false, true]) { const m = await js(miss, ende); if (!m) break; gesamt++; if (ordner) { await new Promise((r) => setTimeout(r, 120)); await t.bild(`${ordner}/${name}-${i + 1}${ende ? 'e' : 'a'}.jpg`); } const hart = m.treffer.filter((x) => !/ knapp /.test(x)); v += hart.length ? 1 : 0; kn += !hart.length && m.treffer.length ? 1 : 0; if (m.treffer.length || an('alles')) zeilen.push('    ' + m.nr + (ende ? ' Ende  ' : ' Anfang') + ' "' + m.text + '" Kamera ' + m.kamera.join('/') + (m.treffer.length ? m.treffer.map((x) => '\n        ' + x).join('') : '  frei: ' + m.leute.join(', '))); }
       if (!await js(weiter)) break;

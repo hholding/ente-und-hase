@@ -236,7 +236,7 @@ export const STILE = {
   // Topf, Kürbis, Kohl: Gemüse als Plattform (Welt 2)
   topf(m, s) {
     const f = s.farbe || '#c96f45', r = s.rund ? s.r : s.b / 2; if (kunst) m.art = 'matt'; // glatter Ton
-    m.rund(r * 0.92, r * 0.92, 0.1, '#5f4029', [0, -0.05, 0]); if (kunst) { m.art = 'erde'; for (let i = 0; i < 46; i++) { const w = i * 2.4, q = Math.sqrt((i + 0.5) / 46) * r * 0.84, g = 0.05 + (i * 7 % 5) * 0.018; m.kugel(g, ton('#6b4a30', 0.8 + (i % 4) * 0.12), [Math.sin(w) * q, 0.0, Math.cos(w) * q], [1.2, 0.6, 1]); } m.art = 'matt'; } // Krümel, flach genug zum Draufstehen
+    m.rund(r * 0.92, r * 0.92, 0.1, '#5f4029', [0, -0.05, 0]); if (kunst) { m.art = 'erde'; for (let i = 0; i < 90; i++) { const w = i * 2.4 + Math.sin(i * 5.1) * 0.7, q = Math.sqrt((i + 0.5) / 90) * r * 0.86, g = 0.035 + Math.pow((i * 7 % 13) / 13, 2) * 0.1; m.kugel(g, ton('#5f4029', 0.86 + (i % 4) * 0.09), [Math.sin(w) * q, -0.012, Math.cos(w) * q], [1.3 + Math.sin(i * 3.3) * 0.3, 0.42, 1]); } m.art = 'matt'; } // Krümel, flach genug zum Draufstehen
     m.ring(r, 0.14, ton(f, 1.1), [0, -0.1, 0], [PI / 2, 0, 0]); m.rund(r + 0.1, r + 0.05, 0.5, ton(f, 1.08), [0, -0.32, 0]);
     m.rund(r * 0.96, r * 0.72, s.d - 0.5, f, [0, -0.5 - (s.d - 0.5) / 2, 0], undefined, 0.66); m.art = undefined;
   },

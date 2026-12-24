@@ -56,7 +56,7 @@ export function affe(d, k) {
   const baueArena = () => {
     const m = k.welt.maler, T = d.thron || { b: 6.4, h: 4 };
     for (const s of [-1, 1]) {
-      m.ab(s * 17.5, 0, -4); m.rund(1.5, 2.7, 30, '#6b4d36', [0, -1, 0], undefined, 0.6); Object.assign(addCylinder(k.solids, s * 17.5, -4, 2, 14, -16), { glatt: true, luftig: true });
+      m.ab(s * 17.5, 0, -4); if (kunst) { m.art = 'holz'; m.teil(new THREE.CylinderGeometry(1.5, 2.7, 30, 28, 12), '#a87a52', { pos: [0, -1, 0], unten: 0.75 }); for (let i = 0; i < 9; i++) { const w = i * 2.4 + s, y = -3 + i * 1.9, r = 2.05 - y * 0.04; m.teil(new THREE.SphereGeometry(1, 12, 7), ['#6fae48', '#83bd52', '#5f9f44'][i % 3], { pos: [Math.sin(w) * r, y, Math.cos(w) * r], scale: [0.62, 0.13, 0.5], rot: [0, w, 0], art: 'laub' }); } m.art = undefined; } else m.rund(1.5, 2.7, 30, '#6b4d36', [0, -1, 0], undefined, 0.6); Object.assign(addCylinder(k.solids, s * 17.5, -4, 2, 14, -16), { glatt: true, luftig: true });
       for (let i = 0; i < 6; i++) { const w = i * 1.05; m.balken([Math.sin(w) * 1.5, -2, Math.cos(w) * 1.5], [Math.sin(w) * 4.6, -12.5, Math.cos(w) * 4.6], 1.0, '#5d4230', 0.8, true); }
       if (kunst) m.art = 'krone'; for (let i = 0; i < 9; i++) { const w = i * 2.4, r = i ? 3.2 : 0; m.kugel(2.6 + (i % 3) * 0.5, i % 2 ? '#4a9446' : LAUB, [Math.sin(w) * r, ASTHOEHE + 2.6 + (i % 3), Math.cos(w) * r], [1.2, 0.8, 1.2], 0.72); } m.art = undefined; for (let i = 0; i < 9; i++) { const w = i * 2.1; m.kugel(0.36, i % 2 ? '#ffb52e' : '#ee6a34', [Math.sin(w) * 4.6, ASTHOEHE + 0.9 - (i % 3) * 0.3, Math.cos(w) * 4.6], [0.85, 1.2, 0.85], '#e8522e'); }
       m.ab();

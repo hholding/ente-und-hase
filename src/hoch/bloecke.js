@@ -54,6 +54,7 @@ function kiesel(m, s, farben) { // Steine stecken flach in der Lehmwand
 }
 const enger = (s) => (s.rund ? (s.schwebt && s.d < 3 ? 0.5 : 1.1) : 1);
 const BLOCK = {
+  hof: { wiese(m, s) { wand(m, s, '#a39a8c'); haube(m, s, '#f6f9ff', 'schnee', { lippe: 0.42, dick: 0.2, unten: '#b4c6e6' }); } }, // der einzige Wiesenblock am Hof liegt oben am Wasserfall im Schnee
   garten: { fels(m, s) { wand(m, s, '#a06f45', { lehm: true, art: 'lehm' }); kiesel(m, s, ['#94816a', '#7f6e5b', '#a39078']); wurzeln(m, s); haube(m, s, s.pal.kante || s.pal.wiese[1], 'laub', { lippe: 0.34, unten: 0.8 }); } },
   pirat: { fels(m, s) { wand(m, s, s.farbe || '#b09a80', { eng: enger(s) }); haube(m, s, s.pal.kante || '#7fb04c', 'laub', { lippe: 0.36, unten: 0.8 }); } },
   alm: {

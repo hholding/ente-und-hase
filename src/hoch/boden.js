@@ -23,7 +23,7 @@ vec3 bodenfarbe(vec3 c) {
   const mat3 DREH = mat3(0.36, 0.48, -0.8, -0.8, 0.6, 0.0, 0.48, 0.64, 0.6); // schräg zum Raster des Rauschens, sonst zeichnet es an Wänden ein Gewebe
   vec3 p = vWo; vec4 a1 = texture(hRauschA, p * 0.055), a2 = texture(hRauschA, DREH * p * 0.31 + 0.37), a3 = texture(hRauschA, DREH * p * 1.35 + 0.11), b1 = texture(hRauschB, vec3(p.x * 0.55, p.y * 0.3, p.z * 0.55)); gFunkel = 0.0; gRauh = 0.93;
   #if GRUND == 0
-    c *= mix(vec3(0.74, 0.88, 0.72), vec3(1.16, 1.08, 0.82), smoothstep(0.3, 0.72, a1.r)); c *= 0.82 + 0.34 * a2.r; c *= 0.86 + 0.28 * a3.r;
+    c *= mix(vec3(0.78, 0.9, 0.76), vec3(1.14, 1.07, 0.84), smoothstep(0.3, 0.72, a1.r)); c *= 0.87 + 0.25 * a2.r; c *= 0.93 + 0.14 * a3.r;
     c = mix(c, c * vec3(1.12, 1.1, 0.8), smoothstep(0.55, 0.8, a2.b) * 0.5); float klee = smoothstep(0.62, 0.78, a2.g) * smoothstep(0.35, 0.6, a1.b); c = mix(c, c * vec3(0.72, 1.02, 0.78), klee * 0.6);
     float erde = smoothstep(0.7, 0.8, a1.a * 0.55 + a2.r * 0.5); c = mix(c, uWeg * (0.62 + 0.3 * a3.r), erde * 0.55);
     gHoehe = a2.r * 0.5 + a3.r * 0.35 + b1.r * 0.15;
@@ -41,7 +41,11 @@ vec3 bodenfarbe(vec3 c) {
   if (vWeg < 1.6) {
     vec4 k1 = textureLod(hRauschB, vec3(p.x * 0.34, 0.2, p.z * 0.34), STUFE(p, 0.34)), k2 = textureLod(hRauschB, vec3(p.x * 0.95, 0.7, p.z * 0.95), STUFE(p, 0.95)); float w = vWeg + (a2.r - 0.5) * 0.9 + (a3.r - 0.5) * 0.36;
     float k = smoothstep(0.34, 0.06, w), saum = smoothstep(0.85, 0.2, w) * (1.0 - k), spur = smoothstep(-0.35, -1.0, vWeg + (a2.g - 0.5) * 0.6);
-    vec3 f = uWeg * mix(vec3(0.8, 0.77, 0.72), vec3(1.1, 1.07, 1.02), a2.r) * (0.9 + 0.2 * a3.r); f *= mix(1.0, 1.06, spur); f *= 0.96 + 0.08 * textureLod(hRauschB, p * 2.7, STUFE(p, 2.7)).a; f = mix(vec3(dot(f, vec3(0.3, 0.55, 0.15))), f, 0.84) * mix(0.84, 1.1, smoothstep(0.32, 0.66, a1.r)); { float gr = smoothstep(0.56, 0.7, a1.g * 0.55 + a2.a * 0.45); f = mix(f, f * vec3(0.74, 0.86, 0.6), gr * 0.7 * (1.0 - uFurche)); }
+    vec3 f = uWeg * mix(vec3(0.8, 0.77, 0.72), vec3(1.1, 1.07, 1.02), a2.r) * (0.9 + 0.2 * a3.r); f *= mix(1.0, 1.06, spur); f *= 0.96 + 0.08 * textureLod(hRauschB, p * 2.7, STUFE(p, 2.7)).a; f = mix(vec3(dot(f, vec3(0.3, 0.55, 0.15))), f, 0.84) * mix(0.84, 1.1, smoothstep(0.32, 0.66, a1.r)); { float gr = smoothstep(0.56, 0.7, a1.g * 0.55 + a2.a * 0.45); 
+      #ifndef UNTERWASSER
+      f = mix(f, f * vec3(0.74, 0.86, 0.6), gr * 0.7 * (1.0 - uFurche));
+      #endif
+    }
     float dort = smoothstep(0.42, 0.7, a1.b + (a2.a - 0.5) * 0.5), nahK = smoothstep(26.0, 10.0, distance(p, cameraPosition)), s1 = smoothstep(0.36, 0.16, k1.r) * step(0.84 - dort * 0.12, k1.b) * smoothstep(0.1, 0.3, k1.g) * nahK, s2 = smoothstep(0.34, 0.14, k2.r) * step(0.86 - dort * 0.3, k2.b) * smoothstep(0.1, 0.3, k2.g) * nahK; vec3 st = mix(uWeg, vec3(dot(uWeg, vec3(0.34))) * vec3(1.02, 1.0, 0.98), 0.55);
     f = mix(f, st * (0.74 + 0.6 * fract(k2.b * 7.0)), s2 * 0.75); f = mix(f, st * (0.8 + 0.5 * fract(k1.b * 9.0)), s1 * 0.9); 
     float acker = 0.0; if (uFurche > 0.0) { float se = sin(0.5 * (p.x * 0.94 + p.z * 0.34 + (a1.r - 0.5) * 0.5 + (a2.r - 0.5) * 0.09) * 4.6), fu = pow(se * se + 0.0001, 0.6), kr = smoothstep(0.1, 0.5, textureLod(hRauschB, p * 0.62, STUFE(p, 0.62)).r), wo = uFurche * smoothstep(0.16, 0.5, a1.b * 0.85 + a2.g * 0.15 + 0.12); f *= mix(1.0, mix(0.58, 1.14, smoothstep(0.0, 0.95, fu)) * (0.8 + 0.4 * a3.r), wo); f = mix(f, f * vec3(1.06, 0.92, 0.8) * mix(1.1, 0.92, kr) * (0.9 + 0.2 * a2.a), wo); acker = (fu - kr * 0.07) * wo; } // gepflügtes Beet
@@ -99,7 +103,7 @@ vec3 bodenfarbe(vec3 c) {
     k *= smoothstep(hNass - 0.2, hNass + 0.2, p.y); c = mix(c * (1.0 - 0.35 * smoothstep(uFelsAb - 0.4, uFelsAb, kante) * (1.0 - k)), stein, k); gHoehe = mix(gHoehe, h * 1.9, k); gRauh = mix(gRauh, 0.86, k); gFunkel *= 1.0 - k; gFels = k; gBuck = 1.0 - 3.6 * k * (1.0 - k);
   }
   // Tauender Schnee (Hof), weich und mit Noise am Rand
-  gTau = tauSchnee(p, vWn + vec3(0.0, 0.5, 0.0)) * (1.0 - gFels * smoothstep(0.75, 0.2, gOben + (a2.r - 0.5) * 0.3)); gTau = mix(gTau, smoothstep(0.3, 0.95, gTau + (a3.r - 0.5) * 0.1 + (gOben - 0.5) * 0.4), gFels); if (gTau > 0.0) { float wt = textureLod(hRauschA, vec3(p.x * 0.026, p.y * 0.05, p.z * 0.034), 0.0).r; c = mix(c, vec3(0.88, 0.94, 1.0) * mix(vec3(0.78, 0.86, 0.98), vec3(1.0), smoothstep(0.34, 0.58, wt)) * (0.92 + 0.1 * a2.r), gTau); gHoehe = mix(gHoehe, wt * 4.0 + a1.r * 1.2 + a2.r * 0.35, gTau); gFunkel = max(gFunkel, gTau * 0.4); gRauh = mix(gRauh, 0.68, gTau); /* steiler Hang: weiche Wellen im Schnee, Steine liegen dort als echte Blöcke (simse.js) */ float hangS = smoothstep(0.9, 0.7, vWn.y) * gTau * (1.0 - gFels), welle = textureLod(hRauschA, vec3(p.x * 0.05, p.y * 0.16, p.z * 0.05) + 0.21, 0.5).r; c *= mix(vec3(1.0), mix(vec3(0.84, 0.9, 0.99), vec3(1.03), smoothstep(0.36, 0.6, welle)), hangS); gHoehe += hangS * welle * 3.0; }
+  gTau = tauSchnee(p, vWn + vec3(0.0, 0.5, 0.0)) * (1.0 - gFels * smoothstep(0.75, 0.2, gOben + (a2.r - 0.5) * 0.3)); gTau *= 1.0 - gFels; /* nackter Fels: Schnee liegt nur auf den echten Blöcken davor */ if (gTau > 0.0) { float wt = textureLod(hRauschA, vec3(p.x * 0.026, p.y * 0.05, p.z * 0.034), 0.0).r; c = mix(c, vec3(0.88, 0.94, 1.0) * mix(vec3(0.78, 0.86, 0.98), vec3(1.0), smoothstep(0.34, 0.58, wt)) * (0.92 + 0.1 * a2.r), gTau); gHoehe = mix(gHoehe, wt * 4.0 + a1.r * 1.2 + a2.r * 0.35, gTau); gFunkel = max(gFunkel, gTau * 0.4); gRauh = mix(gRauh, 0.68, gTau); /* steiler Hang: weiche Wellen im Schnee, Steine liegen dort als echte Blöcke (simse.js) */ float hangS = smoothstep(0.9, 0.7, vWn.y) * gTau * (1.0 - gFels), welle = textureLod(hRauschA, vec3(p.x * 0.05, p.y * 0.16, p.z * 0.05) + 0.21, 0.5).r; c *= mix(vec3(1.0), mix(vec3(0.84, 0.9, 0.99), vec3(1.03), smoothstep(0.36, 0.6, welle)), hangS); gHoehe += hangS * welle * 3.0; }
   // Nasses Ufer
   float nass = smoothstep(hNass + 0.42 + (a2.r - 0.5) * 0.3, hNass + 0.02, p.y); c *= 1.0 - nass * 0.34; gRauh = mix(gRauh, 0.32, nass * 0.8);
   return c;

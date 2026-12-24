@@ -12,8 +12,8 @@ export function wedel(m, x, y, z, w, l, { steil = 0.6, haengt = 1.5, paare = 12,
   for (let i = 0; i < n; i += 3) { const a = bahn[i], b = bahn[Math.min(n, i + 3)]; m.balken(P(a[0], a[1], 0), P(b[0], b[1], 0), 0.045 * (1 - i / n * 0.6), rippe, 0.045 * (1 - i / n * 0.6)); }
 }
 // Blüte aus spitzen Blättern: n Stück, r lang, nach oben offen (auf) in Richtung einer Neigung kipp um x
-export function bluete(m, x, y, z, r, farbe, { n = 5, breit = 0.42, auf = 0.5, kipp = 0, dreh = 0, versatz = 0, fein = [4, 3] } = {}) {
-  const ck = Math.cos(kipp), sk = Math.sin(kipp), cd = Math.cos(dreh), sd = Math.sin(dreh); for (let i = 0; i < n; i++) { const w = (i + versatz) / n * PI * 2, s = Math.sin(w), c = Math.cos(w), ort = (u, v, o) => { const b = Math.pow(Math.sin(Math.min(1, u * 0.9 + 0.08) * PI), 0.75) * r * breit, a = 0.12 * r + u * r * (1 - auf * 0.25), h = auf * r * (u * 1.1 - u * u * 0.55) + v * v * b * 0.25, X = s * a + c * v * b, Z = c * a - s * v * b, Y1 = h * ck - Z * sk, Z1 = h * sk + Z * ck; o[0] = x + X * cd + Z1 * sd; o[1] = y + Y1; o[2] = z + Z1 * cd - X * sd; }; m.teil(haut(ort, fein[0], fein[1], r * 0.02), farbe, { art: 'bluete' }); }
+export function bluete(m, x, y, z, r, farbe, { n = 5, breit = 0.42, auf = 0.5, kipp = 0, dreh = 0, versatz = 0, fein = [4, 3], spitz = 0.75, falte = 0.25 } = {}) {
+  const ck = Math.cos(kipp), sk = Math.sin(kipp), cd = Math.cos(dreh), sd = Math.sin(dreh); for (let i = 0; i < n; i++) { const w = (i + versatz) / n * PI * 2, s = Math.sin(w), c = Math.cos(w), ort = (u, v, o) => { const b = Math.pow(Math.sin(Math.min(1, u * 0.9 + 0.08) * PI), spitz) * r * breit, a = 0.12 * r + u * r * (1 - auf * 0.25), h = auf * r * (u * 1.1 - u * u * 0.55) + v * v * b * falte, X = s * a + c * v * b, Z = c * a - s * v * b, Y1 = h * ck - Z * sk, Z1 = h * sk + Z * ck; o[0] = x + X * cd + Z1 * sd; o[1] = y + Y1; o[2] = z + Z1 * cd - X * sd; }; m.teil(haut(ort, fein[0], fein[1], r * 0.02), farbe, { art: 'bluete' }); }
 }
 // Moospolster auf einer Kante: weiche Kissen obenauf, von denen es an der Seite herunterhängt. b, t = Maße des Blocks
 export function polster(m, x, z, breit, tief, farbe, b, t) {

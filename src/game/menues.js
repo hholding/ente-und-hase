@@ -1,4 +1,5 @@
 // Die Menüs des Spiels: Spielstand wählen, Pause, Lautstärke, Eier-Übersicht (Darstellung: menue.js)
+import { SCHRIFT, setzeSchrift } from './anzeige.js';
 import { PLAETZE, EIER_GESAMT, EIER_HOF, EIER_JE_WELT, zeitText } from '../engine/speicher.js';
 
 const FUSS = 'Stick oder Pfeile: auswählen · Springen: ja · Aktion: zurück';
@@ -31,10 +32,11 @@ export function createMenues({ menue, speicher, klang, holeLevel, app }) {
     },
     pause(d, start = 0) {
       const { hub, weiter, eier, zumHof, ende, figuren } = d, e = speicher.einstellungen;
-      menue.zeige({ titel: 'Pause', zeile: speicher.gesamt() + ' von ' + EIER_GESAMT + ' goldenen Eiern · ' + zeitText(speicher.stand.zeit) + ' gespielt', inhalt: d.ziel ? '<div class="ziel">' + html(d.ziel) + '</div>' : '', zurueck: weiter, fuss: FUSS, start, eintraege: [
-        { text: 'Weiter', tu: weiter }, { text: 'Goldene Eier ansehen', tu: eier }, { text: 'Was wurde gesagt?', tu: d.lesen }, ...M.regler(),
-        { text: e.kamera === 'dreht' ? 'Kamera: dreht mit' : 'Kamera: ruhig', tu: () => { e.kamera = e.kamera === 'dreht' ? 'ruhig' : 'dreht'; speicher.sichereEinstellungen(); M.pause(d, 5); } },
-        ...(hub ? [{ text: 'Figuren wechseln', tu: figuren }] : [{ text: 'Zurück zum Mühlenhof', tu: zumHof }]), { text: 'Speichern und beenden', tu: ende },
+      menue.zeige({ titel: 'Pause', zeile: speicher.gesamt() + ' von ' + EIER_GESAMT + ' goldenen Eiern · ' + zeitText(speicher.stand.zeit) + ' gespielt', inhalt: d.ziel ? '<div class="ziel">' + html(d.ziel) + '</div>' : '', zurueck: weiter, fuss: FUSS, start, spalten: true, eintraege: [
+        { text: 'Weiter', tu: weiter }, { text: 'Goldene Eier ansehen', tu: eier }, { text: 'Was wurde gesagt?', tu: d.lesen },
+        hub ? { text: 'Figuren wechseln', tu: figuren } : { text: 'Zurück zum Mühlenhof', tu: zumHof }, ...M.regler(),
+        { text: e.kamera === 'dreht' ? 'Kamera: dreht mit' : 'Kamera: ruhig', tu: () => { e.kamera = e.kamera === 'dreht' ? 'ruhig' : 'dreht'; speicher.sichereEinstellungen(); M.pause(d, 6); } },
+        { text: 'Text: ' + SCHRIFT[e.schrift || 0], tu: () => { e.schrift = ((e.schrift || 0) + 1) % SCHRIFT.length; setzeSchrift(e.schrift); speicher.sichereEinstellungen(); M.pause(d, 7); } }, { text: 'Speichern und beenden', tu: ende },
       ] });
     },
     // Die letzten Gespräche zum Nachlesen, die neuesten zuerst aufgeschlagen
@@ -51,7 +53,7 @@ export function createMenues({ menue, speicher, klang, holeLevel, app }) {
     async welt(w, n, zurueck) {
       const namen = new Map(); try { for (const d of [w, w === 'hof' ? 'haus' : 'b' + w[1]]) for (const e of (await holeLevel(d)).eier || []) namen.set(e.nr, e.name); } catch (e) { /* Level fehlt noch */ }
       const max = w === 'hof' ? EIER_HOF : EIER_JE_WELT, z = Array.from({ length: max }, (_, i) => { const da = speicher.hatEi(w, i + 1); return '<div><i class="goldei' + (da ? '' : ' leer') + '"></i>' + (namen.get(i + 1) || '???') + '</div>'; }).join('');
-      menue.zeige({ titel: n, inhalt: '<div class="namen"' + (max > 12 ? ' style="font-size:calc(var(--u)*2.3)"' : '') + '>' + z + '</div>', zurueck, fuss: '', eintraege: [{ text: 'Zurück', tu: zurueck }] });
+      menue.zeige({ titel: n, inhalt: '<div class="namen"' + (max > 12 ? ' style="font-size:calc(var(--u)*var(--s)*2.3)"' : '') + '>' + z + '</div>', zurueck, fuss: '', eintraege: [{ text: 'Zurück', tu: zurueck }] });
     },
   };
   return M;

@@ -1,3 +1,4 @@
+import { passeEin } from './anzeige.js';
 // Menüs über dem Spiel: Spielstände, Pause, Eier-Übersicht. Bedienbar mit Maus, Tastatur, Gamepad und Handy.
 // zeige({ titel, zeile, reihe, eintraege: [{ text, klein, tu, wert: () => 0..1, stelle(richtung) }], inhalt: HTML, fuss, zurueck })
 export function createMenue({ el, input, klang }) {
@@ -27,7 +28,7 @@ export function createMenue({ el, input, klang }) {
         b.addEventListener('click', () => { b.blur(); markiere(i, true); druecke(i); }); b.addEventListener('pointerenter', () => markiere(i, true)); l.appendChild(b); return b;
       });
       if (m.fuss) { const f = document.createElement('div'); f.className = 'fuss'; f.textContent = m.fuss; el.appendChild(f); }
-      markiere(m.start || 0, true);
+      markiere(m.start || 0, true); passeEin(el);
     },
     zu() { offen = null; el.hidden = true; el.innerHTML = ''; knoepfe = []; },
     zurueck() { if (offen && offen.zurueck) { klang.spiele('menuezu'); offen.zurueck(); } },
@@ -35,7 +36,7 @@ export function createMenue({ el, input, klang }) {
     update(jetzt) {
       if (!offen) return; const e = input.all, x = Math.abs(e.moveX) > 0.5 ? Math.sign(e.moveX) : 0, y = Math.abs(e.moveY) > 0.5 ? -Math.sign(e.moveY) : 0;
       const akt = offen.eintraege[fokus], halten = (x || y) && jetzt > wieder;
-      if (x && (x !== warX || halten)) { wieder = jetzt + (x !== warX ? 380 : 130); if (offen.reihe || offen.spalten) markiere(fokus + x); else if (akt && akt.stelle) { akt.stelle(x * 0.1); regler(knoepfe[fokus], akt); klang.spiele('menue'); } }
+      if (x && (x !== warX || halten)) { wieder = jetzt + (x !== warX ? 380 : 130); if (offen.reihe || (offen.spalten && !(akt && akt.stelle))) markiere(fokus + x); else if (akt && akt.stelle) { akt.stelle(x * 0.1); regler(knoepfe[fokus], akt); klang.spiele('menue'); } }
       if (y && (y !== warY || halten)) { wieder = jetzt + (y !== warY ? 380 : 150); if (offen.spalten) { const n = knoepfe.length - 1; markiere(y > 0 ? (fokus === n ? 0 : Math.min(n, fokus + 2)) : fokus === 0 ? n : fokus === n ? n - 1 : Math.max(0, fokus - 2)); } else if (!offen.reihe) markiere(fokus + y); }
       warX = x; warY = y; if (jetzt - seit < 200) { warJ = e.jump; warA = e.action; return; }
       if (e.jumpDruck || (e.jump && !warJ)) { warJ = true; druecke(fokus); return; }

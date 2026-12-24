@@ -12,6 +12,7 @@
 // - Gesperrtes Aussehen (aussehen.js) lässt sich ansehen, aber nicht anziehen.
 import * as THREE from 'three';
 import { merge } from '../engine/geo.js';
+import { passeHoehe } from './anzeige.js';
 import { teil } from './rundformen.js';
 import { figurenMaterial } from './bau.js';
 import { zeichneQr } from './start.js';
@@ -275,7 +276,7 @@ export function createLobby({ el, figuren, aussehen, host, input, camera, spiele
         '<button class="pultknopf gruen' + (zeiger.zeile === 2 ? ' fokus' : '') + '" data-akt="bereit">Bereit</button>' +
         '<button class="pultknopf blass klein' + (zeiger.zeile === 3 ? ' fokus' : '') + '" data-akt="frei">Andere Figur</button></div></div>';
     }
-    pult.innerHTML = h;
+    pult.innerHTML = h; passeHoehe(pult, 0.46);
   }
 
   function zeichne() {

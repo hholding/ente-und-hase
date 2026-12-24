@@ -90,6 +90,7 @@ Möwenküken im Friesennerz. Noch nicht gebaut: Watt mit Fußspuren, Leuchtturm 
 Prüfen: `node werkzeuge/schnell.mjs LEVEL` (ohne Browser, Sekunden), `node werkzeuge/pruefe.mjs LEVEL` (im Browser),
 `node werkzeuge/ganz.mjs solo|duo [--ohne]` (ganzes Spiel am Stück), `node werkzeuge/handy.mjs ORDNER` (zwei Handys, Figurenwahl, geteiltes Bild),
 `node werkzeuge/spruenge.mjs LEVEL` (die schwersten Sprünge, ohne Browser), `node werkzeuge/regeln.mjs` (Spielregeln, ohne Browser),
+`node werkzeuge/schrift.mjs ORDNER` (Textgrößen: nichts abgeschnitten, auch im geteilten Bild),
 `node werkzeuge/ablauf.mjs` (Speichern, Laden, Pause, Lautstärke), `node werkzeuge/messen.mjs` (Messtabelle),
 `node werkzeuge/szenen.mjs --alles` (freie Köpfe in Szenen), `node werkzeuge/bilder.mjs` (Bilder im Haus), `node werkzeuge/direktlink.mjs ORDNER` (Direktlink),
 `node werkzeuge/blicke.mjs ORDNER` und `node werkzeuge/vergleich.mjs VORHER NACHHER ZIEL` (Bilder und Bildrate am Laptop, siehe docs/grafik/README.md).

@@ -21,7 +21,7 @@ import { createMenue } from './game/menue.js';
 import { createMenues } from './game/menues.js';
 import { createZiel } from './game/ziel.js';
 import { createAbspann } from './game/abspann.js';
-import { createAnzeige, createDebug, createSplitAnzeige, setzeSparsam, zeigeMeldung } from './game/anzeige.js';
+import { createAnzeige, createDebug, createSplitAnzeige, setzeSparsam, setzeSchrift, zeigeMeldung } from './game/anzeige.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
@@ -69,6 +69,7 @@ async function start() {
   onResize((s) => { camera.aspect = s.aspect; camera.updateProjectionMatrix(); });
 
   const input = createInput(), host = createHost(input), speicher = createSpeicher();
+  setzeSchrift(speicher.einstellungen.schrift); // Textgröße, bevor etwas zu sehen ist
   const klang = createKlang(speicher.einstellungen), anzeige = createAnzeige(camera, THREE.Vector3), teilAnzeige = createSplitAnzeige($('teilung'));
   const aussehen = createAussehen(aussehenDaten, figurenDaten, { allesFrei: params.get('alles') === '1' });
 

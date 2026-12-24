@@ -2,6 +2,8 @@
 // Von hier geht es in die Figurenwahl (lobby.js): per "Los geht's" oder von selbst, sobald sich
 // ein Handy verbindet. Bedienbar per Mausklick auf große Knöpfe (Fernseher), Gamepad und Tastatur.
 
+import { passeEin } from './anzeige.js';
+
 export function zeichneQr(canvas, text) {
   if (!window.qrcode) return;
   const qr = window.qrcode(0, 'M');
@@ -67,7 +69,7 @@ export function createStart({ anfangstext, host, input, istTv, onStart }) {
     zeige(an) {
       offen = an;
       el.hidden = !an;
-      if (an) { warSprung = true; warSeite = 0; waehle(wahl); zeigeGeraete(); }
+      if (an) { warSprung = true; warSeite = 0; waehle(wahl); zeigeGeraete(); passeEin(el); }
     },
     // Einmal pro Bild, solange der Startbildschirm offen ist.
     update() {

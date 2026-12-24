@@ -96,6 +96,12 @@ const T = {
     await level('w5', 'hase'); f = S.aktive[0].spieler; const fass = S.k.dinge.find((o) => o.d && o.d.typ === 'schwimmfass'); stell(f, fass.d.x, fass.d.z, 1.4); lauf(80, true); const [c] = dreh(40, { moveX: 0.25 }); pruefe(c < 0.02, 'Auf dem Fass auch (' + c.toFixed(3) + ')'); S.speicher.einstellungen.kamera = 'ruhig';
     for (const [n, x, z, y] of [['w4', -29.4, 13, 1.3], ['w5', -16, 41.4, 1], ['w6', -34.5, -15.5, 7.3], ['w8', -29, 41, 2.7]]) { await level(n); f = S.aktive[0].spieler; const y0 = S.kamera.yaw; for (let i = 0; i < 150; i++) { stell(f, x, z, y); lauf(1, true); } pruefe(S.kamera.tief > 0.12 && S.kamera.yaw === y0, n + ': In der Sprungpassage schaut die Kamera steiler (+' + Math.round(S.kamera.tief * 180 / Math.PI) + ' Grad) und dreht sich nicht'); }
   },
+  // Jede Schrift hängt an der Textgröße. Ob etwas abgeschnitten ist, prüft schrift.mjs im Browser
+  async schrift() {
+    const css = (await import('node:fs')).readFileSync(new URL('../src/game/anzeige.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), fest = [];
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for (const g of m[2].matchAll(/font(?:-size)?:([^;]*)/g)) if (/var\(--u\)/.test(g[1]) && !/var\(--s\)/.test(g[1]) && !/#debug|#testlink|mess|h1|#countdown|#buehne/.test(m[1])) fest.push(m[1].trim()); pruefe(!fest.length, 'Alle Schriften wachsen mit ' + fest.join(' | '));
+    const { SCHRIFT, FAKTOR, setzeSchrift } = await import('../src/game/anzeige.js'); pruefe(SCHRIFT.length === 3 && FAKTOR[0] === 1 && FAKTOR[2] > FAKTOR[1], 'Drei Stufen: ' + SCHRIFT.join(', ')); for (const i of [2, 1, 0]) { setzeSchrift(i); S.speicher.einstellungen.schrift = i; await level('w1', 'duo'); lauf(20, true); S.pause(); S.weiter(); } pruefe(!fehler.length, 'Spiel und Pause laufen in allen Stufen');
+  },
 };
 for (const [n, f] of Object.entries(T)) { if (wahl && !wahl.includes(n)) continue; console.log(n); try { await f(); } catch (e) { schlecht++; console.log('  FEHLT ' + e.stack.slice(0, 700)); } }
 console.log(`${gut} ok, ${schlecht} fehlt · Fehler: ${fehler.length}`); for (const f of fehler.slice(0, 5)) console.log('  ' + f.slice(0, 500)); process.exit(schlecht || fehler.length ? 1 : 0);

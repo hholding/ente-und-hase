@@ -19,6 +19,26 @@ export function setzeSparsam(an) {
   for (const fn of beimUmschalten) fn();
 }
 
+// ---------- Textgröße ----------
+// Drei Stufen (Pause, Einstellung "schrift"). Alle Schriften in anzeige.css rechnen mit --s.
+export const SCHRIFT = ['Normal', 'Groß', 'Sehr groß'], FAKTOR = [1, 1.22, 1.45]; let schrift = 1;
+export function setzeSchrift(stufe) {
+  schrift = FAKTOR[stufe] || 1; const b = document.getElementById('buehne'); b.style.setProperty('--s', schrift); b.style.setProperty('--slobby', (1 + (schrift - 1) * 0.5).toFixed(3)); b.classList.toggle('gross', schrift > 1);
+}
+// Ein ganzer Bildschirm (Menü, Start) passt sich ein: Ist er mit der gewählten Schrift zu hoch oder zu breit, wird nur er so viel kleiner, bis nichts abgeschnitten ist
+export function passeEin(el) {
+  el.style.removeProperty('--s'); let s = schrift;
+  const passt = () => { const r = el.getBoundingClientRect(), k = Array.from(el.children).filter((c) => !c.hidden); if (!k.length || !(r.height > 0)) return true; const oben = Math.min(...k.map((c) => c.getBoundingClientRect().top)), unten = Math.max(...k.map((c) => c.getBoundingClientRect().bottom)); return unten - oben <= r.height * 0.92 && k.every((c) => c.getBoundingClientRect().width <= r.width * 0.95 && c.scrollWidth <= c.clientWidth + 2); };
+  while (s > 0.72 && !passt()) { s -= 0.05; el.style.setProperty('--s', s.toFixed(2)); }
+  return s;
+}
+
+// Ein Kasten darf höchstens diesen Anteil der Bühne hoch werden (Pult der Figurenwahl: sonst verdeckt er die Figuren)
+export function passeHoehe(el, anteil) {
+  el.style.removeProperty('--s'); if (schrift === 1) return; const b = document.getElementById('buehne').clientHeight;
+  for (let s = 1 + (schrift - 1) * 0.5; s > 1 && el.offsetHeight > b * anteil; ) { s = Math.max(1, s - 0.06); el.style.setProperty('--s', s.toFixed(2)); }
+}
+
 // ?debug=1: FPS und Draw Calls oben links, zweimal pro Sekunde aktualisiert.
 // Im geteilten Bild sind es die Draw Calls beider Hälften zusammen. Über dem Budget wird die Anzeige rot.
 export function createDebug(el, renderer) {
@@ -143,19 +163,20 @@ export function createAnzeige(camera, Vector3) {
   // Geteilt erscheint das Element in der Hälfte der Figur, die dem Punkt am nächsten ist,
   // oder fest in "haelfte" (0 links, 1 rechts), wenn die angegeben ist.
   function haenge(e, punkt, hoehe, teilung, haelfte) {
-    let cam = camera, anfang = 0, breite = 100, min = 12, max = 88;
+    // rand: So weit muss die Mitte vom Bildrand weg sein, damit die breiteste Blase ganz zu sehen ist (Prozent der Breite)
+    const rand = Math.min(52 * schrift, 75) / 2 / 1.7778 + 1.4; let cam = camera, anfang = 0, breite = 100, min = schrift > 1 ? rand : 12, max = 100 - min;
     if (teilung) {
       const h = haelfte === undefined ? teilung.haelfteFuer(punkt) : haelfte, k = teilung.anteil;
       cam = teilung.kameras[h];
       anfang = h * 50; breite = 50;
       // der Rand wandert mit dem Übergang von "ganzes Bild" zu "nur diese Hälfte"
-      min += (anfang + 16 - min) * k;
-      max += (anfang + 34 - max) * k;
+      min += (anfang + rand - min) * k;
+      max += (anfang + 50 - rand - max) * k;
     }
     v.set(punkt.x, punkt.y + hoehe, punkt.z).project(cam);
     if (v.z > 1 || v.z < -1) return false;
     const links = Math.max(min, Math.min(max, anfang + (v.x * 0.5 + 0.5) * breite));
-    const oben = Math.max(e.was ? 11 + 4 * Math.ceil(e.was.length / 32) : 14, Math.min(92, /* lange Blasen wachsen nach oben, 5 % Rand bleiben frei */ (-v.y * 0.5 + 0.5) * 100));
+    const oben = Math.max(e.was ? 5 + schrift * (6 + 4 * Math.ceil(e.was.length / (32 * Math.min(1, 75 / 52 / schrift)))) : 5 + 9 * schrift, Math.min(92, /* lange Blasen wachsen nach oben, 5 % Rand bleiben frei */ (-v.y * 0.5 + 0.5) * 100));
     if (sparsam) {
       // Ganze Pixel: Steht die Figur still, ändert sich nichts und es wird nichts geschrieben.
       const x = Math.round((links * bw) / 100), y = Math.round((oben * bh) / 100);

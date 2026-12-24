@@ -64,6 +64,8 @@ Fernseher Standard. Für 30 stabile Bilder zählt die Zahl der Bilder über 40 m
   skaliert, pixelRatio fest 1. Auf dem Laptop volle Fenstergröße mit Kantenglättung: Fällt es dabei unter
   rund 52 Bilder pro Sekunde, senkt der Renderer die Auflösung von selbst (renderer.js). ?q=720 stellt den
   Laptop auf feste 1280x720.
+- Jede Schrift über dem Bild rechnet mit --s (Textgröße Normal, Groß, Sehr groß in der Pause): font-size: calc(var(--u) * var(--s) * Größe).
+  Ganze Bildschirme passen sich mit passeEin() ein (anzeige.js). Geprüft mit werkzeuge/schrift.mjs.
 - HTML-Anzeigen über dem Bild am Fernseher sparsam (body.sparsam, src/game/anzeige.js und anzeige.css):
   keine box-shadow, text-shadow, filter oder backdrop-filter, keine halbtransparenten Flächen, Bewegung nur
   per transform, ins DOM schreiben nur bei Änderung, nichts pro Bild anfassen, was sich nicht bewegt.

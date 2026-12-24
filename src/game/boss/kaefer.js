@@ -8,7 +8,7 @@ import { addCylinder } from '../../engine/collision.js';
 import { bossBasis } from './basis.js';
 
 const PI = Math.PI, GELB = '#f2b632', DUNKEL = '#4a3328', STAHL = '#8f98a5', ORANGE = '#e07a34';
-const PHASEN = [{ schuss: 0, salve: 0, zielen: 1.8, tempo: 9.5, liegt: 7 }, { schuss: 2, salve: 3, zielen: 1.35, tempo: 12, liegt: 4.4 }, { schuss: 2, salve: 3, zielen: 1.2, tempo: 13.5, liegt: 4 }];
+const PHASEN = [{ schuss: 0, salve: 0, zielen: 1.8, tempo: 9.5, liegt: 7 }, { schuss: 2, salve: 3, zielen: 1.35, tempo: 12, liegt: 4.4 }, { schuss: 2, salve: 3, zielen: 1.2, tempo: 13.5, liegt: 4, rasen: 2, kuerbisse: 2 }];
 
 export function kaefer(d, k) {
   const B = bossBasis(d, k, { name: 'Kartoffelkäfer-Panzer', hoehe: 3.2, start: 'intro' }), st = k.stapel, R = d.radius || 14;

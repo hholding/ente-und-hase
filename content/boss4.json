@@ -8,7 +8,7 @@
     "phasen": [
       { "wuerfe": 4, "takt": 1.9, "schwuenge": 0, "warnung": 2.2, "schwung": 1.6, "trommeln": 17 },
       { "wuerfe": 4, "takt": 1.7, "schwuenge": 1, "warnung": 2, "schwung": 1.5, "trommeln": 13 },
-      { "wuerfe": 4, "takt": 1.6, "prallt": true, "schwuenge": 2, "warnung": 1.8, "schwung": 1.4, "trommeln": 14 }
+      { "wuerfe": 4, "takt": 1.6, "prallt": true, "schwuenge": 2, "warnung": 1.8, "schwung": 1.4, "trommeln": 14, "klappe": [1.68, 0.84] }
     ],
     "plattformen": [
       { "x": -7, "z": 3, "h": 0, "r": 2.3 }, { "x": 0, "z": 2.5, "h": 0, "r": 2.3 }, { "x": 7, "z": 3, "h": 0, "r": 2.3 },

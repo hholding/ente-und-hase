@@ -10,7 +10,7 @@
       { "dreht": 0.98, "halb": 0.31, "luft": 0.5, "guckt": 3.6, "wechsel": 5 },
       { "dreht": 0.6, "halb": 0.27, "luft": 0.5, "guckt": 3.6, "wechsel": 7 }
     ],
-    "schrauben": [180, 60, 300], "faellt": [],
+    "schrauben": [180, 60, 300], "faellt": [3, 5],
     "verstecke": [
       { "art": "pilz", "x": 3.6, "z": 6.4, "r": 0.95, "h": 2.1 }, { "art": "fels", "x": -3.9, "z": 6.2, "r": 1.35, "h": 1.8 },
       { "art": "stumpf", "x": 7.6, "z": -0.4, "r": 1.25, "h": 1.9 }, { "art": "pilz", "x": -7.6, "z": -0.6, "r": 1, "h": 2.2 },

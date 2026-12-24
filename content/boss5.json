@@ -7,7 +7,7 @@
     "phasen": [
       { "salven": 3, "bahnen": 2, "warnung": 1.4, "pause": 0.85, "tempo": 11.5, "laden": 13 },
       { "salven": 3, "bahnen": 3, "warnung": 1.1, "pause": 0.75, "tempo": 13.5, "faesser": 2, "rollt": 6.5, "guesse": 1, "kellen": 3, "kelle": 1.4, "laden": 10 },
-      { "salven": 3, "bahnen": 3, "warnung": 1.0, "pause": 0.7, "tempo": 15, "faecher": true, "faesser": 3, "rollt": 7.5, "guesse": 2, "kellen": 3, "kelle": 1.3, "laden": 12 }
+      { "salven": 3, "bahnen": 3, "warnung": 1.0, "pause": 0.7, "tempo": 15, "faecher": true, "faesser": 3, "rollt": 7.5, "guesse": 2, "kellen": 3, "kelle": 1.3, "laden": 12, "fassBeimTau": 3 }
     ],
     "taue": [ { "x": 6.6, "z": -4.9, "h": 0 }, { "x": -4.5, "z": -3.3, "h": 3.4 }, { "x": 11, "z": -0.6, "h": -3, "wasser": true } ],
     "leuchtturm": { "x": -34, "y": 5.6, "z": -48, "gr": 1.25 }

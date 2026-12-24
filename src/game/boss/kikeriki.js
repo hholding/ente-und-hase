@@ -9,8 +9,8 @@ import { kunst } from '../bau.js';
 const PI = Math.PI, BLECH = '#d5dae2', GOLD = '#f0bd3c', ROT = '#d8453c';
 const PHASEN = [
   { wellen: [], abstand: 1, tempo: 6, zielen: 1.5, sturm: 9, stecken: 6 },
-  { wellen: ['t', 'h'], abstand: 1.0, tempo: 6.8, zielen: 1.1, sturm: 11.5, stecken: 3.6 },
-  { wellen: ['t', 'h', 't'], abstand: 0.85, tempo: 7.6, zielen: 0.95, sturm: 13, stecken: 3.2 },
+  { wellen: ['t', 'h'], abstand: 1.0, tempo: 6.8, zielen: 1.1, sturm: 11.5, stecken: 3.6, finten: 1 },
+  { wellen: ['t', 'h', 't'], abstand: 0.85, tempo: 7.6, zielen: 0.95, sturm: 13, stecken: 3.2, laeufe: 2 },
 ];
 
 export function kikeriki(d, k) {

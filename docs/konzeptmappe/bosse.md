@@ -40,6 +40,22 @@ Alle Bosse sprechen dieselbe Sprache, damit man sie nur einmal lernen muss:
 | 7 Yeti | Die Glocke ohne Eis schwingt und klingt leise, danach leuchtet sein Kopf |
 | 8 Rotpelz | Der Kessel klappert, dann leuchtet die Klappe, zuletzt Hebel und Klappe |
 
+### Ab Runde 2 schwerer, mit einem neuen Kniff
+
+| Boss | Kniff |
+|---|---|
+| 1 Kikeriki | Runde 2: Er täuscht erst einen Lauf an. Runde 3: Er rennt zweimal, erst nach dem zweiten Mal steckt er fest |
+| 2 Käfer | Runde 3: Er rast zweimal hintereinander, nur noch zwei Kürbisse stehen |
+| 3 Krake | Ab Runde 2 schlagen Arme links und rechts zugleich ein (stehen bleiben). Runde 3: Die offene Düse dreht sich langsam weg |
+| 4 Affe | Runde 3: Die Klappe geht im Trommeltakt auf und zu |
+| 5 Pelikan | Runde 3: Beim Tauziehen rollt einmal ein Fass ins Wasser (nur 5 Herzen) |
+| 6 Uhu | Nach jedem Treffer versinkt ein Pilz, hinter dem man sich verstecken konnte |
+| 7 Yeti | Runde 3: Auch in seiner Pause rollen einzelne Schneebälle |
+| 8 Rotpelz | Schmalere Lücken in den Schneereihen, der Laser wechselt öfter die Richtung |
+
+Nach drei Ohnmachten am selben Boss wird er unauffällig leichter: Fenster und Warnungen sind länger, er ist langsamer. Das gilt, bis er besiegt ist
+oder das Spiel neu geladen wird.
+
 ## 1. Kikeriki-Kaiser (Sonnenblumenfeld)
 
 Ein riesiger Blechhahn mit Krone und Aufziehschlüssel auf dem Rücken. Die Arena ist ein runder Hof aus Heuballen.

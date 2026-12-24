@@ -124,6 +124,8 @@ Jeder Boss hat dort `tafel` (Tafel am Eingang) und `buddel` (drei Sätze, einer 
 Die Werte je Runde stehen bei Boss 1 bis 3 oben in ihrer Datei (`PHASEN`), bei 4 bis 8 im Level unter `phasen`. Zeichensprache, Hilfe und Erleichterung
 stehen für alle in basis.js. Neu in `phasen`: boss4 `schwuenge` 0 (ohne Lianenschwung), boss5 ohne `guesse` (kein Wasser), boss7 `wellen` 0 (keine Lawine),
 ohne `ball` (er wirft in der Pause nicht), boss8 `wende` (Sekunden, bis der Laser die Richtung wechselt).
+Kniffe ab Runde 2: boss4 `klappe` [Sekunden offen, zu], boss5 `fassBeimTau` (Sekunde, in der beim Tauziehen ein Fass losrollt, dazu `fassSchaden`),
+boss6 `faellt` [Nummern aus `verstecke`, nach dem ersten und zweiten Treffer], boss7 `roller` (Abstand der einzelnen Schneebälle in der Pause), boss8 `spalt` (Breite der Lücke, 0.95 normal).
 
 ## Szenen
 

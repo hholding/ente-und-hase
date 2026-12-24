@@ -9,7 +9,7 @@ import { bossBasis, kurz } from './basis.js';
 import { kunst, puls as sanft } from '../bau.js';
 
 const PI = Math.PI, BLECH = '#7a6fc0', HELL = '#a99be6', MESSING = '#e8b84a', GLIEDER = 8, LANG = 1.5;
-const PHASEN = [{ schlaege: 3, arme: 1, takt: 2.2, warnung: 1.35, offen: 11 }, { schlaege: 4, arme: 2, takt: 1.9, warnung: 1.15, offen: 7.5 }, { schlaege: 4, arme: 3, takt: 1.7, warnung: 1, offen: 8 }]; // zange, dreht: im Bogenmaß
+const PHASEN = [{ schlaege: 3, arme: 1, takt: 2.2, warnung: 1.35, offen: 11 }, { schlaege: 4, arme: 2, takt: 1.9, warnung: 1.15, offen: 7.5, zange: 0.32 }, { schlaege: 4, arme: 3, takt: 1.7, warnung: 1, offen: 8, zange: 0.32, dreht: 0.32 }]; // zange, dreht: im Bogenmaß
 // Neigung jedes Glieds gegen die Waagerechte (Grad): Ruhe, erhoben, flach auf dem Ring
 const RUHE = [82, 78, 66, 40, 0, -45, -90, -140], HOCH = [86, 88, 92, 92, 84, 66, 40, 10], FLACH = [38, 14, 0, -12, -12, -2, 0, 4];
 

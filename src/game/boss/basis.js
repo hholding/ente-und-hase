@@ -9,7 +9,7 @@ import { male } from '../maler.js';
 import { kunst, trefferlicht, puls } from '../bau.js';
 
 export const SIGNAL = '#3dffb4';
-const HILFE = 0.35, LEICHT = { ab: Infinity, fenster: 1.25, warnung: 1.2, tempo: 0.86 }, ohnmachten = new Map(); // je Bossart
+const HILFE = 0.35, LEICHT = { ab: 3, fenster: 1.25, warnung: 1.2, tempo: 0.86 }, ohnmachten = new Map(); // je Bossart
 
 const kurz = (w) => Math.atan2(Math.sin(w), Math.cos(w));
 export { kurz };

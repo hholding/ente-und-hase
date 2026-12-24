@@ -13,22 +13,23 @@ Neue Sitzung: erst diese Datei, dann `git log`, dann beim ersten offenen Meilens
 | Phase C: 12 Eier je Welt, 24 Hof-Eier, Hund und Katze | fertig, 120 Eier |
 | Phase D: Laptop-Glow-up | fertig und gemergt |
 | Phase D: Feinschliff, Balancing, Messungen, Schlussbeweis | fertig (22.12.2026) |
-| Schönere Grafik am Laptop (alle 19 Level, Stufen "hoch" und "ultra") | fertig, siehe docs/grafik/README.md. Offen: Abschlussmessung des geteilten Bildes |
+| Schönere Grafik am Laptop (alle 19 Level, Stufen "hoch" und "ultra") | fertig, siehe docs/grafik/README.md |
 
 Das Spiel ist seit dem 23.12.2026 live (main auf 5dbe464). Danach hat Lucas gespielt und drei Schwächen gefunden, sie sind auf "spiel" behoben
 (Abschnitt "Nach dem ersten Spielen"). Nächster Schritt: Freigabe von Lucas zum Veröffentlichen, danach die Messliste unten am echten Stick und mit echten Handys.
 Die schönere Grafik für den Laptop (Branch t3/upgrade-world-visuals) ist gemergt: Vorher-Nachher-Bilder, Messtabelle und Urteil des Prüfers stehen in
 [docs/grafik/README.md](grafik/README.md). Der Code liegt in src/hoch/ und wird am Fernseher nie geladen, die TV-Bilder und Draw Calls sind gleich geblieben.
 
-Belegt am 23.12.2026 auf dem letzten Stand:
+Belegt am 23. und 24.12.2026:
 
 - Durchlauf vom Prolog bis zum Abspann im Browser (werkzeuge/ganz.mjs), solo und zu zweit: je 120 von 120 Eiern (8 x 12 + 24), 8 Bosse,
   5 Freunde, 0 Konsolenfehler, 61 und 63 Minuten Spielzeit (Bot). Szenen, Türen und Frosttürme laufen dabei echt mit.
-  Nach dem Grafik-Umbau in Stufe "hoch" wiederholt (`--stufe=hoch`, Commit 13c0d7c): dasselbe Ergebnis, jede Stelle im ersten Versuch.
+  Nach dem Grafik-Umbau in Stufe "hoch" wiederholt (`--stufe=hoch`), zuletzt am 24.12.2026 mit der ruhigen Kamera und dem leichteren Affenkönig (Commit 08b1ad7):
+  dasselbe Ergebnis, jede Stelle im ersten Versuch.
 - Ladetest in Stufe "hoch" (Hof, w1, w4, w6, Nordlicht, allein und geteilt): 0 Konsolenfehler, kein Standbild, längste Lücke zwischen zwei Bildern 44 ms.
 - Vor dem Grafik-Umbau geprüft und seitdem nicht wiederholt: Handy-Controller mit zwei Handy-Seiten (werkzeuge/handy.mjs): verbinden, Figurenwahl, Spielstand, Sticks zugleich, geteiltes Bild,
   alle Knöpfe, Pause, Neuladen der Handy-Seite.
-- Ebenfalls vor dem Umbau: Speichern, Laden, Pause und Lautstärke, solo und zu zweit (werkzeuge/ablauf.mjs).
+- Speichern, Laden, Pause und Lautstärke, solo und zu zweit (werkzeuge/ablauf.mjs), am 24.12.2026 wiederholt.
 - Bilder aller Welten und Bosse angesehen und mit den Konzeptbildern verglichen.
 - Messtabelle unten.
 
@@ -129,30 +130,30 @@ Prüfen: `node werkzeuge/schnell.mjs LEVEL` (ohne Browser, Sekunden), `node werk
 
 Gemessen am 22. und 23.12.2026 mit werkzeuge/messen.mjs auf dem Entwicklungsrechner (Intel Arc 140T, Bildschirm 120 Hz), schlechtester Wert
 über mehrere Stellen je Level. TV: `?tv=1`, zu zweit weit auseinander (geteiltes Bild), Grenze 150 Draw Calls. Laptop: Stufe "hoch", 1920x1080, ohne Bildraten-Grenze,
-mit werkzeuge/blicke.mjs an festen Blicken (Einzelheiten in docs/grafik/README.md), Grenze 60 FPS. **Die Abschlussmessung des geteilten Bildes folgt noch:** Die Spalte ist der
-Mittelwert aus zwei bis drei Durchgängen kurz vor dem letzten Grafik-Commit, einzelne Werte lagen darunter (w6 einmal 59, w3 einmal 21 durch einen inzwischen behobenen Hänger).
+mit werkzeuge/blicke.mjs an festen Blicken (Einzelheiten in docs/grafik/README.md), Grenze 60 FPS. Geteiltes Bild: Abschlussmessung vom 24.12.2026,
+Mittelwert aus zwei Durchgängen, der schlechteste einzelne Wert von 154 ist 69.
 
 | Level | Draw Calls TV, geteilt | Dreiecke TV | FPS Laptop | Draw Calls Laptop |
 |---|---|---|---|---|
-| hof Mühlenhof | 90 | 236.332 | 100 | 73 | 339 |
-| haus Mühlenhaus | 16 | 39.558 | 113 | 89 | 65 |
-| w1 Sonnenblumenfeld | 112 | 399.122 | 112 | 98 | 242 |
+| hof Mühlenhof | 90 | 236.332 | 100 | 100 | 339 |
+| haus Mühlenhaus | 16 | 39.558 | 113 | 71 | 65 |
+| w1 Sonnenblumenfeld | 112 | 399.122 | 112 | 92 | 242 |
 | w2 Riesen-Gemüsegarten | 117 | 365.876 | 96 | 90 | 228 |
-| w3 Korallenriff | 115 | 521.523 | 95 | 61 | 248 |
-| w4 Mango-Dschungel | 103 | 533.098 | 81 | 71 | 282 |
-| w5 Piratenbucht | 119 | 406.032 | 85 | 83 | 251 |
-| w6 Flüsterwald | 118 | 454.385 | 84 | 80 | 299 |
-| w7 Gipfel-Alm | 72 | 271.918 | 99 | 77 | 258 |
-| w8 Fuchsopolis | 102 | 357.794 | 76 | 74 | 295 |
-| b1 Kikeriki-Kaiser | 57 | 151.664 | 110 | 104 | 165 |
-| b2 Kartoffelkäfer-Panzer | 59 | 191.696 | 94 | 106 | 150 |
-| b3 Mecha-Krake | 79 | 253.390 | 115 | 96 | 170 |
-| b4 Affenkönig | 45 | 142.154 | 102 | 94 | 200 |
-| b5 Kapitän Pelikan | 55 | 140.986 | 107 | 96 | 126 |
-| b6 Uhu-Wächter | 74 | 189.399 | 100 | 98 | 190 |
-| b7 Frost-Yeti | 53 | 169.348 | 85 | 90 | 148 |
-| b8 Rotpelz, Finale | 67 | 119.840 | 100 | 97 | 145 |
-| nordlicht Strand (Brise, Sturm, Polarlicht) | 53 | 122.987 | 135 | 98 | 111 |
+| w3 Korallenriff | 115 | 521.523 | 95 | 85 | 248 |
+| w4 Mango-Dschungel | 103 | 533.098 | 81 | 79 | 282 |
+| w5 Piratenbucht | 119 | 406.032 | 85 | 95 | 251 |
+| w6 Flüsterwald | 118 | 454.385 | 84 | 87 | 299 |
+| w7 Gipfel-Alm | 72 | 271.918 | 99 | 85 | 258 |
+| w8 Fuchsopolis | 102 | 357.794 | 76 | 72 | 295 |
+| b1 Kikeriki-Kaiser | 57 | 151.664 | 110 | 100 | 165 |
+| b2 Kartoffelkäfer-Panzer | 59 | 191.696 | 94 | 101 | 150 |
+| b3 Mecha-Krake | 79 | 253.390 | 115 | 91 | 170 |
+| b4 Affenkönig | 45 | 142.154 | 102 | 81 | 200 |
+| b5 Kapitän Pelikan | 55 | 140.986 | 107 | 91 | 126 |
+| b6 Uhu-Wächter | 74 | 189.399 | 100 | 105 | 190 |
+| b7 Frost-Yeti | 53 | 169.348 | 85 | 80 | 148 |
+| b8 Rotpelz, Finale | 67 | 119.840 | 100 | 89 | 145 |
+| nordlicht Strand (Brise, Sturm, Polarlicht) | 53 | 122.987 | 135 | 95 | 111 |
 | laptop/ (eigene Laptop-Version) | - | - | 92 | - | - |
 
 0 Konsolenfehler in allen Läufen. Auf dem Rechner liefen nebenher andere Agenten, ruhiger wird es also eher schneller. Am Fernseher baut maler.js runde

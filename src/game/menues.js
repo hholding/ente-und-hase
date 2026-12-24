@@ -4,7 +4,9 @@ import { PLAETZE, EIER_GESAMT, EIER_HOF, EIER_JE_WELT, zeitText } from '../engin
 const FUSS = 'Stick oder Pfeile: auswählen · Springen: ja · Aktion: zurück';
 const ORTE = [['hof', 'Mühlenhof'], ['w1', 'Sonnenblumenfeld'], ['w2', 'Riesen-Gemüsegarten'], ['w3', 'Korallenriff'], ['w4', 'Mango-Dschungel'], ['w5', 'Piratenbucht'], ['w6', 'Flüsterwald'], ['w7', 'Gipfel-Alm'], ['w8', 'Fuchsopolis']];
 
-export function createMenues({ menue, speicher, klang, holeLevel }) {
+const JE_SEITE = 6, html = (t) => String(t).replace(/[&<>"]/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
+
+export function createMenues({ menue, speicher, klang, holeLevel, app }) {
   const M = {
     // Drei Spielstände. dann(platz, neu). zeile: ein Satz unter der Überschrift
     staende(dann, zurueck, zeile) {
@@ -29,11 +31,17 @@ export function createMenues({ menue, speicher, klang, holeLevel }) {
     },
     pause(d, start = 0) {
       const { hub, weiter, eier, zumHof, ende, figuren } = d, e = speicher.einstellungen;
-      menue.zeige({ titel: 'Pause', zeile: speicher.gesamt() + ' von ' + EIER_GESAMT + ' goldenen Eiern · ' + zeitText(speicher.stand.zeit) + ' gespielt', zurueck: weiter, fuss: FUSS, start, eintraege: [
-        { text: 'Weiter', tu: weiter }, { text: 'Goldene Eier ansehen', tu: eier }, ...M.regler(),
-        { text: e.kamera === 'dreht' ? 'Kamera: dreht mit' : 'Kamera: ruhig', tu: () => { e.kamera = e.kamera === 'dreht' ? 'ruhig' : 'dreht'; speicher.sichereEinstellungen(); M.pause(d, 4); } },
+      menue.zeige({ titel: 'Pause', zeile: speicher.gesamt() + ' von ' + EIER_GESAMT + ' goldenen Eiern · ' + zeitText(speicher.stand.zeit) + ' gespielt', inhalt: d.ziel ? '<div class="ziel">' + html(d.ziel) + '</div>' : '', zurueck: weiter, fuss: FUSS, start, eintraege: [
+        { text: 'Weiter', tu: weiter }, { text: 'Goldene Eier ansehen', tu: eier }, { text: 'Was wurde gesagt?', tu: d.lesen }, ...M.regler(),
+        { text: e.kamera === 'dreht' ? 'Kamera: dreht mit' : 'Kamera: ruhig', tu: () => { e.kamera = e.kamera === 'dreht' ? 'ruhig' : 'dreht'; speicher.sichereEinstellungen(); M.pause(d, 5); } },
         ...(hub ? [{ text: 'Figuren wechseln', tu: figuren }] : [{ text: 'Zurück zum Mühlenhof', tu: zumHof }]), { text: 'Speichern und beenden', tu: ende },
       ] });
+    },
+    // Die letzten Gespräche zum Nachlesen, die neuesten zuerst aufgeschlagen
+    lesen(zurueck, seite = 0) {
+      const alle = speicher.stand.gesagt || [], n = Math.max(1, Math.ceil(alle.length / JE_SEITE)), ende = alle.length - seite * JE_SEITE, teil = alle.slice(Math.max(0, ende - JE_SEITE), ende);
+      const z = teil.map(([wer, satz]) => '<div>' + (wer ? '<b style="color:' + app.farbe(wer) + '">' + html(app.name(wer)) + ':</b> ' : '') + html(satz) + '</div>').join('') || '<div>Noch hat niemand etwas gesagt.</div>';
+      menue.zeige({ titel: 'Was wurde gesagt?', inhalt: '<div class="gesagt">' + z + '</div>', reihe: false, zurueck, fuss: '', start: seite < n - 1 ? 1 : 0, eintraege: [{ text: 'Zurück', tu: zurueck }, ...(seite < n - 1 ? [{ text: 'Früher', tu: () => M.lesen(zurueck, seite + 1) }] : []), ...(seite > 0 ? [{ text: 'Später', tu: () => M.lesen(zurueck, seite - 1) }] : [])] });
     },
     // Alle Orte mit ihren Eiern. Ein Druck zeigt die Namen der Eier dieser Welt.
     eier(zurueck) {

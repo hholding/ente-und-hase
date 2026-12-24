@@ -45,13 +45,15 @@
     "hase": "Hugo",
     "maschine": "Professor Rotpelz",
     "durchsage": "Lautsprecher",
-    "yeti": "Frost-Yeti"
+    "yeti": "Frost-Yeti",
+    "funk": "Opa Buddel am Funk"
   },
   "farben": {
     "rotpelz": "#d8642b",
     "maschine": "#d8642b",
     "durchsage": "#c0428f",
     "buddel": "#7a5a48",
+    "funk": "#7a5a48",
     "pelikan": "#2f7fa8",
     "bruno": "#a5662f",
     "mila": "#70808f",
@@ -275,6 +277,65 @@
       { "wenn": "w8>=5", "text": "Das Tor am Frostomat ist offen. Er hat eine Schwachstelle. Mein alter Plan. Die Wärmeklappe oben!" },
       { "wenn": "boss:w8", "text": "Es ist wieder Sommer. Und auf der Alm lernt einer Schlittenfahren mit Küken. Ich hab geweint. Ein bisschen. In die Schaufel." }
     ]
+  },
+  "ziele": {
+    "vorsatz": ["Krrk! Buddel hier. Hört ihr mich?", "Krrk, krrk! Hier spricht der Hügel.", "Krrk! Opa Buddel am Funkgerät."],
+    "prolog": {
+      "bis": "freunde>=5",
+      "ziel": "Alle fünf Freunde aus den Käfigen befreien",
+      "funk": ["Mir ist, als hätte ich ganz in der Nähe jemanden rufen hören.", "Auf dem Hof stehen noch Käfige. Manche sieht man erst von oben.", "Ein Hase kommt hoch, eine Ente kommt übers Wasser. Tauscht ruhig mal!"]
+    },
+    "w1": {
+      "eingang": { "ziel": "Herausfinden, wohin die große Sonnenblume führt", "funk": ["Hier duftet es plötzlich so sommerlich. Riecht ihr das auch?", "Seit wann leuchtet denn eine Sonnenblume?", "Die große Sonnenblume am Hof steht offen. Da wäre ich früher hineingehüpft."] },
+      "eier": { "ziel": "Fünf goldene Eier im Sonnenblumenfeld finden", "funk": ["Im Sonnenblumenfeld glitzert noch so einiges."] },
+      "turm": { "ziel": "Nachsehen, wer im Frostturm am Sonnenblumenfeld kräht", "funk": ["Habt ihr das gehört? Da kräht doch einer!", "Im Sonnenblumenfeld steht jetzt eine Turmtür offen. Es zieht.", "Der Frostturm ist offen, ganz hinten im Sonnenblumenfeld."] }
+    },
+    "w2": {
+      "eingang": { "ziel": "Nachsehen, was am Hof getaut ist", "funk": ["Am Hof tropft etwas. Ich glaube, es taut!", "Die Gießkanne im Hof ist nicht mehr zugefroren. Seltsam groß, das Ding.", "In der großen Gießkanne schimmert es. Ich passe da leider nicht durch."] },
+      "eier": { "ziel": "Fünf goldene Eier im Riesen-Gemüsegarten finden", "funk": ["Zwischen dem Riesengemüse blinkt es golden."] },
+      "turm": { "ziel": "Nachsehen, was im Frostturm am Gewächshaus brummt", "funk": ["Irgendwo brummt es. Und es riecht nach Pommes.", "Am Gewächshaus steht eine Tür offen, die vorhin noch zu war.", "Der Frostturm im Gemüsegarten ist offen, ganz hinten am Gewächshaus."] }
+    },
+    "w3": {
+      "eingang": { "ziel": "Nachsehen, was auf dem Teich blüht", "funk": ["Mitten im Schnee geht eine Blüte auf. Wo gibt es denn so was?", "Auf dem Teich am Hof schwimmt etwas Blaues.", "Die blaue Seerose auf dem Teich ist offen. Darunter geht es tief hinunter."] },
+      "eier": { "ziel": "Fünf goldene Eier im Korallenriff finden", "funk": ["Unter Wasser glitzert alles. Aber manches glitzert golden."] },
+      "turm": { "ziel": "Nachsehen, was im Frostturm im Riff blubbert", "funk": ["Blubbert ihr da so? Oder ist das noch jemand?", "Im Riff steht jetzt eine Turmtür offen. Die Fische machen einen Bogen darum.", "Der Frostturm im Riff ist offen, ganz hinten."] }
+    },
+    "w4": {
+      "eingang": { "ziel": "Herausfinden, was im großen Haus warm geworden ist", "funk": ["Aus dem Haus kommt warme Luft. Hat jemand geheizt?", "Im Flur riecht es nach Mango. Dabei hängen da nur Bilder.", "Das Dschungelbild im Haus ist warm geworden. Bilder werden sonst selten warm."] },
+      "eier": { "ziel": "Fünf goldene Eier im Mango-Dschungel finden", "funk": ["Im Dschungel ist nicht alles Gelbe eine Mango."] },
+      "turm": { "ziel": "Nachsehen, wer im Frostturm im Dschungel trommelt", "funk": ["Bumm, bumm. Hört ihr die Trommeln?", "Im Dschungel steht eine Tür offen. Dahinter riecht es nach altem Obst.", "Der Frostturm im Dschungel ist offen, hinten links über der Schlucht."] }
+    },
+    "w5": {
+      "eingang": { "ziel": "Nachsehen, was am Steg wieder schwimmt", "funk": ["Am Wasser knarrt Holz. Klingt nach Abenteuer.", "Am Steg hinter der Scheune schaukelt wieder etwas.", "Das Ruderboot am Steg ist frei. Mir wird schon beim Zugucken schlecht."] },
+      "eier": { "ziel": "Fünf goldene Eier in der Piratenbucht finden", "funk": ["Piraten verstecken ihr Gold gern. Goldene Eier auch."] },
+      "turm": { "ziel": "Nachsehen, wer im Frostturm der Piratenbucht wartet", "funk": ["Da ruft einer Ahoi. Aber ich war es nicht.", "In der Piratenbucht steht eine Turmtür offen.", "Der Frostturm in der Bucht ist offen, ganz hinten beim Schiff."] }
+    },
+    "w6": {
+      "eingang": { "ziel": "Nachsehen, was an der alten Eiche getaut ist", "funk": ["Ein alter Baum ächzt. Alte Bäume tun das, wenn ihnen warm wird.", "Die alte Eiche am Hof hat ihre Eisschicht verloren.", "Im Stamm der alten Eiche ist eine Höhle. Da drin war ich lange nicht mehr."] },
+      "eier": { "ziel": "Fünf goldene Eier im Flüsterwald finden", "funk": ["Der Wald flüstert. Ich glaube, er flüstert: Ei."] },
+      "turm": { "ziel": "Nachsehen, wer im Frostturm im Flüsterwald wacht", "funk": ["Uhu! Das war ich nicht. Wer war das?", "Im Flüsterwald ist eine Turmtür aufgegangen.", "Der Frostturm im Flüsterwald ist offen, hinten rechts."] }
+    },
+    "w7": {
+      "eingang": { "ziel": "Nachsehen, was auf dem Kaminsims glüht", "funk": ["Hört ihr das Glöckchen? Es klingt nach Schnee.", "Im Haus glüht etwas, und es ist nicht das Feuer.", "Die Schneekugel auf dem Kaminsims leuchtet. Zieht euch warm an!"] },
+      "eier": { "ziel": "Fünf goldene Eier auf der Gipfel-Alm finden", "funk": ["Im Schnee sieht man Gold besonders gut. Wenn man hinsieht."] },
+      "turm": { "ziel": "Nachsehen, wer im Frostturm auf der Alm stapft", "funk": ["Der Boden bebt ein bisschen. Seid ihr das?", "Auf der Alm steht eine Turmtür offen. Davor sind sehr große Fußspuren.", "Der Frostturm auf der Alm ist offen, ganz oben am Hang."] }
+    },
+    "w8": {
+      "eingang": { "ziel": "Nachsehen, was im Fernseher läuft", "funk": ["Irgendwo rauscht es. Wie im Fernsehen, wenn nichts kommt.", "Im Wohnzimmer flimmert es. Ich habe gar nichts eingeschaltet.", "Der Fernseher im Haus sendet live. Und man kann hineinsteigen!"] },
+      "eier": { "ziel": "Fünf goldene Eier in Fuchsopolis finden", "funk": ["So viele Lichter in der Stadt. Und ein paar davon sind Eier."] },
+      "turm": { "ziel": "Den Frostomat abschalten", "funk": ["Da brummt etwas sehr Großes. Und es ist sehr kalt.", "Das Tor am Frostomat steht offen.", "Der Frostomat steht mitten in der Stadt. Jetzt kommt ihr hinein."] }
+    },
+    "zurueck": {
+      "funk": ["Zu Hause am Hof hat sich etwas getan. Kommt doch mal gucken."]
+    },
+    "ei": ["Kennt ihr schon das Ei „{name}“? Klingt doch spannend.", "Zum Ei „{name}“ habe ich mir etwas notiert: {tipp}."],
+    "rest": {
+      "ziel": "Die letzten goldenen Eier finden",
+      "funk": ["Irgendwo glitzert es noch. In der Pause steht, welche Eier fehlen."]
+    },
+    "fertig": {
+      "ziel": "Alles geschafft! Jetzt ist Sommerfest."
+    }
   },
   "texte": {
     "nordlicht": {

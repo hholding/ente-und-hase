@@ -129,10 +129,17 @@ abspann.json: `zeilen` und `epilog {level, szene}` (kleine Szene nach dem Abspan
 Steht dieselbe Nebenfigur schon in der Welt, ist sie während der Szene unsichtbar. Bei `ort: "start"` stehen Ente und Hase am Startpunkt, egal aus welcher Tür sie kamen.
 Nach jeder Änderung an Ort oder Kamera `node werkzeuge/szenen.mjs NAME` laufen lassen: Es meldet Köpfe, die hinter Geländern, Bäumen oder anderen Figuren stecken.
 
+## Ziele und Funk
+
+`ziele` in dialoge.json, benutzt von src/game/ziel.js. Je Welt `eingang`, `eier` und `turm`, jeweils mit `ziel` (steht in der Pause) und `funk` (Sprüche von Opa Buddel,
+wenn 150 s, danach je 120 s nichts vorangeht: erst vage, dann deutlicher). `prolog` gilt, bis `bis` erfüllt ist. `ei` baut den zweiten und dritten Spruch aus `name` und `mission` eines fehlenden Eis,
+deshalb muss `mission` nach einem Doppelpunkt stehen können. Der nächste Eingang (oder die Tür auf dem Weg dorthin) leuchtet, bis man ihn betritt; die Kamera zeigt ihn beim ersten Mal
+von der Seite, auf der `raus` liegt. Gemerkt wird das im Spielstand unter gesehen: `da:w2` (betreten), `blick:hof:w2:w2` (gezeigt).
+
 ## Prüfen
 
     node werkzeuge/schnell.mjs w1 [--nur=1,2] [--wer=solo|duo] [--spur]   (ohne Browser, wenige Sekunden je Ei)
-    node werkzeuge/regeln.mjs [dialoge,...]                              (ohne Browser: Dialoge warten, Figurentausch, Kamerablicke ...)
+    node werkzeuge/regeln.mjs [dialoge,blicke,ziele,...]                (ohne Browser: Dialoge warten, Kamerablicke, nächster Eingang, Funk ...)
     node werkzeuge/schau.mjs w1 ORDNER "start:spiel" "oben:0,40,40,0,0,0" [--2] [--tv] [--hase] [--eier=5] [--frei] [--szene=w1]
     node werkzeuge/pruefe.mjs w1 [--nur=1,2] [--wer=solo|duo] [--bild=ORDNER]
     node werkzeuge/probe.mjs w1 "return k.eier.gold.length"

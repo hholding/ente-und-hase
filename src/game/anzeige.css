@@ -445,6 +445,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #menue table { border-collapse: separate; border-spacing: calc(var(--u) * 1) calc(var(--u) * 0.5); font-size: calc(var(--u) * 2.7); text-align: left; }
 #menue td .goldei { width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.7); margin-right: calc(var(--u) * 0.5); vertical-align: middle; }
 #menue td:last-child { white-space: nowrap; }
+#menue .ziel { font-size: calc(var(--u) * 3.6); font-weight: 700; color: #a8431f; max-width: calc(var(--u) * 130); }
+#menue .gesagt { display: flex; flex-direction: column; gap: calc(var(--u) * 1.4); font-size: calc(var(--u) * 3); line-height: 1.3; text-align: left; width: calc(var(--u) * 130); max-width: 90vw; }
 #menue .namen { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 0.6) calc(var(--u) * 4); font-size: calc(var(--u) * 2.9); text-align: left; }
 #menue .namen .goldei { width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.8); vertical-align: middle; margin-right: calc(var(--u) * 1); }
 

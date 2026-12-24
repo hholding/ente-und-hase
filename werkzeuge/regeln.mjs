@@ -1,6 +1,7 @@
 // Prüft Spielregeln, die der Bot nicht sieht, ohne Browser (ohne.mjs): Dialoge warten, ein Druck ist ein Tausch, Kamerablicke zeigen Bewegtes ...
 //   node werkzeuge/regeln.mjs [dialoge,tausch,...]
 import { ladeSpiel, fehler } from './ohne.mjs';
+import { strahl } from '../src/engine/collision.js';
 const wahl = process.argv[2] ? process.argv[2].split(',') : null, S = await ladeSpiel('?test=1&debug=1&start=ente&stufe=tv&level=hof&frei=1&szenen=1'), I = S.input, D = 1 / 60; let gut = 0, schlecht = 0;
 S.halte(true); S.app.yawFest = 0;
 const pruefe = (b, t) => { if (b) gut++; else schlecht++; console.log((b ? '  ok    ' : '  FEHLT ') + t); };
@@ -27,6 +28,28 @@ const T = {
     await frisch('w2'); const tor = S.k.dinge.find((o) => o.d && o.d.typ === 'tor'), koerper = () => S.k.solids.length; void koerper; S.k.setze('p1', true); S.k.setze('p2', true); lauf(1); pruefe(S.app.blickt(), 'Ein Tor geht auf: Die Kamera schaut hin'); S.rendere(1, D); lauf(38); const vor = S.app.blickt(); lauf(50); S.rendere(1, D); pruefe(vor && S.app.blickt() && tor.offen() === 1, 'Das Tor fährt auf, während die Kamera hinschaut'); bis();
     await frisch('w5'); g = ei(5); S.k.setze('gefahren', true); lauf(1); pruefe(S.app.blickt() && !!g.kalt, 'Eisblock: Die Kamera schaut hin, noch ist er ganz'); lauf(100); pruefe(!g.kalt, 'Er schmilzt, während die Kamera hinschaut'); bis();
     await frisch('w1'); S.k.setze('huehner', true); S.k.setze('heu', true); lauf(1); pruefe(S.app.blickt(), 'Zwei Eier auf einmal'); bis(); pruefe(ei(7).t > 0.5 && ei(2).t > 0.5, 'Beide wurden gezeigt'); lauf(5); pruefe(!S.app.blickt(), 'Und dann ist Schluss');
+  },
+  // Der nächste Eingang leuchtet, die Kamera zeigt ihn einmal, Buddel funkt, die Pause kennt das Ziel
+  async ziele() {
+    const st = () => S.speicher.stand, leer = (o = {}) => Object.assign(st(), { eier: {}, bosse: [], freunde: ['freund1', 'freund2', 'freund3', 'freund4', 'freund5'], gesehen: [], gesagt: [] }, o), fuenf = [1, 2, 3, 4, 5], Z = S.ziel; let anzahl = 0;
+    const blick = (n = 400) => { for (let i = 0; i < n; i++) { lauf(1); if (S.app.blickt()) { anzahl++; let m = 0; while (S.app.blickt() && m++ < 400) lauf(1); return true; } } return false; };
+    const WELTEN = ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8'], IM_HAUS = ['w4', 'w7', 'w8'];
+    for (const [i, w] of WELTEN.entries()) {
+      const vor = WELTEN.slice(0, i), eier = Object.fromEntries(vor.map((v) => [v, fuenf])), gesehen = vor.map((v) => 'da:' + v); leer({ bosse: [...vor], eier, gesehen }); await level('hof'); const wohin = IM_HAUS.includes(w) ? 'haus' : w;
+      const a = blick(), t = Z.tor && Z.tor.d.ziel; let b = true, t2 = w; if (wohin === 'haus') { lauf(60); await level('haus'); b = blick(); t2 = Z.tor && Z.tor.d.ziel; }
+      const g = Z.glanz; await level(wohin === 'haus' ? 'haus' : 'hof'); const nochmal = blick(300); lauf(80); pruefe(a && b && t === wohin && t2 === w && g > 0 && !nochmal && Z.glanz === 1, w + ': Die Kamera zeigt den Eingang einmal (Hof: ' + t + (wohin === 'haus' ? ', Haus: ' + t2 : '') + '), er leuchtet weiter');
+      await level(w); await level(wohin === 'haus' ? 'haus' : 'hof'); lauf(60); pruefe(!Z.tor && Z.jetzt().art === 'eier', w + ': Betreten, dann leuchtet er nicht mehr');
+      st().eier[w] = fuenf; await level(w); const c = blick(); pruefe(c && Z.tor && Z.tor.d.ziel === 'b' + w[1], w + ': Der offene Frostturm wird gezeigt und leuchtet'); await level('b' + w[1]); await level(w); lauf(60); pruefe(!Z.tor, w + ': Turm betreten, dann ist er dunkel');
+      st().bosse.push(w); await level(w); if (i < 7) pruefe(blick() && Z.tor && /^(hof|haus)$/.test(Z.tor.d.ziel), w + ': Nach dem Boss leuchtet der Weg nach Hause');
+    }
+    pruefe(Z.jetzt().art === 'rest', 'Nach Boss 8: die letzten Eier');
+    // Funk
+    leer({ gesehen: ['da:w1'] }); await level('w1'); S.k.aktive[0].spieler.setze(0, S.L.welt.hoeheBei(0, 45) + 0.05, 45); const gesagt = [], funke = () => { let n = 0; while (!st().gesagt.length && n++ < 60 * 200) lauf(1); const s = st().gesagt.map((x) => x[1]).join(' '); gesagt.push(s); st().gesagt = []; for (let i = 0; i < 4; i++) tippe({ jump: true }); return n / 60; };
+    const t1 = funke(), t2 = funke(), t3 = funke(); pruefe(t1 > 145 && t1 < 175 && t2 > 100 && t3 > 100, 'Buddel funkt nach ' + [t1, t2, t3].map(Math.round).join(', ') + ' s ohne Fortschritt'); for (const s of gesagt) console.log('          ' + s); pruefe(new Set(gesagt).size === 3, 'Drei verschiedene Sprüche, erst vage, dann deutlicher');
+    st().gesagt = []; lauf(60 * 60); S.k.setze('neuessignal', true); lauf(60 * 100); pruefe(!st().gesagt.length, 'Wer vorankommt, hört nichts');
+    const zu = []; for (const n of ['hof', 'haus', ...WELTEN]) { await level(n); for (const o of S.k.dinge) if (o.portal) { const c = Z.standort(o), l = Math.hypot(c[0] - o.x, c[2] - o.z); if (strahl(S.k.solids, ...c, o.x + (c[0] - o.x) / l * 0.6, o.y + 1.4, o.z + (c[2] - o.z) / l * 0.6) < 1) zu.push(n + '>' + o.d.ziel); } } pruefe(!zu.length, 'Freie Sicht der Kamera auf jeden Eingang ' + zu); leer(); await level('w1');
+    // Texte vollständig
+    const D = S.app.dialoge.ziele; pruefe(WELTEN.every((w) => ['eingang', 'eier', 'turm'].every((a) => D[w][a].ziel && D[w][a].funk.length)), 'Jede Welt hat Ziele und Funksprüche'); S.pause(); const el = document.getElementById('menue'); pruefe(S.zustand() === 'pause' && Z.text().includes('von 5'), 'Pause: ' + Z.text()); void el; S.weiter();
   },
 };
 for (const [n, f] of Object.entries(T)) { if (wahl && !wahl.includes(n)) continue; console.log(n); try { await f(); } catch (e) { schlecht++; console.log('  FEHLT ' + e.stack.slice(0, 700)); } }

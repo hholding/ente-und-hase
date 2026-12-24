@@ -19,6 +19,7 @@ import { createAussehen } from './game/aussehen.js';
 import { createLobby } from './game/lobby.js';
 import { createMenue } from './game/menue.js';
 import { createMenues } from './game/menues.js';
+import { createZiel } from './game/ziel.js';
 import { createAbspann } from './game/abspann.js';
 import { createAnzeige, createDebug, createSplitAnzeige, setzeSparsam, zeigeMeldung } from './game/anzeige.js';
 
@@ -165,6 +166,8 @@ async function start() {
   }
   $('buehne').addEventListener('pointerdown', (e) => { if (zustand === 'spiel' && L && (L.k.szene || blick || gespraeche.length) && !e.target.closest('button, a, input')) input.druck(0, 'jump'); }); // Fernbedienung und Maus: Klick heißt weiter
 
+  const ziel = createZiel({ app, speicher, lage: () => ({ frei: !blick && !geteilt() && !L.k.szene && !tauLauf && spaeter.length === 0, ruhig: !gespraeche.length }) });
+
   function kameraPunkte() { app.punkte = aktive.map((a) => a.spieler.punkt); }
   function zaehler() {
     if (!L) return; const w = L.welche, hub = w === 'hof';
@@ -197,7 +200,7 @@ async function start() {
     // Wer Hund oder Katze spielt, kommt als Ente oder Hase im neuen Level an
     aktive.forEach((a, i) => { a.spieler = figur[zuordnung[i].figur]; }); const alle = [figur.ente, figur.hase];
     for (const f of alle) f.wartet = !aktive.some((a) => a.spieler === f);
-    L.betrete(aktive, alle, von ? L.ankunft(von, an) || (von === 'haus' ? L.ankunft('hof') : null) : null); imLevel = L.k.figuren; kameraPunkte();
+    L.betrete(aktive, alle, von ? L.ankunft(von, an) || (von === 'haus' ? L.ankunft('hof') : null) : null); imLevel = L.k.figuren; kameraPunkte(); ziel.betrete(L);
     kamera.yaw = !MESS && speicher.einstellungen.kamera !== 'dreht' ? 0 : (aktive[0].spieler.blick || Math.PI) + Math.PI; kamera.springe(); // ruhig: immer Blick nach Norden, so sind die Level gebaut
     zustand = 'spiel'; host.reservierung = 20000; host.standGeaendert(); klang.musik(L.level.musik === false ? null : L.level.musik || name); zaehler(); pauseknopf.hidden = false;
     anzeige.blende(false); speicher.stand.letzte = name;
@@ -227,7 +230,7 @@ async function start() {
   const lobby = createLobby({ el: $('lobby'), figuren: figurenDaten, aussehen, host, input, camera, spieler: figur, istTv: TV, onStart: gewaehlt, onZurueck: zeigeStart });
   const menue = createMenue({ el: $('menue'), input, klang });
   const abspann = createAbspann({ el: $('abspann'), daten: abspannDaten, speicher });
-  const menues = createMenues({ menue, speicher, klang, holeLevel: hole, holeName: (n) => app.name(n) });
+  const menues = createMenues({ app, menue, speicher, klang, holeLevel: hole, holeName: (n) => app.name(n) });
 
   // Aus einem Direktlink (?start=...&level=...) ins normale Spiel: ab jetzt mit Spielstand und Szenen, auch nach dem Neuladen
   function beendeSchnellstart() {
@@ -266,7 +269,7 @@ async function start() {
   function pause() {
     if (zustand !== 'spiel') return; if (blick) { kuerzeBlick(); return; } if (L.k.szene) { L.k.szene.ueberspringe(); return; }
     zustand = 'pause'; klang.daempfe(true); klang.spiele('menue'); host.standGeaendert(); speicher.sichere();
-    menues.pause({ hub: L.name === 'hof', weiter, eier: () => menues.eier(pause2), zumHof: () => { weiter(); reise(L.level.zurueck || 'hof'); }, ende: () => { weiter(); speicher.sichere(); L.gespielt = true; zeigeStart().catch(fehler); }, figuren: () => { const s = speicher.platz; weiter(); speicher.sichere(); L.gespielt = true; zeigeLobby(zuordnung.length).then(() => { if (s >= 0) speicher.lade(s); }).catch(fehler); } });
+    menues.pause({ hub: L.name === 'hof', ziel: ziel.text(), lesen: () => menues.lesen(pause2), weiter, eier: () => menues.eier(pause2), zumHof: () => { weiter(); reise(L.level.zurueck || 'hof'); }, ende: () => { weiter(); speicher.sichere(); L.gespielt = true; zeigeStart().catch(fehler); }, figuren: () => { const s = speicher.platz; weiter(); speicher.sichere(); L.gespielt = true; zeigeLobby(zuordnung.length).then(() => { if (s >= 0) speicher.lade(s); }).catch(fehler); } });
   }
   function pause2() { zustand = 'spiel'; pause(); }
   function weiter() { menue.zu(); zustand = 'spiel'; klang.daempfe(false); host.standGeaendert(); for (const a of aktive) a.spieler.warSprungtaste = a.spieler.warAktion = true; }
@@ -322,7 +325,7 @@ async function start() {
   function logik(dt) {
     if (zustand === 'spiel' && L && blick && !L.k.szene) blickSchritt(dt);
     else if (zustand === 'spiel' && L && !sprich(dt)) {
-      L.step(dt, yawFuer); speicher.stand.zeit += dt;
+      L.step(dt, yawFuer); speicher.stand.zeit += dt; if (zustand === 'spiel' && !L.k.szene) ziel.step(dt);
       if (tauLauf) { tauLauf.t = Math.min(1, tauLauf.t + dt / 3.2); const q = tauLauf.t * tauLauf.t * (3 - 2 * tauLauf.t); L.welt.tau.z = tauLauf.v + (tauLauf.z - tauLauf.v) * q; if (tauLauf.t >= 1) tauLauf = null; }
       if (!L.k.szene) for (let i = spaeter.length - 1; i >= 0; i--) if ((spaeter[i].in -= dt) <= 0) { spaeter.splice(i, 1)[0].tu(); if (zustand !== 'spiel') break; }
     }
@@ -352,7 +355,7 @@ async function start() {
     if (app.freieKamera || L.k.szene || blick || kulisse || !aktive.length || zustand === 'lobby' || zustand === 'menue') setzeNah(camera, 0.2);
     const zwei = geteilt(), kameras = zwei ? teilung.kameras : [camera];
     if (wackel > 0.01) { wackel *= Math.exp(-dt * 4.5); wackelZeit += dt; for (const c of kameras) { c.position.x += Math.sin(wackelZeit * 11) * wackel * 0.12; c.position.y -= Math.sin(wackelZeit * 16) * wackel * 0.4; } } // ein weiches Nachfedern, kein Rütteln (höchstens 3 Mal pro Sekunde)
-    L.bild(zustand === 'pause' ? 1 : alpha, zustand === 'pause' ? 0 : dt, zeit, kameras, size.height);
+    if (aktive.length) ziel.bild(zeit); L.bild(zustand === 'pause' ? 1 : alpha, zustand === 'pause' ? 0 : dt, zeit, kameras, size.height);
     for (const c of kameras) c.updateMatrixWorld();
     male(L.welt.scene, camera, zwei ? teilung.kameras : null, (c) => L.welt.fuerKamera(c));
     anzeige.update(dt, zustand === 'spiel' && !L.k.szene && !blick ? L.hinweise : null, zwei ? teilung : null);
@@ -367,7 +370,7 @@ async function start() {
     app, figur, input, host, speicher, klang, lobby, menue, renderer, camera, anzeige, debug, size, setzeAufloesung, THREE,
     get L() { return L; }, get k() { return L && L.k; }, get aktive() { return aktive; }, get kamera() { return kamera; }, get teilung() { return teilung; }, get blick() { return blick; },
     zustand: () => zustand, betrete, reise, spieleSzene, zeigeStart, zeigeLobby, zeigeAbspann, pause, weiter, setzeZuordnung, taue,
-    halte(an) { halt = an; }, logik, ohneBlick() { for (const b of blicke) blickLos(b); blicke.length = 0; blick = null; }, rendere, spaeter,
+    ziel, halte(an) { halt = an; }, logik, ohneBlick() { for (const b of blicke) blickLos(b); blicke.length = 0; blick = null; }, rendere, spaeter,
     async starte(wer, level = 'hof', von) { startschirm.zeige(false); lobby.schliesse(); menue.zu(); setzeZuordnung(standard(wer)); await betrete(level, von); },
   };
   function standard(wer) { const e = (platz, art) => ({ platz, figur: art, look: aussehen.standard(art) }); return wer === 'ente' || wer === 'hase' ? [e(0, wer)] : [e(0, 'ente'), e(1, 'hase')]; }

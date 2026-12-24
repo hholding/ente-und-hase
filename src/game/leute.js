@@ -64,7 +64,7 @@ Object.assign(DINGE, {
     return {
       x: d.x, y, z: d.z, d, figur: f,
       step(dt) { let nah = false; for (const a of k.aktive) { const b = a.spieler.body; if (Math.hypot(b.x - d.x, b.z - d.z) < 4 && Math.abs(b.y - y) < 2.5) nah = true; } if (nah && !da) { k.klang('buddeln', d.x, d.z); k.partikel.puff('erde', d.x, y + 0.4, d.z); satz = k.tipp(d.tipps); rede = 0; f.zeige('winken', 1.2); } da = nah; oben += ((da ? 1 : 0) - oben) * Math.min(1, dt * 7); if (da) { rede += dt; k.sage(f.m.wurzel.position, 1.6, 'Opa Buddel', satz, 0.3); } },
-      bild(zeit, dt) { f.y = y - 1.15 + oben * 1.25; f.sichtbar = oben > 0.03; h.visible = true; f.bild(zeit, dt); f.s.visible = false; const q = da && oben < 0.9 ? Math.sin(zeit * 50) * 0.03 : 0; h.scale.set(1 + q, 1 - q, 1 + q); },
+      bild(zeit, dt) { f.y = y - 1.15 + oben * 1.25; f.sichtbar = oben > 0.03; h.visible = true; f.bild(zeit, dt); f.s.visible = false; const q = Math.sin(Math.min(1, oben) * Math.PI) * 0.06; h.scale.set(1 + q, 1 - q, 1 + q); },
     };
   },
   // Laterne: wer sie berührt, startet nach einer Ohnmacht hier

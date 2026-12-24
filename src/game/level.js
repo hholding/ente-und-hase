@@ -23,7 +23,7 @@ const HOLEN = 0.5; // so lange Wechseln halten, bis die andere Figur herkommt (S
 // app: { klang, anzeige, speicher, spiel, texte, sag, reise, kamera(), geteilt(), duo, hoch, onEi, onBefreit, szeneFertig, seed }
 export function createLevel(app, name, level) {
   const welt = baueWelt(level, { hoch: app.hoch, schoen: app.schoen });
-  const signale = new Set();
+  const signale = new Set(), schonMal = new Set();
   const stand = app.speicher;
   const welche = level.speicher || name; // unter diesem Kennwort liegen die Eier
   let saat = 12345;
@@ -44,7 +44,7 @@ export function createLevel(app, name, level) {
     text: (t) => app.text(t), name2: null, spruch: (f) => app.spruch(f), tipp: (art) => app.tipp(art, k),
     ist: (s) => signale.has(s),
     setze(s, an) {
-      if (!s) return; for (const n of Array.isArray(s) ? s : [s]) { if (an) { if (!signale.has(n)) { signale.add(n); if ((level.merke || []).includes(n)) stand.merke('gesehen', welche + ':' + n); if (k.beiSignal) k.beiSignal(n); } } else signale.delete(n); }
+      if (!s) return; for (const n of Array.isArray(s) ? s : [s]) { if (an) { if (!signale.has(n)) { signale.add(n); if (!schonMal.has(n)) { schonMal.add(n); k.neues++; } if ((level.merke || []).includes(n)) stand.merke('gesehen', welche + ':' + n); if (k.beiSignal) k.beiSignal(n); } } else signale.delete(n); }
     },
     // Bedingung: Signal, "!Signal", "eier>=5" (gesamt), "w1>=5" (Eier einer Welt), "boss:w1", "freunde>=5", "freund:freund1", "gesehen:x", "solo", "duo", oder eine Liste (alle)
     wenn(b) {
@@ -64,7 +64,7 @@ export function createLevel(app, name, level) {
       if (!f.stosse(x, z)) return false;
       k.klang('autsch'); k.partikel.puff('stern', f.body.x, f.body.y + 1, f.body.z, { zahl: 4 }); k.treffer++; nimm(f, menge); return true;
     },
-    treffer: 0,
+    treffer: 0, neues: 0, // neues: so viele verschiedene Signale kamen schon (ziel.js: geht es voran?)
     reise(ziel, d) { app.reise(ziel, d); },
     portalOffen(d) { return (d.eier === undefined || stand.eierIn(d.welt || welche) >= d.eier) && (d.gesamt === undefined || stand.gesamt() >= d.gesamt) && (d.wenn === undefined || k.wenn(d.wenn)); },
     portalText(d) {

@@ -239,6 +239,7 @@ const SOUNDS = {
   zurueck: (w, t) => w.ton(500, t, 0.3, { f1: 200, art: 'triangle', laut: 0.12 }),
   blase: (w, t) => w.ton(620, t, 0.07, { f1: 880, laut: 0.08 }),
   funke: (w, t) => { w.ton(1250, t, 0.07, { art: 'square', laut: 0.06 }); w.ton(1650, t + 0.1, 0.09, { art: 'square', laut: 0.06 }); w.rausch(t, 0.25, { laut: 0.04, filter: 'highpass', f0: 4000 }); },
+  funk: (w, t) => { w.rausch(t, 0.28, { laut: 0.1, f0: 1800, q: 3 }); w.ton(880, t + 0.3, 0.1, { art: 'triangle', laut: 0.12 }); w.ton(1320, t + 0.42, 0.16, { art: 'triangle', laut: 0.12 }); w.rausch(t + 0.62, 0.12, { laut: 0.06, f0: 1800, q: 3 }); },
   wechsel: (w, t) => { w.rausch(t, 0.22, { laut: 0.16, f0: 600, f1: 2400, q: 1.5 }); w.glocke(84, t + 0.05, 0.1); },
   quak: (w, t) => { for (let i = 0; i < 2; i++) { w.ton(520, t + i * 0.16, 0.12, { f1: 380, art: 'sawtooth', laut: 0.09 }); w.ton(780, t + i * 0.16, 0.12, { f1: 560, art: 'square', laut: 0.04 }); } },
   pfiff: (w, t) => { w.ton(900, t, 0.12, { f1: 1500, laut: 0.12 }); w.ton(1500, t + 0.14, 0.2, { f1: 1050, laut: 0.12 }); },

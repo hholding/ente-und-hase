@@ -120,17 +120,17 @@ export const DINGE = {
     const n = k.stapel.neu(name); n.rotation.y = quer ? PI / 2 : 0;
     const s = beweglich(k.solids, addBox(k.solids, d.x, d.z, quer ? dick : b, quer ? b : dick, y + h, y - 0.3)); s.glatt = true; if (art !== 'eis' && art !== 'holz') s.luftig = true;
     if (d.hoch > 6) s.luftig = true;
-    let auf = 0, war = false;
+    let auf = 0, war = false, gezeigt = d.gelesen === false; // gezeigt: Der Blick der Kamera kommt nur beim ersten Mal
+    const klang = (da) => k.klang('tor', da ? undefined : d.x, d.z), fahre = (dt, soll) => { const alt = auf; auf = Math.max(0, Math.min(1, auf + (soll ? dt / 0.7 : -dt / 0.5))); if (alt !== auf || s.dy) versetze(s, d.x, d.z, y + h - auf * (h + 0.4)); s.off = auf >= 1; };
     return {
       x: d.x, y, z: d.z, d,
       step(dt) {
         const soll = (war && d.bleibt !== false && !d.zu) || k.wenn(d.wenn);
-        if (soll && !war) { war = true; if (d.setzt) k.setze(d.setzt, true); k.klang('tor', d.x, d.z); if (d.gelesen !== false) k.zeigeOrt(d.x, y + 1, d.z, d.blick); }
+        if (soll && !war) { war = true; if (d.setzt) k.setze(d.setzt, true); if (gezeigt) klang(); else { gezeigt = true; k.zeigeOrt(d.x, y + 1, d.z, d.blick, klang, (t) => fahre(t, true)); if (k.app.blickt()) return; } }
         if (!soll && war) { war = false; k.klang('tor', d.x, d.z); }
-        const alt = auf; auf = Math.max(0, Math.min(1, auf + (soll ? dt / 0.7 : -dt / 0.5)));
-        if (alt !== auf || s.dy) versetze(s, d.x, d.z, y + h - auf * (h + 0.4));
-        s.off = auf >= 1;
+        fahre(dt, soll);
       },
+      offen: () => auf,
       bild() { n.position.set(d.x, y - auf * (h + 0.4), d.z); n.visible = auf < 1; },
       fertig() { if (k.wenn(d.wenn)) { war = true; auf = 1; versetze(s, d.x, d.z, y - 0.4); s.off = true; } },
     };
@@ -560,7 +560,8 @@ export const DINGE = {
   },
   // Kaputte Brücke, Blume usw.: ein Block, der erst erscheint, wenn das Signal gilt (wächst aus dem Boden)
   waechst(d, k) {
-    const h = k.y(d, 'h'), n = k.stapel.neu(blockForm(k, d)), s = festerKoerper(k, d, d.x, d.z, h), tief = d.tief || 4; let q = 0; s.off = true;
-    return { x: d.x, y: h, z: d.z, d, solid: s, step(dt) { const soll = k.wenn(d.wenn); if (soll && q === 0) { k.klang('erscheint', d.x, d.z); k.zeigeOrt(d.x, h, d.z, d.blick); } const a = q; q = Math.max(0, Math.min(1, q + (soll ? dt / 1.1 : -dt / 0.6))); s.off = q <= 0.02; if (a !== q || s.dy) { const e = 1 - Math.pow(1 - q, 3); versetze(s, d.x, d.z, h - (1 - e) * tief); } }, bild() { const e = 1 - Math.pow(1 - q, 3); n.visible = q > 0; n.position.set(d.x, h - (1 - e) * tief, d.z); }, fertig() { if (k.wenn(d.wenn)) { q = 1; s.off = false; versetze(s, d.x, d.z, h); s.dy = 0; } } };
+    const h = k.y(d, 'h'), n = k.stapel.neu(blockForm(k, d)), s = festerKoerper(k, d, d.x, d.z, h), tief = d.tief || 4; let q = 0, gezeigt = false; s.off = true; const klang = (da) => k.klang('erscheint', da ? undefined : d.x, d.z);
+    const wachse = (dt, soll) => { const a = q; q = Math.max(0, Math.min(1, q + (soll ? dt / 1.1 : -dt / 0.6))); s.off = q <= 0.02; if (a !== q || s.dy) { const e = 1 - Math.pow(1 - q, 3); versetze(s, d.x, d.z, h - (1 - e) * tief); } };
+    return { x: d.x, y: h, z: d.z, d, solid: s, step(dt) { const soll = k.wenn(d.wenn); if (soll && q === 0) { if (gezeigt) klang(); else { gezeigt = true; k.zeigeOrt(d.x, h, d.z, d.blick, klang, (t) => wachse(t, true)); if (k.app.blickt()) return; } } wachse(dt, soll); }, bild() { const e = 1 - Math.pow(1 - q, 3); n.visible = q > 0; n.position.set(d.x, h - (1 - e) * tief, d.z); }, fertig() { if (k.wenn(d.wenn)) { q = 1; s.off = false; versetze(s, d.x, d.z, h); s.dy = 0; } } };
   },
 };

@@ -46,6 +46,8 @@ export function createEier(k) {
     return true;
   }
 
+  // Der Eisblock schmilzt weg
+  function taue(g, dt) { if (!g.kalt) return; g.eis = (g.eis || 0) - dt / 0.8; if (g.eis <= 0) { st.entferne(g.kalt); g.kalt = null; } }
   const E = {
     gold, wurf, flug, wirf,
     get vorrat() { return wurf.length; },
@@ -58,14 +60,14 @@ export function createEier(k) {
         if (g.weg) continue;
         if (welt.level.eierAb && !k.wenn(welt.level.eierAb)) continue; // Hof: erst nach dem Prolog
         const soll = g.d.wenn === undefined || k.wenn(g.d.wenn);
-        if (soll && !g.da) { g.da = true; g.t = 0; if (k.zeit > 0.6 && g.d.wenn !== undefined) { k.klang('erscheint'); k.partikel.puff('gold', g.x, g.y + 0.5, g.z); k.zeigeOrt(g.x, g.y, g.z, g.d.blick); } }
+        if (soll && !g.da) { g.da = true; g.t = 0; if (k.zeit > 0.6 && g.d.wenn !== undefined && !g.alt) { k.zeigeOrt(g.x, g.y, g.z, g.d.blick, () => { k.klang('erscheint'); k.partikel.puff('gold', g.x, g.y + 0.5, g.z); }, (t) => { g.t += t; }); if (k.app.blickt()) continue; } } // schon Eingesammeltes kommt ohne Blick
         else if (!soll && g.da && g.d.fluechtig) g.da = false;
         if (!g.da) continue; g.t += dt;
         if (g.d.mit) { const o = k.ding(g.d.mit); if (o && o.ort) { g.x = o.ort[0]; g.y = o.ort[1] + 0.35; g.z = o.ort[2]; } }
         // frost: im Eisblock festgefroren, bis die Bedingung einmal gilt (frostLos: nur solange sie gilt)
         if (g.kalt) {
-          g.sag -= dt; const los = k.wenn(g.d.frost); if (los !== !!g.los) { g.los = los; if (los) { k.klang('eisbruch', g.x, g.z); k.partikel.puff('eis', g.x, g.y + 0.6, g.z); } else k.klang('frost', g.x, g.z); }
-          if (los && !g.d.frostLos) { st.entferne(g.kalt); g.kalt = null; }
+          g.sag -= dt; const los = k.wenn(g.d.frost); if (los !== !!g.los) { g.los = los; const bruch = (da) => { k.klang('eisbruch', da ? undefined : g.x, g.z); k.partikel.puff('eis', g.x, g.y + 0.6, g.z); }; if (!los) k.klang('frost', g.x, g.z); else if (g.alt || g.d.frostLos) bruch(); else { g.eis = 1; k.zeigeOrt(g.x, g.y, g.z, g.d.blick, bruch, (t) => taue(g, t)); if (k.app.blickt()) continue; } }
+          if (los && !g.d.frostLos) taue(g, dt);
           else if (!los) { for (const a of k.aktive) { const f = a.spieler; if (g.sag <= 0 && f.modus !== 'szene' && Math.hypot(f.body.x - g.x, f.body.z - g.z) < 1.5 && Math.abs(f.body.y - g.y) < 1.6) { g.sag = 4; k.klang('frost', g.x, g.z); k.sage({ x: g.x, y: g.y, z: g.z }, 1.7, 'Festgefroren', k.text(g.d.frostText || 'Das taut nur zu zweit auf.'), 3); } } continue; }
         }
         if (g.d.nimmWenn && !k.wenn(g.d.nimmWenn)) continue; // zum Beispiel nur, solange die Muschel offen ist
@@ -90,7 +92,7 @@ export function createEier(k) {
       }
     },
     bild(zeit) {
-      for (const g of gold) { const an = g.da && !g.weg; g.n.visible = an && !g.alt; g.b.visible = an && g.alt; g.s.visible = an && !g.alt && !(g.kalt && !g.los); if (g.kalt) { g.kalt.visible = an && !g.los; g.kalt.position.set(g.x, g.y, g.z); } if (!an) continue; const s = Math.min(1, g.t * 2.5), y = g.y + Math.sin(zeit * 2 + g.nr) * 0.12 + (g.t < 0.6 && g.d.wenn ? Math.sin(g.t / 0.6 * Math.PI) * 1.2 : 0); const o = g.alt ? g.b : g.n; o.position.set(g.x, y, g.z); o.rotation.y = zeit * 1.6 + g.nr; o.scale.setScalar(s); if (!g.alt) { g.s.position.set(g.x, y + 0.5, g.z); g.s.rotation.set(0, k.kameraYaw(), zeit * 0.5); g.s.scale.setScalar(s * (1 + Math.sin(zeit * 3) * 0.08)); if (Math.random() < 0.02) k.partikel.puff('glitzer', g.x, y + 0.5, g.z, { zahl: 1 }); } }
+      for (const g of gold) { const an = g.da && !g.weg; g.n.visible = an && !g.alt; g.b.visible = an && g.alt; g.s.visible = an && !g.alt && !(g.kalt && !g.los); if (g.kalt) { g.kalt.visible = an && (!g.los || g.eis > 0); g.kalt.position.set(g.x, g.y, g.z); if (g.eis !== undefined) g.kalt.scale.set(0.6 + 0.4 * g.eis, Math.max(0.01, g.eis), 0.6 + 0.4 * g.eis); } if (!an) continue; const s = Math.min(1, g.t * 2.5), y = g.y + Math.sin(zeit * 2 + g.nr) * 0.12 + (g.t < 0.6 && g.d.wenn ? Math.sin(g.t / 0.6 * Math.PI) * 1.2 : 0); const o = g.alt ? g.b : g.n; o.position.set(g.x, y, g.z); o.rotation.y = zeit * 1.6 + g.nr; o.scale.setScalar(s); if (!g.alt) { g.s.position.set(g.x, y + 0.5, g.z); g.s.rotation.set(0, k.kameraYaw(), zeit * 0.5); g.s.scale.setScalar(s * (1 + Math.sin(zeit * 3) * 0.08)); if (Math.random() < 0.02) k.partikel.puff('glitzer', g.x, y + 0.5, g.z, { zahl: 1 }); } }
       const e = ente(), da = !!e && !k.gefolgeAus;
       for (const f of wurf) { f.n.visible = da; f.n.position.set(f.x, f.y + Math.abs(Math.sin(zeit * 9 + f.huepf)) * Math.min(0.22, (f.tempo || 0) * 0.5), f.z); f.n.rotation.y = f.w; f.n.rotation.z = Math.sin(zeit * 9 + f.huepf) * Math.min(0.3, (f.tempo || 0) * 0.5); f.n.scale.setScalar(Math.max(0.01, 1 - Math.max(0, f.neu))); }
     },

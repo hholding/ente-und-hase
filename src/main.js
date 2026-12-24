@@ -87,7 +87,7 @@ async function start() {
   let zustand = 'start';     // 'start' | 'lobby' | 'menue' (Spielstand) | 'laden' | 'spiel' | 'pause' | 'abspann'
   let L = null;              // das laufende Level (game/level.js)
   let zuordnung = [], aktive = [], imLevel = [];
-  let kamera = null, teilung = null, wackel = 0, wackelZeit = 0, blick = null, zeit = 0;
+  let kamera = null, teilung = null, wackel = 0, wackelZeit = 0, blick = null, zeit = 0; const blicke = []; // blick: der laufende Kamerablick, blicke: alle, die noch kommen
   let schnellstart = !!START && !TESTLAUF, ausLink = false; // über ?start= direkt in ein Level: noch ohne Spielstand (beendeSchnellstart)
   let herkunft = null;       // { welt, ort, id }: durch dieses Bild im Haus ging es in die Welt, dort kommt man auch wieder heraus
   const spaeter = [];        // { in: Sekunden Spielzeit, tu }
@@ -110,12 +110,18 @@ async function start() {
     kameraYaw: () => (kamera ? kamera.yaw : 0),
     kameraSprung() { if (kamera) { kamera.springe(); teilung.reset(); } },
     kino(an) { document.body.classList.toggle('kino', an); },
-    // Kurzer Blick auf etwas, das gerade aufgeht oder erscheint. Im geteilten Bild nicht.
-    zeigeOrt(x, y, z, von) { if (blick || geteilt() || !L || L.k.zustand === 'szene' || zustand !== 'spiel') return; const nah = Math.min(...aktive.map((a) => Math.hypot(a.spieler.body.x - x, a.spieler.body.z - z))); if (nah < 7 && !von) return; blick = { t: 0, z: new THREE.Vector3(x, y + 0.5, z), von: von ? new THREE.Vector3(...von) : null }; },
+    // Kurzer Blick auf etwas, das gerade aufgeht oder erscheint. Das Spiel hält an, nur das Gezeigte bewegt sich: Ist die Kamera da, kommt anfang(true), danach
+    // geh(dt) in jedem Logikschritt. false heißt: kein Blick (geteiltes Bild, Szene, ohnehin vor der Nase), dann macht der Aufrufer es selbst.
+    zeigeOrt(x, y, z, von, anfang, geh) {
+      if (geteilt() || !L || L.k.zustand === 'szene' || zustand !== 'spiel') return false; const nah = Math.min(...aktive.map((a) => Math.hypot(a.spieler.body.x - x, a.spieler.body.z - z))); if (nah < 7 && !von) return false;
+      const tu = { anfang, geh }, da = blicke.find((b) => !b.an && Math.hypot(b.z.x - x, b.z.z - z) < 6); if (da) { da.tu.push(tu); return true; } // dicht beieinander: ein Blick für beides
+      blicke.push({ q: 0, rest: 1.35, an: false, z: new THREE.Vector3(x, y + 0.5, z), von: von ? new THREE.Vector3(...von) : null, tu: [tu] }); blick = blicke[0]; return true;
+    },
     // Wichtige Sätze außerhalb von Szenen: [[wer, Satz], ...]. Die Welt hält an, bis jemand weiterdrückt. dann(): danach
     dialog(saetze, dann) { const l = saetze.filter((s) => s && s[1]); if (!l.length || app.schnell) { for (const s of l) app.gesagt(s[0], s[1]); if (dann) dann(); return; } gespraeche.push({ l, dann, i: -1 }); },
     // Zum Nachlesen in der Pause: die letzten Sätze
     gesagt(wer, satz) { const l = speicher.stand.gesagt || (speicher.stand.gesagt = []), a = l[l.length - 1]; if (a && a[0] === wer && a[1] === satz) return; l.push([wer, satz]); if (l.length > 24) l.splice(0, l.length - 24); },
+    blickt: () => !!blick,
     reise: (ziel, d) => reise(ziel, d), szene: (name, dann) => spieleSzene(name, dann),
     wechsle() {
       const a = aktive[0], alt = a.spieler, neu = L.k.figuren.find((f) => f !== alt); if (!neu || (alt.modus === 'griff' && !(alt.griff && alt.griff.bleibt)) || alt.festSeit > 0) return;
@@ -157,7 +163,7 @@ async function start() {
     if (g.i < 0 || rede.step(dt)) { g.i++; const s = g.l[g.i]; if (s) rede.zeige(s[0], s[1]); else { gespraeche.shift(); rede.zu(); for (const a of aktive) a.spieler.warSprungtaste = a.spieler.warAktion = true; if (g.dann) g.dann(); } }
     return true;
   }
-  $('buehne').addEventListener('pointerdown', (e) => { if (zustand === 'spiel' && L && (L.k.szene || gespraeche.length) && !e.target.closest('button, a, input')) input.druck(0, 'jump'); }); // Fernbedienung und Maus: Klick heißt weiter
+  $('buehne').addEventListener('pointerdown', (e) => { if (zustand === 'spiel' && L && (L.k.szene || blick || gespraeche.length) && !e.target.closest('button, a, input')) input.druck(0, 'jump'); }); // Fernbedienung und Maus: Klick heißt weiter
 
   function kameraPunkte() { app.punkte = aktive.map((a) => a.spieler.punkt); }
   function zaehler() {
@@ -169,7 +175,7 @@ async function start() {
   // ---------- Level laden ----------
   const dateien = new Map();
   async function hole(name) { if (!dateien.has(name)) dateien.set(name, await ladeJson(DATEI(name))); return dateien.get(name); }
-  function raeume() { spaeter.length = 0; gespraeche.length = 0; rede.zu(); blick = null; wackel = 0; anzeige.leere(); app.kino(false); if (L) { L.entsorge(); L = null; } renderer.renderLists.dispose(); }
+  function raeume() { spaeter.length = 0; gespraeche.length = 0; rede.zu(); blicke.length = 0; blick = null; wackel = 0; anzeige.leere(); app.kino(false); if (L) { L.entsorge(); L = null; } renderer.renderLists.dispose(); }
   async function baue(name) {
     const level = await hole(name); raeume(); setzeKamera(level.kamera); L = createLevel(app, name, level);
     kamera = createFollowCamera(camera, L.welt.solids); teilung = createSplitCamera(kamera, camera, L.welt.solids);
@@ -258,7 +264,7 @@ async function start() {
 
   // ---------- Pause ----------
   function pause() {
-    if (zustand !== 'spiel' || blick) return; if (L.k.szene) { L.k.szene.ueberspringe(); return; }
+    if (zustand !== 'spiel') return; if (blick) { kuerzeBlick(); return; } if (L.k.szene) { L.k.szene.ueberspringe(); return; }
     zustand = 'pause'; klang.daempfe(true); klang.spiele('menue'); host.standGeaendert(); speicher.sichere();
     menues.pause({ hub: L.name === 'hof', weiter, eier: () => menues.eier(pause2), zumHof: () => { weiter(); reise(L.level.zurueck || 'hof'); }, ende: () => { weiter(); speicher.sichere(); L.gespielt = true; zeigeStart().catch(fehler); }, figuren: () => { const s = speicher.platz; weiter(); speicher.sichere(); L.gespielt = true; zeigeLobby(zuordnung.length).then(() => { if (s >= 0) speicher.lade(s); }).catch(fehler); } });
   }
@@ -296,16 +302,26 @@ async function start() {
 
   // ---------- Bild ----------
   const vK = new THREE.Vector3(), qK = new THREE.Quaternion(), mK = new THREE.Matrix4(), HOCHV = new THREE.Vector3(0, 1, 0);
-  function stelleBlick(dt) {
-    blick.t += dt; const t = blick.t, q0 = Math.min(1, t / 0.55) * Math.min(1, Math.max(0, (2.1 - t) / 0.45)), q = q0 * q0 * (3 - 2 * q0);
+  // Hinfahren, zeigen, zurück. Ein neuer Druck kürzt ab
+  function blickLos(b) { if (b.an) return; b.an = true; for (const t of b.tu) if (t.anfang) t.anfang(true); }
+  function kuerzeBlick() { for (const b of blicke) blickLos(b); blicke.length = 1; blick.rest = 0; }
+  function blickSchritt(dt) {
+    const b = blick; if (b.rest > 0 && b.q > 0.2 && (input.all.jumpDruck || input.all.actionDruck)) kuerzeBlick();
+    if (b.rest > 0 && b.q < 1) { b.q = Math.min(1, b.q + dt / 0.55); if (b.q === 1) blickLos(b); }
+    else { if (b.rest > 0) b.rest -= dt; else b.q -= dt / 0.45; for (const t of b.tu) if (t.geh) t.geh(dt); }
+    if (b.q <= 0) { blicke.shift(); blick = blicke[0] || null; for (const a of aktive) a.spieler.warSprungtaste = a.spieler.warAktion = true; }
+  }
+  function stelleBlick() {
+    const q = blick.q * blick.q * (3 - 2 * blick.q);
     if (blick.von) vK.copy(blick.von); else { vK.copy(camera.position).sub(blick.z); vK.y = 0; vK.normalize().multiplyScalar(8.5).add(blick.z); vK.y = blick.z.y + 4.2; }
-    mK.lookAt(vK, blick.z, HOCHV); qK.setFromRotationMatrix(mK); camera.position.lerp(vK, q); camera.quaternion.slerp(qK, q); if (t > 2.1) blick = null;
+    mK.lookAt(vK, blick.z, HOCHV); qK.setFromRotationMatrix(mK); camera.position.lerp(vK, q); camera.quaternion.slerp(qK, q);
   }
   const debug = DEBUG ? createDebug($('debug'), renderer) : null;
   const yawFuer = (i) => (app.yawFest !== undefined ? app.yawFest : geteilt() ? teilung.yawFuer(i) : kamera.yaw);
 
   function logik(dt) {
-    if (zustand === 'spiel' && L && !blick && !sprich(dt)) {
+    if (zustand === 'spiel' && L && blick && !L.k.szene) blickSchritt(dt);
+    else if (zustand === 'spiel' && L && !sprich(dt)) {
       L.step(dt, yawFuer); speicher.stand.zeit += dt;
       if (tauLauf) { tauLauf.t = Math.min(1, tauLauf.t + dt / 3.2); const q = tauLauf.t * tauLauf.t * (3 - 2 * tauLauf.t); L.welt.tau.z = tauLauf.v + (tauLauf.z - tauLauf.v) * q; if (tauLauf.t >= 1) tauLauf = null; }
       if (!L.k.szene) for (let i = spaeter.length - 1; i >= 0; i--) if ((spaeter[i].in -= dt) <= 0) { spaeter.splice(i, 1)[0].tu(); if (zustand !== 'spiel') break; }
@@ -331,7 +347,7 @@ async function start() {
     else if (L.k.szene || zustand === 'laden') { /* die Szene stellt die Kamera in L.bild, beim Laden bleibt sie stehen */ }
     else if (zuZweit()) teilung.update(dt, app.punkte, zustand === 'spiel' ? aktive[0].eingabe.camX : 0, zustand === 'spiel' ? aktive[1].eingabe.camX : 0, size.width, size.height, !(ruhig && L.k.boss && L.k.boss.hp > 0)); // im Bosskampf bleibt es ein Bild
     else kamera.update(dt, app.punkte, zustand === 'spiel' ? Math.max(-1, Math.min(1, aktive.reduce((s, a) => s + a.eingabe.camX, 0))) : 0, { auto: zustand === 'spiel', verdeckung: true });
-    if (blick && !L.k.szene) stelleBlick(dt);
+    if (blick && !L.k.szene) stelleBlick();
     if (app.freieKamera) { const f = app.freieKamera; camera.position.set(f[0], f[1], f[2]); camera.lookAt(f[3], f[4], f[5]); } // nur für Prüfbilder (werkzeuge/schau.mjs)
     if (app.freieKamera || L.k.szene || blick || kulisse || !aktive.length || zustand === 'lobby' || zustand === 'menue') setzeNah(camera, 0.2);
     const zwei = geteilt(), kameras = zwei ? teilung.kameras : [camera];
@@ -351,7 +367,7 @@ async function start() {
     app, figur, input, host, speicher, klang, lobby, menue, renderer, camera, anzeige, debug, size, setzeAufloesung, THREE,
     get L() { return L; }, get k() { return L && L.k; }, get aktive() { return aktive; }, get kamera() { return kamera; }, get teilung() { return teilung; }, get blick() { return blick; },
     zustand: () => zustand, betrete, reise, spieleSzene, zeigeStart, zeigeLobby, zeigeAbspann, pause, weiter, setzeZuordnung, taue,
-    halte(an) { halt = an; }, logik, ohneBlick() { blick = null; }, rendere, spaeter,
+    halte(an) { halt = an; }, logik, ohneBlick() { for (const b of blicke) blickLos(b); blicke.length = 0; blick = null; }, rendere, spaeter,
     async starte(wer, level = 'hof', von) { startschirm.zeige(false); lobby.schliesse(); menue.zu(); setzeZuordnung(standard(wer)); await betrete(level, von); },
   };
   function standard(wer) { const e = (platz, art) => ({ platz, figur: art, look: aussehen.standard(art) }); return wer === 'ente' || wer === 'hase' ? [e(0, wer)] : [e(0, 'ente'), e(1, 'hase')]; }

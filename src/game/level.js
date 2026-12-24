@@ -55,7 +55,8 @@ export function createLevel(app, name, level) {
       if (b === 'solo') return !app.duo; if (b === 'duo') return app.duo;
       return signale.has(b);
     },
-    zeigeOrt(x, y, z, blick) { if (k.zeit > 1 && !app.schnell) app.zeigeOrt(x, y, z, blick); },
+    // Kamerablick auf etwas Neues (main.js). anfang(gezeigt) kommt immer: sofort oder erst, wenn die Kamera da ist. geh(dt) bewegt es während des Blicks
+    zeigeOrt(x, y, z, blick, anfang, geh) { if (!(k.zeit > 1 && !app.schnell && app.zeigeOrt(x, y, z, blick, anfang, geh)) && anfang) anfang(false); },
     zaehlt(n, i, ges) { app.anzeige.zaehlt(n, i, ges); }, uhr(s) { app.anzeige.uhr(s); },
     herz(x, y, z) { leben.fallen(x, y, z); },
     schaden(f, menge, x, z) {

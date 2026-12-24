@@ -7,7 +7,7 @@ import { GLITZER, BUCKEL, RUECK } from './stoffe.js';
 
 const ARTEN = { gras: 0, sand: 1, schnee: 2 };
 const FARBE = `
-uniform vec3 uWeg, uF1, uF2, uF3, uMoosfarbe; uniform float uFelsAb, uFurche;
+uniform vec3 uWeg, uF1, uF2, uF3, uMoosfarbe; uniform float uFelsAb, uFurche, uRuhig;
 varying float vWeg, vFels; varying vec3 vWo, vWn;
 float gBuck = 1.0, gHoehe, gRauh, gFunkel, gFels, gWegK, gTau;
 float zuf(float k) { return fract(sin(k * 12.9898) * 43758.5); }
@@ -41,9 +41,9 @@ vec3 bodenfarbe(vec3 c) {
   if (vWeg < 1.6) {
     vec4 k1 = textureLod(hRauschB, vec3(p.x * 0.34, 0.2, p.z * 0.34), STUFE(p, 0.34)), k2 = textureLod(hRauschB, vec3(p.x * 0.95, 0.7, p.z * 0.95), STUFE(p, 0.95)); float w = vWeg + (a2.r - 0.5) * 0.9 + (a3.r - 0.5) * 0.36;
     float k = smoothstep(0.34, 0.06, w), saum = smoothstep(0.85, 0.2, w) * (1.0 - k), spur = smoothstep(-0.35, -1.0, vWeg + (a2.g - 0.5) * 0.6);
-    vec3 f = uWeg * mix(vec3(0.8, 0.77, 0.72), vec3(1.1, 1.07, 1.02), a2.r) * (0.9 + 0.2 * a3.r); f *= mix(1.0, 1.06, spur); f *= 0.96 + 0.08 * textureLod(hRauschB, p * 2.7, STUFE(p, 2.7)).a; f = mix(vec3(dot(f, vec3(0.3, 0.55, 0.15))), f, 0.84) * mix(0.84, 1.1, smoothstep(0.32, 0.66, a1.r)); { float gr = smoothstep(0.56, 0.7, a1.g * 0.55 + a2.a * 0.45); 
+    vec3 f = uWeg * mix(vec3(0.8, 0.77, 0.72), vec3(1.1, 1.07, 1.02), a2.r) * (0.9 + 0.2 * a3.r); f *= mix(1.0, 1.06, spur); f *= 0.96 + 0.08 * textureLod(hRauschB, p * 2.7, STUFE(p, 2.7)).a; f = mix(vec3(dot(f, vec3(0.3, 0.55, 0.15))), f, 0.84) * mix(mix(0.84, 1.1, smoothstep(0.32, 0.66, a1.r)), 1.0, uRuhig * 0.7); f = mix(f, uWeg * (0.92 + 0.16 * a3.r), uRuhig * 0.6); { float gr = smoothstep(0.56, 0.7, a1.g * 0.55 + a2.a * 0.45); 
       #ifndef UNTERWASSER
-      f = mix(f, f * vec3(0.74, 0.86, 0.6), gr * 0.7 * (1.0 - uFurche));
+      f = mix(f, f * vec3(0.74, 0.86, 0.6), gr * 0.7 * (1.0 - uFurche) * (1.0 - uRuhig));
       #endif
     }
     float dort = smoothstep(0.42, 0.7, a1.b + (a2.a - 0.5) * 0.5), nahK = smoothstep(26.0, 10.0, distance(p, cameraPosition)), s1 = smoothstep(0.36, 0.16, k1.r) * step(0.84 - dort * 0.12, k1.b) * smoothstep(0.1, 0.3, k1.g) * nahK, s2 = smoothstep(0.34, 0.14, k2.r) * step(0.86 - dort * 0.3, k2.b) * smoothstep(0.1, 0.3, k2.g) * nahK; vec3 st = mix(uWeg, vec3(dot(uWeg, vec3(0.34))) * vec3(1.02, 1.0, 0.98), 0.55);
@@ -110,7 +110,7 @@ vec3 bodenfarbe(vec3 c) {
 }`;
 export function baueBoden(gelaende, S, { unterwasser = false } = {}) {
   const g = gelaende, F = g.felsFarben, C = (f) => new THREE.Color(f);
-  const u = { uWeg: { value: C(S.wegFarbe || g.wegFarbe) }, uF1: { value: C(F[0]) }, uF2: { value: C(F[1]) }, uF3: { value: C(F[2] || F[0]) }, uMoosfarbe: { value: C(S.moosfarbe) }, uFelsAb: { value: S.felsAb || g.felsAb }, uFurche: { value: S.furchen || 0 } };
+  const u = { uWeg: { value: C(S.wegFarbe || g.wegFarbe) }, uF1: { value: C(F[0]) }, uF2: { value: C(F[1]) }, uF3: { value: C(F[2] || F[0]) }, uMoosfarbe: { value: C(S.moosfarbe) }, uFelsAb: { value: S.felsAb || g.felsAb }, uFurche: { value: S.furchen || 0 }, uRuhig: { value: S.wegRuhig || 0 } };
   const defines = { GRUND: ARTEN[S.boden] ?? 0 }; if ((S.felsArt || g.felsArt) === 'mauer') defines.MAUER = 1; if (S.nahfrei) defines.NAHFREI = 1; if (unterwasser) defines.UNTERWASSER = 1;
   const name = 'boden' + defines.GRUND + (defines.MAUER || 0) + (unterwasser ? 'u' : '') + (defines.NAHFREI ? 'n' : ''), vert = (s) => 'attribute float weg, fels; varying float vWeg, vFels; varying vec3 vWo, vWn;\n' + setze(s, '#include <project_vertex>', 'vWeg = weg; vFels = fels; vWo = position; vWn = normal;\n#include <project_vertex>');
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }); Object.assign(m.defines, defines);

@@ -34,17 +34,17 @@ function schmuecke(m, level, d, b, t, h, r) {
   // Blumentöpfe dicht an den Pfosten
   for (const [x, z, f] of [[-1, 10, '#ff9ab8'], [1, 10.1, '#ffd84a'], [-1, 5, '#ffffff'], [1, -5, '#ff9ab8'], [-1, -10, '#ffd84a']]) { const px = x * (b / 2 - 0.62), pz = z + 0.44; m.rund(0.25, 0.18, 0.36, '#c8693f', [px, 0.18, pz]); m.ring(0.25, 0.035, '#d87c50', [px, 0.36, pz], [PI / 2, 0, 0]); for (let i = 0; i < 26; i++) { const w = i * 2.4, q = 0.08 + (i % 5) * 0.045; blatt(px + Math.sin(w) * q, 0.42 + (i / 26) * 0.34, pz + Math.cos(w) * q, w, 0.11 + r() * 0.05); } for (let i = 0; i < 7; i++) { const w = i * 0.9, q = i ? 0.17 : 0; m.kugel(0.065, f, [px + Math.sin(w) * q, 0.78 + (i % 2) * 0.07, pz + Math.cos(w) * q], [1, 0.7, 1]); m.kugel(0.025, '#f4a92c', [px + Math.sin(w) * q, 0.83 + (i % 2) * 0.07, pz + Math.cos(w) * q]); } }
 }
-const PI = Math.PI, H1 = '#8a5a38', H2 = '#6a432a', H3 = '#a87048';
+const PI = Math.PI, H1 = '#b07e50', H2 = '#7e5234', H3 = '#b98252', H4 = '#a47448';
 export function baueInnen({ level, scene, material, richtung, schweisse }) {
   const d = (level.bauten || []).find((b) => b.art === 'zimmer'); if (!d) return null;
   const b = d.b || 16, t = d.t || 24, h = d.h || 8, B = b / 2 + 15, T = t / 2 + 15, W = h + 5, F = W + 11, r = zufall(91), m = new Maler();
   const wand = (br, ho, f, pos, rot, unten) => m.teil(new THREE.PlaneGeometry(br, ho), f, { pos, rot, unten, art: 'holz' });
   // Boden, vier Bretterwände, zwei Dachflächen: alle nur von innen zu sehen
-  for (let i = 0; i < 24; i++) { const x = -B + (i + 0.5) * B / 12; wand(B / 12 - 0.03, T * 2, i % 3 ? H2 : '#744b30', [x, -0.62, 0], [-PI / 2, 0, 0]); } wand(B * 2, T * 2, '#2f1d12', [0, -0.64, 0], [-PI / 2, 0, 0]);
+  for (let i = 0; i < 24; i++) { const x = -B + (i + 0.5) * B / 12; wand(B / 12 - 0.03, T * 2, i % 3 ? '#8c6040' : '#9a6b48', [x, -0.62, 0], [-PI / 2, 0, 0]); } wand(B * 2, T * 2, '#2f1d12', [0, -0.64, 0], [-PI / 2, 0, 0]);
   for (const s of [-1, 1]) {
-    for (let i = 0; i < 30; i++) { const z = -T + (i + 0.5) * T / 15; wand(T / 15 - 0.05, W + 1, i % 2 ? H1 : '#80522f', [s * B, W / 2 - 0.5, z], [0, -s * PI / 2, 0], 0.55); }
-    for (let i = 0; i < 23; i++) { const x = -B + (i + 0.5) * B * 2 / 23, ho = W + 1 + (F - W) * (1 - Math.abs(x) / B); wand(B * 2 / 23 - 0.05, ho, i % 2 ? H1 : '#80522f', [x, ho / 2 - 1, s * T], [0, s > 0 ? PI : 0, 0], 0.55); }
-    const l = Math.hypot(B, F - W), a = Math.atan2(F - W, B); m.teil(new THREE.PlaneGeometry(l, T * 2), '#7a4e30', { pos: [s * B / 2, (F + W) / 2, 0], rot: [PI / 2, s * a, 0, 'YXZ'], art: 'holz' });
+    for (let i = 0; i < 30; i++) { const z = -T + (i + 0.5) * T / 15; wand(T / 15 - 0.05, W + 1, i % 2 ? H1 : H4, [s * B, W / 2 - 0.5, z], [0, -s * PI / 2, 0], 0.55); }
+    for (let i = 0; i < 23; i++) { const x = -B + (i + 0.5) * B * 2 / 23, ho = W + 1 + (F - W) * (1 - Math.max(0, Math.abs(x) - B / 23) / B); /* bis unters Dach, der Überstand verschwindet dahinter */ wand(B * 2 / 23 - 0.05, ho, i % 2 ? H1 : H4, [x, ho / 2 - 1, s * T], [0, s > 0 ? PI : 0, 0], 0.55); }
+    const l = Math.hypot(B, F - W), a = Math.atan2(F - W, B); m.teil(new THREE.PlaneGeometry(l, T * 2), '#9a6a44', { pos: [s * B / 2, (F + W) / 2, 0], rot: [PI / 2, s * a, 0, 'YXZ'], art: 'holz' });
     for (let i = 1; i < 9; i++) { const q = i / 9; m.balken([s * B * q, F - (F - W) * q - 0.12, -T], [s * B * q, F - (F - W) * q - 0.12, T], 0.16, H3, 0.2); }
   }
   for (const s of [-1, 1]) { wand(T * 2, W + 1, '#4a2e1c', [s * (B + 0.06), W / 2 - 0.5, 0], [0, -s * PI / 2, 0]); wand(B * 2, W + 1, '#4a2e1c', [0, W / 2 - 0.5, s * (T + 0.06)], [0, s > 0 ? PI : 0, 0]); } // hinter den Fugen

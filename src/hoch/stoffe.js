@@ -133,7 +133,7 @@ const FLICHT = `
 const FENDE = `
   { vec4 W = WERTE[gArt]; float nv = saturate(dot(normal, geometryViewDir)), rand = pow(1.0 - nv, 3.0); vec3 himmel = (hemisphereLights[0].skyColor + hSonnenfarbe * 0.35 * (0.35 + 0.65 * gSchatten)) * RECIPROCAL_PI;
     outgoingLight += (material.diffuseColor * 0.75 + 0.12) * himmel * rand * W.w * 1.4;
-    { float nz = max(uNetz, step(vWelt.y, hNass) * 0.8); if (nz > 0.0) outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWelt) * max(0.0, vNormalW.y * 0.7 + 0.3) * (0.25 + 0.75 * gSchatten) * nz * 0.55; } // Lichtnetze unter Wasser
+    { float nz = max(uNetz, step(vWelt.y, hNass) * 0.8); if (nz > 0.0) outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWelt) * (gArt == 2 ? smoothstep(0.2, 0.95, vNormalW.y) * 0.7 : max(0.0, vNormalW.y * 0.7 + 0.3)) * (0.25 + 0.75 * gSchatten) * nz * 0.55; } // Lichtnetze unter Wasser
     if (gArt == 4 || gArt == 14 || gArt == 17) { vec3 l = directionalLights[0].direction; float durch = pow(saturate(dot(-l, geometryViewDir) * 0.6 + 0.4), 2.0) * saturate(0.55 - dot(normal, l) * 0.7); outgoingLight += material.diffuseColor * vec3(1.1, 1.05, 0.5) * hSonnenfarbe * RECIPROCAL_PI * durch * gSchatten * 0.8; }
     else if (gArt == 10) outgoingLight += hSonnenfarbe * glitzer(vWelt, vWelt - cameraPosition, 0.5) * gSchatten * 3.0;
     else if (gArt == 9) outgoingLight += mix(vec3(0.1, 0.32, 0.5), vec3(0.6, 0.85, 1.0), rand) * 0.32;

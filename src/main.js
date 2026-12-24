@@ -8,7 +8,7 @@ import { createFollowCamera, createSplitCamera, setzeKamera, setzeNah, setzeFoku
 import { createHost } from './engine/net.js';
 import { createKlang } from './engine/klang.js';
 import { createSpeicher, EIER_GESAMT, EIER_HOF, EIER_JE_WELT } from './engine/speicher.js';
-import { setzeFeinheit } from './game/bau.js';
+import { setzeFeinheit, zeigeLandezeichen } from './game/bau.js';
 import { Spieler } from './game/spieler.js';
 import { createLevel } from './game/level.js';
 import { createDialog } from './game/dialog.js';
@@ -148,7 +148,7 @@ async function start() {
     tausche(g, wer) {
       let neu; if (g.art === wer) neu = figur[g.fuer || 'ente']; else { neu = holeFigur(wer); neu.fuer = g.fuer || g.art; }
       if (L.k.figuren.includes(neu)) return; const b = g.body, i = L.k.figuren.indexOf(g); L.k.figuren[i] = neu; imLevel = L.k.figuren; for (const a of aktive) if (a.spieler === g) a.spieler = neu;
-      L.welt.scene.remove(g.modell.wurzel, g.schatten); g.dabei = false; L.welt.scene.add(neu.modell.wurzel, neu.schatten); neu.dabei = true; neu.luftMax = g.luftMax; neu.betrete(L.welt, g.startpunkt); neu.setze(b.x, b.y, b.z); neu.blick = g.blick; neu.herzen = g.herzen; neu.wartet = g.wartet; neu.festSeit = 0; neu.luft = g.luft; Object.assign(neu.sicher, g.sicher);
+      L.welt.scene.remove(g.modell.wurzel); L.welt.stapel.entferne(g.schatten); g.dabei = false; L.welt.scene.add(neu.modell.wurzel); zeigeLandezeichen(L.welt.stapel, neu.schatten); neu.dabei = true; neu.luftMax = g.luftMax; neu.betrete(L.welt, g.startpunkt); neu.setze(b.x, b.y, b.z); neu.blick = g.blick; neu.herzen = g.herzen; neu.wartet = g.wartet; neu.festSeit = 0; neu.luft = g.luft; Object.assign(neu.sicher, g.sicher);
       neu.warSprungtaste = neu.warAktion = neu.warDuck = true; // Ein Druck ist ein Tausch: Die neue Figur wartet, bis die Taste losgelassen ist
       kameraPunkte(); klang.spiele(wer === 'hund' ? 'wuff' : 'miau'); L.k.partikel.puff('rauch', b.x, b.y + 0.6, b.z); L.k.partikel.puff('stern', b.x, b.y + 1, b.z); const nr = Math.max(0, aktive.findIndex((a) => a.spieler === neu)); anzeige.rolle(neu.name, app.text('@koennen.' + neu.art), neu.farbe, geteilt() ? nr !== teilung.links : nr === 1); host.standGeaendert();
     },

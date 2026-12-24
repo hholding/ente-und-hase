@@ -43,7 +43,7 @@ function scheinForm() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return g;
 }
 function bildschein(b, k) {
-  k.stapel.form('bildschein', scheinForm, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  k.stapel.form('bildschein', scheinForm, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, fog: false }));
   const n = k.stapel.neu('bildschein'); n.position.set(b.x, (b.hoch || 0) + b.h / 2, b.z); n.rotation.y = (b.dreh || 0) * PI / 180; n.b = b.b / 3; n.h = b.h / 3.4; n.visible = false; return n;
 }
 

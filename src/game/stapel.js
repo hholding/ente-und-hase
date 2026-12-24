@@ -33,6 +33,8 @@ export function createStapel(scene, { schatten = false } = {}) {
       (eltern || scene).add(k);
       return k;
     },
+    // Einen Knoten aufnehmen, den es schon gibt (Landezeichen: Sie ziehen mit der Figur von Welt zu Welt). Tönung und renderOrder bringt er mit
+    nimm(name, k) { const f = formen.get(name); k.userData.form = f; f.bunt = f.geordnet = true; if (!f.knoten.includes(k)) f.knoten.push(k); scene.add(k); return k; },
     entferne(k) {
       const f = k.userData.form;
       if (f) { const i = f.knoten.indexOf(k); if (i >= 0) f.knoten.splice(i, 1); }
@@ -77,7 +79,7 @@ export function createStapel(scene, { schatten = false } = {}) {
         }
         if (f.bunt && !f.mesh.instanceColor) f.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(f.platz * 3).fill(1), 3);
         const m = f.mesh.instanceMatrix.array;
-        let i = 0;
+        let i = 0, vorn = 0;
         for (const k of f.knoten) {
           let o = k, da = true;
           while (o && o !== scene) { if (!o.visible) { da = false; break; } o = o.parent; }
@@ -90,8 +92,10 @@ export function createStapel(scene, { schatten = false } = {}) {
           }
           m.set(e, i * 16);
           if (f.bunt) { const c = k.userData.tint || weiss, h = 1 + (k.userData.hell || 0) * 0.9; f.mesh.instanceColor.setXYZ(i, c.r * h, c.g * h, c.b * h); }
+          if (k.renderOrder > vorn) vorn = k.renderOrder;
           i++;
         }
+        if (f.geordnet) f.mesh.renderOrder = vorn;
         f.mesh.count = i; f.mesh.visible = i > 0;
         if (i) { f.mesh.instanceMatrix.needsUpdate = true; if (f.bunt) f.mesh.instanceColor.needsUpdate = true; }
       }

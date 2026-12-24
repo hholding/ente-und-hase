@@ -702,8 +702,8 @@ export class Spieler {
     if (nass) boden = w.y; const leer = boden === -Infinity || boden < this.fallHoehe; if (leer) boden = p.bodenY;
     this.schatten.visible = this.dabei && !this.unsichtbar && !t && !this.schwimmt && !(leer && y < boden - 0.4);
     if (this.schatten.visible) {
-      const h = y - boden, U = this.schatten.material.uniforms, luft = u.amBoden ? 0 : Math.max(0, Math.min(1, (h - 0.12) / 0.5)), g = Math.max(0.82, 1 - Math.max(0, h) * 0.04);
-      U.luft.value = leer ? 1 : luft; U.leer.value = leer ? 1 : 0; this.schatten.renderOrder = nass ? 4 : 1;
+      const h = y - boden, luft = u.amBoden ? 0 : Math.max(0, Math.min(1, (h - 0.12) / 0.5)), g = Math.max(0.82, 1 - Math.max(0, h) * 0.04);
+      this.schatten.userData.tint.setRGB(leer ? 1 : luft, leer ? 1 : 0, 0); this.schatten.renderOrder = nass ? 4 : 1;
       this.schatten.position.set(x, boden + (nass ? 0.08 : 0.03), z);
       this.schatten.scale.set(g, 1, g);
       const n = this.solids.gelaende && !koerper && !nass && !leer ? this.solids.gelaende.neigung(x, z) : null;

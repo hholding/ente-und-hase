@@ -69,7 +69,7 @@ export function createZiel({ app, speicher, lage }) { // lage(): { L, frei: Kame
       const wert = (g) => Math.hypot(g.x - b.x, g.z - b.z) + (/^Zu zweit/.test(g.d.mission) ? 40 : 0) + (g.nr === letztes ? 200 : 0); da.sort((p, q) => wert(p) - wert(q)); if (da[0]) letztes = da[0].nr; return da[0] && da[0].d;
     },
     bild(zeit) {
-      if (!L || !tor && !knoten) return; if (!knoten) { L.k.stapel.form('zielsaeule', saeule, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false })); knoten = L.k.stapel.neu('zielsaeule'); }
+      if (!L || !tor && !knoten) return; if (!knoten) { L.k.stapel.form('zielsaeule', saeule, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, fog: false })); knoten = L.k.stapel.neu('zielsaeule'); }
       knoten.visible = !!tor && glanz > 0; if (!knoten.visible) return; const r = (tor.d.r || 1.2) * (1.25 + Math.sin(zeit * 2) * 0.06) * (0.4 + 0.6 * glanz), innen = L.name === 'haus';
       knoten.position.set(tor.x, tor.y + 0.03, tor.z); knoten.scale.set(r, (innen ? 3.4 : 7) * glanz, r); if (Math.random() < 0.08) L.k.partikel.puff('glitzer', tor.x, tor.y + 0.6, tor.z, { zahl: 1, faktor: 1.6 });
     },

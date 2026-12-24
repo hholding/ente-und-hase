@@ -187,10 +187,13 @@ const schattenMat = new THREE.MeshBasicMaterial({ color: '#1d2a18', transparent:
 // Landezeichen der Spielfiguren: am Boden ein weicher Schatten, in der Luft ein deutlicher Fleck mit hellem Rand genau dort, wo man landet.
 // Über einem Abgrund bleibt nur ein gestrichelter Ring (leer = 1): Hier ist kein Boden. luft: 0 am Boden, 1 hoch genug in der Luft.
 const landeGeo = new THREE.CircleGeometry(0.62, 26); landeGeo.rotateX(-Math.PI / 2);
-const landeMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { luft: { value: 0 }, leer: { value: 0 }, weich: { value: 0.45 } },
-  vertexShader: 'varying vec2 vP; void main() { vP = position.xz / 0.62; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `varying vec2 vP; uniform float luft, leer, weich; void main() { float r = length(vP), kern = mix((1.0 - smoothstep(0.15, 0.95, r)) * weich, (1.0 - smoothstep(0.56, 0.74, r)) * 0.6, luft) * (1.0 - 0.8 * leer);
+const landeMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { weich: { value: 0.45 } },
+  vertexShader: 'varying vec2 vP, vW; void main() { vP = position.xz / 0.62; vW = instanceColor.xy; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }',
+  fragmentShader: `varying vec2 vP, vW; uniform float weich; void main() { float luft = vW.x, leer = vW.y, r = length(vP), kern = mix((1.0 - smoothstep(0.15, 0.95, r)) * weich, (1.0 - smoothstep(0.56, 0.74, r)) * 0.6, luft) * (1.0 - 0.8 * leer);
     float rand = smoothstep(0.7, 0.78, r) * (1.0 - smoothstep(0.9, 0.99, r)) * luft; rand *= mix(0.9, 0.8 * smoothstep(-0.15, 0.15, sin(atan(vP.y, vP.x) * 8.0)), leer);
     float a = max(kern, rand); gl_FragColor = vec4(mix(vec3(0.05, 0.07, 0.05), vec3(1.0, 0.96, 0.82), rand / max(a, 0.001)), a); }` });
-export function baueLandezeichen() { const m = new THREE.Mesh(landeGeo, landeMat.clone()); m.renderOrder = 1; return m; }
+landeMat.userData.ohneSchatten = true;
+// Alle Landezeichen einer Welt sind ein Teil im Stapel, also ein Draw Call. Luft und leer reisen als Tönung mit (rot und grün)
+export function baueLandezeichen() { const k = new THREE.Object3D(); k.renderOrder = 1; k.userData.tint = new THREE.Color(0, 0, 0); k.userData.immer = true; return k; }
+export function zeigeLandezeichen(stapel, k) { stapel.form('landezeichen', () => landeGeo.clone(), landeMat); stapel.nimm('landezeichen', k); }
 export function baueSchatten(r = 1) { const m = new THREE.Mesh(kunst ? kunst.scheibe[0] : schattenGeo, kunst ? kunst.scheibe[1] : schattenMat); m.renderOrder = 1; m.userData.r = r; m.scale.setScalar(r); return m; }

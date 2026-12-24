@@ -1,6 +1,7 @@
 // Ein Level im Betrieb: Welt, Dinge, Gegner, Eier, Herzen, Boss und Szenen, dazu die Regeln, die sie verbinden.
 // main.js baut für jedes Level eins (createLevel), ruft step(dt) und bild(...) auf und gibt es mit entsorge() wieder frei.
 // "k" ist der Kontext, den Dinge, Gegner und Bosse bekommen (siehe dinge.js).
+import { zeigeLandezeichen } from './bau.js';
 import { addBox, addCylinder, beweglich, versetze, koerperBei, groundHeightAt, baueSuche } from '../engine/collision.js';
 import { baueWelt } from './welt.js';
 import { DINGE } from './dinge.js';
@@ -196,12 +197,12 @@ export function createLevel(app, name, level) {
       for (const f of alle) {
         const s = Object.assign({}, welt.start[f.art === 'ente' || f.art === 'hund' ? 'ente' : 'hase']);
         if (ankunft) { const w = (ankunft.blick || 0), q = f.art === 'ente' || f.art === 'hund' ? -0.6 : 0.6; s.x = ankunft.x + Math.cos(w) * q; s.z = ankunft.z - Math.sin(w) * q; s.y = welt.hoeheBei(s.x, s.z, undefined); s.blick = w; if (ankunft.y !== undefined) s.y = groundHeightAt(welt.solids, s.x, s.z, ankunft.y + 1); }
-        welt.scene.add(f.modell.wurzel, f.schatten); f.luftMax = welt.unterwasser ? (level.luft || 40) : undefined; f.festSeit = 0; f.dabei = true;
+        welt.scene.add(f.modell.wurzel); zeigeLandezeichen(welt.stapel, f.schatten); f.luftMax = welt.unterwasser ? (level.luft || 40) : undefined; f.festSeit = 0; f.dabei = true;
         f.betrete(welt, s); f.herzen = MAX_HERZEN; f.luft = f.luftMax || welt.luft;
       }
       eier.neu(); leben.baueAnzeige(); if (level.friedlich) leben.verstecke(); k.zeit = 0; app.anzeige.uhr(null);
     },
-    verlasse() { for (const f of k.figuren) { welt.scene.remove(f.modell.wurzel, f.schatten); f.dabei = false; } leben.verstecke(); },
+    verlasse() { for (const f of k.figuren) { welt.scene.remove(f.modell.wurzel); welt.stapel.entferne(f.schatten); f.dabei = false; } leben.verstecke(); },
     // Ein Portal suchen, das zu "von" zurückführt (oder das mit der Kennung id): dort kommt man an
     ankunft(von, id) {
       const p = k.dinge.find((o) => o.portal && (id ? o.d.id === id : o.d.ziel === von)); if (!p || level.boss) return null; // in der Boss-Arena geht es immer am Start los

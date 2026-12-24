@@ -153,7 +153,7 @@ export function createGegner(k) {
         void kreis;
       };
       g.gefahr = () => !g.haus || Math.hypot(vx, vz) > 1; g.eiTreffer = (f) => { if (g.haus) { if (f) kick(f); } else g.stampf(f); return true; };
-      g.bild = (zeit) => { h.rotation.y = dreh; a.scale.z = 1 + Math.sin(zeit * 4 + g.t) * 0.07; if (g.haus && Math.hypot(vx, vz) < 1 && g.ruht < 1.5) h.rotation.z = Math.sin(zeit * 40) * 0.06; else h.rotation.z = 0; };
+      g.bild = (zeit) => { h.rotation.y = dreh; a.scale.z = 1 + Math.sin(zeit * 4 + g.t) * 0.07; if (g.haus && Math.hypot(vx, vz) < 1 && g.ruht < 1.5) h.rotation.z = Math.sin(zeit * 18) * 0.06; else h.rotation.z = 0; };
       g.neu = () => { g.haus = false; a.visible = true; h.position.set(0, 0.08, -0.12); vx = vz = 0; };
       return g;
     },
@@ -170,7 +170,7 @@ export function createGegner(k) {
         else { y = Math.min(g.y0 + hoch, y + (d.steigt || 2.2) * dt); if (y >= g.y0 + hoch) { zu = 0; t = 0; } }
         k.versetze(s, g.x, g.z, y + 1.75); g.y = y;
       };
-      g.bild = (zeit, dt) => { n.position.x = zu === 1 ? Math.sin(zeit * 50) * 0.05 : 0; const q = zu === 3 ? Math.max(0, 1 - t * 4) : 0; n.scale.set(1 + q * 0.2, 1 - q * 0.25, 1 + q * 0.2); void dt; void wackel; };
+      g.bild = (zeit, dt) => { n.position.x = zu === 1 ? Math.sin(zeit * 18) * 0.05 : 0; const q = zu === 3 ? Math.max(0, 1 - t * 4) : 0; n.scale.set(1 + q * 0.2, 1 - q * 0.25, 1 + q * 0.2); void dt; void wackel; };
       return g;
     },
     // Schnapptulpe: schnappt aus dem Topf nach allem in der Nähe. Danach hängt sie kurz unten: draufspringen.
@@ -186,7 +186,7 @@ export function createGegner(k) {
         const q = vor * 1.35 * g.gr; K.x = g.x + Math.sin(g.w) * q; K.z = g.z + Math.cos(g.w) * q; K.y = g.y + (0.66 + 0.9 * hoch) * g.gr; g.kx = K.x; g.ky = K.y; g.kz = K.z;
       };
       g.mitte = () => K; g.hoeheTreffer = 0.75; g.kopf = true;
-      g.bild = (zeit) => { const dx = vor * 1.35, dy = 0.9 * hoch + Math.sin(zeit * 2.4 + g.t) * 0.04, l = Math.hypot(dx, dy); st.scale.set(1, l, 1); st.rotation.x = Math.atan2(dx, dy); ko.position.set(0, 0.66 + dy - 0.1, dx); ko.rotation.x = vor > 0 ? vor * 1.1 : vor * 0.6; const b = zu === 1 ? 1 + Math.sin(zeit * 40) * 0.05 : 1; ko.scale.setScalar(b); };
+      g.bild = (zeit) => { const dx = vor * 1.35, dy = 0.9 * hoch + Math.sin(zeit * 2.4 + g.t) * 0.04, l = Math.hypot(dx, dy); st.scale.set(1, l, 1); st.rotation.x = Math.atan2(dx, dy); ko.position.set(0, 0.66 + dy - 0.1, dx); ko.rotation.x = vor > 0 ? vor * 1.1 : vor * 0.6; const b = zu === 1 ? 1 + Math.sin(zeit * 18) * 0.05 : 1; ko.scale.setScalar(b); };
       g.ende = (t2) => { ko.scale.setScalar(Math.max(0.01, 1 - t2 * 3)); st.scale.y = Math.max(0.01, 1 - t2 * 3); return t2 > 0.4; }; g.bleibt = true;
       g.neu = () => { ko.visible = st.visible = true; zu = 0; };
       return g;
@@ -206,7 +206,7 @@ export function createGegner(k) {
         if (fliegt) { vy -= 26 * dt; g.x += vx * dt; g.z += vz * dt; g.y += vy * dt; if (k.wandBei(g.x, g.y + 0.5, g.z, 0.35) || g.y <= boden(g.x, g.z, g.y + 1)) knall(); return; }
         const f = naechste(g, d.sicht || 8); if (f && (Math.hypot(f.body.x - g.x0, f.body.z - g.z0) < 13)) { if (zuend < 0 && Math.hypot(f.body.x - g.x, f.body.z - g.z) < 2.4) zuend = 3.2; geh(g, dt, zuend >= 0 ? 1.2 : 3.2, [f.body.x, f.body.z], 5); } else weg(g, dt, 1.4);
       };
-      g.bild = (zeit) => { const w = zeit * (zuend >= 0 ? 14 : 10) + g.t; b[0].rotation.x = Math.sin(w) * 0.8; b[1].rotation.x = -Math.sin(w) * 0.8; p.position.y = wer ? 0 : Math.abs(Math.sin(w)) * 0.07; fu.visible = zuend >= 0; fu.rotation.z = zeit * 20; const q = zuend >= 0 && zuend < 1.4 ? 1 + Math.sin(zeit * 30) * 0.12 : 1; p.scale.setScalar(q); };
+      g.bild = (zeit) => { const w = zeit * (zuend >= 0 ? 14 : 10) + g.t; b[0].rotation.x = Math.sin(w) * 0.8; b[1].rotation.x = -Math.sin(w) * 0.8; p.position.y = wer ? 0 : Math.abs(Math.sin(w)) * 0.07; fu.visible = zuend >= 0; fu.rotation.z = zeit * 20; const q = zuend >= 0 && zuend < 1.4 ? 1 + Math.sin(zeit * 18) * 0.12 : 1; p.scale.setScalar(q); };
       g.ende = () => true; g.neu = () => { zuend = -1; fliegt = false; wer = null; };
       return g;
     },
@@ -253,14 +253,14 @@ export function createGegner(k) {
       const knall = () => { g.an = false; g.tot = 0.001; if (g.d.setzt) k.gegnerWeg(g.d.setzt); k.klang('knall', g.x, g.z); k.partikel.puff('blase', g.x, g.y + 0.5, g.z, { zahl: 16, faktor: 2 }); k.partikel.puff('stern', g.x, g.y + 0.5, g.z); k.wackle(0.2, g.x, g.z); for (const f of k.figuren) if (f.dabei && Math.hypot(f.body.x - g.x, f.body.y - g.y, f.body.z - g.z) < 2.3) k.schaden(f, 10, g.x, g.z); for (const o of liste) if (o !== g && o.an && Math.hypot(o.x - g.x, o.y - g.y, o.z - g.z) < 2.6) besiege(o, null); k.dingTreffer('knall', g.x, g.y + 0.5, g.z, null); };
       g.eiTreffer = () => { zuend = 0.12; return true; }; g.gefahr = () => zuend < 0;
       g.step = (dt) => { if (zuend >= 0) { if ((zuend -= dt) < 0) knall(); return; } if (d.bis) { weg2(g, dt, d.tempo || 1.2, by); } else { g.y = by + Math.sin(k.zeit * 1.1 + g.t) * 0.4; g.w += dt * 0.3; } const f = naechste(g, 1.9); if (f && Math.abs(f.body.y - g.y) < 1.7) { zuend = 0.75; k.klang('laden', g.x, g.z); } };
-      g.bild = (zeit) => { const s = zuend >= 0 ? 1.25 + Math.sin(zeit * 34) * 0.1 : 0.9 + Math.sin(zeit * 1.6 + g.t) * 0.05; p.scale.setScalar(s); };
+      g.bild = (zeit) => { const s = zuend >= 0 ? 1.25 + Math.sin(zeit * 18) * 0.1 : 0.9 + Math.sin(zeit * 1.6 + g.t) * 0.05; p.scale.setScalar(s); };
       g.ende = () => true;
       return g;
     },
     krabbe(d) {
       const g = basis(d, 0.55, 0.9), p = teil('krabbe', g.node), s = [teil('schere', p, 0.5, 0.42, 0.2), teil('schere', p, -0.5, 0.42, 0.2)]; s[1].scale.x = -1; let q = 0, hin = 1; g.sicht = d.sicht || 6;
       g.step = (dt) => { const f = naechste(g, g.sicht); q += dt; if (f) { const w = Math.atan2(f.body.x - g.x, f.body.z - g.z); g.w += kurz(w - g.w) * Math.min(1, dt * 5); const vs = Math.sin(q * 2.2) * 3.2, vv = 1.1, nx = g.x + (Math.cos(g.w) * vs + Math.sin(g.w) * vv) * dt, nz = g.z + (-Math.sin(g.w) * vs + Math.cos(g.w) * vv) * dt, b = boden(nx, nz, g.y + 0.7); if (b > g.y - 0.7 && Math.hypot(nx - g.x0, nz - g.z0) < (d.leine || 7)) { g.x = nx; g.z = nz; g.y = b; } } else { const nx = g.x + Math.cos(g.w) * hin * 1.4 * dt, nz = g.z - Math.sin(g.w) * hin * 1.4 * dt, b = boden(nx, nz, g.y + 0.7); if (b < g.y - 0.7 || Math.hypot(nx - g.x0, nz - g.z0) > (d.r || 3)) hin = -hin; else { g.x = nx; g.z = nz; g.y = b; } } };
-      g.bild = (zeit) => { p.position.y = Math.abs(Math.sin(zeit * 11 + g.t)) * 0.06; p.rotation.z = Math.sin(zeit * 11 + g.t) * 0.07; s.forEach((o, i) => { o.rotation.x = -0.5 + Math.sin(zeit * 5 + i * PI) * 0.35; }); };
+      g.bild = (zeit) => { p.position.y = Math.abs(Math.sin(zeit * 9 + g.t)) * 0.06; p.rotation.z = Math.sin(zeit * 11 + g.t) * 0.07; s.forEach((o, i) => { o.rotation.x = -0.5 + Math.sin(zeit * 5 + i * PI) * 0.35; }); };
       return g;
     },
     blechhecht(d) {

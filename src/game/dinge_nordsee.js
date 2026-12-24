@@ -277,7 +277,7 @@ Object.assign(DINGE, {
       bild(zeit) {
         const at = Math.sin(zeit * 1.1) * v0, q = weich(wach), j = freude > 0 ? Math.sin(zeit * 11) * 0.06 * Math.min(1, freude) : 0; leib.scale.set(1 + at, 1 + at * 1.6, 1); leib.rotation.z = j; const hx = Math.sin(zeit * 0.6) * 0.18 * q; for (const n of [zu1, auf1]) { const [x, z] = ort(j * 2, 1.18 + q * 0.02); n.position.set(x, y + 0.34 + q * 0.4 + at * 2, z); n.rotation.set(0.12 - q * 0.22 + (freude > 0 ? -0.2 : 0), w + hx, j * 2); } zu1.visible = q < 0.45 || freude > 0.6; auf1.visible = !zu1.visible;
         const e = eiDa() || schluepf >= 0; ei.visible = e; if (e) { const u = schluepf >= 0 ? Math.min(1, 0.3 + schluepf / 3) : 0.12 + 0.1 * Math.sin(zeit * 0.5); ei.position.set(ex, ey + 0.38 + (schluepf >= 0 ? Math.abs(Math.sin(schluepf * 6)) * 0.12 * u : 0), ez); ei.rotation.set(0, zeit * 0.2, Math.sin(zeit * (schluepf >= 0 ? 19 : 1.6)) * 0.22 * u); if (Math.random() < 0.05) k.partikel.puff('glitzer', ex, ey + 0.6, ez, { zahl: 1 }); }
-        kk.visible = da; if (da) { const lauf = Math.min(1, K.tempo / 2), hu = K.huepf > 0 ? Math.abs(Math.sin(K.huepf * PI * 4)) * 0.45 : 0; kk.position.set(K.x, K.y + hu + Math.abs(Math.sin(zeit * 13)) * 0.07 * lauf, K.z); kk.rotation.set(0, K.w, Math.sin(zeit * 13) * 0.13 * lauf + Math.sin(zeit * 1.4) * 0.03); kk.scale.setScalar(1.25); }
+        kk.visible = da; if (da) { const lauf = Math.min(1, K.tempo / 2), hu = K.huepf > 0 ? Math.abs(Math.sin(K.huepf * PI * 4)) * 0.45 : 0; kk.position.set(K.x, K.y + hu + Math.abs(Math.sin(zeit * 9)) * 0.07 * lauf, K.z); kk.rotation.set(0, K.w, Math.sin(zeit * 13) * 0.13 * lauf + Math.sin(zeit * 1.4) * 0.03); kk.scale.setScalar(1.25); }
       },
       fertig() { if (k.ist('kueken')) { da = true; } },
     };

@@ -88,14 +88,14 @@ export function kaefer(d, k) {
   B.zurueck = () => { B.x = B.x0; B.z = B.z0; B.hopp = 0; B.wechsle('schiessen'); };
   B.zeichne = (zeit, dt) => {
     const t = B.zeit, z = B.zustand; let rx = 0, rz = 0, py = B.hopp || 0, kx = 0;
-    if (z === 'schiessen') { const q = Math.max(0, 1 - ((t - 0.9 + 1.15) % 1.15) * 3); rx = t > 0.9 ? -0.16 * q : 0; py += t < 0.9 ? Math.abs(Math.sin(t * 30)) * 0.05 : 0; kx = -0.15; }
-    else if (z === 'zielen') { rx = -0.1; py += Math.abs(Math.sin(t * 34)) * 0.07; rz = Math.sin(t * 40) * 0.02; kx = 0.2; }
+    if (z === 'schiessen') { const q = Math.max(0, 1 - ((t - 0.9 + 1.15) % 1.15) * 3); rx = t > 0.9 ? -0.16 * q : 0; py += t < 0.9 ? Math.abs(Math.sin(t * 9)) * 0.05 : 0; kx = -0.15; }
+    else if (z === 'zielen') { rx = -0.1; py += Math.abs(Math.sin(t * 9)) * 0.07; rz = Math.sin(t * 18) * 0.02; kx = 0.2; }
     else if (z === 'rammen') { rx = 0.1; py += Math.abs(Math.sin(roll)) * 0.06; kx = 0.25; } else if (z === 'bremst') rx = 0.22 * Math.max(0, 1 - t * 1.4);
     else if (z === 'liegt') { const q = Math.min(1, t / 0.35); rz = PI * q + Math.sin(t * 9) * 0.07; py += Math.sin(q * PI) * 1.6 + q * 1.9; kx = Math.sin(t * 12) * 0.3; } else if (z === 'besiegt') { const q = Math.min(1, t / 0.5); rz = PI * q; py += Math.sin(q * PI) * 1.2 + q * 1.9; kx = 0.3; }
     else if (z === 'getroffen') { rz = PI * (1 - Math.min(1, t / 0.9)); py += 1.2; } else if (z === 'zurueck' && t < 0.4) { py += Math.sin(t / 0.4 * PI) * 0.8; }
     const n = z === 'liegt' || z === 'besiegt' || z === 'getroffen' ? 1 : Math.min(1, dt * 12); pose.rotation.x += (rx - pose.rotation.x) * n; pose.rotation.z += (rz - pose.rotation.z) * n; pose.position.y = py; kopf.rotation.x += (kx - kopf.rotation.x) * Math.min(1, dt * 10); kopf.position.y = 1.05 + Math.sin(zeit * 3) * 0.03;
     for (const [g, o] of glieder) { const q = ((o + roll * 0.05) % 1 + 1) % 1, l = q * 2; if (l < 1) g.position.set(g.position.x, 0.98, -1.7 + l * 3.4); else g.position.set(g.position.x, -0.02, 1.7 - (l - 1) * 3.4); }
-    for (const q of kuerbisse) if (q.da) { const e = 1 - Math.pow(1 - q.t, 3); q.n.scale.setScalar(Math.max(0.01, e) * (1 + (z === 'zielen' ? Math.sin(zeit * 20 + q.x) * 0.012 : 0))); }
+    for (const q of kuerbisse) if (q.da) { const e = 1 - Math.pow(1 - q.t, 3); q.n.scale.setScalar(Math.max(0.01, e) * (1 + (z === 'zielen' ? Math.sin(zeit * 18 + q.x) * 0.012 : 0))); }
     st.setze(w, B.x, B.y, B.z, B.blick);
   };
   return B;

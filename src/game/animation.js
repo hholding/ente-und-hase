@@ -77,7 +77,7 @@ export function animiere(f, zustand, zeit, dt) {
     ohrX = Math.max(-1.1, Math.min(0.35, vy * 0.05));
   }
   if (z.traegt) { aLx = aRx = -2.9; aus = ente ? 1.7 : 0.05; }
-  if (z.flattert) { aus = 1.1 + Math.sin(zeit * 40) * 0.65; kArm = 1; ohrX += Math.sin(zeit * 42) * 0.3; }
+  if (z.flattert) { aus = 1.1 + Math.sin(zeit * 18) * 0.65; kArm = 1; ohrX += Math.sin(zeit * 18) * 0.3; }
 
   // ---------- Gesten obendrauf ----------
   const g = z.gesteT || 0, bogen = Math.sin(Math.min(1, g) * PI);
@@ -85,15 +85,15 @@ export function animiere(f, zustand, zeit, dt) {
   switch (z.geste) {
     case 'wurf': aRx = -2.8 + g * 3.4; if (ente) aus = 0.9 * bogen + 0.1; neigung += 0.3 * bogen; kArm = 1; break;
     case 'wirbel': dreh = g * PI * 2; aus = 1.2; kArm = 1; break;
-    case 'buddeln': neigung = 0.7; aLx = -1.6 + Math.sin(zeit * 30) * 0.8; aRx = -1.6 - Math.sin(zeit * 30) * 0.8; kArm = 1; break;
+    case 'buddeln': neigung = 0.7; aLx = -1.6 + Math.sin(zeit * 18) * 0.8; aRx = -1.6 - Math.sin(zeit * 18) * 0.8; kArm = 1; break;
     case 'autsch': neigung = -0.45; aus = 1.2; bL = -0.9; bR = -0.6; break;
-    case 'jubel': poseY += Math.abs(Math.sin(g * PI * 3)) * 0.35; aLx = aRx = -2.8; aus = ente ? 1.5 + Math.sin(zeit * 25) * 0.4 : 0.25; kopfX -= 0.2; kArm = schnell; break;
+    case 'jubel': poseY += Math.abs(Math.sin(g * PI * 3)) * 0.35; aLx = aRx = -2.8; aus = ente ? 1.5 + Math.sin(zeit * 18) * 0.4 : 0.25; kopfX -= 0.2; kArm = schnell; break;
     case 'winken': aRx = -2.7; aus = ente ? 1.2 + Math.sin(zeit * 14) * 0.4 : 0.2 + Math.sin(zeit * 14) * 0.3; kArm = schnell; break;
     case 'benutzen': aLx = aRx = -1.5; neigung += 0.15 * bogen; break;
     case 'zeigen': aRx = -1.7 + Math.sin(zeit * 6) * 0.08; break;
     case 'traurig': kopfX = r.kopf.x + 0.45; ohrX = -0.9; neigung = 0.12; aus = -0.02; break;
     case 'schlafen': kopfX = r.kopf.x + 0.42; neigung = 0.1; break;
-    case 'schuetteln': rollen = Math.sin(zeit * 26) * 0.12; kopfZ = Math.sin(zeit * 26) * 0.2; break;
+    case 'schuetteln': rollen = Math.sin(zeit * 18) * 0.12; kopfZ = Math.sin(zeit * 18) * 0.2; break;
     default:
   }
   if (z.salto > 0) neigung += (1 - z.salto) * PI * 2 * (z.salto > 0.02 ? 1 : 0);

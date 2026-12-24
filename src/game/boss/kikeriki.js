@@ -72,13 +72,13 @@ export function kikeriki(d, k) {
   B.zurueck = () => { B.x = B.x0; B.z = B.z0; B.wechsle('kraehen'); };
   B.zeichne = (zeit, dt) => {
     const t = B.zeit, z = B.zustand; let rx = 0, rz = 0, py = B.hopp || 0, hx = 0, hs = 1, flug = 0, bein = 0;
-    if (z === 'kraehen') { const q = Math.min(1, t), kr = t > 1 ? Math.sin(Math.min(1, ((t - 1) % P().abstand) * 4) * PI) : 0; hs = 1 + q * 0.35 + kr * 0.3; hx = -q * 0.35 + kr * 0.5; rx = -0.12 * q; rz = t < 1 ? Math.sin(t * 50) * 0.02 : 0; flug = q * 0.5 + kr * 0.8; }
+    if (z === 'kraehen') { const q = Math.min(1, t), kr = t > 1 ? Math.sin(Math.min(1, ((t - 1) % P().abstand) * 4) * PI) : 0; hs = 1 + q * 0.35 + kr * 0.3; hx = -q * 0.35 + kr * 0.5; rx = -0.12 * q; rz = t < 1 ? Math.sin(t * 18) * 0.02 : 0; flug = q * 0.5 + kr * 0.8; }
     else if (z === 'intro') { hs = 1 + Math.sin(t * 9) * 0.1; hx = -0.2; flug = 0.4 + Math.sin(t * 16) * 0.4; }
-    else if (z === 'zielen') { rx = 0.16; py = Math.abs(Math.sin(t * 15)) * 0.12; hx = 0.3; bein = Math.sin(t * 15) * 0.7; flug = 0.3; }
+    else if (z === 'zielen') { rx = 0.16; py = Math.abs(Math.sin(t * 9)) * 0.12; hx = 0.3; bein = Math.sin(t * 15) * 0.7; flug = 0.3; }
     else if (z === 'sturm') { rx = 0.42; hx = 0.55; py = Math.abs(Math.sin(lauf)) * 0.2; rz = Math.sin(lauf) * 0.07; bein = Math.sin(lauf) * 1.1; flug = 0.7 + Math.sin(lauf * 2) * 0.3; }
-    else if (z === 'stecken') { rx = 0.72; hx = 0.95; hs = 1.1; rz = Math.sin(t * 26) * 0.03; flug = 0.5 + Math.sin(t * 24) * 0.5; bein = Math.sin(t * 24) * 0.3; }
+    else if (z === 'stecken') { rx = 0.72; hx = 0.95; hs = 1.1; rz = Math.sin(t * 18) * 0.03; flug = 0.5 + Math.sin(t * 18) * 0.5; bein = Math.sin(t * 18) * 0.3; }
     else if (z === 'zurueck') { bein = Math.sin(lauf) * 0.7; py = Math.abs(Math.sin(lauf)) * 0.12; }
-    else if (z === 'getroffen') { flug = 1.2 + Math.sin(t * 40) * 0.5; hs = 0.8; }
+    else if (z === 'getroffen') { flug = 1.2 + Math.sin(t * 18) * 0.5; hs = 0.8; }
     else if (z === 'besiegt') { const q = Math.min(1, t / 0.6); rz = q * 1.45; py = q * 0.5; hx = 0.4; flug = 0.2; }
     const n = Math.min(1, dt * 14); pose.rotation.x += (rx - pose.rotation.x) * n; pose.rotation.z += (rz - pose.rotation.z) * n; pose.position.y = py + (z === 'stecken' ? -0.15 : 0); hals.rotation.x += (hx - hals.rotation.x) * n; hals.scale.y += (hs - hals.scale.y) * n; kopf.scale.y = 1 / hals.scale.y; kopf.rotation.x = -hals.rotation.x * 0.4;
     fl[0].rotation.z = flug; fl[1].rotation.z = -flug; be[0].rotation.x = bein; be[1].rotation.x = -bein; be[0].position.y = be[1].position.y = 0.86 + (B.hopp || 0); be[0].visible = be[1].visible = z !== 'besiegt'; sl.rotation.z = z === 'besiegt' ? 0 : zeit * (z === 'sturm' ? 14 : z === 'stecken' ? 1 : 4);

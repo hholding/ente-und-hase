@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { male, ton } from '../maler.js';
 import { addCylinder, beweglich, versetze } from '../../engine/collision.js';
 import { bossBasis, kurz } from './basis.js';
-import { kunst } from '../bau.js';
+import { kunst, puls as sanft } from '../bau.js';
 
 const PI = Math.PI, BLECH = '#7a6fc0', HELL = '#a99be6', MESSING = '#e8b84a', GLIEDER = 8, LANG = 1.5;
 const PHASEN = [{ schlaege: 3, arme: 1, takt: 2.0, offen: 7 }, { schlaege: 3, arme: 2, takt: 1.8, offen: 6 }, { schlaege: 4, arme: 3, takt: 1.6, offen: 5.4 }];
@@ -91,7 +91,7 @@ export function krake(d, k) {
     for (let i = 0; i < 8; i++) {
       const a = arme[i], s = Math.sin(a.w), c = Math.cos(a.w), h = a.hoch * a.hoch * (3 - 2 * a.hoch), f = a.flach; let r = 3.1, y = wy - 0.7 - sink * 0.8;
       for (let j = 0; j < GLIEDER; j++) { const wackel = (1 - f) * (1 - (B.zustand === 'offen' ? 0.8 : 0)) * Math.sin(zeit * 1.7 + i * 1.3 - j * 0.55) * 9, ru = RUHE[j] * (tot ? 1 - sink * 0.75 : 1), g = (ru + (HOCH[j] - ru) * h) * (1 - f) + FLACH[j] * f + wackel, p = g * PI / 180, sk = 1.12 - j * 0.075, l = LANG * sk, n = a.n[j]; n.position.set(B.x + s * r, y, B.z + c * r); n.rotation.set(-p, a.w, 0); r += Math.cos(p) * l; y += Math.sin(p) * l; }
-      if (a.m) { const v = Math.min(1, a.t * 3); a.m.scale.set(v, 1, 1); a.m.visible = a.z === 'schlag' || Math.floor(a.t * 8) % 3 !== 2; }
+      if (a.m) { const v = Math.min(1, a.t * 3); a.m.scale.set(v, 1, a.z === 'schlag' ? 1 : 0.7 + 0.3 * sanft(a.t)); a.m.visible = true; }
     }
     for (const e of eier) { const v = Math.max(0, Math.min(1, e.t / 0.4)); e.n.visible = e.t > 0; e.n.position.set(e.x, e.y + Math.sin(v * PI) * 1.2 + Math.abs(Math.sin(zeit * 3 + e.x)) * 0.12, e.z); e.n.rotation.y = zeit * 2; e.n.scale.setScalar(0.3 + v * 1.1); }
   };

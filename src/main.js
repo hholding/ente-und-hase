@@ -70,7 +70,7 @@ async function start() {
 
   const input = createInput(), host = createHost(input), speicher = createSpeicher();
   setzeSchrift(speicher.einstellungen.schrift); // Textgröße, bevor etwas zu sehen ist
-  const klang = createKlang(speicher.einstellungen), anzeige = createAnzeige(camera, THREE.Vector3), teilAnzeige = createSplitAnzeige($('teilung'));
+  const klang = createKlang({ ...speicher.einstellungen, sparsam: TV }), anzeige = createAnzeige(camera, THREE.Vector3), teilAnzeige = createSplitAnzeige($('teilung'));
   const aussehen = createAussehen(aussehenDaten, figurenDaten, { allesFrei: params.get('alles') === '1' });
 
   // ---------- Figuren ----------

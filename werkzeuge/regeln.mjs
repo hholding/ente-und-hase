@@ -118,6 +118,10 @@ const T = {
     await level('hof', 'ente'); const p = pad(0, N); da = [p]; schritt(2); S.ohneBlick(); I.verbraucht(); p.buttons[9].pressed = true; I.update(); if (I.all.pauseDruck) S.pause(); p.buttons[9].pressed = false; I.verbraucht(); I.update(); pruefe(S.zustand() === 'pause', 'Plus öffnet die Pause'); let zeit = performance.now() + 1000; const m = (nr) => { S.menue.update(zeit += 500); I.verbraucht(); p.buttons[nr].pressed = true; I.update(); S.menue.update(zeit += 500); I.verbraucht(); p.buttons[nr].pressed = false; I.update(); S.menue.update(zeit += 500); I.verbraucht(); };
     const vor = S.speicher.einstellungen.schrift || 0; m(13); m(13); m(13); m(15); m(1); pruefe((S.speicher.einstellungen.schrift || 0) === (vor + 1) % 3, 'Mit Steuerkreuz und A lässt sich die Textgröße umstellen'); m(0); pruefe(S.zustand() === 'spiel', 'B geht zurück ins Spiel'); da = []; I.update(); (await import('../src/game/anzeige.js')).setzeSchrift(0); S.speicher.einstellungen.schrift = 0; navigator.getGamepads = () => [];
   },
+  // Musikdateien prüft musik.mjs für sich (hier ist der Klang ausgetauscht)
+  async musik() {
+    const { spawnSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url'), r = spawnSync(process.execPath, [fileURLToPath(new URL('./musik.mjs', import.meta.url)), '--pruefe'], { encoding: 'utf8' }); console.log(r.stdout.trimEnd()); pruefe(r.status === 0, 'Musikdateien, Schleifen und Überblenden');
+  },
 };
 for (const [n, f] of Object.entries(T)) { if (wahl && !wahl.includes(n)) continue; console.log(n); try { await f(); } catch (e) { schlecht++; console.log('  FEHLT ' + e.stack.slice(0, 700)); } }
 console.log(`${gut} ok, ${schlecht} fehlt · Fehler: ${fehler.length}`); for (const f of fehler.slice(0, 5)) console.log('  ' + f.slice(0, 500)); process.exit(schlecht || fehler.length ? 1 : 0);

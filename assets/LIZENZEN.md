@@ -12,4 +12,4 @@ Stand 22.12.2026. Das Spiel enthält keine fremden Modelle, Texturen, Bilder, Kl
 | PeerJS, QR-Code-Erzeuger | vendor/, siehe vendor/README.md | MIT |
 
 Wer eine fremde Datei hinzufügt, trägt sie hier ein: Datei, Quelle, Paketname, Lizenz. Erlaubt ist nur Eigenes oder
-nachweislich CC0. Dieser Ordner (assets/) enthält sonst nichts, alle Dateien zusammen bleiben unter 20 MB.
+nachweislich CC0. In assets/musik/ dürfen eigene Musikdateien liegen (assets/musik/LIESMICH.md), noch ist keine da. Alle Dateien zusammen bleiben unter 20 MB.

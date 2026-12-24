@@ -299,12 +299,25 @@ const SOUNDS = {
   menuezu: (w, t) => { w.ton(700, t, 0.07, { art: 'triangle', laut: 0.1 }); w.ton(470, t + 0.06, 0.1, { art: 'triangle', laut: 0.1 }); },
 };
 
-export function createKlang({ musik = 0.7, sound = 0.9 } = {}) {
+// ---------- Musik aus Dateien ----------
+// assets/musik/liste.json nennt die Dateien (werkzeuge/musik.mjs schreibt sie). Steht ein Stück nicht drin oder klappt es nicht, spielt die gerechnete Musik.
+const ORT = 'assets/musik/'; let liste = null;
+async function ladeStueck(name, rate) {
+  if (!liste) liste = fetch(ORT + 'liste.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '[]')).then(JSON.parse).catch(() => []);
+  const wahl = (await liste).map((e) => (typeof e === 'string' ? { datei: e } : e)).filter((e) => e.datei.replace(/\.\w+$/, '') === name).sort((a, b) => /wav$/i.test(a.datei) - /wav$/i.test(b.datei)); // .ogg zuerst
+  for (const e of wahl) {
+    try { const r = await fetch(ORT + e.datei); if (!r.ok) throw new Error('nicht da'); const puffer = await new OfflineAudioContext(2, 1, rate).decodeAudioData(await r.arrayBuffer()); return { puffer, von: e.von || 0, bis: Math.min(e.bis || puffer.duration, puffer.duration), laut: e.laut === undefined ? 1 : e.laut, datei: e.datei }; } catch (f) { console.warn('Musikdatei ' + e.datei + ' geht hier nicht (' + f.message + ')'); }
+  }
+  return null;
+}
+
+// sparsam: am Fernseher Musikdateien mit weniger Abtastwerten und nur zwei Stücke im Speicher
+export function createKlang({ musik = 0.7, sound = 0.9, sparsam = false } = {}) {
   const Kontext = window.AudioContext || window.webkitAudioContext;
   let ctx = null, w = null, sounds = null, musikRegler = null, umgebung = null;
   let lautMusik = musik, lautSound = sound, gedaempft = false;
   let stueck = null, laeuft = null; // gewünschtes Stück, gerade klingende Quelle { name, quelle, regler }
-  const fertig = new Map();   // name -> AudioBuffer (nur die letzten drei, wegen des Speichers)
+  const fertig = new Map();   // name -> { puffer, von, bis, laut } (nur die letzten drei, wegen des Speichers)
   const zuletzt = {};
   const gespielt = new Set(); // für die Tests: welche Sounds und Stücke kamen vor
 
@@ -322,31 +335,27 @@ export function createKlang({ musik = 0.7, sound = 0.9 } = {}) {
   async function wechsleStueck() {
     if (!ctx || ctx.state !== 'running') return;
     if (laeuft && laeuft.name === stueck) return;
-    if (laeuft) {
-      const alt = laeuft; laeuft = null;
-      alt.regler.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
-      alt.quelle.stop(ctx.currentTime + 1.2);
-    }
-    if (!stueck) return;
+    if (!stueck) { blendeAus(0.4); return; }
     const name = stueck;
     if (!fertig.has(name)) {
       fertig.set(name, null);
       let p = null;
-      try { p = await rechneStueck(name); } catch (e) { console.warn('Musik "' + name + '" ließ sich nicht rechnen:', e); }
+      try { p = await ladeStueck(name, sparsam ? 24000 : 44100); if (!p) { const puffer = await rechneStueck(name); p = { puffer, von: 0, bis: puffer.duration, laut: 1 }; } } catch (e) { console.warn('Musik "' + name + '" ließ sich nicht rechnen:', e); }
       if (!p) { fertig.delete(name); return; }
       fertig.set(name, p);
-      for (const k of fertig.keys()) if (fertig.size > 3 && k !== name && k !== stueck) fertig.delete(k);
+      for (const k of fertig.keys()) if (fertig.size > (sparsam ? 2 : 3) && k !== name && k !== stueck) fertig.delete(k);
     }
-    const puffer = fertig.get(name);
-    if (!puffer || stueck !== name || (laeuft && laeuft.name === name)) return;
+    const p = fertig.get(name);
+    if (!p || stueck !== name || (laeuft && laeuft.name === name)) return;
+    blendeAus(0.5); // Das alte Stück spielt weiter, bis das neue fertig ist, dann gehen beide weich ineinander über
     const quelle = ctx.createBufferSource(), regler = ctx.createGain();
-    quelle.buffer = puffer; quelle.loop = true;
-    regler.gain.setValueAtTime(0.0001, ctx.currentTime);
-    regler.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 0.4);
+    quelle.buffer = p.puffer; quelle.loop = true; quelle.loopStart = p.von; quelle.loopEnd = p.bis;
+    regler.gain.setValueAtTime(0, ctx.currentTime); regler.gain.linearRampToValueAtTime(p.laut, ctx.currentTime + 1.2);
     quelle.connect(regler).connect(musikRegler);
     quelle.start();
-    laeuft = { name, quelle, regler };
+    laeuft = { name, quelle, regler, datei: p.datei || null };
   }
+  function blendeAus(weich) { if (!laeuft) return; const alt = laeuft, t = ctx.currentTime, g = alt.regler.gain; laeuft = null; if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t); else g.cancelScheduledValues(t); g.setTargetAtTime(0, t, weich); alt.quelle.stop(t + weich * 7); }
   function setzeLaut() {
     if (!ctx) return;
     sounds.gain.setTargetAtTime(lautSound, ctx.currentTime, 0.03); umgebung.gain.setTargetAtTime(lautSound * (gedaempft ? 0.4 : 1), ctx.currentTime, 0.2);
@@ -356,6 +365,7 @@ export function createKlang({ musik = 0.7, sound = 0.9 } = {}) {
   const klang = {
     gespielt, SOUNDS, rechneStueck,
     get laeuft() { return laeuft ? laeuft.name : null; },
+    get datei() { return laeuft ? laeuft.datei : null; }, // aus welcher Datei es kommt, null: gerechnet
     get stueck() { return stueck; },
     get leitung() { return ctx && ctx.state === 'running' ? { ctx, ziel: umgebung } : null; }, // für Dauergeräusche
     // Derselbe Sound spielt nicht zweimal im selben Moment. laut: Anteil, zum Beispiel für ferne Dinge

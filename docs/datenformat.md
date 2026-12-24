@@ -131,6 +131,11 @@ abspann.json: `zeilen` und `epilog {level, szene}` (kleine Szene nach dem Abspan
 Steht dieselbe Nebenfigur schon in der Welt, ist sie während der Szene unsichtbar. Bei `ort: "start"` stehen Ente und Hase am Startpunkt, egal aus welcher Tür sie kamen.
 Nach jeder Änderung an Ort oder Kamera `node werkzeuge/szenen.mjs NAME` laufen lassen: Es meldet Köpfe, die hinter Geländern, Bäumen oder anderen Figuren stecken.
 
+## Musikdateien
+
+assets/musik/liste.json: Dateinamen oder `{ datei, von, bis, laut }`. Der Name ist der des Stücks (`musik` im Level: hof, w1 bis w8, boss, finale, abspann).
+Schreiben und prüfen: `node werkzeuge/musik.mjs`. Ohne Datei spielt die gerechnete Musik aus src/engine/musik.js. Siehe assets/musik/LIESMICH.md.
+
 ## Ziele und Funk
 
 `ziele` in dialoge.json, benutzt von src/game/ziel.js. Je Welt `eingang`, `eier`, `turm` und, falls dort jemand im Käfig sitzt, `freund` (mit `kennung`), jeweils mit `ziel` (steht in der Pause) und `funk` (Sprüche von Opa Buddel,

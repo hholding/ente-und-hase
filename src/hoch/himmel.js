@@ -4,11 +4,11 @@ import * as THREE from 'three';
 import { G } from './gemeinsam.js';
 
 const RICHTUNG = 'varying vec3 vD; void main() { vD = (modelMatrix * vec4(position, 0.0)).xyz; vec4 p = projectionMatrix * viewMatrix * vec4(vD + cameraPosition, 1.0); gl_Position = p.xyww; }';
-const MALEN = `varying vec3 vD; uniform vec3 oben, unten, boden, sonne, glanz, wolke, schatten; uniform float bedeckung; uniform int art; uniform highp sampler3D hRauschA, hRauschB; uniform float hZeit;
+const MALEN = `varying vec3 vD; uniform vec3 oben, unten, boden, sonne, glanz, wolke, schatten; uniform float bedeckung, kante; uniform int art; uniform highp sampler3D hRauschA, hRauschB; uniform float hZeit;
   float dichte(vec3 p, float fein) { // immer mit fester Stufe lesen: In Verzweigungen ist sie sonst offen, und auf Intel-Chips fehlten die Wolken
     float h = (p.y - 1.0) / 0.62; if (h < 0.0 || h > 1.0) return 0.0;
     float a = textureLod(hRauschA, vec3(p.x * 0.085, 0.21, p.z * 0.085), 0.0).r * 0.72 + textureLod(hRauschA, vec3(p.x * 0.27, 0.63, p.z * 0.27), 0.0).r * 0.28;
-    float d = smoothstep(bedeckung, bedeckung + 0.17, a), kuppe = d * (0.35 + 0.65 * smoothstep(bedeckung, bedeckung + 0.3, a)); if (d <= 0.0) return 0.0;
+    float d = smoothstep(bedeckung, bedeckung + kante, a), kuppe = d * (0.35 + 0.65 * smoothstep(bedeckung, bedeckung + 0.3, a)); if (d <= 0.0) return 0.0;
     float q = smoothstep(0.0, 0.05, h) * (1.0 - smoothstep(kuppe * 0.55, kuppe, h)) * d; if (q <= 0.0) return 0.0;
     float b = 1.0 - textureLod(hRauschB, p * vec3(0.5, 0.62, 0.5), 0.0).r; if (fein > 0.5) b = b * 0.68 + (1.0 - textureLod(hRauschB, p * vec3(1.45, 1.6, 1.45) + 0.3, 0.0).r) * 0.32;
     return clamp(q * 1.5 - (1.0 - b) * 1.15 * (1.0 - q * 0.45), 0.0, 1.0);
@@ -29,7 +29,7 @@ const MALEN = `varying vec3 vD; uniform vec3 oben, unten, boden, sonne, glanz, w
 
 export function baueHimmel(renderer, S, thema, { ultra = false } = {}) {
   const C = (f) => new THREE.Color(f), H = S.himmel, richtung = new THREE.Vector3(...thema.licht.richtung).normalize(), art = { wolken: 0, wasser: 1, innen: 2 }[H.art] || 0;
-  const u = { oben: { value: C(H.oben || thema.himmel.oben) }, unten: { value: C(H.unten || thema.himmel.unten) }, boden: { value: C(thema.licht.boden) }, sonne: { value: richtung }, glanz: { value: C(thema.licht.sonne) }, wolke: { value: C(H.wolke || '#ffffff') }, schatten: { value: C(H.schatten || '#a9bfdc') }, bedeckung: { value: thema.wolken ? H.bedeckung : 1 }, art: { value: art }, hRauschA: G.hRauschA, hRauschB: G.hRauschB, hZeit: G.hZeit };
+  const u = { oben: { value: C(H.oben || thema.himmel.oben) }, unten: { value: C(H.unten || thema.himmel.unten) }, boden: { value: C(thema.licht.boden) }, sonne: { value: richtung }, glanz: { value: C(thema.licht.sonne) }, wolke: { value: C(H.wolke || '#ffffff') }, schatten: { value: C(H.schatten || '#a9bfdc') }, bedeckung: { value: thema.wolken ? H.bedeckung : 1 }, kante: { value: H.kante || 0.17 }, art: { value: art }, hRauschA: G.hRauschA, hRauschB: G.hRauschB, hZeit: G.hZeit };
   const kasten = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: u, vertexShader: RICHTUNG, fragmentShader: MALEN, defines: { SCHRITTE: ultra ? 64 : 44 } })); kasten.frustumCulled = false;
   const sz = new THREE.Scene(); sz.add(kasten);
   const wuerfel = new THREE.WebGLCubeRenderTarget(art ? 256 : ultra ? 1280 : 896, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), kam = new THREE.CubeCamera(0.1, 10, wuerfel);

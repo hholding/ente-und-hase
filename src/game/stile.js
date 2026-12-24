@@ -143,7 +143,7 @@ export const STILE = {
   },
   stamm(m, s) { // Baumstumpf oder dicker Stamm
     const f = s.farbe || '#8a5f3e', r = s.rund ? s.r : s.b / 2;
-    m.rund(r, r * 1.12, s.d, f, [0, -s.d / 2, 0], undefined, 0.62);
+    m.rund(r, r * 1.12, s.d, f, [0, -s.d / 2, 0], undefined, 0.62); if (kunst && !s.schwebt) m.rund(r * 1.1, r * 1.3, 3.4, f, [0, -s.d - 1.6, 0], undefined, 0.7); // steckt auch am Hang im Boden
     m.rund(r * 0.92, r * 0.92, 0.03, '#d9b481', [0, 0.005, 0]);
     for (const q of [0.68, 0.44, 0.2]) m.ring(r * q, 0.025, '#b98d58', [0, 0.02, 0], [PI / 2, 0, 0]);
     if (!s.schwebt) for (let i = 0; i < 5; i++) { const w = i * 1.26 + s.z(); m.teil(new THREE.SphereGeometry(0.5, 8, 6), ton(f, 0.85), { pos: [Math.sin(w) * r * 1.05, -s.d + 0.2, Math.cos(w) * r * 1.05], rot: [0, w, 0], scale: [r * 0.4, 0.9, r * 0.8] }); }

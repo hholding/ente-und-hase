@@ -152,7 +152,7 @@ export function pelikan(d, k) {
 
   // ---------- Taue und Segel ----------
   const segel = MAST.map(([x, z, , y], i) => { const n = st.neu(i ? 'pe-segel1' : 'pe-segel0'); n.userData.immer = true; n.position.set(x, y - 0.05, z + 0.5); n.rotation.order = 'YXZ'; return { n, ein: 0 }; });
-  const taue = d.taue.map((o, i) => { const n = st.neu(o.wasser ? 'pe-boje' : 'pe-tau'), [mx, mz, , my, mb] = MAST[i], s = Math.sign(o.x - mx) || -1, l = st.neu('pe-leine'); n.position.set(o.x, o.h, o.z); n.userData.immer = l.userData.immer = true; return { ...o, i, n, l, von: [mx + (i === 1 ? -s * mb * 0.8 : s * mb), my, mz + 0.32], zuege: 0, los: false, ruck: 0 }; });
+  const taue = d.taue.map((o, i) => { const n = st.neu(o.wasser ? 'pe-boje' : 'pe-tau'), [mx, mz, , my, mb] = MAST[i], s = Math.sign(o.x - mx) || -1, l = st.neu('pe-leine'); n.position.set(o.x, o.h, o.z); n.userData.immer = l.userData.immer = true; return { ...o, i, n, l, von: [mx + (i === 1 ? -s * mb * 0.8 : s * mb), my, mz + (kunst ? 1.1 : 0.32)], zuege: 0, los: false, ruck: 0 }; });
   if (d.taue[1]) { const t = taue[1]; t.n.position.set(t.x, t.h, t.z); }
   const pfeil = st.neu('pe-pfeil'); pfeil.userData.immer = true; pfeil.visible = false;
   const tau = () => (B.hp > 0 ? taue[B.phase] : null), locker = () => B.zustand === 'laden' && B.zeit > 0.3, nahe = (f, t) => { const b = f.body, l = Math.hypot(b.x - t.x, b.z - t.z); return t.wasser ? f.schwimmt && l < 1.9 : b.grounded && l < (t.i === 1 ? 1.7 : 1.6) && Math.abs(b.y - t.h) < 0.6; };

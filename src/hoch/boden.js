@@ -125,9 +125,9 @@ export function baueBoden(gelaende, S, { unterwasser = false } = {}) {
       outgoingLight += material.diffuseColor * vec3(0.32, 0.5, 0.85) * pow(1.0 - nv, 2.0) * 0.16;
       #endif
       #ifdef UNTERWASSER
-      outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * (0.4 + 0.6 * gSchatten) * smoothstep(0.25, 0.85, normal.y) * 0.4 * smoothstep(0.22, 0.6, textureLod(hRauschA, vWo * 0.021 + 0.4, 0.0).r) * mix(1.0, 0.55, smoothstep(14.0, 40.0, length(vViewPosition)));
+      outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * (0.4 + 0.6 * gSchatten) * smoothstep(0.25, 0.85, normal.y) * 0.62 * smoothstep(0.1, 0.45, textureLod(hRauschA, vWo * 0.021 + 0.4, 0.0).r) * mix(1.0, 0.55, smoothstep(14.0, 40.0, length(vViewPosition)));
       #else
-      if (vWo.y < hNass) outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * gSchatten * smoothstep(0.0, 0.5, hNass - vWo.y) * 0.4;
+      if (vWo.y < hNass) outgoingLight += material.diffuseColor * hSonnenfarbe * lichtnetz(vWo) * (0.55 + 0.45 * gSchatten) * smoothstep(0.0, 0.5, hNass - vWo.y) * 0.4; /* unter Wasser verwischt der Schatten */
       #endif
       }\n#include <opaque_fragment>`);
     sh.fragmentShader = f;

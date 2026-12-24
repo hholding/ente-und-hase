@@ -42,7 +42,7 @@ export function baueInnen({ level, scene, material, richtung, schweisse }) {
   // Boden, vier Bretterwände, zwei Dachflächen: alle nur von innen zu sehen
   for (let i = 0; i < 24; i++) { const x = -B + (i + 0.5) * B / 12; wand(B / 12 - 0.03, T * 2, i % 3 ? '#8c6040' : '#9a6b48', [x, -0.62, 0], [-PI / 2, 0, 0]); } wand(B * 2, T * 2, '#2f1d12', [0, -0.64, 0], [-PI / 2, 0, 0]);
   for (const s of [-1, 1]) {
-    for (let i = 0; i < 30; i++) { const z = -T + (i + 0.5) * T / 15; wand(T / 15 - 0.05, W + 1, i % 2 ? H1 : H4, [s * B, W / 2 - 0.5, z], [0, -s * PI / 2, 0], 0.55); }
+    for (let i = 0; i < 30; i++) { const z = -T + (i + 0.5) * T / 15; wand(T / 15 - 0.05, W + 5, i % 2 ? H1 : H4, [s * B, W / 2 + 1.5, z], [0, -s * PI / 2, 0], 0.55); }
     for (let i = 0; i < 23; i++) { const x = -B + (i + 0.5) * B * 2 / 23, ho = W + 1 + (F - W) * (1 - Math.max(0, Math.abs(x) - B / 23) / B); /* bis unters Dach, der Überstand verschwindet dahinter */ wand(B * 2 / 23 - 0.05, ho, i % 2 ? H1 : H4, [x, ho / 2 - 1, s * T], [0, s > 0 ? PI : 0, 0], 0.55); }
     const l = Math.hypot(B, F - W), a = Math.atan2(F - W, B); m.teil(new THREE.PlaneGeometry(l, T * 2), '#9a6a44', { pos: [s * B / 2, (F + W) / 2, 0], rot: [PI / 2, s * a, 0, 'YXZ'], art: 'holz' });
     for (let i = 1; i < 9; i++) { const q = i / 9; m.balken([s * B * q, F - (F - W) * q - 0.12, -T], [s * B * q, F - (F - W) * q - 0.12, T], 0.16, H3, 0.2); }
@@ -90,7 +90,7 @@ export function baueInnen({ level, scene, material, richtung, schweisse }) {
   const teile = []; for (const f of fenster) { if (!f.w) continue; const eck = f.w < 0, ab = eck ? 9 : 0, l = f.y / s.y + ab, g = new THREE.CylinderGeometry(eck ? 1.5 : 1.05, eck ? 2.1 : 1.5, l, 28, 1, true); g.translate(0, -l / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), s)); g.translate(f.x + s.x * ab, f.y + s.y * ab, f.z + s.z * ab); teile.push(g); }
   if (teile.length) {
     const M = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 vN, vP; varying float vL; void main() { vN = normal; vP = position; vL = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'varying vec3 vN, vP; varying float vL; uniform vec3 farbe; uniform float hZeit; uniform highp sampler3D hRauschA; void main() { vec3 v = normalize(cameraPosition - vP); float k = pow(abs(dot(normalize(vN), v)), 2.2), n = texture(hRauschA, vP * 0.09 + vec3(0.0, hZeit * 0.008, hZeit * 0.004)).r; gl_FragColor = vec4(farbe * k * (0.35 + n) * smoothstep(0.0, 0.25, vL) * (0.35 + 0.65 * vL), 1.0); }',
+      fragmentShader: 'varying vec3 vN, vP; varying float vL; uniform vec3 farbe; uniform float hZeit; uniform highp sampler3D hRauschA; void main() { vec3 v = normalize(cameraPosition - vP); float k = pow(abs(dot(normalize(vN), v)), 2.2), n = texture(hRauschA, vP * 0.09 + vec3(0.0, hZeit * 0.008, hZeit * 0.004)).r; gl_FragColor = vec4(farbe * k * (0.35 + n) * smoothstep(0.0, 0.25, vL) * smoothstep(1.0, 0.8, vL) * (0.35 + 0.65 * vL), 1.0); }',
       uniforms: { farbe: { value: new THREE.Color('#ffd79a').multiplyScalar(0.12) }, hZeit: G.hZeit, hRauschA: G.hRauschA } });
     for (const g of teile) { const q = new THREE.Mesh(g, M); q.name = 'lichtbahn'; q.matrixAutoUpdate = false; q.renderOrder = 5; scene.add(q); }
   }

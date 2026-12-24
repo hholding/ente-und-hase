@@ -1,12 +1,14 @@
 // Kleine Szenen in der Spielwelt: Kamera, Figuren, Sprechtext. Ablauf steht in content/szenen.json (docs/datenformat.md).
 // Ein Schritt: { sek, kamera: [x, y, z, zielX, zielY, zielZ], bis: [...], leute: { name: { x, z, y, blick, nach: [x, z, y], geste, weg } },
 //   sagt: ["rotpelz", "Satz"] oder text: "Erzähler", klang, puff: [art, x, y, z], setze, wackle, nacht }
-// "ort": [x, z] oder "start" verschiebt alles dorthin, y zählt dann ab dem Boden. Springen oder Aktion: weiter. Pause: überspringen.
+// "ort": [x, z] oder "start" verschiebt alles dorthin, y zählt dann ab dem Boden. Pause: überspringen.
+// Schritte mit Text warten auf einen Druck (dialog.js), Schritte ohne Text laufen nach "sek" von selbst weiter.
 import * as THREE from 'three';
 import { FIGUREN, baueFlugmaschine, kuekenBau } from './figuren.js';
 import { baueSchatten, formAus } from './bau.js';
 import { animiere } from './animation.js';
 import { male } from './maler.js';
+import { createDialog } from './dialog.js';
 
 const weich = (t) => t * t * (3 - 2 * t), kurz = (w) => Math.atan2(Math.sin(w), Math.cos(w)), GRAD = Math.PI / 180;
 
@@ -14,7 +16,7 @@ export function createSzene(k, szene, app, fertig) {
   const O = szene.ort === 'start' ? [(k.welt.start.ente.x + k.welt.start.hase.x) / 2, k.welt.start.ente.z] : szene.ort || null;
   const oy = szene.y !== undefined ? szene.y : O ? k.welt.hoeheBei(O[0], O[1]) : 0, ox = O ? O[0] : 0, oz = O ? O[1] : 0;
   const cam = app.camera, leute = {}, P = new THREE.Vector3(), Z = new THREE.Vector3();
-  let nr = -1, t = 0, S = null, ende = false, warSprung = true, warAktion = true, gesamt = 0;
+  let nr = -1, t = 0, S = null, ende = false, gesamt = 0; const rede = createDialog(app);
   const boden = (x, z, y) => (y === undefined ? k.boden(x, z, oy + 3) : y + oy);
 
   // Szenen am Start: Durch eine Tür kommt man ein paar Schritte daneben an, die Kamera schaut aber auf den Startpunkt
@@ -39,7 +41,7 @@ export function createSzene(k, szene, app, fertig) {
     nr++; t = 0; S = szene.schritte[nr];
     if (!S) { schluss(); return; }
     const satz = S.sagt ? S.sagt[1] : S.text; S.d = S.sek || Math.max(1.6, 1.1 + (satz ? satz.length * 0.055 : 0));
-    app.anzeige.untertitel(S.sagt ? k.name(S.sagt[0]) : '', satz || '', S.sagt ? app.farbe(S.sagt[0]) : null);
+    rede.zeige(S.sagt ? S.sagt[0] : '', satz);
     if (S.sagt && leute[S.sagt[0]] && !(S.leute && S.leute[S.sagt[0]] && S.leute[S.sagt[0]].geste)) leute[S.sagt[0]].rede = 1.2;
     for (const n in S.leute || {}) {
       const d = S.leute[n], l = hole(n);
@@ -63,7 +65,7 @@ export function createSzene(k, szene, app, fertig) {
       if (l.spieler) continue;
       if (l.ding) k.stapel.entferne(l.m.wurzel); else { k.scene.remove(l.m.wurzel); if (l.s) k.scene.remove(l.s); l.m.wurzel.traverse((o) => { if (o.geometry && o.isSkinnedMesh) { o.geometry.dispose(); o.skeleton.dispose(); } }); }
     }
-    app.anzeige.untertitel('', ''); app.kino(false); app.kameraSprung(); if (fertig) fertig();
+    rede.zu(); app.kino(false); app.kameraSprung(); if (fertig) fertig();
   }
   weiter();
 
@@ -72,8 +74,7 @@ export function createSzene(k, szene, app, fertig) {
     ueberspringe() { while (S && !ende) { if (S.setze) k.setze(S.setze, true); if (S.tau) k.welt.tau.z = S.tau; nr++; S = szene.schritte[nr]; } schluss(); },
     step(dt) {
       if (ende) return false; t += dt; gesamt += dt;
-      const e = app.input.all, druck = e.jumpDruck || (e.jump && !warSprung) || e.actionDruck || (e.action && !warAktion); warSprung = e.jump; warAktion = e.action;
-      if ((druck && t > 0.25) || t >= S.d + (S.warte || 0) || app.schnell) weiter();
+      const e = app.input.all, blaettert = rede.offen ? rede.step(dt) : t >= S.d + (S.warte || 0) || t > 0.25 && (e.jumpDruck || e.actionDruck) || app.schnell; if (blaettert) weiter();
       for (const n in leute) { const l = leute[n]; if (!l.nach || !S) continue; const q = Math.min(1, t / S.d), g = l.maschine ? weich(q) : q; l.x = l.von[0] + (l.nach[0] - l.von[0]) * g; l.z = l.von[2] + (l.nach[2] - l.von[2]) * g; l.y = l.maschine || l.ding || l.hoch ? l.von[1] + (l.nach[1] - l.von[1]) * g + Math.sin(q * Math.PI) * l.hoch : k.boden(l.x, l.z, l.y + 1); l.tempo = q < 1 && !l.hoch ? Math.min(1, Math.hypot(l.nach[0] - l.von[0], l.nach[2] - l.von[2]) / S.d / 5) : 0; if (q >= 1) l.nach = null; }
       return !ende;
     },

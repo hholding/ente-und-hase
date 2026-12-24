@@ -124,6 +124,7 @@ kikeriki.js, kaefer.js, krake.js. Texte unter `texte.<art>` in dialoge.json, im 
 `{figuren, ort [x, z] | "start", y (Bodenhöhe des Orts), bleibt, gegner, schritte []}`. Ein Schritt: `sagt [wer, satz]` oder `text`, `sek`, `kamera [x, y, z, zielX, zielY, zielZ]`,
 `bis` (Kamerafahrt), `leute {name: {x, z, y, blick, nach [x, z], geste, weg, sitzt, gr}}`, `klang`, `musik`, `puff [art, x, y, z]`, `setze`, `wackle`, `blende`, `tau`.
 Namen: ente, hase, bruno, mila, quentin, tilda, flitz, buddel, rotpelz, maschine1, ei1, eikalt, kueken1 (Ziffern unterscheiden mehrere). `rollt: true` lässt ein Ei auf seinem Weg rollen statt sich zu drehen.
+Schritte mit Text (`sagt` oder `text`) warten, bis jemand drückt: erster Druck zeigt den ganzen Satz, zweiter blättert. `sek` bestimmt dort nur Kamera und Wege.
 abspann.json: `zeilen` und `epilog {level, szene}` (kleine Szene nach dem Abspann, danach geht es auf dem Hof weiter).
 Steht dieselbe Nebenfigur schon in der Welt, ist sie während der Szene unsichtbar. Bei `ort: "start"` stehen Ente und Hase am Startpunkt, egal aus welcher Tür sie kamen.
 Nach jeder Änderung an Ort oder Kamera `node werkzeuge/szenen.mjs NAME` laufen lassen: Es meldet Köpfe, die hinter Geländern, Bäumen oder anderen Figuren stecken.
@@ -131,6 +132,7 @@ Nach jeder Änderung an Ort oder Kamera `node werkzeuge/szenen.mjs NAME` laufen 
 ## Prüfen
 
     node werkzeuge/schnell.mjs w1 [--nur=1,2] [--wer=solo|duo] [--spur]   (ohne Browser, wenige Sekunden je Ei)
+    node werkzeuge/regeln.mjs [dialoge,...]                              (ohne Browser: Dialoge warten, Figurentausch, Kamerablicke ...)
     node werkzeuge/schau.mjs w1 ORDNER "start:spiel" "oben:0,40,40,0,0,0" [--2] [--tv] [--hase] [--eier=5] [--frei] [--szene=w1]
     node werkzeuge/pruefe.mjs w1 [--nur=1,2] [--wer=solo|duo] [--bild=ORDNER]
     node werkzeuge/probe.mjs w1 "return k.eier.gold.length"

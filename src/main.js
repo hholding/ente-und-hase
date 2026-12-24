@@ -11,6 +11,8 @@ import { createSpeicher, EIER_GESAMT, EIER_HOF, EIER_JE_WELT } from './engine/sp
 import { setzeFeinheit } from './game/bau.js';
 import { Spieler } from './game/spieler.js';
 import { createLevel } from './game/level.js';
+import { createDialog } from './game/dialog.js';
+import { FREUND_FIGUR } from './game/leute.js';
 import { leseStory } from './game/story.js';
 import { createStart } from './game/start.js';
 import { createAussehen } from './game/aussehen.js';
@@ -89,6 +91,7 @@ async function start() {
   let schnellstart = !!START && !TESTLAUF, ausLink = false; // über ?start= direkt in ein Level: noch ohne Spielstand (beendeSchnellstart)
   let herkunft = null;       // { welt, ort, id }: durch dieses Bild im Haus ging es in die Welt, dort kommt man auch wieder heraus
   const spaeter = [];        // { in: Sekunden Spielzeit, tu }
+  const gespraeche = [];     // Sätze, die auf einen Druck warten (app.dialog)
   const raumecke = $('raumecke'), hilfe = $('hilfe'), pauseknopf = $('pauseknopf');
   const zuZweit = () => SPLIT && aktive.length === 2 && (zustand === 'spiel' || zustand === 'pause');
   const geteilt = () => zuZweit() && teilung.anteil > 0 && !(L && L.k.szene) && !app.freieKamera;
@@ -109,6 +112,10 @@ async function start() {
     kino(an) { document.body.classList.toggle('kino', an); },
     // Kurzer Blick auf etwas, das gerade aufgeht oder erscheint. Im geteilten Bild nicht.
     zeigeOrt(x, y, z, von) { if (blick || geteilt() || !L || L.k.zustand === 'szene' || zustand !== 'spiel') return; const nah = Math.min(...aktive.map((a) => Math.hypot(a.spieler.body.x - x, a.spieler.body.z - z))); if (nah < 7 && !von) return; blick = { t: 0, z: new THREE.Vector3(x, y + 0.5, z), von: von ? new THREE.Vector3(...von) : null }; },
+    // Wichtige Sätze außerhalb von Szenen: [[wer, Satz], ...]. Die Welt hält an, bis jemand weiterdrückt. dann(): danach
+    dialog(saetze, dann) { const l = saetze.filter((s) => s && s[1]); if (!l.length || app.schnell) { for (const s of l) app.gesagt(s[0], s[1]); if (dann) dann(); return; } gespraeche.push({ l, dann, i: -1 }); },
+    // Zum Nachlesen in der Pause: die letzten Sätze
+    gesagt(wer, satz) { const l = speicher.stand.gesagt || (speicher.stand.gesagt = []), a = l[l.length - 1]; if (a && a[0] === wer && a[1] === satz) return; l.push([wer, satz]); if (l.length > 24) l.splice(0, l.length - 24); },
     reise: (ziel, d) => reise(ziel, d), szene: (name, dann) => spieleSzene(name, dann),
     wechsle() {
       const a = aktive[0], alt = a.spieler, neu = L.k.figuren.find((f) => f !== alt); if (!neu || (alt.modus === 'griff' && !(alt.griff && alt.griff.bleibt)) || alt.festSeit > 0) return;
@@ -136,13 +143,21 @@ async function start() {
     },
     onSieg(k, B) { speicher.merke('bosse', k.welt.level.speicher); klang.musik(null); anzeige.boss(null); anzeige.banner(k.welt.level.boss.siegTitel || 'Gewonnen!', B.name + ' ist besiegt.', 3); },
     onBefreit(freund, g, f, k) {
-      klang.spiele('jubel'); k.sage(f.m.wurzel.position, f.m.hoehe + 0.6, app.name(freund), app.text(dialoge.freunde[freund] || 'Danke!'), 3.6);
-      spaeter.push({ in: 3.4, tu: () => k.sage(g.modell.wurzel.position, g.modell.kopfHoehe + 0.3, g.name, app.text(dialoge[g.art] || dialoge.ente), 2.2, g.farbe) });
+      klang.spiele('jubel'); spaeter.push({ in: 0.9, tu: () => app.dialog([[FREUND_FIGUR[freund], app.text(dialoge.freunde[freund] || 'Danke!')], [g.art, app.text(dialoge[g.art] || dialoge.ente)]]) }); // erst fliegt der Käfig auf, dann redet der Freund
       const n = speicher.stand.freunde.length; anzeige.zaehlt('Freunde befreit:', n, 5);
       const frei = aussehen.schalteFrei(freund); if (frei.length) { host.standGeaendert(); anzeige.neues('Neu in der Figurenwahl: ' + frei.map((e) => e.name).join(', ')); }
       if (n >= 5) spaeter.push({ in: 5, tu: () => spieleSzene('freundeFrei', () => taue()) });
     },
   };
+
+  const rede = createDialog(app);
+  // Läuft gerade ein Gespräch? Dann steht das Spiel still (nicht in Szenen, die haben ihren eigenen Text)
+  function sprich(dt) {
+    const g = gespraeche[0]; if (!g || L.k.szene) return false;
+    if (g.i < 0 || rede.step(dt)) { g.i++; const s = g.l[g.i]; if (s) rede.zeige(s[0], s[1]); else { gespraeche.shift(); rede.zu(); for (const a of aktive) a.spieler.warSprungtaste = a.spieler.warAktion = true; if (g.dann) g.dann(); } }
+    return true;
+  }
+  $('buehne').addEventListener('pointerdown', (e) => { if (zustand === 'spiel' && L && (L.k.szene || gespraeche.length) && !e.target.closest('button, a, input')) input.druck(0, 'jump'); }); // Fernbedienung und Maus: Klick heißt weiter
 
   function kameraPunkte() { app.punkte = aktive.map((a) => a.spieler.punkt); }
   function zaehler() {
@@ -154,7 +169,7 @@ async function start() {
   // ---------- Level laden ----------
   const dateien = new Map();
   async function hole(name) { if (!dateien.has(name)) dateien.set(name, await ladeJson(DATEI(name))); return dateien.get(name); }
-  function raeume() { spaeter.length = 0; blick = null; wackel = 0; anzeige.leere(); app.kino(false); if (L) { L.entsorge(); L = null; } renderer.renderLists.dispose(); }
+  function raeume() { spaeter.length = 0; gespraeche.length = 0; rede.zu(); blick = null; wackel = 0; anzeige.leere(); app.kino(false); if (L) { L.entsorge(); L = null; } renderer.renderLists.dispose(); }
   async function baue(name) {
     const level = await hole(name); raeume(); setzeKamera(level.kamera); L = createLevel(app, name, level);
     kamera = createFollowCamera(camera, L.welt.solids); teilung = createSplitCamera(kamera, camera, L.welt.solids);
@@ -290,7 +305,7 @@ async function start() {
   const yawFuer = (i) => (app.yawFest !== undefined ? app.yawFest : geteilt() ? teilung.yawFuer(i) : kamera.yaw);
 
   function logik(dt) {
-    if (zustand === 'spiel' && L && !blick) {
+    if (zustand === 'spiel' && L && !blick && !sprich(dt)) {
       L.step(dt, yawFuer); speicher.stand.zeit += dt;
       if (tauLauf) { tauLauf.t = Math.min(1, tauLauf.t + dt / 3.2); const q = tauLauf.t * tauLauf.t * (3 - 2 * tauLauf.t); L.welt.tau.z = tauLauf.v + (tauLauf.z - tauLauf.v) * q; if (tauLauf.t >= 1) tauLauf = null; }
       if (!L.k.szene) for (let i = spaeter.length - 1; i >= 0; i--) if ((spaeter[i].in -= dt) <= 0) { spaeter.splice(i, 1)[0].tu(); if (zustand !== 'spiel') break; }

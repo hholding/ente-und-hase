@@ -404,6 +404,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 #untertitel b { display: block; font-size: calc(var(--u) * 2.8); color: var(--farbe, #b8642c); }
 #untertitel b:empty { display: none; }
+#untertitel i { font-style: normal; visibility: hidden; }
+/* Zeichen "weiter": Der Satz wartet, bis jemand drückt */
+#untertitel em {
+  position: absolute; right: calc(var(--u) * 2.4); bottom: calc(var(--u) * -2.2); padding: calc(var(--u) * 0.3) calc(var(--u) * 1.8); border-radius: calc(var(--u) * 2); visibility: hidden;
+  background: #ffe08a; font-style: normal; font-weight: 700; font-size: calc(var(--u) * 2.5); line-height: 1.3; color: #6b4a10; will-change: transform;
+}
+#untertitel em::after { content: " \25BC"; }
+#untertitel.wartet em { visibility: visible; animation: weiterwippen 0.9s ease-in-out infinite alternate; }
+@keyframes weiterwippen { from { transform: translateY(0); } to { transform: translateY(calc(var(--u) * 0.7)); } }
 #pauseknopf {
   position: absolute; right: var(--rand); top: var(--rand); width: calc(var(--u) * 6.4); height: calc(var(--u) * 6.4); border: 0; border-radius: calc(var(--u) * 2);
   background: #fffbee; font-size: calc(var(--u) * 2.8); font-weight: 900; letter-spacing: 0.08em; color: #6b5a3a;

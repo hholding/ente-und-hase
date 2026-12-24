@@ -92,7 +92,7 @@ export function createAnzeige(camera, Vector3) {
   const $ = (id) => document.getElementById(id);
   const zaehler = $('zaehler'), zaehlerText = $('zaehlertext'), zaehlerOrt = $('zaehlerort'), zettel = $('merkzettel'), uhrEl = $('uhr');
   const banner = $('banner'), unter = $('untertitel'), balken = $('bossbalken'), blende = $('blende'), neuEl = $('neu');
-  let zettelRest = 0, neuRest = 0, uhrWert = null, balkenWar = '';
+  let unterText = '', zettelRest = 0, neuRest = 0, uhrWert = null, balkenWar = '';
   const bannerReihe = []; let bannerRest = 0;
   // Nur schreiben, wenn sich der Text wirklich ändert
   const setze = (el, t) => { if (el.textContent !== t) el.textContent = t; };
@@ -180,7 +180,9 @@ export function createAnzeige(camera, Vector3) {
     uhr(sek) { if (sek === uhrWert) return; uhrWert = sek; uhrEl.hidden = sek === null; if (sek !== null) { setze(uhrEl, String(sek)); uhrEl.classList.toggle('knapp', sek <= 5); } },
     // Große Nachricht. Mehrere kommen nacheinander.
     banner(titel, zeile = '', sek = 2.6, blau = false) { bannerReihe.push({ titel, zeile, sek, blau }); },
-    untertitel(wer, text, farbe) { unter.hidden = !text; if (!text) return; setze(unter.children[0], wer); setze(unter.children[1], text); unter.style.setProperty('--farbe', farbe || '#b8642c'); },
+    // bis: so viele Buchstaben sind schon zu sehen (der Rest hält unsichtbar den Platz frei). warte: Das Zeichen "weiter" zeigen
+    untertitel(wer, text, farbe, bis = text.length, warte = false) { unterText = text; unter.hidden = !text; if (!text) return; setze(unter.children[0], wer); unter.style.setProperty('--farbe', farbe || '#b8642c'); this.untertitelBis(bis, warte); },
+    untertitelBis(bis, warte) { const s = unter.children[1].children; setze(s[0], unterText.slice(0, bis)); setze(s[1], unterText.slice(bis)); unter.classList.toggle('wartet', !!warte); },
     neues(text, sek = 5) { setze(neuEl, text); neuEl.hidden = false; neuRest = sek; },
     // Leben des Bosses. Ohne Namen verschwindet der Balken.
     boss(name, hp, max) {

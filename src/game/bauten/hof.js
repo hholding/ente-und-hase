@@ -1,6 +1,7 @@
 // Bauten auf dem Mühlenhof. Jeder Bau malt um seinen Ursprung (Fuß, Vorderseite nach +z). k: siehe welt.js (Bauten).
 import * as THREE from 'three';
 import { ton, male } from '../maler.js';
+import { kunst } from '../bau.js';
 import { HOLZ, HOLZ_HELL, HOLZ_DUNKEL, STEIN, WEISS } from '../stile.js';
 
 const PI = Math.PI, ROT = '#c4493b', DACH = '#8a4a3c';
@@ -27,6 +28,11 @@ export function satteldach(m, b, t, y, h, farbe, ueber = 0.45) {
   }
 }
 
+// Am Laptop: Laub aus einzelnen Blättern, dazwischen gefüllte Rosen
+function rosen(m, r, farbe, [x, y, z], n) {
+  const blume = farbe !== '#5f9e4c'; for (let i = 0; i < (blume ? 9 : 17); i++) { const w = i * 2.4 + n, h = 1 - (i + 0.5) / (blume ? 9 : 17) * 2, q = Math.sqrt(1 - h * h), s = r * (blume ? 1.05 : 1.35); m.teil(new THREE.SphereGeometry(0.13, 7, 4), ['#5f9e4c', '#76b355', '#4b8a42'][(i + n) % 3], { pos: [x + Math.sin(w) * q * s, y + h * s, z + Math.cos(w) * q * s], rot: [h * 1.2 + 0.4, w, 0, 'YXZ'], scale: [0.66, 0.24, 1.1], art: 'blatt' }); }
+  if (!blume) return; const vorn = z < 0 ? -1 : 1; for (const s of [vorn]) for (let ring = 0; ring < 3; ring++) for (let i = 0; i < 6 - ring; i++) { const w = i / (6 - ring) * PI * 2 + ring * 0.5, q = r * (0.72 - ring * 0.24); m.teil(new THREE.SphereGeometry(r * (0.52 - ring * 0.09), 9, 6), ton(farbe, 1.06 - ring * 0.09), { pos: [x + Math.sin(w) * q, y + Math.cos(w) * q, z + s * (r * 0.9 + ring * r * 0.2)], scale: [1, 1, 0.55], art: 'bluete' }); }
+}
 export const HOF = {
   // Scheune mit Tor (vorn), Dachterrasse in h und einem Heuboden-Giebel hinten
   scheune(m, d, k) {
@@ -85,7 +91,9 @@ export const HOF = {
     k.saeule(0, 0, r + 0.9, h, h - 0.25);
     for (let i = 0; i < 18; i++) { const w = i / 18 * PI * 2; if (Math.abs(w - PI / 2) < 0.4) continue; m.rund(0.05, 0.05, 0.6, HOLZ_DUNKEL, [Math.sin(w) * (r + 0.8), h + 0.3, Math.cos(w) * (r + 0.8)]); m.balken([Math.sin(w) * (r + 0.8), h + 0.58, Math.cos(w) * (r + 0.8)], [Math.sin(w + PI / 9) * (r + 0.8), h + 0.58, Math.cos(w + PI / 9) * (r + 0.8)], 0.07, HOLZ); }
     m.rund(r * 0.62, r * 0.92, hh - h + 0.6, '#f6ecd6', [0, h + (hh - h) / 2 + 0.3, 0], undefined, 0.8); k.saeule(0, 0, r * 0.8, hh + 0.6, h);
-    m.teil(new THREE.ConeGeometry(r * 0.86, 1.7, 22), DACH, { pos: [0, hh + 1.4, 0], unten: 0.75 }); m.kugel(0.14, '#e8b84a', [0, hh + 2.3, 0]);
+    m.teil(new THREE.ConeGeometry(r * 0.86, 1.7, 22), DACH, { pos: [0, hh + 1.4, 0], unten: 0.75 }); if (kunst) { // Schindeln in Reihen, Balkenkranz unter dem Dach und ein Sockel aus Feldsteinen
+      const nei = Math.atan2(r * 0.86, 1.7); for (let j = 0; j < 7; j++) { const q = 1 - j / 7.4, rr = r * 0.88 * q, n = Math.max(6, Math.round(rr * 11)), y = hh + 0.6 + (1 - q) * 1.7; for (let i = 0; i < n; i++) { const w = (i + (j % 2) * 0.5) / n * PI * 2; m.teil(new THREE.BoxGeometry(PI * 2 * rr / n * 0.95, 0.42, 0.05).rotateX(-nei + 0.1), ton('#a8503c', 0.82 + ((i * 7 + j * 5) % 6) * 0.06), { pos: [Math.sin(w) * rr * 0.965, y + 0.09, Math.cos(w) * rr * 0.965], rot: [0, w, 0] }); } }
+      m.ring(r * 0.86, 0.07, HOLZ_DUNKEL, [0, hh + 0.56, 0], [PI / 2, 0, 0]); m.art = 'stein'; for (let j = 0; j < 2; j++) for (let i = 0; i < 26; i++) { const w = (i + j * 0.5) / 26 * PI * 2; if (Math.abs(Math.sin(w / 2)) < 0.17) continue; m.kugel(0.3 + (i * 5 % 4) * 0.03, ton(['#a39a8b', '#b3a994', '#948c80'][(i + j) % 3], 0.95), [Math.sin(w) * r * (1.17 - j * 0.05), 0.16 + j * 0.42, Math.cos(w) * r * (1.17 - j * 0.05)], [1.15, 0.85, 0.7]); } m.art = undefined; } m.kugel(0.14, '#e8b84a', [0, hh + 2.3, 0]);
     k.saeule(0, 0, r * 0.4, hh + 1.8, hh + 0.6);
     m.rundkasten(1.0, 1.7, 0.16, 0.06, HOLZ_DUNKEL, [0, 0.95, r * 1.06]); m.kasten(1.24, 0.14, 0.24, WEISS, [0, 1.86, r * 1.06]); m.kugel(0.05, '#e8b84a', [0.32, 0.95, r * 1.06 + 0.1]);
     for (const w of [PI / 2, -PI / 2, PI]) fenster(m, Math.sin(w) * r * 1.02, h * 0.6, Math.cos(w) * r * 1.02, 0.55, 0.65, w);
@@ -136,13 +144,14 @@ export const HOF = {
   rosenbogen(m, d, k) {
     for (const x of [-1.3, 1.3]) { for (const z of [-0.3, 0.3]) m.kasten(0.12, 2.6, 0.12, WEISS, [x, 1.3, z]); for (let i = 0; i < 5; i++) m.kasten(0.06, 0.06, 0.6, WEISS, [x, 0.4 + i * 0.5, 0]); k.box(x, 0, 0.3, 0.8, 2.6, -0.5, { luftig: true, glatt: true }); }
     for (let i = 0; i <= 10; i++) { const w = i / 10 * PI; m.kasten(0.44, 0.1, 0.7, WEISS, [-Math.cos(w) * 1.3, 2.6 + Math.sin(w) * 0.9, 0], [0, 0, PI / 2 - w + PI]); }
-    for (let i = 0; i < 46; i++) { const w = i / 46 * PI * 1.0, seite = i % 4 === 0, a = k.zuf(), x = seite ? (i % 8 ? 1.3 : -1.3) : -Math.cos(w) * 1.36, y = seite ? a * 2.6 : 2.6 + Math.sin(w) * 0.98; m.kugel(0.16 + k.zuf() * 0.1, i % 3 ? '#5f9e4c' : i % 2 ? '#f27a90' : '#ffd0da', [x + (k.zuf() - 0.5) * 0.2, y, (k.zuf() - 0.5) * 0.7]); }
+    for (let i = 0; i < 46; i++) { const w = i / 46 * PI * 1.0, seite = i % 4 === 0, a = k.zuf(), x = seite ? (i % 8 ? 1.3 : -1.3) : -Math.cos(w) * 1.36, y = seite ? a * 2.6 : 2.6 + Math.sin(w) * 0.98; const r = 0.16 + k.zuf() * 0.1, farbe = i % 3 ? '#5f9e4c' : i % 2 ? '#f27a90' : '#ffd0da', ort = [x + (k.zuf() - 0.5) * 0.2, y, (k.zuf() - 0.5) * 0.7]; if (kunst) rosen(m, r, farbe, ort, i); else m.kugel(r, farbe, ort); }
   },
   heuwagen(m, d, k) {
     m.kasten(2.0, 0.16, 3.4, HOLZ_HELL, [0, 0.95, 0], undefined, 0.85); k.box(0, 0, 2.2, 3.6, 1.9, -0.5);
     for (const x of [-1, 1]) { for (let i = 0; i < 3; i++) m.kasten(0.08, 0.16, 3.4, HOLZ, [x * 1.02, 1.15 + i * 0.24, 0]); for (const z of [-1.1, 1.1]) { m.ring(0.55, 0.09, HOLZ_DUNKEL, [x * 1.2, 0.55, z], [0, PI / 2, 0]); for (let i = 0; i < 4; i++) m.kasten(0.06, 1.0, 0.08, HOLZ, [x * 1.2, 0.55, z], [i * PI / 4, 0, 0]); m.kugel(0.13, HOLZ_DUNKEL, [x * 1.2, 0.55, z]); } }
     m.balken([0, 0.8, 1.7], [0, 0.4, 3.2], 0.14, HOLZ_DUNKEL);
-    for (let i = 0; i < 12; i++) m.kugel(0.55 + k.zuf() * 0.25, ton('#e8c65f', 0.92 + k.zuf() * 0.16), [(k.zuf() - 0.5) * 1.3, 1.4 + k.zuf() * 0.25, (k.zuf() - 0.5) * 2.5], [1, 0.6, 1]);
+    if (kunst) m.art = 'stroh'; for (let i = 0; i < 12; i++) m.kugel(0.55 + k.zuf() * 0.25, ton('#e8c65f', 0.92 + k.zuf() * 0.16), [(k.zuf() - 0.5) * 1.3, 1.4 + k.zuf() * 0.25, (k.zuf() - 0.5) * 2.5], [1, 0.6, 1]);
+    if (kunst) { for (let i = 0; i < 150; i++) { const w = i * 2.4, q = Math.sqrt((i + 0.5) / 150), x = Math.sin(w) * q * 0.98, z = Math.cos(w) * q * 1.62, y = 1.5 + Math.sqrt(1 - q * q * 0.96) * 0.5; m.teil(new THREE.ConeGeometry(0.022, 0.34 + (i % 4) * 0.07, 4), ton('#f0d070', 0.82 + (i % 5) * 0.09), { pos: [x, y, z], rot: [Math.cos(w * 1.7) * 1.25, w, Math.sin(w * 1.3) * 1.25] }); } m.art = undefined; }
   },
   brunnen(m, d, k) {
     m.rund(1.05, 1.15, 0.95, STEIN, [0, 0.4, 0], undefined, 0.75); m.ring(1.0, 0.17, ton(STEIN, 1.1), [0, 0.9, 0], [PI / 2, 0, 0]); m.rund(0.85, 0.85, 0.05, '#3f8fc0', [0, 0.82, 0]); k.saeule(0, 0, 1.15, 0.98, -1);

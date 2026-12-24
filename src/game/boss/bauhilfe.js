@@ -1,9 +1,9 @@
 // Sparsame Kleinteile für die Bossmodelle und zwei kleine Helfer für alle Bosse ab Welt 4.
 import * as THREE from 'three';
-import { kugel } from '../bau.js';
+import { kugel, kunst } from '../bau.js';
 
 // Niete oder Edelstein: 8 Dreiecke statt einer Kugel
-export const niete = (m, r, farbe, pos) => m.teil(new THREE.OctahedronGeometry(r * 1.25, 0), farbe, { pos });
+export const niete = (m, r, farbe, pos) => m.teil(kunst ? kugel(r * 1.05, 9) : new THREE.OctahedronGeometry(r * 1.25, 0), farbe, { pos });
 // Reif mit wenigen Ecken (Bauchreif, Armreif)
 export const reif = (m, r, dicke, farbe, pos, rot, scale, ecken = 16) => m.teil(new THREE.TorusGeometry(r, dicke, dicke > 0.1 ? 4 : 3, ecken), farbe, { pos, rot, scale });
 // Linie aus runden Stücken durch die Punkte (Mund, Kabel)

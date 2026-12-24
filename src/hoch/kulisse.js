@@ -103,6 +103,20 @@ export const KULISSE = {
   kirche(m) {
     m.rundkasten(5, 5, 8, 0.1, '#f6ead2', [0, 2.5, 0], undefined, 0.86); for (const s of [-1, 1]) m.kasten(3.7, 0.4, 8.6, '#b5533c', [s * 1.4, 6.0, 0], [0, 0, -s * 0.72]); m.rundkasten(3, 9.5, 3, 0.1, '#fbf1dc', [0, 4.75, 4.6], undefined, 0.88); m.teil(new THREE.ConeGeometry(2.6, 5.4, 4).rotateY(PI / 4), '#a84a38', { pos: [0, 12.1, 4.6], flach: true }); m.kugel(0.3, GOLD, [0, 15, 4.6]); m.kasten(1.2, 2, 0.1, '#7a4f33', [0, 1, 6.12]); m.rund(0.7, 0.7, 0.1, '#4a5a78', [0, 7.4, 6.12], [PI / 2, 0, 0]); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) m.kasten(0.1, 1.8, 0.8, '#5f7a9c', [s * 2.52, 2.8, (i - 1.2) * 2]);
   },
+  // Gewächshaus: weiße Sprossen, helles Glas, drinnen grünt es
+  gewaechshaus(m) {
+    const W = '#f6f2e6', B = 8, T = 4, H = 2.5, D = 1.7; m.rundkasten(B + 0.3, 0.7, T + 0.3, 0.08, '#b0665a', [0, 0.2, 0], undefined, 0.8); m.kasten(B - 0.5, 0.3, T - 0.5, '#6b4a34', [0, 0.6, 0]);
+    for (let i = 0; i < 22; i++) m.kugel(0.42 + (i % 3) * 0.12, ['#7fbf4c', '#5fa644', '#97cc5a'][i % 3], [(i % 11 - 5) * 0.68, 1.1 + (i % 4) * 0.22, i < 11 ? 0.8 : -0.8], undefined, 0.7); for (let i = 0; i < 10; i++) m.kugel(0.15, '#e8452c', [(i - 4.5) * 0.74, 1.5 + (i % 3) * 0.24, 1.22]);
+    m.art = 'eis'; for (const s of [-1, 1]) { m.kasten(B, 0.05, Math.hypot(T / 2, D) + 0.1, '#cfeaf2', [0, H + D / 2, s * T / 4], [s * Math.atan2(D, T / 2), 0, 0]); } m.art = undefined;
+    for (let i = 0; i <= 8; i++) { const x = -B / 2 + i * B / 8; for (const s of [-1, 1]) { m.kasten(0.11, H, 0.11, W, [x, H / 2 + 0.3, s * T / 2]); m.balken([x, H + 0.05, s * (T / 2 + 0.06)], [x, H + D + 0.05, 0], 0.11, W); } } for (const y of [1.6, H]) for (const s of [-1, 1]) m.kasten(B + 0.2, 0.11, 0.13, W, [0, y, s * T / 2]); m.kasten(B + 0.3, 0.16, 0.2, W, [0, H + D + 0.08, 0]);
+    for (const s of [-1, 1]) { for (const z of [-1.4, -0.7, 0.7, 1.4]) m.kasten(0.1, H + D * (1 - Math.abs(z) / 2), 0.1, W, [s * B / 2, (H + D * (1 - Math.abs(z) / 2)) / 2 + 0.2, z]); m.kasten(0.12, H + D, 0.12, W, [s * B / 2, (H + D) / 2, 0]); }
+  },
+  // Holzkübel voller Blumen
+  blumenkuebel(m, d) {
+    m.rund(0.62, 0.48, 0.66, '#9a6a3e', [0, 0.33, 0], undefined, 0.75); for (const y of [0.16, 0.52]) m.ring(0.53 + y * 0.13, 0.035, '#5d5a64', [0, y, 0], [PI / 2, 0, 0]); m.rund(0.55, 0.55, 0.06, '#5a3d28', [0, 0.65, 0]);
+    for (let i = 0; i < 16; i++) { const w = i * 2.4, r = Math.sqrt(i / 16) * 0.56; m.teil(new THREE.IcosahedronGeometry(0.2, 1), ['#5f9a40', '#76b04c', '#4f8a3c'][i % 3], { pos: [Math.sin(w) * r, 0.78 + (1 - r) * 0.2, Math.cos(w) * r], scale: [1.1, 0.8, 1.1], art: 'laub' }); }
+    const F = d.farben || ['#ffffff', '#ff9ac8', '#ffd23c', '#b89af0']; for (let i = 0; i < 18; i++) { const w = i * 2.4 + 0.5, r = Math.sqrt((i + 0.5) / 18) * 0.62, x = Math.sin(w) * r, z = Math.cos(w) * r, y = 1.12 - r * 0.42 + (i % 3) * 0.05; for (let j = 0; j < 6; j++) { const q = j * 1.047; m.teil(new THREE.SphereGeometry(0.075, 7, 5), F[i % F.length], { pos: [x + Math.sin(q) * 0.085, y, z + Math.cos(q) * 0.085], scale: [1, 0.4, 1], art: 'bluete' }); } m.kugel(0.05, F[i % F.length] === '#ffd23c' ? '#c9742e' : '#ffc93a', [x, y + 0.03, z]); }
+  },
   // Schlanke Pappel (Ferne)
   pappel(m, d) {
     const f = d.farbe || '#6f9a44'; m.rund(0.2, 0.3, 2, DUNKEL, [0, 1, 0]); for (let i = 0; i < 78; i++) { const y = (i + 0.5) / 78, w = i * 2.4, r = Math.sin(Math.pow(y, 0.72) * PI) * 0.96 + 0.05, g = 0.46 - y * 0.17 + (i * 7 % 5) * 0.03; m.teil(new THREE.IcosahedronGeometry(g, 1), ton(f, 0.86 + (i * 3 % 7) * 0.05), { pos: [Math.sin(w) * r, 1.2 + y * 8.2, Math.cos(w) * r], scale: [0.95, 1.5, 0.95], unten: 0.66, art: 'laub' }); }

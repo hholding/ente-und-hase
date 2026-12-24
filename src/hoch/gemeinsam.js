@@ -94,7 +94,7 @@ vec2 windBei(vec2 p) {
 // Schnee auf allem, was nach oben zeigt und weiter als hTau.z von (x, z) weg ist
 float tauSchnee(vec3 p, vec3 n) {
   if (hTau.w <= 0.0) return 0.0; float r = textureLod(hRauschA, p * 0.23, STUFE(p, 0.23)).r, d = distance(p.xz, hTau.xy) + sin(p.x * 0.31) * 3.0 + sin(p.z * 0.27 + p.x * 0.13) * 3.0 + (r - 0.5) * 3.0;
-  return smoothstep(hTau.z - 1.6, hTau.z + 1.6, d) * smoothstep(0.32, 0.6, n.y + (r - 0.5) * 0.4) * hTau.w;
+  return smoothstep(hTau.z - 1.6, hTau.z + 1.6, d) * smoothstep(0.48, 0.7, n.y + (r - 0.5) * 0.16) * hTau.w;
 }
 // Figuren und Eier behalten ihre eigene Farbe (a), auch in blauem oder rosa Licht (l)
 vec3 eigenfarbe(vec3 l, vec3 a) { vec3 g = vec3(0.3, 0.59, 0.11); return mix(l, a * dot(l, g) / max(dot(a, g), 0.03), hKlar.x) * hKlar.y; }

@@ -5,12 +5,12 @@ import { G } from './gemeinsam.js';
 
 const RICHTUNG = 'varying vec3 vD; void main() { vD = (modelMatrix * vec4(position, 0.0)).xyz; vec4 p = projectionMatrix * viewMatrix * vec4(vD + cameraPosition, 1.0); gl_Position = p.xyww; }';
 const MALEN = `varying vec3 vD; uniform vec3 oben, unten, boden, sonne, glanz, wolke, schatten; uniform float bedeckung; uniform int art; uniform highp sampler3D hRauschA, hRauschB; uniform float hZeit;
-  float dichte(vec3 p, float fein) {
+  float dichte(vec3 p, float fein) { // immer mit fester Stufe lesen: In Verzweigungen ist sie sonst offen, und auf Intel-Chips fehlten die Wolken
     float h = (p.y - 1.0) / 0.62; if (h < 0.0 || h > 1.0) return 0.0;
-    float a = texture(hRauschA, vec3(p.x * 0.085, 0.21, p.z * 0.085)).r * 0.72 + texture(hRauschA, vec3(p.x * 0.27, 0.63, p.z * 0.27)).r * 0.28;
+    float a = textureLod(hRauschA, vec3(p.x * 0.085, 0.21, p.z * 0.085), 0.0).r * 0.72 + textureLod(hRauschA, vec3(p.x * 0.27, 0.63, p.z * 0.27), 0.0).r * 0.28;
     float d = smoothstep(bedeckung, bedeckung + 0.17, a), kuppe = d * (0.35 + 0.65 * smoothstep(bedeckung, bedeckung + 0.3, a)); if (d <= 0.0) return 0.0;
-    float q = smoothstep(0.0, 0.05, h) * smoothstep(kuppe, kuppe * 0.55, h) * d; if (q <= 0.0) return 0.0;
-    float b = 1.0 - texture(hRauschB, p * vec3(0.5, 0.62, 0.5)).r; if (fein > 0.5) b = b * 0.68 + (1.0 - texture(hRauschB, p * vec3(1.45, 1.6, 1.45) + 0.3).r) * 0.32;
+    float q = smoothstep(0.0, 0.05, h) * (1.0 - smoothstep(kuppe * 0.55, kuppe, h)) * d; if (q <= 0.0) return 0.0;
+    float b = 1.0 - textureLod(hRauschB, p * vec3(0.5, 0.62, 0.5), 0.0).r; if (fein > 0.5) b = b * 0.68 + (1.0 - textureLod(hRauschB, p * vec3(1.45, 1.6, 1.45) + 0.3, 0.0).r) * 0.32;
     return clamp(q * 1.5 - (1.0 - b) * 1.15 * (1.0 - q * 0.45), 0.0, 1.0);
   }
   vec4 wolken(vec3 d) {
@@ -19,12 +19,12 @@ const MALEN = `varying vec3 vD; uniform vec3 oben, unten, boden, sonne, glanz, w
     for (int i = 0; i < SCHRITTE; i++) { vec3 p = d * t; p.y = (d.y + 0.035) * t; float e = dichte(p, 1.0); if (e > 0.01) {
         float s = 0.0; for (int j = 1; j < 5; j++) s += dichte(p + sonne * float(j) * 0.085, 0.0); float l = exp(-s * 0.85), h = clamp((p.y - 1.0) / 0.5, 0.0, 1.0);
         vec3 k = mix(schatten, wolke * 1.16, l * (0.35 + 0.65 * h)) + glanz * rand * l * 0.5; float a = 1.0 - exp(-e * ds * 9.0); c += T * a * k; T *= 1.0 - a; if (T < 0.02) break; } t += ds; }
-    float fern = smoothstep(26.0, 9.0, t0); return vec4(c, (1.0 - T)) * fern;
+    float fern = (1.0 - smoothstep(9.0, 26.0, t0)); return vec4(c, (1.0 - T)) * fern;
   }
   void main() { vec3 d = normalize(vD), c;
-    if (art == 1) { float t = pow(clamp(d.y * 0.5 + 0.5, 0.0, 1.0), 1.6); c = mix(unten * 0.6, oben * 1.1, t); float k = texture(hRauschB, vec3(d.xz / max(0.12, d.y) * 0.35, 0.2)).g; c += vec3(0.35, 0.62, 0.7) * smoothstep(0.25, 0.95, d.y) * (0.35 + 0.65 * smoothstep(0.14, 0.0, k)); }
+    if (art == 1) { float t = pow(clamp(d.y * 0.5 + 0.5, 0.0, 1.0), 1.6); c = mix(unten * 0.6, oben * 1.1, t); float k = textureLod(hRauschB, vec3(d.xz / max(0.12, d.y) * 0.35, 0.2), 0.0).g; c += vec3(0.35, 0.62, 0.7) * smoothstep(0.25, 0.95, d.y) * (0.35 + 0.65 * smoothstep(0.14, 0.0, k)); }
     else if (art == 2) { c = mix(boden, unten, smoothstep(-0.5, 0.6, d.y)); c += glanz * 1.6 * smoothstep(0.93, 0.98, max(dot(d, normalize(vec3(0.7, 0.35, 0.6))), dot(d, normalize(vec3(-0.7, 0.35, 0.5))))); }
-    else { float y = clamp(d.y, 0.0, 1.0), t = 1.0 - pow(1.0 - y, 5.6); c = mix(unten, oben, t); float s = max(0.0, dot(d, sonne)); c += glanz * (pow(s, 7.0) * 0.16 + pow(s, 40.0) * 0.2); vec4 w = wolken(d); w.rgb = mix(w.rgb, unten * w.a, smoothstep(0.24, 0.03, d.y) * 0.6); c = c * (1.0 - w.a) + w.rgb; c = mix(c, boden, smoothstep(0.0, -0.12, d.y)); }
+    else { float y = clamp(d.y, 0.0, 1.0), t = 1.0 - pow(1.0 - y, 5.6); c = mix(unten, oben, t); float s = max(0.0, dot(d, sonne)); c += glanz * (pow(s, 7.0) * 0.16 + pow(s, 40.0) * 0.2); vec4 w = wolken(d); w.rgb = mix(w.rgb, unten * w.a, (1.0 - smoothstep(0.03, 0.24, d.y)) * 0.6); c = c * (1.0 - w.a) + w.rgb; c = mix(c, boden, smoothstep(0.0, -0.12, d.y)); }
     gl_FragColor = vec4(c, 1.0); }`;
 
 export function baueHimmel(renderer, S, thema, { ultra = false } = {}) {
@@ -43,5 +43,5 @@ export function baueHimmel(renderer, S, thema, { ultra = false } = {}) {
         c = mix(c, mix(unten, hTiefe.rgb, hTiefe.a * smoothstep(0.0, -0.55, d.y)), smoothstep(0.035, -0.02, d.y) * (art == 0 ? 1.0 : 0.0)); if (art == 0) { float w = max(0.0, dot(d, sonne)); float frei = 1.0 - smoothstep(0.75, 1.05, dot(textureLod(bild, r, 0.0).rgb, vec3(0.333))) * 0.7; c += glanz * (smoothstep(0.99925, 0.99965, w) * 9.0 + pow(w, 420.0) * 1.4) * frei; }
         gl_FragColor = vec4(c, 1.0); }` }));
   mesh.name = 'himmel'; mesh.renderOrder = -10; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false;
-  return { mesh, wuerfel, umgebung, richtung, bild(zeit) { dreh.value = art ? 0 : zeit * 0.0016; }, entsorge() { wuerfel.dispose(); umgebung.dispose(); } };
+  return { mesh, wuerfel, umgebung, richtung, bild(zeit) { dreh.value = art ? 0 : zeit * 0.0016 + (H.dreh || 0); }, entsorge() { wuerfel.dispose(); umgebung.dispose(); } };
 }

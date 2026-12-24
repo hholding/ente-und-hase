@@ -27,7 +27,7 @@ export function baueSimse(plan, { gelaende: g, level, baeume = [], scene, materi
   for (const [name, v] of Object.entries(level)) if (Array.isArray(v) && name !== 'streu' && name !== 'deko') for (const o of v) if (o && typeof o.x === 'number' && typeof o.z === 'number') stellen.push([o.x, o.z, Math.max(o.b || 0, o.t || 0, (o.r || 0) * 2, o.breite || 0) / 2 + (plan.um ? 0.1 : 1.0)]);
   const neig = (x, z) => { const e = 0.7, a = g.hoehe(x + e, z), b = g.hoehe(x - e, z), c = g.hoehe(x, z + e), d = g.hoehe(x, z - e); return [a, b, c, d].every(Number.isFinite) ? [(a - b) / (2 * e), (c - d) / (2 * e)] : null; };
   stellen.push(...baeume); const um = plan.um; let n = Math.round((plan.fest || 0) + (plan.zahl || 0) * (g.x1 - g.x0) * (g.z1 - g.z0) / 16000);
-  const orte = (plan.orte || []).slice(); n += orte.length; // von Hand gesetzte Felsen zuerst: [x, z, Größe]
+  const orte = (plan.orte || []).slice(); if (plan.baumfuss) for (const [x, z] of baeume) { const q = neig(x, z); if (q && Math.hypot(q[0], q[1]) > 0.9) orte.push([x, z, 1.25]); } /* Bäume am Steilhang stehen auf einem Felsen statt in der Luft */ n += orte.length; // von Hand gesetzte Felsen zuerst: [x, z, Größe]
   for (let v = n * 60; v > 0 && n > 0; v--) {
     const hier = orte.shift(); let x, z; if (hier) [x, z] = hier; else if (um) { const w = r() * 6.2832, l = um[0] + r() * (um[1] - um[0]); x = Math.sin(w) * l; z = Math.cos(w) * l; } else { x = g.x0 + 2 + r() * (g.x1 - g.x0 - 4); z = g.z0 + 2 + r() * (g.z1 - g.z0 - 4); } const q = neig(x, z); if (!q) continue; const s = Math.hypot(q[0], q[1]) || 1; if (s < plan.ab && !hier) continue;
     const gr = hier ? hier[2] : plan.gr[0] + r() * (plan.gr[1] - plan.gr[0]) * (v > n * 40 ? 1 : 0.45), nx = q[0] / s, nz = q[1] / s, y = g.hoehe(x, z); if (!hier && stellen.some(([a, b, w]) => Math.abs(a - x) < w + gr && Math.abs(b - z) < w + gr)) continue;
@@ -40,5 +40,5 @@ export function baueSimse(plan, { gelaende: g, level, baeume = [], scene, materi
   }
   if (um) for (const d of level.deko || []) if (d.art === 'kristall') for (const [x, z, s = 1] of d.orte) { const key = Math.floor(x / 32) + ',' + Math.floor(z / 32); if (!teile.has(key)) teile.set(key, new Maler()); const m = teile.get(key), l = Math.hypot(x, z) || 1; for (let i = 0; i < 4; i++) { const w = i * 1.57 + 0.5, q = 0.34 * s, gr = (0.42 + r() * 0.14) * s; m.ab(x + Math.sin(w) * q - x / l * 0.25, g.hoehe(x - x / l * 0.3, z - z / l * 0.3), z + Math.cos(w) * q - z / l * 0.25, w); m.teil(fels(gr, { saat: 31 + i, fein: 3, weich: 24 }), ton(farben[i % farben.length], 0.95), { scale: [1.1, 0.8, 1], art: 'stein' }); } } // Eiszapfen stecken zwischen Steinen
   const netze = []; for (const m of teile.values()) { m.ab(); const q = new THREE.Mesh(schweisse(m.geometrie()), material); q.name = 'simse'; q.castShadow = q.receiveShadow = true; q.matrixAutoUpdate = false; scene.add(q); eigene.push(q.geometry); netze.push(q); }
-  return netze;
+  netze.steine = gelegt; return netze; // steine: [x, y, z, Größe], damit nichts im Fels wächst
 }

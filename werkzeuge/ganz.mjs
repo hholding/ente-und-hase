@@ -1,4 +1,4 @@
-// Das ganze Spiel an einem Stück: Prolog, fünf Freunde, acht Welten mit allen Eiern, acht Bosse, Hof-Eier, Finale, Abspann.
+// Das ganze Spiel an einem Stück: Prolog, acht Welten mit allen Eiern und den fünf Freunden, acht Bosse, Hof-Eier, Finale, Abspann.
 // Ein einziger Spielstand, der von null wächst. Jede Tür muss also wirklich aufgehen, alle Szenen laufen mit.
 //   node werkzeuge/ganz.mjs solo|duo [--ohne] [--bis=w3] [--ab=w4] [--stufe=hoch]    --ohne: ohne Browser (ohne.mjs), zum schnellen Ausprobieren
 // --ab überspringt den Anfang (Eier und Bosse davor gelten als geholt), nur zum Bauen. Der Beweis ist ein Lauf ohne --ab im Browser.
@@ -8,12 +8,13 @@ const [wer = 'solo', ...rest] = process.argv.slice(2), an = (n) => { const a = r
 const hier = path.dirname(fileURLToPath(import.meta.url)), loesung = async (l) => (await import(pathToFileURL(path.join(hier, 'loesungen', l + '.mjs')).href)).default;
 const HAUS = ['w4', 'w7', 'w8'], plan = [];
 const eier = async (l) => { const lo = await loesung(l); for (const [name, s] of Object.entries(lo.wege)) { const nr = parseInt(name, 10); if (!nr || (wer === 'duo' && /!duo/.test(name))) continue; plan.push({ was: l + ' Ei ' + nr, level: l, start: lo.start, schritte: s.some((x) => x[0] === 'ei') ? s : [...s, ['ei', nr]], ei: [lo.speicher || l, nr] }); } };
-plan.push({ was: 'Prolog', level: 'hof', schritte: [['ruhe']] });
-for (let i = 1; i < 6; i++) plan.push({ was: 'Freund ' + i + ' befreien', level: 'hof', schritte: [...(i === 5 ? [['zu', -16.4, -10.4, 3.3], ['auf', -18.2, -11.6, 4.9], ['dreh', -19.6, -11.6], ['aktion']] : []), ['kaefig', 'freund' + i]] });
+plan.push({ was: 'Prolog', level: 'hof', schritte: [['ruhe'], ['zu', -18, -3], ['ruhe']] });
+const FREUNDE = { w2: 'freund1', w3: 'freund4', w5: 'freund3', w6: 'freund5' }; // Mila (w4) kommt mit Ei 6 frei
 for (let i = 1; i < 9; i++) {
   const w = 'w' + i;
   if (i === 8) { await eier('hof'); await eier('haus'); }
   plan.push({ was: 'Tür nach ' + w, level: 'hof', schritte: HAUS.includes(w) ? [['tor', 'haus'], ['tor', w]] : [['tor', w]], marke: w });
+  if (FREUNDE[w]) plan.push({ was: 'Freund in ' + w + ' befreien', level: w, schritte: [['kaefig', FREUNDE[w]]] });
   await eier(w);
   const b = await loesung('b' + i), kampf = b.wege[12];
   plan.push({ was: 'Boss ' + i, level: w, schritte: [['tor', 'b' + i], ...kampf, ['ruhe']], ei: [w, 12], boss: w });
@@ -29,7 +30,7 @@ async function einer(p, wer) {
   }
   return { ok: r.ok, sek: r.sek, versuch: r.versuch, fehler: r.fehler || r.erster, eier: S.speicher.gesamt(), bosse: st.bosse.length, freunde: st.freunde.length, zustand: S.zustand() };
 }
-function vorgeben(ab) { const st = window.__spiel.speicher.stand; st.freunde = ['freund1', 'freund2', 'freund3', 'freund4', 'freund5']; for (let i = 1; i < ab; i++) { st.bosse.push('w' + i); st.eier['w' + i] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; } st.gesehen.push('szene:prolog', 'szene:intro'); }
+function vorgeben(ab) { const st = window.__spiel.speicher.stand; st.freunde = ['', 'freund1', 'freund4', 'freund2', 'freund3', 'freund5'].slice(1, Math.max(1, ab - 1)); for (let i = 1; i < ab; i++) { st.bosse.push('w' + i); st.eier['w' + i] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; } st.gesehen.push('szene:prolog', 'szene:intro', 'hof:aufbruch'); }
 
 let S = null, t = null, fehler, js, schlecht = 0, sek = 0, letzter = null; const t0 = Date.now();
 if (an('ohne')) { const o = await import('./ohne.mjs'); S = await o.ladeSpiel('?test=1&debug=1&start=ente&stufe=' + (an('stufe') || 'tv') + '&level=hof'); fehler = o.fehler; js = (fn, ...a) => fn(...a); }

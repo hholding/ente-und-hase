@@ -4,7 +4,7 @@
 
 **Worum es geht:** Ein alter Wald mit Bach und Riesenpilzen. Hier hatte Opa Buddel früher seine Werkstatt.
 
-**Ankunft:** Flitz, das Eichhörnchen, saust voraus: "Ich kenn jeden Baum hier! Fast jeden. Ein paar."
+**Ankunft:** Flitz, das Eichhörnchen, zappelt vorn am Waldrand im Käfig: "Hier! Hallo! Im Käfig! Schnell, schnell, schnell!" Befreit fordert er zum Wettlauf.
 
 **Tipps:** Tafel: "Pilze federn. Ausprobieren!" / Buddel (zögerlich): "Wenn ihr zur alten Werkstatt kommt ... erschreckt nicht."
 

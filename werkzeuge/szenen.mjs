@@ -10,7 +10,7 @@ const rest = process.argv.slice(2), nur = rest.filter((r) => !r.startsWith('--')
 const INHALT = path.join(process.env.EH_WURZEL || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), 'content'), lies = (n) => JSON.parse(readFileSync(path.join(INHALT, n), 'utf8'));
 
 // ---------- In welchem Level spielt welche Szene? ----------
-const szenen = lies('szenen.json'), wo = { freundeFrei: 'hof', b8mitte: 'b8' };
+const szenen = lies('szenen.json'), wo = { aufbruch: 'hof', b8mitte: 'b8' };
 for (const datei of readdirSync(INHALT).filter((f) => f.endsWith('.json') && f !== 'szenen.json')) {
   const l = lies(datei), name = datei === 'level1.json' ? 'hof' : datei.replace('welt', 'w').replace('boss', 'b').replace('.json', '');
   for (const s of l.szenen || []) wo[s.name] = name;

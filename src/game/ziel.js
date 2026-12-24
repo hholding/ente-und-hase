@@ -16,21 +16,23 @@ function saeule() {
 export function createZiel({ app, speicher, lage }) { // lage(): { L, frei: Kamera und Bild sind frei für einen Blick, ruhig: kein Gespräch, keine Szene }
   const D = app.dialoge.ziele, gesehen = (s) => speicher.hat('gesehen', s), merke = (s) => { if (!gesehen(s)) speicher.merke('gesehen', s); };
   const warDa = (w) => gesehen('da:' + w) || gesehen('szene:' + w) || speicher.eierIn(w) > 0;
-  let L = null, tor = null, knoten = null, glanz = 0, warte = 0, takt = 0, stille = 0, stufe = 0, stand = '', still = 0, dran = 0, letztes = 0, gezeigt = false;
+  const fehlt = (w) => { const f = D[w].freund; return !!f && !speicher.hat('freunde', f.kennung); }; // Der Freund, der in dieser Welt im Käfig sitzt
+  let L = null, tor = null, knoten = null, glanz = 0, warte = 0, takt = 0, stille = 0, stufe = 0, stand = '', still = 0, dran = 0, letztes = 0, gezeigt = false, prolog = null;
 
   const Z = {
-    // { art: 'prolog' | 'eingang' | 'eier' | 'turm' | 'rest' | 'fertig', welt }
+    // { art: 'prolog' | 'eingang' | 'eier' | 'freund' | 'turm' | 'rest' | 'fertig', welt }
     jetzt() {
-      if (L && !L.k.wenn(D.prolog.bis)) return { art: 'prolog' };
-      for (let i = 1; i <= 8; i++) { const w = 'w' + i; if (!speicher.hat('bosse', w)) return { art: !warDa(w) ? 'eingang' : speicher.eierIn(w) < TUERM_AB ? 'eier' : 'turm', welt: w }; }
+      if (L && L.name === 'hof' && !L.k.wenn(D.prolog.bis)) return { art: 'prolog' };
+      for (let i = 1; i <= 8; i++) { const w = 'w' + i; if (!speicher.hat('bosse', w)) return { art: !warDa(w) ? 'eingang' : speicher.eierIn(w) < TUERM_AB ? 'eier' : fehlt(w) ? 'freund' : 'turm', welt: w }; }
       return { art: speicher.gesamt() < EIER_GESAMT ? 'rest' : 'fertig' };
     },
     daten(z) { return z.welt ? D[z.welt][z.art] : D[z.art]; },
     // Für die Pause
-    text() { const z = Z.jetzt(), t = app.text(Z.daten(z).ziel); return z.art === 'eier' ? t + ' (' + speicher.eierIn(z.welt) + ' von ' + TUERM_AB + ')' : t; },
+    text() { const z = Z.jetzt(), t = app.text(Z.daten(z).ziel); return z.art === 'eier' ? t + ' (' + speicher.eierIn(z.welt) + ' von ' + TUERM_AB + ')' + (fehlt(z.welt) ? ', und ' + D[z.welt].freund.ziel : '') : z.art === 'freund' ? t[0].toUpperCase() + t.slice(1) : t; },
     // Der Eingang, der gerade leuchten soll: direkt oder die Tür auf dem Weg dorthin. null: keiner
     eingang(z = Z.jetzt()) {
       if (!L || L.level.boss || L.level.friedlich) return null; const suche = (ziel) => L.k.dinge.find((o) => o.portal && o.d.ziel === ziel && L.k.portalOffen(o.d)) || null, n = L.name;
+      if (z.art === 'prolog') { const e = D.prolog.ort; return n !== 'hof' ? null : prolog || (prolog = { x: e.x, y: L.welt.hoeheBei(e.x, e.z), z: e.z, d: { ziel: 'prolog', r: e.r, raus: e.raus } }); }
       if (z.art === 'turm') return n === z.welt && !gesehen('da:b' + z.welt[1]) ? suche('b' + z.welt[1]) : null;
       if (z.art !== 'eingang') return null; if (n === 'hof') return suche(z.welt) || suche('haus'); if (n === 'haus') return suche(z.welt) || suche('hof');
       return speicher.hat('bosse', n) ? suche('hof') || suche('haus') : null; // Boss besiegt: heim geht es weiter

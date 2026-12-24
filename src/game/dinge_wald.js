@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { addCylinder, beweglich, versetze } from '../engine/collision.js';
 import { male, ton } from './maler.js';
+import { mische, puls } from './bau.js';
 import { DINGE } from './dinge.js';
 import { stelleFigur } from './leute.js';
 import { HOLZ, HOLZ_DUNKEL } from './stile.js';
@@ -22,7 +23,7 @@ Object.assign(DINGE, {
     return {
       x: d.x, y, z: d.z, d, solid: s,
       step() { for (const g of k.figuren) if (g.dabei && !g.getragenVon && g.body.grounded && g.body.auf === s) { g.schleudere((d.hoehe || 4) + (g.stampfLandung ? d.mehr === undefined ? 1.2 : d.mehr : 0)); zug = 1; k.klang('feder', d.x, d.z); k.partikel.puff('stern', g.body.x, y + 0.2, g.body.z, { zahl: 5 }); } },
-      bild(zeit, dt) { zug = Math.max(0, zug - dt * 1.9); const w = zug > 0 ? Math.sin(zug * 20) * zug * 0.2 : Math.sin(zeit * 1.7 + d.x) * 0.012; n.scale.set(1 - w * 0.5, 1 + w, 1 - w * 0.5); n.position.y = y + w * (h + 0.3); },
+      bild(zeit, dt) { zug = Math.max(0, zug - dt * 1.9); const w = zug > 0 ? Math.sin(zug * 18) * zug * 0.2 : Math.sin(zeit * 1.7 + d.x) * 0.012; n.scale.set(1 - w * 0.5, 1 + w, 1 - w * 0.5); n.position.y = y + w * (h + 0.3); },
     };
   },
   // Drehlampe: Wer sie greift, schwenkt den Lichtkegel mit dem Stick zwischen von und nach (Grad, 0 = Süden, 90 = Osten). halb: halbe Breite in Grad
@@ -59,7 +60,7 @@ Object.assign(DINGE, {
     return {
       x: d.x, y: h, z: d.z, d, solid: s, get offen() { return an; },
       step(dt) { const hell = (k.lampen || []).some((L) => L.trifft(d.x, d.z)); if (hell) rest = nach; else rest -= dt; const neu = rest > 0; if (neu !== an) { an = neu; k.klang(an ? 'erscheint' : 'schalteraus', d.x, d.z); if (an) k.partikel.puff('glitzer', d.x, h, d.z, { zahl: 6 }); } q = Math.max(0, Math.min(1, q + (an ? dt / 0.25 : -dt / 0.3))); s.off = q < 0.5; },
-      bild(zeit) { const e = 0.22 + 0.78 * q, wackel = an && rest < nach * 0.6 ? Math.sin(zeit * 28) * 0.04 : 0; n.scale.set(e + wackel, 1.9 - 0.9 * q, e + wackel); st.farbe(n, q > 0.5 ? (rest < nach * 0.6 ? '#ffd07a' : '#ffe9a0') : '#8088c8'); },
+      bild(zeit) { const e = 0.22 + 0.78 * q, wackel = an && rest < nach * 0.6 ? Math.sin(zeit * 18) * 0.04 : 0; n.scale.set(e + wackel, 1.9 - 0.9 * q, e + wackel); st.farbe(n, q > 0.5 ? (rest < nach * 0.6 ? '#ffd07a' : '#ffe9a0') : '#8088c8'); },
     };
   },
   // Wach-Uhu auf seinem Stumpf: Er schaut immer zu dem, der ihm am nächsten ist, und pustet ihn weg. Solange "lockt" gilt, starrt er zum Winkplatz lock [x, z]
@@ -82,7 +83,7 @@ Object.assign(DINGE, {
         if (!gelockt && nah && Math.abs(kurz(ziel - w)) < 0.3) { if (wut === 0) k.klang('surren', d.x, d.z); wut += dt * (hort ? 9 : r0 < weit * 0.6 ? 2 : 1.1); } else wut = Math.max(0, wut - dt * 1.5);
         if (wut >= 1) { wut = 0; pust = 0.7; const b = nah.body, a = Math.atan2(hx - b.x, hz - b.z), q = Math.hypot(hx - b.x, hz - b.z); k.klang('zug', d.x, d.z); k.klang('uhu', d.x, d.z); k.partikel.puff('rauch', b.x, b.y + 0.6, b.z); nah.schleudere(1.7, Math.sin(a) * Math.min(13, q * 1.25), Math.cos(a) * Math.min(13, q * 1.25), 0.75); nah.zeige('autsch', 0.5); if (sag <= 0) { sag = 5; k.sage(kopf.position, 1.6, 'Wach-Uhu', 'Hab dich! Schu-huuu!', 2); } }
       },
-      bild(zeit) { kopf.rotation.y = w; licht.rotation.y = w; leib.scale.setScalar(1 + (pust > 0 ? pust * 0.16 : 0)); const r = gelockt ? [0.75, 1, 0.7] : [1, 1 - wut * 0.65, 1 - wut * 0.8]; licht.material.color.setRGB(...r); kopf.position.y = y + 1.3 + Math.sin(zeit * 2.4) * 0.02; st.farbe(kopf, wut > 0.05 && Math.sin(zeit * 30) > 0 ? '#ffc0b0' : null); },
+      bild(zeit) { kopf.rotation.y = w; licht.rotation.y = w; leib.scale.setScalar(1 + (pust > 0 ? pust * 0.16 : 0)); const r = gelockt ? [0.75, 1, 0.7] : [1, 1 - wut * 0.65, 1 - wut * 0.8]; licht.material.color.setRGB(...r); kopf.position.y = y + 1.3 + Math.sin(zeit * 2.4) * 0.02; st.farbe(kopf, wut > 0.05 ? mische('#ffffff', '#ffc0b0', puls(zeit)) : null); },
     };
   },
   // Wettlauf: Jemand (wer) rennt den Weg weg [[x, z], ...] entlang. Wer ihn angesprochen hat, muss vor ihm am Ziel sein
@@ -96,10 +97,10 @@ Object.assign(DINGE, {
     const heim = () => { phase = 'warten'; stelle(d.x, d.z, (d.dreh || 0) * PI / 180); f.zustand.tempo = 0; };
     return {
       x: d.x, y, z: d.z, d, figur: f, weg: W, get phase() { return phase; },
-      nutzbar(g) { return phase === 'warten' && !fertig && Math.hypot(g.body.x - d.x, g.body.z - d.z) < 2.2 && Math.abs(g.body.y - y) < 1.5 ? 'Wettlauf starten' : null; },
+      nutzbar(g) { return phase === 'warten' && !fertig && k.wenn(d.wenn) && Math.hypot(g.body.x - d.x, g.body.z - d.z) < 2.2 && Math.abs(g.body.y - y) < 1.5 ? 'Wettlauf starten' : null; },
       nutze(g) { wer = g; phase = 'zaehlen'; t = 0; f.zeige('jubel', 1); },
       step(dt) {
-        t += dt; const da = k.aktive.some((a) => Math.hypot(a.spieler.body.x - f.x, a.spieler.body.z - f.z) < 3.4);
+        f.sichtbar = k.wenn(d.wenn); if (!f.sichtbar) return; t += dt; const da = k.aktive.some((a) => Math.hypot(a.spieler.body.x - f.x, a.spieler.body.z - f.z) < 3.4);
         if (phase === 'warten') { if (da) k.sage(f.m.wurzel.position, f.m.hoehe + 0.45, k.name(d.wer), k.text(fertig ? d.danach || '@flitz.danach' : d.text), 0.3); return; }
         if (phase === 'zaehlen') { const v = Math.ceil(2.4 - t), a = Math.ceil(2.4 - t + dt); if (v !== a || t <= dt) k.klang('tick'); k.sage(f.m.wurzel.position, f.m.hoehe + 0.45, k.name(d.wer), t < 0.8 ? 'Auf die Plätze ...' : t < 1.6 ? 'Fertig ...' : 'Los!', 0.2); if (t > 1.7) { phase = 'lauf'; s = 0; k.klang('pfiff'); } return; }
         if (phase === 'lauf') {

@@ -1,6 +1,7 @@
 # Prolog: Mühlenhof (das erste Level, das wir jetzt bauen)
 
-Länge: 5 bis 10 Minuten. Ziel: 5 Freunde befreien.
+Länge: 3 bis 5 Minuten. Ziel: herausfinden, was an der Windmühle surrt.
+Die Freunde sind weg. Befreit werden sie erst in den Welten 2 bis 6 (Entscheidung nach dem Familientest, Dezember 2026).
 Unterwegs: 3 Blechhühner, damit man das Draufspringen lernt.
 
 ## Anfangsszene (3 kurze Bilder, ohne viel Text)
@@ -15,17 +16,16 @@ Unterwegs: 3 Blechhühner, damit man das Draufspringen lernt.
 ## Opa Buddel taucht auf
 
 Ein Maulwurfshügel neben dem Start wackelt, Opa Buddel kommt heraus.
-- "Hoppla, wer buddelt denn da? Ach, ich selbst. Der Fuchs hat eure Freunde eingesperrt. Ich hab's gesehen. Also, gehört."
-- "Hier, meine Buddelfunke. Wenn ihr nicht weiterwisst, funke ich euch an."
+- "Hoppla, wer buddelt denn da? Ach, ich selbst. An der Windmühle surrt etwas. Klingt nicht nach Hummel."
 
 ## Erste Gegner: 3 Blechhühner
 
 Rotpelz hat ein paar Blechhühner als Wachen dagelassen. Sie laufen langsam hin und her, wie Gumbas.
 - Draufspringen: Das Blechhuhn plumpst um, der Aufziehschlüssel fliegt weg, es bleibt liegen.
 - Berührt man es von der Seite: kurz zurückgeschubst, blinkt. Man verliert nichts, es ist ein Test-Level.
-- Huhn 1 steht auf dem Weg vom Start zu Brunos Käfig, allein und gut sichtbar (zum Üben).
-- Huhn 2 läuft vor der Scheune hin und her (vor Milas Käfig).
-- Huhn 3 bewacht die Plattform an der Windmühle (vor Flitz' Käfig).
+- Huhn 1 steht auf dem Weg vom Start in den Hof, allein und gut sichtbar (zum Üben).
+- Huhn 2 läuft vor der Scheune hin und her.
+- Huhn 3 bewacht die Plattform an der Windmühle.
 
 Opa Buddel, wenn man das erste Blechhuhn sieht: "Ein Blechhuhn! Die sind innen hohl. Und oben besonders empfindlich. Spring drauf!"
 Nach dem ersten besiegten Huhn: "Hoho! Wie in meiner Jugend. Nur mit mehr Blech."
@@ -34,32 +34,31 @@ Nach dem ersten besiegten Huhn: "Hoho! Wie in meiner Jugend. Nur mit mehr Blech.
 
 | Wo | Text |
 |---|---|
-| Am Start | "Springen: Sprungtaste. Käfig öffnen: Aktionstaste." |
+| Am Start | "Springen: Sprungtaste. Öffnen und benutzen: Aktionstaste." |
 | Vor dem ersten Blechhuhn | "Blechhühner: von oben drauf. Von vorne lieber nicht." |
 | Vor dem Teich | "Ente: Sprungtaste gedrückt halten, dann flattert sie." |
 | An der Scheune | "Hase: springt höher als alle anderen." |
-| Am Bach (übermalt von Rotpelz) | "Hier gibt es NICHTS zu sehen. Gar nichts. Weitergehen." (Unter der Brücke steht Tildas Käfig.) |
+| Am Bach (übermalt von Rotpelz) | "Hier wohnt KEINE Schildkröte mehr. Nicht fragen. Weitergehen. P. R." |
 
-## Die 5 Freunde (Reihenfolge frei)
+## Die 5 Freunde
 
-| Freund | Wo | Satz nach der Befreiung |
-|---|---|---|
-| Bruno, Hund | Am Zaun neben dem Start | "Endlich! Ich hab eure Spur schon die ganze Zeit geschnüffelt!" |
-| Mila, Katze | Scheunendach (nur Hugo) | "Ich wäre ja selbst rausgeklettert. Wenn ich gewollt hätte." |
-| Quentin, Frosch | Teichinsel (nur Emmi) | "Quaaak! Ohne Wasser fühl ich mich ganz trocken." |
-| Tilda, Schildkröte | Im Bach direkt neben der Holzbrücke | "Danke! Ich wäre auch gekommen. Irgendwann." |
-| Flitz, Eichhörnchen | Plattform an der Windmühle | "Der Fuchs hat meine Nüsse eingefroren! Das gibt Rache!" |
+| Freund | Wo er steckt | Satz nach der Befreiung | Wozu man ihn dort braucht |
+|---|---|---|---|
+| Bruno, Hund | Welt 2, Käfig im warmen Gewächshaus | "Ich riech wieder! Tomate! Salat! Und ... ein vergrabenes Ei!" | wird spielbar (Hundekorb) |
+| Tilda, Schildkröte | Welt 3, Käfig vorn bei ihrer Tante | "Danke! Ich wäre auch gekommen. Irgendwann." | erklärt den Ritt durch die Strömung |
+| Mila, Katze | Welt 4, Lianenfalle am Tempel | "Ich wäre da auch allein rausgekommen. Irgendwann. Im Herbst." | wird spielbar (Katzenkorb) |
+| Quentin, Frosch | Welt 5, Käfig auf der großen Insel | "Quaaak! Ohne Wasser fühl ich mich ganz trocken. Folgt meinen Seerosen!" | seine Seerosen führen zum Frostturm |
+| Flitz, Eichhörnchen | Welt 6, Käfig am Waldrand | "Der Fuchs hat meine Nüsse eingefroren! Das gibt Rache!" | Wettlauf |
 
-Tipps über die Buddelfunke, wenn man länger festhängt:
-- Nach 60 Sekunden ohne Fortschritt: "Manche Käfige erreicht nur einer von euch. Probiert's mal mit dem anderen."
-- Wenn nur noch Tilda fehlt: "Schilder lügen nicht. Außer die orangen."
+Wer schon einen Spielstand mit befreiten Freunden hat, behält sie: Ihre Käfige stehen dann offen, die Ankunftsszenen erzählen die alte Fassung.
 
 ## Schluss-Szene
 
-Rotpelz schwebt in seiner Flugmaschine über der Windmühle.
-- Rotpelz: "Ihr habt eure kleinen Freunde befreit? Wie niedlich! Aber die Eier gehören meinem
+Rotpelz schwebt in seiner Flugmaschine an der Windmühle. Man sieht und hört ihn schon von weitem.
+- Rotpelz: "Sucht ihr eure kleinen Freunde? Die habe ich gut versteckt. Jeden woanders! Und die Eier gehören meinem
   Frostomat 3000. Bald ist hier für immer Winter, und mein Fell wird glänzen wie nie zuvor!"
 - Die Maschine stottert. Rotpelz: "Das ... ist Absicht!" Er fliegt davon.
-- Opa Buddel: "Die Eier sind hinter den Türen in andere Welten. Die große Sonnenblume da, die riecht nach Abenteuer."
+- Opa Buddel: "Eier und Freunde stecken hinter den Türen in andere Welten." Er gibt ihnen die Buddelfunke: "Wenn ihr nicht weiterwisst, melde ich mich."
+- Opa Buddel: "Die große Sonnenblume da, die riecht nach Abenteuer."
 
 Danach der Schlusstext aus content/story.md. Die Sonnenblume beginnt zu leuchten (Eingang zu Welt 1).

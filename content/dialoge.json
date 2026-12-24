@@ -2,7 +2,7 @@
   "freunde": {
     "freund1": "Endlich! Ich hab eure Spur die ganze Zeit geschnüffelt!",
     "freund2": "Ich wär ja selbst rausgeklettert. Wenn ich gewollt hätte.",
-    "freund3": "Quaaak! Ohne Wasser fühl ich mich ganz trocken.",
+    "freund3": "Quaaak! Ohne Wasser fühl ich mich ganz trocken. Folgt meinen Seerosen!",
     "freund4": "Danke! Ich wäre auch gekommen. Irgendwann.",
     "freund5": "Der Fuchs hat meine Nüsse eingefroren! Das gibt Rache!"
   },
@@ -133,21 +133,10 @@
   "tipps": {
     "hof": [
       {
-        "text": "Hoppla, wer buddelt denn da? Ach, ich selbst. Der Fuchs hat eure Freunde eingesperrt. Fünf Käfige! Aktionstaste macht sie auf."
+        "text": "Hoppla, wer buddelt denn da? Ach, ich selbst. An der Windmühle surrt etwas. Klingt nicht nach Hummel."
       },
       {
-        "wenn": "freunde>=3",
-        "text": "Manche Käfige erreicht nur einer von euch. Mit der Wechseltaste ist der andere dran. Gedrückt halten holt ihn her."
-      },
-      {
-        "wenn": [
-          "freunde>=4",
-          "!freund:freund4"
-        ],
-        "text": "Schilder lügen nicht. Außer die orangen. Und unter Brücken ist es gemütlich."
-      },
-      {
-        "wenn": "freunde>=5",
+        "wenn": "gesehen:hof:aufbruch|freunde>=5|eier>=1",
         "text": "Die große Sonnenblume leuchtet! Springt ruhig hinein. Riecht nach Abenteuer."
       },
       {
@@ -196,6 +185,10 @@
         "text": "Eier werfen: Aktionstaste. Die Ente hat genug davon, keine Sorge. Trefft damit die Zielscheiben!"
       },
       {
+        "wenn": ["solo", "w1>=1"],
+        "text": "Manche Eier erreicht nur einer von euch. Mit der Wechseltaste ist der andere dran. Gedrückt halten holt ihn her."
+      },
+      {
         "wenn": "w1>=2",
         "text": "Zu hoch? Stell dich neben den anderen und drück Aktion: Huckepack! Der Getragene springt oben nochmal ab."
       },
@@ -213,7 +206,7 @@
         "text": "Alles riesig hier. Außer mir, ich war schon immer eine Persönlichkeit. Klettert mal an der Tomatenstange!"
       },
       {
-        "wenn": "w2:nase",
+        "wenn": "nase",
         "text": "Der Hund hat die beste Nase im Tal. Jetzt wieder! Holt ihn am Korb und sucht das Kreuz im Salat."
       },
       {
@@ -281,9 +274,10 @@
   "ziele": {
     "vorsatz": ["Krrk! Buddel hier. Hört ihr mich?", "Krrk, krrk! Hier spricht der Hügel.", "Krrk! Opa Buddel am Funkgerät."],
     "prolog": {
-      "bis": "freunde>=5",
-      "ziel": "Alle fünf Freunde aus den Käfigen befreien",
-      "funk": ["Mir ist, als hätte ich ganz in der Nähe jemanden rufen hören.", "Auf dem Hof stehen noch Käfige. Manche sieht man erst von oben.", "Ein Hase kommt hoch, eine Ente kommt übers Wasser. Tauscht ruhig mal!"]
+      "bis": "gesehen:hof:aufbruch|freunde>=5|eier>=1",
+      "ort": { "x": -21.4, "z": -7, "r": 2.4, "raus": [-14, 1] },
+      "ziel": "Nachsehen, was an der Windmühle surrt",
+      "funk": ["Hört ihr das auch? Dieses Surren?", "Das Surren kommt von dort, wo sich etwas Großes dreht.", "An der Windmühle schwebt etwas. Ich würde ja nachsehen, wenn ich etwas sehen könnte."]
     },
     "w1": {
       "eingang": { "ziel": "Herausfinden, wohin die große Sonnenblume führt", "funk": ["Hier duftet es plötzlich so sommerlich. Riecht ihr das auch?", "Seit wann leuchtet denn eine Sonnenblume?", "Die große Sonnenblume am Hof steht offen. Da wäre ich früher hineingehüpft."] },
@@ -291,26 +285,31 @@
       "turm": { "ziel": "Nachsehen, wer im Frostturm am Sonnenblumenfeld kräht", "funk": ["Habt ihr das gehört? Da kräht doch einer!", "Im Sonnenblumenfeld steht jetzt eine Turmtür offen. Es zieht.", "Der Frostturm ist offen, ganz hinten im Sonnenblumenfeld."] }
     },
     "w2": {
+      "freund": { "kennung": "freund1", "ziel": "Bruno im Gewächshaus befreien", "funk": ["Ich höre einen Hund niesen. Sehr laut.", "Bruno sitzt da, wo es warm ist und Tomaten wachsen."] },
       "eingang": { "ziel": "Nachsehen, was am Hof getaut ist", "funk": ["Am Hof tropft etwas. Ich glaube, es taut!", "Die Gießkanne im Hof ist nicht mehr zugefroren. Seltsam groß, das Ding.", "In der großen Gießkanne schimmert es. Ich passe da leider nicht durch."] },
       "eier": { "ziel": "Fünf goldene Eier im Riesen-Gemüsegarten finden", "funk": ["Zwischen dem Riesengemüse blinkt es golden."] },
       "turm": { "ziel": "Nachsehen, was im Frostturm am Gewächshaus brummt", "funk": ["Irgendwo brummt es. Und es riecht nach Pommes.", "Am Gewächshaus steht eine Tür offen, die vorhin noch zu war.", "Der Frostturm im Gemüsegarten ist offen, ganz hinten am Gewächshaus."] }
     },
     "w3": {
+      "freund": { "kennung": "freund4", "ziel": "Tilda bei der großen Schildkröte befreien", "funk": ["Jemand wartet auf euch. Sehr geduldig.", "Tilda sitzt vorn im Riff, gleich bei ihrer Tante."] },
       "eingang": { "ziel": "Nachsehen, was auf dem Teich blüht", "funk": ["Mitten im Schnee geht eine Blüte auf. Wo gibt es denn so was?", "Auf dem Teich am Hof schwimmt etwas Blaues.", "Die blaue Seerose auf dem Teich ist offen. Darunter geht es tief hinunter."] },
       "eier": { "ziel": "Fünf goldene Eier im Korallenriff finden", "funk": ["Unter Wasser glitzert alles. Aber manches glitzert golden."] },
       "turm": { "ziel": "Nachsehen, was im Frostturm im Riff blubbert", "funk": ["Blubbert ihr da so? Oder ist das noch jemand?", "Im Riff steht jetzt eine Turmtür offen. Die Fische machen einen Bogen darum.", "Der Frostturm im Riff ist offen, ganz hinten."] }
     },
     "w4": {
+      "freund": { "kennung": "freund2", "ziel": "Mila aus der Falle am Tempel holen", "funk": ["Am Tempel miaut etwas. Es sagt aber, es miaut nicht.", "Drei Zielscheiben halten Milas Netz. Emmi trifft so was."] },
       "eingang": { "ziel": "Herausfinden, was im großen Haus warm geworden ist", "funk": ["Aus dem Haus kommt warme Luft. Hat jemand geheizt?", "Im Flur riecht es nach Mango. Dabei hängen da nur Bilder.", "Das Dschungelbild im Haus ist warm geworden. Bilder werden sonst selten warm."] },
       "eier": { "ziel": "Fünf goldene Eier im Mango-Dschungel finden", "funk": ["Im Dschungel ist nicht alles Gelbe eine Mango."] },
       "turm": { "ziel": "Nachsehen, wer im Frostturm im Dschungel trommelt", "funk": ["Bumm, bumm. Hört ihr die Trommeln?", "Im Dschungel steht eine Tür offen. Dahinter riecht es nach altem Obst.", "Der Frostturm im Dschungel ist offen, hinten links über der Schlucht."] }
     },
     "w5": {
+      "freund": { "kennung": "freund3", "ziel": "Quentin auf der großen Insel befreien", "funk": ["Irgendwo quakt es, und es klingt sehr trocken.", "Quentin sitzt auf der großen Insel in der Mitte."] },
       "eingang": { "ziel": "Nachsehen, was am Steg wieder schwimmt", "funk": ["Am Wasser knarrt Holz. Klingt nach Abenteuer.", "Am Steg hinter der Scheune schaukelt wieder etwas.", "Das Ruderboot am Steg ist frei. Mir wird schon beim Zugucken schlecht."] },
       "eier": { "ziel": "Fünf goldene Eier in der Piratenbucht finden", "funk": ["Piraten verstecken ihr Gold gern. Goldene Eier auch."] },
       "turm": { "ziel": "Nachsehen, wer im Frostturm der Piratenbucht wartet", "funk": ["Da ruft einer Ahoi. Aber ich war es nicht.", "In der Piratenbucht steht eine Turmtür offen.", "Der Frostturm in der Bucht ist offen, ganz hinten beim Schiff."] }
     },
     "w6": {
+      "freund": { "kennung": "freund5", "ziel": "Flitz am Waldrand befreien", "funk": ["Da klappert ein Käfig. Sehr schnell.", "Flitz sitzt gleich vorn am Waldrand."] },
       "eingang": { "ziel": "Nachsehen, was an der alten Eiche getaut ist", "funk": ["Ein alter Baum ächzt. Alte Bäume tun das, wenn ihnen warm wird.", "Die alte Eiche am Hof hat ihre Eisschicht verloren.", "Im Stamm der alten Eiche ist eine Höhle. Da drin war ich lange nicht mehr."] },
       "eier": { "ziel": "Fünf goldene Eier im Flüsterwald finden", "funk": ["Der Wald flüstert. Ich glaube, er flüstert: Ei."] },
       "turm": { "ziel": "Nachsehen, wer im Frostturm im Flüsterwald wacht", "funk": ["Uhu! Das war ich nicht. Wer war das?", "Im Flüsterwald ist eine Turmtür aufgegangen.", "Der Frostturm im Flüsterwald ist offen, hinten rechts."] }

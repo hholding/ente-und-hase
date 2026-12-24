@@ -16,6 +16,7 @@ export function createSzene(k, szene, app, fertig) {
   const O = szene.ort === 'start' ? [(k.welt.start.ente.x + k.welt.start.hase.x) / 2, k.welt.start.ente.z] : szene.ort || null;
   const oy = szene.y !== undefined ? szene.y : O ? k.welt.hoeheBei(O[0], O[1]) : 0, ox = O ? O[0] : 0, oz = O ? O[1] : 0;
   const cam = app.camera, leute = {}, P = new THREE.Vector3(), Z = new THREE.Vector3();
+  const schritte = szene.schritte.filter((s) => k.wenn(s.wenn)); // wenn: Dieser Schritt kommt nur, wenn die Bedingung beim Beginn der Szene gilt
   let nr = -1, t = 0, S = null, ende = false, gesamt = 0; const rede = createDialog(app);
   const boden = (x, z, y) => (y === undefined ? k.boden(x, z, oy + 3) : y + oy);
 
@@ -28,7 +29,7 @@ export function createSzene(k, szene, app, fertig) {
     else if (name.startsWith('maschine')) { const m = baueFlugmaschine(); k.scene.add(m.wurzel); l = { m, maschine: true }; }
     else if (name.startsWith('kueken')) { k.stapel.form('kueken', () => formAus(kuekenBau)); l = { m: { wurzel: k.stapel.neu('kueken') }, ding: true, kueken: true }; l.m.wurzel.userData.immer = true; }
     else if (name.startsWith('ei')) { const kalt = name === 'eikalt', form = kalt ? 'szeneneikalt' : 'szenenei'; k.stapel.form(form, () => male((m) => { m.kugel(0.3, kalt ? '#9fdcf5' : '#ffcf3a', [0, 0.32, 0], [0.84, 1.14, 0.84], kalt ? '#5fb0e0' : '#f0a322'); m.kugel(0.07, kalt ? '#ffffff' : '#fff6c8', [-0.1, 0.48, 0.2]); if (kalt) for (let i = 0; i < 5; i++) m.kugel(0.09, '#ffffff', [Math.sin(i * 1.26) * 0.2, 0.52 - (i % 2) * 0.08, Math.cos(i * 1.26) * 0.2], [1.2, 0.5, 1.2]); })); l = { m: { wurzel: k.stapel.neu(form) }, ding: true }; l.m.wurzel.userData.immer = true; }
-    else { const art = name.replace(/\d+$/, ''), m = FIGUREN[art](), s = baueSchatten(); s.scale.setScalar(m.groesse || 1); k.scene.add(m.wurzel, s); l = { m, s, doppelt: k.dinge.filter((q) => q.figur && q.d && q.d.wer === art) }; for (const q of l.doppelt) q.figur.szeneAus = true; }
+    else { const art = name.replace(/\d+$/, ''), m = FIGUREN[art](), s = baueSchatten(); s.scale.setScalar(m.groesse || 1); k.scene.add(m.wurzel, s); l = { m, s, doppelt: k.dinge.filter((q) => q.figur && q.d && (q.wer || q.d.wer) === art) }; for (const q of l.doppelt) q.figur.szeneAus = true; }
     Object.assign(l, { x: l.x || 0, y: l.y || 0, z: l.z || 0, w: l.w || 0, tempo: 0, geste: null, zustand: { amBoden: true }, name }); leute[name] = l; return l;
   }
   if (szene.figuren !== false) for (const f of k.figuren) { hole(f.art); f.modus = 'szene'; f.body.vx = f.body.vz = 0; }
@@ -38,7 +39,7 @@ export function createSzene(k, szene, app, fertig) {
 
   function weiter() {
     if (S) for (const n in leute) { const l = leute[n]; if (l.nach) { [l.x, l.y, l.z] = l.nach; l.nach = null; } } // wer weiterdrückt, überspringt auch den Weg
-    nr++; t = 0; S = szene.schritte[nr];
+    nr++; t = 0; S = schritte[nr];
     if (!S) { schluss(); return; }
     const satz = S.sagt ? S.sagt[1] : S.text; S.d = S.sek || Math.max(1.6, 1.1 + (satz ? satz.length * 0.055 : 0));
     rede.zeige(S.sagt ? S.sagt[0] : '', satz);
@@ -71,7 +72,7 @@ export function createSzene(k, szene, app, fertig) {
 
   return {
     get nr() { return nr; }, get t() { return t; }, get schritt() { return S; }, leute, weiter, // t, schritt und leute liest nur die Prüfung (werkzeuge/szenen.mjs)
-    ueberspringe() { while (S && !ende) { if (S.setze) k.setze(S.setze, true); if (S.tau) k.welt.tau.z = S.tau; nr++; S = szene.schritte[nr]; } schluss(); },
+    ueberspringe() { while (S && !ende) { if (S.setze) k.setze(S.setze, true); if (S.tau) k.welt.tau.z = S.tau; nr++; S = schritte[nr]; } schluss(); },
     step(dt) {
       if (ende) return false; t += dt; gesamt += dt;
       const e = app.input.all, blaettert = rede.offen ? rede.step(dt) : t >= S.d + (S.warte || 0) || t > 0.25 && (e.jumpDruck || e.actionDruck) || app.schnell; if (blaettert) weiter();
@@ -83,7 +84,7 @@ export function createSzene(k, szene, app, fertig) {
       for (const n in leute) {
         const l = leute[n], w = l.m.wurzel; w.visible = !l.weg; if (l.s) l.s.visible = !l.weg; if (l.f) l.f.schatten.visible = !l.weg; if (l.weg) continue;
         if (l.ziel !== undefined) l.w += kurz(l.ziel - l.w) * Math.min(1, dt * 7); if (!l.nach) l.tempo = 0;
-        if (l.maschine) { w.position.set(l.x + Math.sin(zeit * 31) * 0.05 * l.wackeln, l.y + Math.sin(zeit * 2.1) * 0.12, l.z); w.rotation.set(Math.sin(zeit * 1.3) * 0.04, l.w, Math.sin(zeit * 1.7) * 0.05 + Math.sin(zeit * 23) * 0.06 * l.wackeln); l.m.rotor.rotation.y += dt * 26; animiere(l.m.fuchs, { tempo: 0, amBoden: true, geste: l.geste, gesteT: (zeit * 0.8) % 1 }, zeit, dt); continue; }
+        if (l.maschine) { w.position.set(l.x + Math.sin(zeit * 18) * 0.05 * l.wackeln, l.y + Math.sin(zeit * 2.1) * 0.12, l.z); w.rotation.set(Math.sin(zeit * 1.3) * 0.04, l.w, Math.sin(zeit * 1.7) * 0.05 + Math.sin(zeit * 18) * 0.06 * l.wackeln); l.m.rotor.rotation.y += dt * 26; animiere(l.m.fuchs, { tempo: 0, amBoden: true, geste: l.geste, gesteT: (zeit * 0.8) % 1 }, zeit, dt); continue; }
         w.position.set(l.x, l.y, l.z); w.rotation.y = l.w; if (l.ding) { if (l.kueken) w.position.y += Math.abs(Math.sin(zeit * 9)) * 0.12; else if (l.rollt) { const n = l.nach || [l.x, l.y, l.z], v = l.von || n; if (l.nach) l.richtung = Math.atan2(n[0] - v[0], n[2] - v[2]); const q = Math.hypot(l.x - v[0], l.z - v[2]) / 0.33 + (l.rollAlt || 0); w.rotation.order = 'YXZ'; w.rotation.set(q, l.richtung || 0, 0.25 * Math.sin(q)); w.position.y += 0.32 - 0.32 * Math.cos(q); w.position.x -= Math.sin(q) * 0.32 * Math.sin(l.richtung || 0); w.position.z -= Math.sin(q) * 0.32 * Math.cos(l.richtung || 0); } else w.rotation.y = zeit; continue; }
         if (l.rede > 0) l.rede -= dt; l.gesteT = (l.gesteT || 0) + dt; const u = l.zustand; u.tempo = l.tempo; u.amBoden = !l.hoch; u.vy = l.hoch ? 1 : 0; u.geste = l.geste || (l.rede > 0 ? 'benutzen' : null); u.gesteT = (l.gesteT * 0.6) % 1; l.m.pose.scale.set(1, 1, 1); animiere(l.m, u, zeit, dt);
         if (l.s) l.s.position.set(l.x, l.y + 0.03, l.z); if (l.f) { l.f.schatten.position.set(l.x, l.y + 0.03, l.z); l.f.punkt.x = l.x; l.f.punkt.y = l.y; l.f.punkt.z = l.z; }

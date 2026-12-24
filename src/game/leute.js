@@ -1,6 +1,6 @@
 // Nebenfiguren als Dinge: Käfige mit Freunden, Freunde im Hof, Opa Buddel, Küken auf der Wiese, Laternen (Rücksetzpunkte).
 import { addCylinder } from '../engine/collision.js';
-import { FIGUREN, kaefigBau, KAEFIG_RADIUS, KAEFIG_HOEHE, kuekenBau, baueHuegel } from './figuren.js';
+import { FIGUREN, baueFlugmaschine, kaefigBau, KAEFIG_RADIUS, KAEFIG_HOEHE, kuekenBau, baueHuegel } from './figuren.js';
 import { baueSchatten, formAus } from './bau.js';
 import { animiere } from './animation.js';
 import { DINGE } from './dinge.js';
@@ -17,8 +17,8 @@ export function stelleFigur(k, art, x, y, z, w) {
   f.zeige = (g, sek) => { f.geste = g; f.gesteT = sek; f.gesteD = sek; };
   f.bild = (zeit, dt, schau = true) => {
     let nah = null, d0 = 45; for (const p of k.figuren) if (p.dabei) { const d = Math.hypot(p.body.x - f.x, p.body.z - f.z); if (d < d0) { d0 = d; nah = p; } }
-    const an = f.sichtbar && !f.szeneAus && !!nah; m.wurzel.visible = s.visible = an; if (!an) return;
-    const ziel = schau && d0 < 7 ? Math.atan2(nah.body.x - f.x, nah.body.z - f.z) : f.ruhe; f.w += kurz(ziel - f.w) * Math.min(1, dt * 6);
+    const c = k.app.camera.position, an = f.sichtbar && !f.szeneAus && (!!nah || (k.szene || k.app.blickt()) && Math.hypot(c.x - f.x, c.z - f.z) < 30); m.wurzel.visible = s.visible = an; if (!an) return;
+    const ziel = schau && nah && d0 < 7 ? Math.atan2(nah.body.x - f.x, nah.body.z - f.z) : f.ruhe; f.w += kurz(ziel - f.w) * Math.min(1, dt * 6);
     if (f.gesteT > 0 && (f.gesteT -= dt) <= 0) f.geste = null;
     f.zustand.geste = f.geste; f.zustand.gesteT = f.geste ? 1 - f.gesteT / f.gesteD : 0;
     animiere(m, f.zustand, zeit, dt); m.wurzel.position.set(f.x, f.y + f.huepf, f.z); m.wurzel.rotation.y = f.w; s.position.set(f.x, f.y + 0.03, f.z);
@@ -27,20 +27,23 @@ export function stelleFigur(k, art, x, y, z, w) {
 }
 
 Object.assign(DINGE, {
-  // Käfig mit einem Freund: Aktion macht ihn auf. freund: 'freund1' bis 'freund5'. dann: [x, z, dreh] ist sein Platz danach
+  // Käfig mit einem Freund: Aktion macht ihn auf. freund: 'freund1' bis 'freund5'. dann: [x, z, dreh] ist sein Platz danach. ruf: sagt er im Käfig, text: danach
+  // (sonst sein Spruch aus dialoge.json). szene: spielt statt des Dankes. setzt: Signal, sobald er frei ist. geht: Er steht danach nicht mehr da (jemand anders zeigt ihn)
   kaefig(d, k) {
     const y = k.y(d); k.stapel.form('kaefig', () => formAus(kaefigBau));
     const n = k.stapel.neu('kaefig'); n.position.set(d.x, y, d.z);
     const s = addCylinder(k.solids, d.x, d.z, KAEFIG_RADIUS, y + KAEFIG_HOEHE, y - 0.2); s.luftig = true; s.glatt = true;
     const f = stelleFigur(k, FREUND_FIGUR[d.freund], d.x, y + 0.1, d.z, (d.dreh || 0) * Math.PI / 180); f.zeige('traurig', 1e9);
-    let offen = false, auf = 0, dank = 0; const heim = d.dann || [d.x, d.z, d.dreh || 0], heimY = d.dann ? k.welt.hoeheBei(d.dann[0], d.dann[1]) : y;
+    let offen = false, auf = 0, dank = 0, gesetzt = false; const setze = () => { gesetzt = true; if (d.setzt) k.setze(d.setzt, true); if (d.geht) f.sichtbar = false; }; const heim = d.dann || [d.x, d.z, d.dreh || 0], heimY = d.dann ? k.welt.hoeheBei(d.dann[0], d.dann[1]) : y;
     const O = {
-      x: d.x, y, z: d.z, d, figur: f, get offen() { return offen; },
+      x: d.x, y, z: d.z, d, figur: f, wer: FREUND_FIGUR[d.freund], get offen() { return offen; },
       nutzbar(g) { return !offen && Math.hypot(g.body.x - d.x, g.body.z - d.z) < KAEFIG_RADIUS + 1.3 && Math.abs(g.body.y - y) < 2 ? 'Käfig öffnen' : null; },
-      nutze(g) { offen = true; s.off = true; f.zeige('jubel', 2.2); dank = 0.01; g.zeige('benutzen', 0.3); k.klang('kaefig', d.x, d.z); k.partikel.puff('stern', d.x, y + 1.2, d.z); k.partikel.puff('glitzer', d.x, y + 2, d.z); k.befreit(d.freund, g, f); },
+      nutze(g) { offen = true; s.off = true; f.zeige('jubel', 2.2); dank = 0.01; g.zeige('benutzen', 0.3); k.klang('kaefig', d.x, d.z); k.partikel.puff('stern', d.x, y + 1.2, d.z); k.partikel.puff('glitzer', d.x, y + 2, d.z); k.befreit(d.freund, g, f, d.szene); },
       step(dt) {
         if (offen && auf < 1) auf = Math.min(1, auf + dt / 0.7);
-        if (offen && !dank) for (const a of k.aktive) { const b = a.spieler.body; if (Math.hypot(b.x - f.x, b.z - f.z) < 2.4 && Math.abs(b.y - f.y) < 1.6) { const t = k.spruch(d.freund); if (t) k.sage(f.m.wurzel.position, f.m.hoehe + 0.5, k.name(d.freund), t, 0.3); break; } }
+        if (offen && !gesetzt && (d.geht ? !dank : auf >= 1)) setze();
+        if (!offen && d.ruf) for (const a of k.aktive) { const b = a.spieler.body; if (Math.hypot(b.x - d.x, b.z - d.z) < 7 && Math.abs(b.y - y) < 4) { k.sage(f.m.wurzel.position, f.m.hoehe + 0.7, k.name(FREUND_FIGUR[d.freund]), k.text(d.ruf), 0.3); break; } }
+        if (offen && !dank && !d.geht) for (const a of k.aktive) { const b = a.spieler.body; if (Math.hypot(b.x - f.x, b.z - f.z) < 2.4 && Math.abs(b.y - f.y) < 1.6) { const t = d.text ? k.text(d.text) : k.spruch(d.freund); if (t) k.sage(f.m.wurzel.position, f.m.hoehe + 0.5, k.name(d.freund), t, 0.3); break; } }
       },
       bild(zeit, dt) {
         const g = 1 - auf; n.visible = auf < 1; n.position.y = y + auf * 2.4; n.rotation.y = auf * 4; n.scale.setScalar(Math.max(0.01, g));
@@ -48,9 +51,19 @@ Object.assign(DINGE, {
           const dx = heim[0] - f.x, dz = heim[1] - f.z, l = Math.hypot(dx, dz); f.huepf = 0; if (l < 0.2 || l > 60) { f.x = heim[0]; f.z = heim[1]; f.y = heimY; dank = 0; f.zustand.tempo = 0; f.ruhe = (heim[2] || 0) * Math.PI / 180; } else { const v = Math.min(l, 4.5 * dt); f.x += dx / l * v; f.z += dz / l * v; f.y = k.welt.hoeheBei(f.x, f.z, undefined); f.zustand.tempo = 1; f.w = Math.atan2(dx, dz); f.ruhe = f.w; } } }
         f.bild(zeit, dt, dank === 0 || dank < 3.4);
       },
-      fertig() { if (k.spiel.hatFreund(d.freund)) { offen = true; auf = 1; s.off = true; f.geste = null; f.gesteT = 0; f.x = heim[0]; f.z = heim[1]; f.y = heimY; f.ruhe = f.w = (heim[2] || 0) * Math.PI / 180; } },
+      fertig() { if (k.spiel.hatFreund(d.freund)) { offen = true; auf = 1; s.off = true; f.geste = null; f.gesteT = 0; f.x = heim[0]; f.z = heim[1]; f.y = heimY; f.ruhe = f.w = (heim[2] || 0) * Math.PI / 180; setze(); } },
     };
     return O;
+  },
+  // Ein befreiter Freund zu Hause auf dem Hof. Solange er noch in seiner Welt im Käfig sitzt, ist sein Platz leer
+  zuhause(d, k) {
+    const y = k.y(d), f = stelleFigur(k, FREUND_FIGUR[d.freund], d.x, y, d.z, (d.dreh || 0) * Math.PI / 180);
+    return { x: d.x, y, z: d.z, d, figur: f, wer: FREUND_FIGUR[d.freund], step() { f.sichtbar = k.spiel.hatFreund(d.freund); if (!f.sichtbar) return; for (const a of k.aktive) { const b = a.spieler.body; if (Math.hypot(b.x - d.x, b.z - d.z) < 2.4 && Math.abs(b.y - y) < 1.6) { const t = k.spruch(d.freund); if (t) k.sage(f.m.wurzel.position, f.m.hoehe + 0.5, k.name(d.freund), t, 0.3); break; } } }, bild(zeit, dt) { f.bild(zeit, dt); } };
+  },
+  // Rotpelz' Flugmaschine schwebt irgendwo und surrt, solange "wenn" gilt
+  flugmaschine(d, k) {
+    const y = k.y(d), m = baueFlugmaschine(); k.scene.add(m.wurzel); let t = 0;
+    return { x: d.x, y, z: d.z, d, step(dt) { if (k.wenn(d.wenn) && (t -= dt) <= 0) { t = 3.4; k.klang('surren', d.x, d.z); } }, bild(zeit, dt) { const w = m.wurzel; w.visible = k.wenn(d.wenn); if (!w.visible) return; w.position.set(d.x, y + Math.sin(zeit * 2.1) * 0.12, d.z); w.rotation.set(Math.sin(zeit * 1.3) * 0.04, (d.dreh || 0) * Math.PI / 180 + Math.sin(zeit * 0.5) * 0.5, Math.sin(zeit * 1.7) * 0.05); m.rotor.rotation.y += dt * 26; animiere(m.fuchs, { tempo: 0, amBoden: true, geste: null, gesteT: 0 }, zeit, dt); } };
   },
   // Jemand steht da und redet. wer: Name aus FIGUREN, text: Kennwort in dialoge.json ("leute") oder Satz
   figur(d, k) {
@@ -79,6 +92,6 @@ Object.assign(DINGE, {
   kuekenwiese(d, k) {
     k.stapel.form('kueken', () => formAus(kuekenBau)); const n = Math.min(d.max || 60, k.spiel.kuekenZahl()), L = [];
     for (let i = 0; i < n; i++) { const w = Math.random() * 6.283, r = Math.sqrt(Math.random()) * d.r; L.push({ n: k.stapel.neu('kueken'), x: d.x + Math.sin(w) * r, z: d.z + Math.cos(w) * r, w, t: Math.random() * 4, geht: false }); }
-    return { x: d.x, y: 0, z: d.z, d, bild(zeit, dt) { for (const o of L) { if ((o.t -= dt) < 0) { o.geht = !o.geht; o.t = 1 + Math.random() * 3; if (o.geht) o.w = Math.hypot(o.x - d.x, o.z - d.z) > d.r ? Math.atan2(d.x - o.x, d.z - o.z) : Math.random() * 6.283; } if (o.geht) { const nx = o.x + Math.sin(o.w) * dt * 1.1, nz = o.z + Math.cos(o.w) * dt * 1.1; if (k.welt.wasserAn(nx, nz)) o.w += 3; else { o.x = nx; o.z = nz; } } o.n.position.set(o.x, k.welt.gelaendeHoehe(o.x, o.z) + (o.geht ? Math.abs(Math.sin(zeit * 11 + o.w)) * 0.08 : 0), o.z); o.n.rotation.y = o.w + (o.geht ? 0 : Math.sin(zeit + o.t) * 0.3); } } };
+    return { x: d.x, y: 0, z: d.z, d, bild(zeit, dt) { for (const o of L) { if ((o.t -= dt) < 0) { o.geht = !o.geht; o.t = 1 + Math.random() * 3; if (o.geht) o.w = Math.hypot(o.x - d.x, o.z - d.z) > d.r ? Math.atan2(d.x - o.x, d.z - o.z) : Math.random() * 6.283; } if (o.geht) { const nx = o.x + Math.sin(o.w) * dt * 1.1, nz = o.z + Math.cos(o.w) * dt * 1.1; if (k.welt.wasserAn(nx, nz)) o.w += 3; else { o.x = nx; o.z = nz; } } o.n.position.set(o.x, k.welt.gelaendeHoehe(o.x, o.z) + (o.geht ? Math.abs(Math.sin(zeit * 9 + o.w)) * 0.08 : 0), o.z); o.n.rotation.y = o.w + (o.geht ? 0 : Math.sin(zeit + o.t) * 0.3); } } };
   },
 });

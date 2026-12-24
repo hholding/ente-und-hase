@@ -91,7 +91,9 @@ Dinge setzen Signale (`setzt`) und hören darauf (`wenn`). Sprache für `wenn`: 
 | gemaelde | wie der Bau gemaelde, hängt aber nur, wenn `wenn` beim Betreten gilt |
 | portal | ziel, form "tuer" (unsichtbar), r, name, eier, zuText, vorSzene, raus [x, z] (hier kommt man heraus, wenn man aus "ziel" zurückkehrt; in Boss-Arenen geht es immer am Start los), hoch, einseitig (von hinten unsichtbar, für Tore hinter dem Start), still (sagt nichts, solange es zu ist), id und bild {x, z, dreh, b, h, hoch} (Gemälde, durch das man geht: Maß wie der Bau gemaelde. Ist es offen, leuchtet es. Es nimmt nur mit, wer darauf zuläuft, nicht wer an der Wand vorbeigeht. Wer hier hineingeht, kommt auch vor diesem Bild wieder heraus) |
 | tafel, figur, opabuddel | text, falsch · wer, text, nah, geste · tipps |
-| kaefig, korb, laterne, kuekenwiese | freund, dann · wer hund, katze |
+| kaefig | freund, dann [x, z, dreh] (sein Platz danach), ruf (sagt er im Käfig), text (danach), szene (statt des Dankes), setzt (Signal, sobald er frei ist, auch in alten Spielständen), geht (verschwindet danach, weil ein anderes Ding ihn zeigt) |
+| zuhause, flugmaschine | Platz eines befreiten Freundes auf dem Hof: freund, dreh · Rotpelz schwebt und surrt, solange `wenn` gilt |
+| korb, laterne, kuekenwiese | wer hund, katze (erst, wenn der Freund frei ist) |
 
 Gegner (`gegner`): blechhuhn, moehrenrakete, panzerschnecke, plumpsballen, schnapptulpe, knallerbse, hagelkraehe, staubgespenst,
 stachelkastanie, frostling, schneemann, kugelfisch, krabbe, blechhecht mit bis, r, tempo, sicht, leine, takt, hoch, gr, setzt, herz, einmal.
@@ -122,7 +124,7 @@ kikeriki.js, kaefer.js, krake.js. Texte unter `texte.<art>` in dialoge.json, im 
 ## Szenen
 
 `{figuren, ort [x, z] | "start", y (Bodenhöhe des Orts), bleibt, gegner, schritte []}`. Ein Schritt: `sagt [wer, satz]` oder `text`, `sek`, `kamera [x, y, z, zielX, zielY, zielZ]`,
-`bis` (Kamerafahrt), `leute {name: {x, z, y, blick, nach [x, z], geste, weg, sitzt, gr}}`, `klang`, `musik`, `puff [art, x, y, z]`, `setze`, `wackle`, `blende`, `tau`.
+`bis` (Kamerafahrt), `leute {name: {x, z, y, blick, nach [x, z], geste, weg, sitzt, gr}}`, `klang`, `musik`, `puff [art, x, y, z]`, `setze`, `wackle`, `blende`, `tau`, `wenn` (Schritt kommt nur, wenn die Bedingung beim Beginn gilt).
 Namen: ente, hase, bruno, mila, quentin, tilda, flitz, buddel, rotpelz, maschine1, ei1, eikalt, kueken1 (Ziffern unterscheiden mehrere). `rollt: true` lässt ein Ei auf seinem Weg rollen statt sich zu drehen.
 Schritte mit Text (`sagt` oder `text`) warten, bis jemand drückt: erster Druck zeigt den ganzen Satz, zweiter blättert. `sek` bestimmt dort nur Kamera und Wege.
 abspann.json: `zeilen` und `epilog {level, szene}` (kleine Szene nach dem Abspann, danach geht es auf dem Hof weiter).
@@ -131,8 +133,8 @@ Nach jeder Änderung an Ort oder Kamera `node werkzeuge/szenen.mjs NAME` laufen 
 
 ## Ziele und Funk
 
-`ziele` in dialoge.json, benutzt von src/game/ziel.js. Je Welt `eingang`, `eier` und `turm`, jeweils mit `ziel` (steht in der Pause) und `funk` (Sprüche von Opa Buddel,
-wenn 150 s, danach je 120 s nichts vorangeht: erst vage, dann deutlicher). `prolog` gilt, bis `bis` erfüllt ist. `ei` baut den zweiten und dritten Spruch aus `name` und `mission` eines fehlenden Eis,
+`ziele` in dialoge.json, benutzt von src/game/ziel.js. Je Welt `eingang`, `eier`, `turm` und, falls dort jemand im Käfig sitzt, `freund` (mit `kennung`), jeweils mit `ziel` (steht in der Pause) und `funk` (Sprüche von Opa Buddel,
+wenn 150 s, danach je 120 s nichts vorangeht: erst vage, dann deutlicher). `prolog` gilt, bis `bis` erfüllt ist, sein `ort` leuchtet wie ein Eingang. Der Frostturm braucht `eier: 5` und in den Welten 2 bis 6 `wenn: "freund:..."`. `ei` baut den zweiten und dritten Spruch aus `name` und `mission` eines fehlenden Eis,
 deshalb muss `mission` nach einem Doppelpunkt stehen können. Der nächste Eingang (oder die Tür auf dem Weg dorthin) leuchtet, bis man ihn betritt; die Kamera zeigt ihn beim ersten Mal
 von der Seite, auf der `raus` liegt. Gemerkt wird das im Spielstand unter gesehen: `da:w2` (betreten), `blick:hof:w2:w2` (gezeigt).
 

@@ -106,7 +106,8 @@ async function start() {
     farbe: (w) => (figur[w] ? figur[w].farbe === '#f3ead8' ? '#b98a58' : '#c98a10' : (dialoge.farben || {})[w] || '#b8642c'),
     // Was ein Freund im Hof sagt: der letzte Satz, dessen Bedingung schon gilt
     spruch(f) { const l = (dialoge.sprueche || {})[f] || []; let t = ''; for (const s of l) if (L.k.wenn(s.wenn)) t = s.text; return app.text(t); },
-    tipp(art, k) { for (const t of dialoge.tipps[art || 'hof'] || []) if (k.wenn(t.wenn)) return app.text(t.text); return ''; },
+    // Opa Buddels Tipp: der letzte, dessen Bedingung schon gilt
+    tipp(art, k) { let t = ''; for (const s of dialoge.tipps[art || 'hof'] || []) if (k.wenn(s.wenn)) t = s.text; return app.text(t); },
     wackle(s) { if (wackel < 0.05) wackelZeit = 0; wackel = Math.max(wackel, s); },
     kameraYaw: () => (kamera ? kamera.yaw : 0),
     kameraSprung() { if (kamera) { kamera.springe(); teilung.reset(); } },
@@ -123,7 +124,7 @@ async function start() {
     // Zum Nachlesen in der Pause: die letzten Sätze
     gesagt(wer, satz) { const l = speicher.stand.gesagt || (speicher.stand.gesagt = []), a = l[l.length - 1]; if (a && a[0] === wer && a[1] === satz) return; l.push([wer, satz]); if (l.length > 24) l.splice(0, l.length - 24); },
     blickt: () => !!blick,
-    reise: (ziel, d) => reise(ziel, d), szene: (name, dann) => spieleSzene(name, dann),
+    reise: (ziel, d) => reise(ziel, d), szene: (name, dann) => spieleSzene(name, () => { if (dann) dann(); if (L && L.name === 'hof') taue(); }),
     wechsle() {
       const a = aktive[0], alt = a.spieler, neu = L.k.figuren.find((f) => f !== alt); if (!neu || (alt.modus === 'griff' && !(alt.griff && alt.griff.bleibt)) || alt.festSeit > 0) return;
       if (alt.getragenVon === neu || neu.getragenVon === alt) { if (alt.traegt === neu) neu.springeAb(); }
@@ -143,19 +144,25 @@ async function start() {
       const n = speicher.eierIn(welche);
       anzeige.banner(neu ? 'Goldenes Ei!' : 'Schon gerettet', g.name || '', 2.8); zaehler();
       if (neu) spaeter.push({ in: 2, tu: () => k.sage(f.modell.wurzel.position, f.modell.kopfHoehe + 0.3, f.name, app.text(dialoge[f.art] || dialoge.ente), 2, f.farbe) });
-      if (neu && welche !== 'hof' && n === 5) anzeige.banner('Der Frostturm ist offen!', 'Dort wartet der Boss dieser Welt.', 3.2, true);
+      if (neu && welche !== 'hof' && n === 5) turmBanner(k);
       if (neu && welche !== 'hof' && n === EIER_JE_WELT) anzeige.banner('Alle ' + EIER_JE_WELT + ' Eier!', 'Diese Welt ist komplett gerettet.', 3.2);
       if (k.welt.level.boss) spaeter.push({ in: 3.2, tu: () => nachBoss(k) });
       if (neu && k.hub) spaeter.push({ in: 1.2, tu: taue });
     },
     onSieg(k, B) { speicher.merke('bosse', k.welt.level.speicher); klang.musik(null); anzeige.boss(null); anzeige.banner(k.welt.level.boss.siegTitel || 'Gewonnen!', B.name + ' ist besiegt.', 3); },
-    onBefreit(freund, g, f, k) {
-      klang.spiele('jubel'); spaeter.push({ in: 0.9, tu: () => app.dialog([[FREUND_FIGUR[freund], app.text(dialoge.freunde[freund] || 'Danke!')], [g.art, app.text(dialoge[g.art] || dialoge.ente)]]) }); // erst fliegt der Käfig auf, dann redet der Freund
+    // szene: Name der Szene, die statt des Dankes spielt, oder true, wenn sie schon lief
+    onBefreit(freund, g, f, k, szene) {
+      klang.spiele('jubel'); if (typeof szene === 'string') { if (!app.ohneSzenen) spaeter.push({ in: 0.9, tu: () => spieleSzene(szene) }); } else if (!szene) spaeter.push({ in: 0.9, tu: () => app.dialog([[FREUND_FIGUR[freund], app.text(dialoge.freunde[freund] || 'Danke!')], [g.art, app.text(dialoge[g.art] || dialoge.ente)]]) }); // erst fliegt der Käfig auf, dann redet der Freund
       const n = speicher.stand.freunde.length; anzeige.zaehlt('Freunde befreit:', n, 5);
       const frei = aussehen.schalteFrei(freund); if (frei.length) { host.standGeaendert(); anzeige.neues('Neu in der Figurenwahl: ' + frei.map((e) => e.name).join(', ')); }
-      if (n >= 5) spaeter.push({ in: 5, tu: () => spieleSzene('freundeFrei', () => taue()) });
+      if (speicher.eierIn(L.welche) >= 5) turmBanner(k);
     },
   };
+  // Fünf Eier und der Freund dieser Welt öffnen den Frostturm
+  function turmBanner(k) {
+    const t = k.dinge.find((o) => o.portal && /^b\d$/.test(o.d.ziel)); if (!t || !k.portalOffen(t.d)) { anzeige.banner('Fünf goldene Eier!', t ? app.text(t.d.zuText || '') : '', 3.2, true); return; }
+    anzeige.banner('Der Frostturm ist offen!', 'Dort wartet der Boss dieser Welt.', 3.2, true);
+  }
 
   const rede = createDialog(app);
   // Läuft gerade ein Gespräch? Dann steht das Spiel still (nicht in Szenen, die haben ihren eigenen Text)
@@ -187,7 +194,7 @@ async function start() {
   }
   // So weit ist der Schnee vom Hof weg (Meter): Mit jedem Ei taut mehr
   function tauZiel() {
-    const t = L.level.tau || { von: 20, bis: 90 }; if (speicher.stand.freunde.length < 5 && speicher.gesamt() === 0) return t.vorher || 46;
+    const t = L.level.tau || { von: 20, bis: 90 }; if (!L.k.wenn(dialoge.ziele.prolog.bis)) return t.vorher || 46;
     return t.von + (t.bis - t.von) * Math.pow(Math.min(1, speicher.gesamt() / 100), 0.75);
   }
   let tauLauf = null;

@@ -174,7 +174,7 @@ export const DINGE = {
         const halt = d.halt || 0.65;
         if (t > halt && t < 3.5) { vy = Math.min(16, vy + 26 * dt); y -= vy * dt; versetze(s, d.x, d.z, y); if (t > halt + 1) s.off = true; }
         else if (t >= 3.5) { t = -1; y = h; vy = 0; s.off = false; versetze(s, d.x, d.z, h); s.dy = 0; k.stapel.setze(n, d.x, h, d.z, 0, true); k.partikel.puff('glitzer', d.x, h, d.z); }
-        k.stapel.setze(n, d.x + (t > 0 && t < halt ? Math.sin(t * 60) * 0.04 : 0), y, d.z);
+        k.stapel.setze(n, d.x + (t > 0 && t < halt ? Math.sin(t * 18) * 0.04 : 0), y, d.z);
       },
       bild() { n.visible = !s.off; },
     };
@@ -206,7 +206,7 @@ export const DINGE = {
           zug = 1; k.klang('feder', d.x, d.z); k.partikel.puff('stern', d.x, y + 0.7, d.z, { zahl: 5 });
         }
       },
-      bild(zeit, dt) { zug = Math.max(0, zug - dt * 2.2); const w = zug > 0 ? Math.sin(zug * 22) * zug * 0.45 : 0; n.scale.set(1 - w * 0.4, 1 + w, 1 - w * 0.4); if (art === 'pilz' && zug <= 0) n.scale.y = 1 + Math.sin(zeit * 2 + d.x) * 0.03; },
+      bild(zeit, dt) { zug = Math.max(0, zug - dt * 2.2); const w = zug > 0 ? Math.sin(zug * 18) * zug * 0.45 : 0; n.scale.set(1 - w * 0.4, 1 + w, 1 - w * 0.4); if (art === 'pilz' && zug <= 0) n.scale.y = 1 + Math.sin(zeit * 2 + d.x) * 0.03; },
     };
   },
   // Wippe: Eine Figur steht auf einem Ende, die andere stampft oder springt aufs andere: Wer steht, fliegt hoch.
@@ -298,7 +298,7 @@ export const DINGE = {
       x: d.x, y, z: d.z, d,
       nutzbar(g) { return !wer && !g.traegt && g.modus === 'normal' && (d.wenn === undefined || k.wenn(d.wenn)) && drin(g.body, d.x, d.z, 1.9, y - 1, y + 2) ? 'In die Kanone klettern' : null; },
       nutze(g) { wer = g; t = 0; g.modus = 'griff'; g.griff = griff; k.klang('laden', d.x, d.z); },
-      bild(zeit, dt) { rueck = Math.max(0, rueck - dt * 2); ro.position.y = 1.0 - rueck * 0.2; ro.scale.set(1 + rueck * 0.15, 1 - rueck * 0.15 + (wer ? Math.sin(zeit * 40) * 0.02 : 0), 1 + rueck * 0.15); },
+      bild(zeit, dt) { rueck = Math.max(0, rueck - dt * 2); ro.position.y = 1.0 - rueck * 0.2; ro.scale.set(1 + rueck * 0.15, 1 - rueck * 0.15 + (wer ? Math.sin(zeit * 18) * 0.02 : 0), 1 + rueck * 0.15); },
     };
   },
   // Aufwind: Säule, in der man steigt. r Radius, h Höhe, kraft m/s
@@ -378,7 +378,7 @@ export const DINGE = {
       x: d.x, y: y + g / 2, z: d.z, d, ziel: art !== 'fels', get zielAn() { return ganz; },
       treffer(a, tx, ty, tz) { if (!ganz || art === 'fels' || (art === 'eis' && a === 'wirbel') || Math.abs(tx - d.x) > g / 2 + 0.6 || Math.abs(tz - d.z) > g / 2 + 0.6 || ty < y - 0.4 || ty > y + g + 0.5) return false; if (art === 'eis' && a === 'ei') k.partikel.puff('spritzer', tx, ty, tz); auf(); return true; },
       step() { if (ganz) for (const f of k.figuren) if (f.dabei && f.stampfLandung && f.body.auf === s) { if (art === 'eis') leben = 1; auf(); f.body.vy = 7; f.body.grounded = false; f.stauchung = 0.3; break; } },
-      bild(zeit, dt) { if (zittern > 0) { zittern -= dt; n.position.x = d.x + Math.sin(zittern * 70) * 0.05; } },
+      bild(zeit, dt) { if (zittern > 0) { zittern -= dt; n.position.x = d.x + Math.sin(zittern * 18) * 0.05; } },
       fertig() { if (d.setzt && k.ist(d.setzt)) { ganz = false; s.off = true; n.visible = false; } },
     };
   },
@@ -553,10 +553,10 @@ export const DINGE = {
     if (d.wer === 'katze') { m.kugel(0.12, '#9aa5b1', [0.95, 1.58, 0.06], [1, 0.8, 0.3]); for (const s of [-1, 1]) m.kegel(0.05, 0.1, '#9aa5b1', [0.95 + s * 0.08, 1.7, 0.06]); } else { m.kugel(0.06, '#b5733f', [0.86, 1.55, 0.07]); m.kasten(0.18, 0.05, 0.03, '#b5733f', [0.95, 1.6, 0.07]); m.kugel(0.06, '#b5733f', [1.04, 1.65, 0.07]); } m.ab(); addCylinder(k.solids, d.x, d.z, 0.8, y + 0.42, y - 0.2).luftig = true;
     return { x: d.x, y, z: d.z, d, nutzbar(g) { return (d.wenn === undefined || k.wenn(d.wenn)) && drin(g.body, d.x, d.z, 1.7, y - 0.8, y + 1.5) && !g.traegt && !g.getragenVon ? k.korbText(g, d.wer) : null; }, nutze(g) { k.tausche(g, d.wer, d); } };
   },
-  // Unsichtbarer Kreis: Wer hineinläuft, setzt ein Signal ("setzt") und startet einmal eine Szene ("szene")
+  // Unsichtbarer Kreis: Wer hineinläuft, setzt ein Signal ("setzt") und startet einmal eine Szene ("szene"). freund: Danach ist dieser Freund frei
   zone(d, k) {
     const y = d.y === undefined ? null : d.y; let fertig = false;
-    return { x: d.x, y: 0, z: d.z, d, step() { if (fertig || (d.wenn !== undefined && !k.wenn(d.wenn)) || k.inSzene()) return; for (const a of k.aktive) { const b = a.spieler.body; if (Math.hypot(b.x - d.x, b.z - d.z) > (d.r || 3) || (y !== null && Math.abs(b.y - y) > 3) || (d.boden && !b.grounded)) continue; fertig = true; if (d.setzt) k.setze(d.setzt, true); if (d.szene && !k.app.ohneSzenen) k.app.szene(d.szene); return; } }, fertig() { fertig = !!(d.setzt && k.ist(d.setzt)); } };
+    return { x: d.x, y: 0, z: d.z, d, step() { if (fertig || (d.wenn !== undefined && !k.wenn(d.wenn)) || k.inSzene()) return; for (const a of k.aktive) { const b = a.spieler.body; if (Math.hypot(b.x - d.x, b.z - d.z) > (d.r || 3) || (y !== null && Math.abs(b.y - y) > 3) || (d.boden && !b.grounded)) continue; fertig = true; if (d.setzt) k.setze(d.setzt, true); const frei = () => { if (d.freund) k.befreit(d.freund, a.spieler, null, true); }; if (d.szene && !k.app.ohneSzenen) k.app.szene(d.szene, frei); else frei(); return; } }, fertig() { fertig = !!(d.setzt && k.ist(d.setzt)); } };
   },
   // Kaputte Brücke, Blume usw.: ein Block, der erst erscheint, wenn das Signal gilt (wächst aus dem Boden)
   waechst(d, k) {

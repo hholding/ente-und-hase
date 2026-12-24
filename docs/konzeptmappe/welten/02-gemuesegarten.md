@@ -4,11 +4,11 @@
 
 **Worum es geht:** Man ist plötzlich winzig, alles Gemüse ist riesig. Hier steht ein Frostturm im Gewächshaus.
 
-**Ankunft:** Bruno kommt hinterher, die Nase eingefroren: "Ich riech nix! Gar nix! Das ist das Schlimmste, was mir je passiert ist."
+**Ankunft:** Aus dem Gewächshaus ruft Bruno. Er sitzt im Käfig, die Nase eingefroren: "Ich riech nix! Gar nix! Das ist das Schlimmste, was mir je passiert ist."
 
 **Tipps:** Tafel: "Tomatenstangen kann man hochklettern." / Buddel: "Der Hund hat die beste Nase im Tal. Wenn sie auftaut."
 
-**Unterwegs:** Im warmen Gewächshaus taut Brunos Nase auf. Ab jetzt ist **Bruno spielbar** und kann Buddelstellen finden. Im Gewächshaus liegt ein Brief von Rotpelz: "Sommer ist für Angeber. Gezeichnet: ein Fuchs mit Geschmack."
+**Unterwegs:** Man öffnet seinen Käfig, und im warmen Gewächshaus taut Brunos Nase auf. Ab jetzt ist **Bruno spielbar** und kann Buddelstellen finden. Im Gewächshaus liegt ein Brief von Rotpelz: "Sommer ist für Angeber. Gezeichnet: ein Fuchs mit Geschmack."
 
 **Boss:** Kartoffelkäfer-Panzer, ein Panzer aus Blech, der Kartoffeln verschießt.
 

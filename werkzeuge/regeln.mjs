@@ -51,6 +51,24 @@ const T = {
     // Texte vollständig
     const D = S.app.dialoge.ziele; pruefe(WELTEN.every((w) => ['eingang', 'eier', 'turm'].every((a) => D[w][a].ziel && D[w][a].funk.length)), 'Jede Welt hat Ziele und Funksprüche'); S.pause(); const el = document.getElementById('menue'); pruefe(S.zustand() === 'pause' && Z.text().includes('von 5'), 'Pause: ' + Z.text()); void el; S.weiter();
   },
+  // Die Freunde stecken in den Welten, alte Spielstände behalten sie
+  async freunde() {
+    const st = () => S.speicher.stand, leer = (o = {}) => Object.assign(st(), { eier: {}, bosse: [], freunde: [], gesehen: [], gesagt: [], tau: 0 }, o), alle = ['freund1', 'freund2', 'freund3', 'freund4', 'freund5'], fuenf = [1, 2, 3, 4, 5], ding = (f) => S.k.dinge.find(f), offen = (z) => { const p = ding((o) => o.portal && o.d.ziel === z); return p && p.offen; };
+    leer(); await level('hof'); lauf(30); pruefe(!offen('w1') && !offen('haus') && !S.k.eier.gold.some((g) => g.da), 'Neuer Spielstand: Sonnenblume, Haus und Hof-Eier warten noch'); pruefe(S.k.dinge.filter((o) => o.d && o.d.typ === 'zuhause').every((o) => !o.figur.sichtbar), 'Auf dem Hof ist noch kein Freund');
+    pruefe(S.ziel.tor && S.ziel.tor.d.ziel === 'prolog', 'Ziel: ' + S.ziel.text()); S.ohneBlick(); S.aktive[0].spieler.setze(-20, S.L.welt.hoeheBei(-20, -5) + 0.05, -5); S.app.ohneSzenen = false; lauf(4); pruefe(!!S.k.szene, 'An der Windmühle spielt die Szene'); S.k.szene.ueberspringe(); lauf(60); pruefe(offen('w1') && offen('haus') && S.k.eier.gold.some((g) => g.da), 'Danach sind Sonnenblume und Haus offen'); pruefe(S.ziel.jetzt().art === 'eingang' && S.ziel.jetzt().welt === 'w1', 'Neues Ziel: ' + S.ziel.text());
+    const FREUNDE = [['w2', 'freund1', 'nase'], ['w3', 'freund4'], ['w4', 'freund2', 'mila'], ['w5', 'freund3', 'quentin'], ['w6', 'freund5', 'flitz']];
+    for (const [w, f, signal] of FREUNDE) {
+      const i = +w[1]; leer({ bosse: ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7'].slice(0, i - 1), eier: { [w]: fuenf, w1: fuenf }, freunde: FREUNDE.slice(0, i - 2).map((x) => x[1]), gesehen: ['hof:aufbruch'] }); await level(w); lauf(30); const b = 'b' + i, zu = !offen(b), art = S.ziel.jetzt().art;
+      if (w === 'w4') { S.aktive[0].spieler.setze(-5, S.L.welt.hoeheBei(-5, -8) + 0.05, -8); for (const s of ['k1', 'k2', 'k3']) S.k.setze(s, true); } else { const kf = ding((o) => o.d && o.d.typ === 'kaefig'); kf.nutze(S.aktive[0].spieler); }
+      for (let n = 0; n < 40; n++) { S.ohneBlick(); lauf(30, true); tippe({ jump: true }); } pruefe(zu && art === 'freund' && st().freunde.includes(f) && offen(b) && (!signal || S.k.ist(signal)), w + ': Turm zu, Freund befreit, Turm offen');
+      await level('hof'); lauf(10); const h = ding((o) => o.d && o.d.typ === 'zuhause' && o.d.freund === f); pruefe(h && h.figur.sichtbar, w + ': Der Freund steht danach auf dem Hof');
+    }
+    leer({ freunde: alle }); await level('hof'); lauf(30); pruefe(offen('w1') && offen('haus') && S.k.eier.gold.some((g) => g.da) && S.ziel.jetzt().art === 'eingang', 'Alter Spielstand mit fünf Freunden: Der Hof ist offen'); S.app.ohneSzenen = false; S.aktive[0].spieler.setze(-20, S.L.welt.hoeheBei(-20, -5) + 0.05, -5); lauf(10); pruefe(!S.k.szene, 'Dort kommt die neue Szene nicht noch einmal');
+    for (const [w, f, signal] of FREUNDE) { leer({ freunde: alle, eier: { [w]: fuenf } }); await level(w); lauf(60); const kf = ding((o) => o.d && o.d.typ === 'kaefig'); pruefe(st().freunde.length === 5 && offen('b' + w[1]) && (!kf || kf.offen) && (!signal || w === 'w4' || S.k.ist(signal)), w + ': Alter Spielstand, der Freund ist frei, der Turm offen'); void f; }
+    leer({ freunde: ['freund1', 'freund2'] }); await level('hof'); lauf(10); pruefe(!offen('w1') && S.k.dinge.filter((o) => o.d && o.d.typ === 'zuhause' && o.figur.sichtbar).length === 2, 'Alter Spielstand mitten im Prolog: Zwei Freunde bleiben frei');
+    // Kein Korb in einer Welt, in der der Freund noch fehlen kann, führt zu einem Pflicht-Ei: Mit fünf anderen Eiern geht es immer weiter
+    leer({ freunde: [] }); await level('w1'); pruefe(!S.k.dinge.some((o) => o.d && o.d.typ === 'korb'), 'Welt 1 braucht keinen Freund');
+  },
 };
 for (const [n, f] of Object.entries(T)) { if (wahl && !wahl.includes(n)) continue; console.log(n); try { await f(); } catch (e) { schlecht++; console.log('  FEHLT ' + e.stack.slice(0, 700)); } }
 console.log(`${gut} ok, ${schlecht} fehlt · Fehler: ${fehler.length}`); for (const f of fehler.slice(0, 5)) console.log('  ' + f.slice(0, 500)); process.exit(schlecht || fehler.length ? 1 : 0);

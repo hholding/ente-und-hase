@@ -68,8 +68,8 @@ export function createLevel(app, name, level) {
     reise(ziel, d) { app.reise(ziel, d); },
     portalOffen(d) { return (d.eier === undefined || stand.eierIn(d.welt || welche) >= d.eier) && (d.gesamt === undefined || stand.gesamt() >= d.gesamt) && (d.wenn === undefined || k.wenn(d.wenn)); },
     portalText(d) {
-      if (d.zuText) return app.text(d.zuText); const f = d.gesamt !== undefined ? d.gesamt - stand.gesamt() : d.eier !== undefined ? d.eier - stand.eierIn(d.welt || welche) : 0;
-      return f > 0 ? 'Noch zu! Es fehlen ' + f + (f === 1 ? ' goldenes Ei.' : ' goldene Eier.') : 'Hier geht es noch nicht weiter.';
+      const f = d.gesamt !== undefined ? d.gesamt - stand.gesamt() : d.eier !== undefined ? d.eier - stand.eierIn(d.welt || welche) : 0;
+      if (d.zuText && f <= 0) return app.text(d.zuText); return f > 0 ? 'Noch zu! Es fehlen ' + f + (f === 1 ? ' goldenes Ei.' : ' goldene Eier.') : 'Hier geht es noch nicht weiter.';
     },
     inSzene: () => k.zustand === 'szene' || !!k.eiPause,
     korbText: (g, wer) => app.korbText(g, wer), tausche: (g, wer, d) => app.tausche(g, wer, d),
@@ -82,7 +82,7 @@ export function createLevel(app, name, level) {
     },
     wackle(st, x, z) { if (x === undefined || k.figuren.some((f) => Math.hypot(f.body.x - x, f.body.z - z) < 18)) app.wackle(st); },
     zufall: () => { saat = (saat * 16807) % 2147483647; return saat / 2147483647; },
-    befreit(freund, g, f) { stand.merke('freunde', freund); app.onBefreit(freund, g, f, k); if (k.beiSignal) k.beiSignal('freund:' + freund); },
+    befreit(freund, g, f, szene) { if (stand.hat('freunde', freund)) return; stand.merke('freunde', freund); app.onBefreit(freund, g, f, k, szene); if (k.beiSignal) k.beiSignal('freund:' + freund); },
     name: (w) => app.name(w),
     ding: (id) => k.dinge.find((o) => o.d && o.d.id === id),
     alleZiele(fn) { gegner.ziele(fn); for (const o of k.dinge) if (o.ziel && o.zielAn) fn(o.x, o.y, o.z, 0.5); if (k.boss && k.boss.ziele) k.boss.ziele(fn); },

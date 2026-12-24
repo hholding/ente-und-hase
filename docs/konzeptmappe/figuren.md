@@ -11,7 +11,9 @@ Alle Namen sind Vorschläge, Michelle entscheidet.
 - **Bruno, der Hund** (spielbar ab Welt 2): treu, verfressen, buddelt und schnüffelt.
 - **Mila, die Katze** (spielbar ab Welt 4): cool, macht lieber alles allein, klettert und schleicht.
 
-## Freunde aus dem Prolog, die später helfen
+## Freunde, die Rotpelz in den Welten versteckt hat
+
+Bruno (Welt 2), Tilda (3), Mila (4), Quentin (5), Flitz (6). Danach stehen sie auch auf dem Hof.
 
 - **Quentin, der Frosch:** hilft in der Piratenbucht (zeigt Wege übers Wasser).
 - **Tilda, die Schildkröte:** langsam, aber weise. Trägt Emmi im Korallenriff.
@@ -33,7 +35,7 @@ Alle Namen sind Vorschläge, Michelle entscheidet.
 - **Was er macht:** erklärt neue Bewegungen, gibt Tipps, wenn man länger festhängt, zeigt an,
   wie viele Eier in einer Welt noch fehlen.
 - **Sein Funkgerät, die "Buddelfunke":** Er gibt sie Emmi im Prolog. Darüber meldet er sich mit
-  kurzen Tipps, ohne dass man ihn suchen muss.
+  kurzen Tipps, wenn lange nichts vorangeht: erst vage, dann deutlicher.
 - **Sein Geheimnis (Akt 3):** Rotpelz war früher sein Schüler. Der Frostomat ist Buddels alter
   Bauplan für eine Eismaschine fürs Sommerfest. Buddel fühlt sich mitschuldig.
 - **Typische Sätze:** "Hoppla, wer buddelt denn da? Ach, ich selbst." /

@@ -4,7 +4,7 @@
 
 **Worum es geht:** Unter dem Teich liegt ein ganzes Riff. Der Frostturm friert das Wasser von unten zu, es wird immer enger.
 
-**Ankunft:** Emmi hält ein gerettetes Ei: "Es ist kälter als die anderen." Stille. Tilda, die Schildkröte, taucht auf: "Steig auf. Langsam ist manchmal schneller."
+**Ankunft:** Emmi hält ein gerettetes Ei: "Es ist kälter als die anderen." Stille. Vorn im Riff sitzt Tilda, die Schildkröte, im Käfig: "Könntet ihr mich mal rauslassen? Keine Eile." Danach: "Tante Schildkröte trägt euch durch die Strömung. Langsam ist manchmal schneller."
 
 **Tipps:** Tafel: "Luftblasen = Luft. Klingt logisch, ist es auch." / Buddel: "Unter Wasser sehe ich noch schlechter. Ich verlass mich auf euch."
 

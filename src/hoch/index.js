@@ -9,7 +9,7 @@ import * as gemuese from './gemuese.js';
 import { PFLANZEN } from './pflanzen.js';
 import { fels, felsturm } from './felsen.js';
 import { schweisse } from './schweissen.js';
-import { bestelle, stufeFuer, fassung, feine, eckenzahl, vergiss, wartend } from './stufen.js';
+import { bestelle, stufeFuer, fassung, feine, eckenzahl, vergiss, wartend, eingetroffen } from './stufen.js';
 import { ART, artAus, ortVorher, ortNachher, allstoff, STOFF_U } from './stoffe.js';
 import { createNachbild } from './nachbild.js';
 import { baueHimmel } from './himmel.js';
@@ -118,11 +118,11 @@ export function createSchoen({ renderer, ultra = false }) {
     fuege(teile, n) { const o = new Float32Array(n * 4); let i = 0; for (const t of teile) { const a = t.attributes.ort, z = t.attributes.position.count; if (a) o.set(a.array, i * 4); else for (let j = 0; j < z; j++) o[(i + j) * 4 + 3] = 1; i += z; } return new THREE.BufferAttribute(o, 4); },
   });
 
-  let jetzt = null, bauMaler = null; const vorab = new WeakSet(); // die Welt, die gerade gezeichnet wird
+  const arbeit = { nah: 0, fern: 0, scheibe: 0, bewegt: 0, sammeln: 0, get formen() { return eingetroffen(); } }; let jetzt = null, bauMaler = null; const vorab = new WeakSet(); // die Welt, die gerade gezeichnet wird
   // Schattenkarten einzeln zeichnen: Dazwischen tauscht die Welt aus, was Schatten wirft (schattenBild)
   { const karte = renderer.shadowMap, male = karte.render; karte.render = function (lichter, scene, camera) { if (!jetzt || !lichter.length || jetzt.scene !== scene) { male.call(karte, lichter, scene, camera); return; } for (const l of lichter) { if (!l.shadow.needsUpdate && !l.shadow.autoUpdate) continue; const i = jetzt.licht.indexOf(l), nur = () => male.call(karte, [l], scene, camera); if (i < 0) nur(); else jetzt.schattenBild(i, nur, (was) => male.call(karte, [l], was, camera)); } }; }
   const schoen = {
-    nachbild, figuren, ultra, ART, offen: wartend,
+    nachbild, figuren, ultra, ART, offen: wartend, arbeit, // arbeit: Zähler für den Flugschreiber (?flug=1)
     zeichne(scene, camera, haelften, vorKamera) {
       // Beim ersten Bild einer Welt alle Stoffe übersetzen lassen, auch die gerade unsichtbaren (verdeckende Deko). Sonst stünde das Bild später mitten im Spiel über eine Sekunde
       if (jetzt && jetzt.scene === scene && !vorab.has(scene)) { vorab.add(scene); nachbild.vorab(scene, camera); }
@@ -148,7 +148,7 @@ export function createSchoen({ renderer, ultra = false }) {
         const s = licht[i], w = i ? FERN : nahW, r = w * 2 / s.shadow.mapSize.x; _p.set(x, y, z); const st = i ? r * 48 : r, a = Math.round(_p.dot(rechts) / st) * st, b = Math.round(_p.dot(auf) / st) * st, c = _p.dot(richtung); _p.set(0, 0, 0).addScaledVector(rechts, a).addScaledVector(auf, b).addScaledVector(richtung, c);
         s.target.position.copy(_p); s.position.copy(_p).addScaledVector(richtung, i ? 130 : 65); s.target.updateMatrixWorld(); s.updateMatrixWorld(); if (i) { const k = a + '|' + b, l = ablage[halb2]; if (k === l.ort && bildNr - l.nr < 20) return; l.ort = k; l.nr = bildNr; } s.shadow.needsUpdate = true;
       }
-      const fern = ALT.has('schatten') ? null : baueFernschatten({ renderer, scene, licht: licht[1], weite: FERN, rechts, auf, richtung, haufen, dazwischen: (_, los) => { const zurueck = groeber(1); los(); for (const [m, g] of zurueck) m.geometry = g; } });
+      const fern = ALT.has('schatten') ? null : baueFernschatten({ renderer, scene, licht: licht[1], weite: FERN, rechts, auf, richtung, haufen, zaehler: arbeit, dazwischen: (_, los) => { const zurueck = groeber(1); los(); for (const [m, g] of zurueck) m.geometry = g; } });
       const spurArt = S.boden === 'schnee' || S.boden === 'sand' ? S.boden : 'gras'; let klein = null, wiese = null, schwarm = null, felle = []; bauMaler = null;
       function streue(offen) { // lose Blätter und Kleinkram: in Häufchen, nie auf Eiern, Türen oder Figuren
         const g = gel, wichtig = []; for (const v of Object.values(level)) if (Array.isArray(v)) for (const o of v) if (o && typeof o.x === 'number' && typeof o.z === 'number') wichtig.push(o); const haufen = [];
@@ -159,7 +159,7 @@ export function createSchoen({ renderer, ultra = false }) {
       let formen = []; const FREMD = /^(ferne|himmel|wasser|vorland|laub|gras|wiese|fell|schwarm|partikel|wetter|gelaende)/, _k = new THREE.Vector3();
       // Leuchtendes und Warnzeichen (MeshBasicMaterial) sind für den Fernseher auf 0 bis 1 gemischt. Neben hellem Sonnenlicht wirken sie matt, deshalb hier heller
       function helle(o) { const m = o.material; if (m.isMeshBasicMaterial && !m.userData.hell) { m.userData.hell = 1; m.color.multiplyScalar(o.name === 'suchlicht' ? 3.4 : m.transparent ? 1.35 : 1.55); if (o.name === 'suchlicht') { m.opacity = 0.92; o.position.y = 0.4; o.matrixAutoUpdate = true; } } }
-      function sammleFormen() { formen = []; scene.traverse((o) => { if (o.isMesh) helle(o); if (!o.isMesh || o.userData.haufen || FREMD.test(o.name) || (o.parent && o.parent.name === 'ferne') || o.geometry.isInstancedBufferGeometry) return; const g = feine(o.geometry); if (eckenzahl(g) < 900) return; if (!g.userData.stufen) { if (!g.boundingBox) g.computeBoundingBox(); if (!g.boundingSphere) g.computeBoundingSphere(); bestelle(g, { bereiche: o.userData.rollen }); alleFormen.add(g); } if (g.userData.stufen.length > 1) formen.push(o); }); }
+      function sammleFormen() { arbeit.sammeln++; formen = []; scene.traverse((o) => { if (o.isMesh) helle(o); if (!o.isMesh || o.userData.haufen || FREMD.test(o.name) || (o.parent && o.parent.name === 'ferne') || o.geometry.isInstancedBufferGeometry) return; const g = feine(o.geometry); if (eckenzahl(g) < 900) return; if (!g.userData.stufen) { if (!g.boundingBox) g.computeBoundingBox(); if (!g.boundingSphere) g.computeBoundingSphere(); bestelle(g, { bereiche: o.userData.rollen }); alleFormen.add(g); } if (g.userData.stufen.length > 1) formen.push(o); }); }
       const alleFormen = new Set();
       function stelleFormen(c, grob) { for (const o of formen) { const g = feine(o.geometry); let d; if (o.name === 'welt') { const b = g.boundingBox; d = b.distanceToPoint(c); } else if (o.isInstancedMesh) { const s = g.boundingSphere, a = o.instanceMatrix.array; d = 1e6; for (let i = 0; i < o.count; i++) { const k = i * 16, q = Math.hypot(a[k + 12] - c.x, a[k + 13] - c.y, a[k + 14] - c.z) - (s.radius + s.center.length()) * Math.hypot(a[k], a[k + 1], a[k + 2]); if (q < d) d = q; } d = Math.max(0, d); } else { const s = o.boundingSphere || g.boundingSphere, e = o.matrixWorld.elements; _k.copy(s.center).applyMatrix4(o.matrixWorld); d = Math.max(0, _k.distanceTo(c) - s.radius * Math.hypot(e[0], e[1], e[2])); } o.geometry = fassung(g, stufeFuer(d, o.name === 'welt' ? grob : grob * 0.4)); } // auf Figuren schaut man genauer als auf Bauten
  }
@@ -241,7 +241,7 @@ export function createSchoen({ renderer, ultra = false }) {
         },
         // Rund um jede Schattenkarte: nur werfen lassen, was in sie fällt. In der fernen Karte reichen gröbere Formen
         schattenBild(i, male, einzeln) {
-          if (i && fern) { fern.bild(halb2, bildNr, einzeln); return; }
+          if (i && fern) { fern.bild(halb2, bildNr, einzeln); return; } if (i) arbeit.fern++; else arbeit.nah++;
           for (const h of haufen) h.fuerSchatten(i, licht[i].target.position, i ? FERN : nahW, rechts, auf, halb2); const zurueck = groeber(i);
           male(); for (const [m, g] of zurueck) m.geometry = g; for (const h of haufen) h.nachSchatten(i);
         },

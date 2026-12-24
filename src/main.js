@@ -297,9 +297,9 @@ async function start() {
     }
     input.verbraucht();
   }
-  let bild = 0, mess = null;
+  let bild = 0, mess = null, flug = null; // flug: Flugschreiber (?flug=1)
   function vorher(bildzeit) {
-    if (mess) mess.bildAnfang(bildzeit); const jetzt = performance.now(); input.update(); host.update(jetzt);
+    if (flug) flug.anfang(); if (mess) mess.bildAnfang(bildzeit); const jetzt = performance.now(); input.update(); host.update(jetzt);
     if (zustand === 'start') { startschirm.update(); if ((bild++ & 31) === 0) startschirm.auffrischen(); }
     else if (zustand === 'lobby') lobby.update(jetzt);
     else if (zustand === 'menue' || zustand === 'pause') menue.update(jetzt);
@@ -309,7 +309,7 @@ async function start() {
   }
   let male = zeichne;
   function rendere(alpha, dt) {
-    if (mess) mess.nachLogik(); zeit += dt; if (!L) return; const ruhig = !MESS && speicher.einstellungen.kamera !== 'dreht'; setzeRuhig(ruhig); setzeFokus(L.k.boss && L.k.boss.hp > 0 && L.level.kamera?.fokus !== false ? L.k.boss : null);
+    if (flug) flug.nachLogik(); if (mess) mess.nachLogik(); zeit += dt; if (!L) return; const ruhig = !MESS && speicher.einstellungen.kamera !== 'dreht'; setzeRuhig(ruhig); setzeFokus(L.k.boss && L.k.boss.hp > 0 && L.level.kamera?.fokus !== false ? L.k.boss : null);
     const kulisse = zustand === 'start' || zustand === 'menue' && !aktive.length || zustand === 'abspann';
     if (zustand === 'lobby' || zustand === 'menue') { lobby.stelle(dt); lobby.kamera(zeit); }
     else if (kulisse || !aktive.length) { const w = zeit * 0.05, r = L.level.rundblick || [0, 4, 0, 26, 12]; camera.position.set(r[0] + Math.sin(w) * r[3], r[4], r[2] + Math.cos(w) * r[3]); camera.lookAt(r[0], r[1], r[2]); }
@@ -326,11 +326,12 @@ async function start() {
     male(L.welt.scene, camera, zwei ? teilung.kameras : null, (c) => L.welt.fuerKamera(c));
     anzeige.update(dt, zustand === 'spiel' && !L.k.szene && !blick ? L.hinweise : null, zwei ? teilung : null);
     teilAnzeige.zeige(zwei ? teilung.anteil : 0, zwei ? aktive[teilung.links].spieler : null, zwei ? aktive[1 - teilung.links].spieler : null);
-    if (zustand === 'lobby') lobby.schilder(); if (debug) debug.bild(performance.now()); if (mess) mess.bildEnde();
+    if (zustand === 'lobby') lobby.schilder(); if (debug) debug.bild(performance.now()); if (mess) mess.bildEnde(); if (flug) flug.ende();
   }
   let halt = false; // Tests rechnen die Logik selbst (werkzeuge/)
   const loop = createLoop({ maxFps: MAX_FPS, before: vorher, step: (dt) => { if (!halt) logik(dt); }, render: rendere });
 
+  if (params.get('flug') === '1') { const { createFlugschreiber } = await import('./engine/flugschreiber.js'); flug = window.__flug = createFlugschreiber({ renderer, arbeit: schoen ? schoen.arbeit : {}, lage: () => ({ level: L ? L.name : '', ort: app.punkte && app.punkte[0] ? [Math.round(app.punkte[0].x), Math.round(app.punkte[0].y), Math.round(app.punkte[0].z)] : null, geteilt: !!(L && aktive.length && geteilt()), zustand }) }); }
   if (DEBUG || MESS || params.get('test') === '1') window.__spiel = {
     app, figur, input, host, speicher, klang, lobby, menue, renderer, camera, anzeige, debug, size, setzeAufloesung, THREE,
     get L() { return L; }, get k() { return L && L.k; }, get aktive() { return aktive; }, get kamera() { return kamera; }, get teilung() { return teilung; }, get blick() { return blick; },

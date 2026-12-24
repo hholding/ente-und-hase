@@ -9,11 +9,9 @@ import * as THREE from 'three';
 const SCHEIBEN = 5, SPRUNG = 45; // so viele Teile hat ein Neubau. Ab so vielen Metern auf einmal (Schnitt, Tür) entsteht alles sofort
 
 // licht: das ferne Sonnenlicht. haufen: Liste der Deko-Haufen. dazwischen(meshes, zeichne): tauscht kurz gröbere Formen ein
-export function baueFernschatten({ renderer, scene, licht, weite, rechts, auf, richtung, haufen, dazwischen }) {
+export function baueFernschatten({ renderer, scene, licht, weite, rechts, auf, richtung, haufen, dazwischen, zaehler }) {
   const s = licht.shadow, gl = renderer.getContext && renderer.getContext(), eintraege = new Map(), lagen = [0, 1].map(() => ({ ruhe: null, ort: new THREE.Vector3(), ziel: new THREE.Vector3(), stand: -1 }));
   const huelle = { visible: true, layers: { test: () => false }, children: [] }, _z = new THREE.Vector3(), lose = []; let bau = null, stand = 0, gesammelt = false;
-
-  const zaehler = { scheibe: 0, bewegt: 0 };
 
   function teileVon(o) { const l = []; o.traverse((m) => { if (m.isMesh && m.castShadow) l.push(m); }); return l; }
   const sichtbar = (m) => { for (let o = m; o; o = o.parent) if (!o.visible) return false; return true; };
@@ -46,12 +44,12 @@ export function baueFernschatten({ renderer, scene, licht, weite, rechts, auf, r
   }
   function scheibe(h, zeichne) { // die nächste Scheibe des Neubaus
     const hf = [], kinder = [], M = s.matrix.clone(); for (const x of bau.teile[bau.i]) if (x.h) { hf.push(x.h); x.h.fuerSchatten(1, bau.ort, weite, rechts, auf, h); kinder.push(...x.h.werfer(1)); } else if (x.o.parent) kinder.push(x.o);
-    stelle(bau.ort); dazwischen(kinder, () => { bau.karte = male(bau.karte, bau.i ? false : null, kinder, zeichne); }); for (const x of hf) x.nachSchatten(1); s.matrix.copy(M); /* gezeigt wird noch die alte Karte */ bau.i++; zaehler.scheiben++;
+    stelle(bau.ort); dazwischen(kinder, () => { bau.karte = male(bau.karte, bau.i ? false : null, kinder, zeichne); }); for (const x of hf) x.nachSchatten(1); s.matrix.copy(M); /* gezeigt wird noch die alte Karte */ bau.i++; zaehler.scheibe++;
   }
   function tausche(h) { const l = lagen[h], alt = l.ruhe; l.ruhe = bau.karte; l.ort.copy(bau.ort); l.stand = bau.stand; if (alt) lose.push(alt); bau = null; }
 
   return {
-    sammle, zaehler,
+    sammle,
     // Wohin die Karte dieser Bildhälfte soll. In großen ganzen Bildpunkten: Kanten flimmern nicht
     wunsch(h, x, y, z) { const st = weite * 2 / s.mapSize.x * 48; _z.set(x, y, z); const a = Math.round(_z.dot(rechts) / st) * st, b = Math.round(_z.dot(auf) / st) * st, c = Math.round(_z.dot(richtung) / 6) * 6; lagen[h].ziel.set(0, 0, 0).addScaledVector(rechts, a).addScaledVector(auf, b).addScaledVector(richtung, c); s.needsUpdate = true; },
     bild(h, nr, zeichne) {

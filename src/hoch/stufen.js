@@ -1,17 +1,17 @@
 // Wie fein muss eine Form gerade sein? Jede größere Form bekommt gröbere Fassungen, die im Hintergrund entstehen. Gezeigt wird immer
 // die gröbste, deren Abweichung auf dem Bildschirm kleiner als ein Bildpunkt bleibt. Bis sie fertig sind, bleibt es bei der feinen Form.
 import * as THREE from 'three';
-import { vereinfache } from './vereinfachen.js';
+import { baueStufen } from './packen.js';
 
 export const FEHLER = [0.004, 0.01, 0.02, 0.04, 0.08, 0.16, 0.3]; // Abweichung je Stufe in Metern
 const PUNKT = 0.00086; // so groß ist ein Bildpunkt in 1 m Abstand (1080 Zeilen)
 let arbeiter = null, nr = 0; const offen = new Map();
-export const wartend = () => offen.size;
+export const wartend = () => offen.size, eingetroffen = () => fertige; let fertige = 0;
 
-function schicke(form, fertig) {
-  if (typeof Worker === 'undefined') { if (globalThis.STUFEN_SOFORT) fertig(vereinfache(form, FEHLER)); return; }
-  if (!arbeiter) { arbeiter = new Worker(new URL('./stufen-arbeiter.js', import.meta.url), { type: 'module' }); arbeiter.onmessage = (e) => { const f = offen.get(e.data.nr); offen.delete(e.data.nr); if (f && e.data.aus) f(e.data.aus); }; arbeiter.onerror = () => { offen.clear(); }; }
-  offen.set(++nr, fertig); arbeiter.postMessage({ nr, form, fehler: FEHLER });
+function schicke(form, felder, fertig) {
+  if (typeof Worker === 'undefined') { if (globalThis.STUFEN_SOFORT) fertig(baueStufen(form, felder, FEHLER)); return; }
+  if (!arbeiter) { arbeiter = new Worker(new URL('./stufen-arbeiter.js', import.meta.url), { type: 'module' }); arbeiter.onmessage = (e) => { const f = offen.get(e.data.nr); offen.delete(e.data.nr); fertige++; if (f && e.data.aus) f(e.data.aus); }; arbeiter.onerror = () => { offen.clear(); }; }
+  offen.set(++nr, fertig); arbeiter.postMessage({ nr, form, felder, fehler: FEHLER }, [...new Set(Object.values(form).filter(Boolean).map((a) => a.buffer))]); // der Auszug gehört danach dem Hintergrund, kopiert werden nur die Eckenwerte
 }
 // Was der Rechner braucht: Orte, Richtungen, Farben und Stoff jeder Ecke. bereiche: Teile, die später umgefärbt werden, bleiben getrennt
 function auszug(g, bereiche) {
@@ -22,20 +22,17 @@ function auszug(g, bereiche) {
 export const eckenzahl = (g) => (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0);
 const taugt = (g) => eckenzahl(g) > 900 && g.attributes.normal && g.attributes.normal.itemSize === 3 && !g.attributes.position.isInterleavedBufferAttribute && !Object.keys(g.morphAttributes).length;
 
-// Eigene, dicht gepackte Ecken für eine gröbere Fassung: Lägen sie verstreut in der feinen Form, müsste die Grafikkarte viel öfter in den Speicher greifen
-function packe(g, idx) {
-  const n = g.attributes.position.count, neu = new Int32Array(n).fill(-1), alt = new Uint32Array(n), I = new Uint32Array(idx.length); let z = 0; for (let i = 0; i < idx.length; i++) { let k = neu[idx[i]]; if (k < 0) { k = neu[idx[i]] = z; alt[z++] = idx[i]; } I[i] = k; }
-  const h = new THREE.BufferGeometry(), namen = Object.keys(g.attributes), breite = namen.reduce((s, k) => s + g.attributes[k].itemSize, 0), d = new Float32Array(z * breite), puffer = new THREE.InterleavedBuffer(d, breite); let o = 0;
-  for (const k of namen) { const a = g.attributes[k], s = a.itemSize, q = a.array; for (let i = 0; i < z; i++) for (let j = 0; j < s; j++) d[i * breite + o + j] = a.normalized ? THREE.MathUtils.denormalize(q[alt[i] * s + j], q) : q[alt[i] * s + j]; h.setAttribute(k, new THREE.InterleavedBufferAttribute(puffer, s, o)); o += s; }
-  h.setIndex(new THREE.BufferAttribute(z < 65535 ? Uint16Array.from(I) : I, 1)); return h;
+// Eine fertig gepackte Fassung als Form von Three.js
+function huelle(g, { index, d }) {
+  const h = new THREE.BufferGeometry(); if (!d) { for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(new THREE.BufferAttribute(index, 1)); return h; }
+  const namen = Object.keys(g.attributes), puffer = new THREE.InterleavedBuffer(d, namen.reduce((s, k) => s + g.attributes[k].itemSize, 0)); let o = 0; for (const k of namen) { const s = g.attributes[k].itemSize; h.setAttribute(k, new THREE.InterleavedBufferAttribute(puffer, s, o)); o += s; } h.setIndex(new THREE.BufferAttribute(index, 1)); return h;
 }
 // Bestellt die Stufen einer Form. Danach steht in g.userData.stufen: [fein, …], gleiche Einträge heißen "lohnt nicht gröber"
 export function bestelle(g, { bereiche = null, verstreut = !!bereiche, wennFertig = null } = {}) { // verstreut: Ecken mit der feinen Form teilen (nötig, wenn das Spiel sie später umfärbt)
   if (g.userData.stufen) return; g.userData.stufen = [g]; if (!taugt(g)) return;
-  schicke(auszug(g, bereiche), (aus) => {
-    let letzte = g; const l = [g]; for (const idx of aus) {
-      if (idx.length < eckenzahl(letzte) * 0.9 && idx.length) { let h; if (verstreut) { h = new THREE.BufferGeometry(); for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(new THREE.BufferAttribute(idx, 1)); } else h = packe(g, idx); h.boundingBox = g.boundingBox; h.boundingSphere = g.boundingSphere; h.userData.fein = g; letzte = h; } l.push(letzte);
-    }
+  const felder = verstreut ? null : Object.values(g.attributes).map((a) => ({ a: a.array, s: a.itemSize, norm: a.normalized }));
+  schicke(auszug(g, bereiche), felder, (aus) => {
+    let letzte = g; const l = [g]; for (const s of aus) { if (s) { const h = huelle(g, s); h.boundingBox = g.boundingBox; h.boundingSphere = g.boundingSphere; h.userData.fein = g; letzte = h; } l.push(letzte); }
     g.userData.stufen = l; if (wennFertig) wennFertig(l);
   });
 }

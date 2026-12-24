@@ -144,6 +144,10 @@ Nach jeder Änderung an Ort oder Kamera `node werkzeuge/szenen.mjs NAME` laufen 
     node werkzeuge/flaechen.mjs [hof,w1] [--stufe=tv|hoch]               (ohne Browser: deckungsgleiche Flächen, die flackern würden)
     node werkzeuge/flackern.mjs ORDNER [dach,muehle,kate,figur,boss] [--tv]   (Bildfolgen und Flackern je Bildpunkt, über 3 Mal pro Sekunde ist ein Fehler)
 
+    node werkzeuge/ruckler.mjs ORDNER [hof,w4] [--2] [--alt=schatten] [--sek=40]   (fährt durch die Level, schreibt Flugschreiber-Dateien und wertet sie aus)
+    node werkzeuge/flugbericht.mjs flug-w4.json                          (Auswertung einer Aufzeichnung: im Spiel ?flug=1, dann F9 oder der Knopf unten links)
+
+Zum Eingrenzen schaltet ?alt=schatten den fernen Schatten in der Laptop-Stufe auf den alten Weg zurück (alles auf einmal, alle 20 Bilder).
 Bildraten messen: EH_MESSUNG=1 davor setzen, dann warten alle anderen Tests so lange.
 
 Eier: `{nr, name, mission, x, z, y | auf | boden, wenn}`. auf zählt ab der obersten Fläche an der Stelle, boden ab dem Gelände (unter Dächern nehmen).

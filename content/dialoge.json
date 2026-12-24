@@ -357,8 +357,10 @@
       "Kurze Pause. Weiter!"
     ],
     "koennen": {
-      "hund": "Aktion: buddeln, wo die Erde locker ist. Schwimmen kann er auch.",
-      "katze": "An Wänden hochklettern: einfach dagegenlaufen. Aktion: Wirbel."
+      "ente": "Flattert, schwimmt und wirft Eier.",
+      "hase": "Springt am höchsten. Aktion: Wirbel.",
+      "hund": "Buddelt, wo die Erde locker ist. Schwimmt auch.",
+      "katze": "Klettert Kratzwände hoch: einfach dagegenlaufen."
     },
     "rotpelz": {
       "stadt1": "Achtung, Durchsage! Zwei Haustiere ohne Fahrschein im Stadtgebiet!",

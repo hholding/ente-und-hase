@@ -69,6 +69,20 @@ const T = {
     // Kein Korb in einer Welt, in der der Freund noch fehlen kann, führt zu einem Pflicht-Ei: Mit fünf anderen Eiern geht es immer weiter
     leer({ freunde: [] }); await level('w1'); pruefe(!S.k.dinge.some((o) => o.d && o.d.typ === 'korb'), 'Welt 1 braucht keinen Freund');
   },
+  // Ein Druck ist genau ein Tausch, egal wie lange man hält. Zu zweit winkt die Wechseltaste, am Korb tauscht sie
+  async tausch() {
+    const el = (id) => document.getElementById(id); S.speicher.stand.freunde = ['freund1', 'freund2', 'freund3', 'freund4', 'freund5'];
+    for (const wer of ['ente', 'duo']) for (const [korb, neu] of [['hund', 'hund'], ['katze', 'katze']]) {
+      await level('hof', wer); const o = S.k.dinge.find((q) => q.d && q.d.typ === 'korb' && q.d.wer === korb), a = S.aktive[0], alt = a.spieler.art; a.spieler.setze(o.x, o.y + 0.05, o.z); if (S.aktive[1]) S.aktive[1].spieler.setze(o.x + 4, S.L.welt.hoeheBei(o.x + 4, o.z + 6) + 0.05, o.z + 6); lauf(20);
+      let wechsel = 0, war = a.spieler; const zaehle = (n) => { for (let i = 0; i < n; i++) { S.ohneBlick(); lauf(1, true); if (a.spieler !== war) { wechsel++; war = a.spieler; } } }, mit = (taste, n) => { wechsel = 0; halte({ [taste]: true }); zaehle(n); const g = wechsel; lasse(); zaehle(5); return g === wechsel ? g : -1; }, t = wer + ', Korb ' + korb + ': ';
+      const kurz = mit('action', 6), art1 = a.spieler.art, da = !el('rolle').hidden, name = el('rolle').children[0].textContent, bann = el('banner').children[0].textContent === name; pruefe(kurz === 1 && art1 === neu, t + '100 ms gedrückt, ein Tausch (' + kurz + ')'); pruefe(da && name === a.spieler.name && !bann, t + 'Der Name steht klein am Rand (' + name + ')');
+      const lang = mit('action', 120); pruefe(lang === 1 && a.spieler.art === alt, t + '2 s gehalten, ein Tausch zurück (' + lang + ')'); pruefe(el('rolle').children[0].textContent === a.spieler.name, t + 'Die neue Anzeige ersetzt die alte sofort'); for (let i = 0; i < 5; i++) mit('action', 6); pruefe(a.spieler.art === neu, t + 'Fünf Drücke, fünf Tausche'); zaehle(170); pruefe(el('rolle').hidden, t + 'Danach verschwindet sie');
+      if (wer === 'duo') { pruefe(S.app.wechselName(0) === 'Tauschen', t + 'Am Korb heißt die Taste Tauschen'); const w = mit('wechsel', 120); pruefe(w === 1 && a.spieler.art === alt, t + 'Auch die Wechseltaste tauscht einmal, 2 s gehalten (' + w + ')'); a.spieler.setze(0, S.L.welt.hoeheBei(0, 14) + 0.05, 14); lauf(20); pruefe(S.app.wechselName(0) === 'Winken', t + 'Weg vom Korb heißt sie Winken'); const v = mit('wechsel', 6); pruefe(v === 0 && a.spieler.art === alt, t + 'und winkt nur'); }
+      else pruefe(S.app.wechselName(0) === 'Wechseln', t + 'Allein heißt sie Wechseln');
+    }
+    // Der Uhu hört das Winken: mit der Aktionstaste und zu zweit mit der Wechseltaste
+    for (const [wer, taste] of [['ente', 'action'], ['duo', 'action'], ['duo', 'wechsel']]) { await level('b6', wer); const B = S.k.boss; let n = 0; while (B.zustand !== 'suchen' && n++ < 1800) { S.ohneBlick(); lauf(1); } B.traut = 0; const v = B.verstecke ? B.verstecke[0] : S.k.dinge.find((o) => o.d && o.d.typ === 'versteck'); const f = S.aktive[0].spieler, r = (v.r || 1) + 0.8, w = Math.atan2(v.x - B.x0, v.z - B.z0); f.setze(v.x + Math.sin(w) * r, S.L.welt.hoeheBei(v.x + Math.sin(w) * r, v.z + Math.cos(w) * r) + 0.05, v.z + Math.cos(w) * r); lauf(8); const vor = B.zustand; halte({ [taste]: true }); lauf(3); lasse(); pruefe(vor === 'suchen' && B.zustand === 'horcht', 'Uhu, ' + wer + ', ' + taste + ': Er horcht aufs Winken (' + vor + ' > ' + B.zustand + ')'); }
+  },
 };
 for (const [n, f] of Object.entries(T)) { if (wahl && !wahl.includes(n)) continue; console.log(n); try { await f(); } catch (e) { schlecht++; console.log('  FEHLT ' + e.stack.slice(0, 700)); } }
 console.log(`${gut} ok, ${schlecht} fehlt · Fehler: ${fehler.length}`); for (const f of fehler.slice(0, 5)) console.log('  ' + f.slice(0, 500)); process.exit(schlecht || fehler.length ? 1 : 0);

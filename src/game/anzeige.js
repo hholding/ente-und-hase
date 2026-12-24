@@ -91,7 +91,7 @@ export function zeigeMeldung(text) {
 export function createAnzeige(camera, Vector3) {
   const $ = (id) => document.getElementById(id);
   const zaehler = $('zaehler'), zaehlerText = $('zaehlertext'), zaehlerOrt = $('zaehlerort'), zettel = $('merkzettel'), uhrEl = $('uhr');
-  const banner = $('banner'), unter = $('untertitel'), balken = $('bossbalken'), blende = $('blende'), neuEl = $('neu');
+  const banner = $('banner'), unter = $('untertitel'), balken = $('bossbalken'), blende = $('blende'), neuEl = $('neu'), rolleEl = $('rolle'); let rolleRest = 0;
   let unterText = '', zettelRest = 0, neuRest = 0, uhrWert = null, balkenWar = '';
   const bannerReihe = []; let bannerRest = 0;
   // Nur schreiben, wenn sich der Text wirklich ändert
@@ -178,6 +178,8 @@ export function createAnzeige(camera, Vector3) {
     // Kleine Nachricht unter dem Zähler ("Sonnenkerne 3 / 8")
     zaehlt(name, n, gesamt) { setze(zettel, name + ' ' + n + ' / ' + gesamt); zettel.hidden = false; zettelRest = 2.5; },
     uhr(sek) { if (sek === uhrWert) return; uhrWert = sek; uhrEl.hidden = sek === null; if (sek !== null) { setze(uhrEl, String(sek)); uhrEl.classList.toggle('knapp', sek <= 5); } },
+    // Wer man nach dem Tausch ist: klein am Rand, unter den Herzen. Ein neuer Tausch ersetzt den alten Text sofort
+    rolle(name, zeile, farbe, rechts) { setze(rolleEl.children[0], name); setze(rolleEl.children[1], zeile); rolleEl.style.setProperty('--farbe', farbe || '#b8642c'); rolleEl.classList.toggle('rechts', !!rechts); rolleEl.hidden = false; rolleRest = 2.6; },
     // Große Nachricht. Mehrere kommen nacheinander.
     banner(titel, zeile = '', sek = 2.6, blau = false) { bannerReihe.push({ titel, zeile, sek, blau }); },
     // bis: so viele Buchstaben sind schon zu sehen (der Rest hält unsichtbar den Platz frei). warte: Das Zeichen "weiter" zeigen
@@ -211,7 +213,7 @@ export function createAnzeige(camera, Vector3) {
     leere() {
       for (const b of blasen) { b.rest = 0; zeige(b, false); }
       for (const h of hinweise) zeige(h, false);
-      bannerReihe.length = 0; bannerRest = 0; banner.hidden = true; zettel.hidden = true; neuEl.hidden = true; unter.hidden = true;
+      bannerReihe.length = 0; bannerRest = 0; banner.hidden = true; zettel.hidden = true; neuEl.hidden = true; unter.hidden = true; rolleEl.hidden = true; rolleRest = 0;
       uhrWert = null; uhrEl.hidden = true; balkenWar = ''; balken.hidden = true;
     },
     get bannerDa() { return bannerRest > 0 || bannerReihe.length > 0; },
@@ -221,6 +223,7 @@ export function createAnzeige(camera, Vector3) {
     update(dt, liste, teilung) {
       if (zettelRest > 0 && (zettelRest -= dt) <= 0) zettel.hidden = true;
       if (neuRest > 0 && (neuRest -= dt) <= 0) neuEl.hidden = true;
+      if (rolleRest > 0 && (rolleRest -= dt) <= 0) rolleEl.hidden = true;
       if (bannerRest > 0 && (bannerRest -= dt) <= 0) banner.hidden = true;
       if (bannerRest <= 0 && bannerReihe.length) { const b = bannerReihe.shift(); setze(banner.children[0], b.titel); setze(banner.children[1], b.zeile); banner.classList.toggle('blau', b.blau); banner.hidden = false; bannerRest = b.sek; }
       for (const b of blasen) {

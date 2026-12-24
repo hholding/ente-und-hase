@@ -36,61 +36,67 @@ Intel Arc 140T (vorher, hoch) und NVIDIA RTX 5060 Laptop (ultra), 1920x1080, Bil
 
 | Level | FPS vorher | FPS hoch | FPS hoch, geteilt | FPS ultra | TV vorher (Draw Calls / Dreiecke) | TV jetzt |
 |---|---|---|---|---|---|---|
-| [hof Mühlenhof](hof.jpg) | 272 | 100 | 100 (90) | 113 | 73 / 215.980 | 73 / 215.948 |
-| [haus Mühlenhaus](haus.jpg) | 443 | 113 | 71 (69) | 98 | 15 / 30.729 | 15 / 30.769 |
-| [w1 Sonnenblumenfeld](w1.jpg) | 267 | 112 | 92 (77) | 132 | 66 / 243.316 | 66 / 243.292 |
-| [w2 Riesen-Gemüsegarten](w2.jpg) | 244 | 96 | 90 (87) | 123 | 70 / 234.330 | 70 / 234.290 |
-| [w3 Korallenriff](w3.jpg) | 202 | 95 | 85 (76) | 106 | 71 / 338.572 | 71 / 338.360 |
-| [w4 Mango-Dschungel](w4.jpg) | 238 | 81 | 79 (78) | 92 | 70 / 398.474 | 70 / 398.450 |
-| [w5 Piratenbucht](w5.jpg) | 258 | 85 | 95 (94) | 110 | 75 / 252.244 | 75 / 252.260 |
-| [w6 Flüsterwald](w6.jpg) | 242 | 84 | 87 (85) | 84 | 74 / 303.157 | 74 / 303.927 |
-| [w7 Gipfel-Alm](w7.jpg) | 303 | 99 | 85 (84) | 135 | 46 / 175.556 | 46 / 175.572 |
-| [w8 Fuchsopolis](w8.jpg) | 260 | 76 | 72 (71) | 86 | 57 / 189.130 | 57 / 189.154 |
-| [b1 Kikeriki-Kaiser](b1.jpg) | 366 | 110 | 100 (99) | 135 | 31 / 100.596 | 31 / 100.596 |
-| [b2 Kartoffelkäfer-Panzer](b2.jpg) | 362 | 94 | 101 (101) | 143 | 36 / 112.586 | 36 / 112.586 |
-| [b3 Mecha-Krake](b3.jpg) | 314 | 115 | 91 (91) | 148 | 43 / 148.476 | 43 / 148.476 |
-| [b4 Affenkönig](b4.jpg) | 267 | 102 | 81 (79) | 138 | 43 / 136.462 | 43 / 136.462 |
-| [b5 Kapitän Pelikan](b5.jpg) | 377 | 107 | 91 (88) | 159 | 34 / 87.824 | 34 / 87.824 |
-| [b6 Uhu-Wächter](b6.jpg) | 330 | 100 | 105 (103) | 132 | 40 / 110.393 | 40 / 110.393 |
-| [b7 Frost-Yeti](b7.jpg) | 391 | 85 | 80 (77) | 114 | 29 / 92.828 | 29 / 92.932 |
-| [b8 Rotpelz, Finale](b8.jpg) | 360 | 100 | 89 (88) | 107 | 39 / 71.048 | 39 / 71.056 |
-| [nordlicht Strand von Nordlicht](nordlicht.jpg) | 294 | 135 | 95 (94) | 138 | 34 / 76.887 | 34 / 76.895 |
+| [hof Mühlenhof](hof.jpg) | 272 | 85 | 95 (94) | 99 | 73 / 215.980 | 73 / 215.948 |
+| [haus Mühlenhaus](haus.jpg) | 443 | 119 | 72 (71) | 94 | 15 / 30.729 | 15 / 30.769 |
+| [w1 Sonnenblumenfeld](w1.jpg) | 267 | 84 | 85 (84) | 121 | 66 / 243.316 | 66 / 243.292 |
+| [w2 Riesen-Gemüsegarten](w2.jpg) | 244 | 87 | 81 (80) | 104 | 70 / 234.330 | 70 / 234.290 |
+| [w3 Korallenriff](w3.jpg) | 202 | 91 | 92 (92) | 97 | 71 / 338.572 | 71 / 338.360 |
+| [w4 Mango-Dschungel](w4.jpg) | 238 | 74 | 76 (76) | 72 | 70 / 398.474 | 70 / 398.450 |
+| [w5 Piratenbucht](w5.jpg) | 258 | 84 | 94 (93) | 125 | 75 / 252.244 | 75 / 252.260 |
+| [w6 Flüsterwald](w6.jpg) | 242 | 71 | 84 (82) | 81 | 74 / 303.157 | 74 / 303.927 |
+| [w7 Gipfel-Alm](w7.jpg) | 303 | 79 | 78 (76) | 117 | 46 / 175.556 | 46 / 175.572 |
+| [w8 Fuchsopolis](w8.jpg) | 260 | 67 | 74 (73) | 87 | 57 / 189.130 | 57 / 189.154 |
+| [b1 Kikeriki-Kaiser](b1.jpg) | 366 | 87 | 99 (96) | 131 | 31 / 100.596 | 31 / 100.596 |
+| [b2 Kartoffelkäfer-Panzer](b2.jpg) | 362 | 88 | 97 (96) | 130 | 36 / 112.586 | 36 / 112.586 |
+| [b3 Mecha-Krake](b3.jpg) | 314 | 94 | 91 (86) | 98 | 43 / 148.476 | 43 / 148.476 |
+| [b4 Affenkönig](b4.jpg) | 267 | 72 | 75 (75) | 97 | 43 / 136.462 | 43 / 136.462 |
+| [b5 Kapitän Pelikan](b5.jpg) | 377 | 89 | 77 (76) | 110 | 34 / 87.824 | 34 / 87.824 |
+| [b6 Uhu-Wächter](b6.jpg) | 330 | 87 | 91 (90) | 103 | 40 / 110.393 | 40 / 110.393 |
+| [b7 Frost-Yeti](b7.jpg) | 391 | 70 | 74 (70) | 74 | 29 / 92.828 | 29 / 92.932 |
+| [b8 Rotpelz, Finale](b8.jpg) | 360 | 95 | 92 (92) | 109 | 39 / 71.048 | 39 / 71.056 |
+| [nordlicht Strand von Nordlicht](nordlicht.jpg) | 294 | 104 | 93 (91) | 133 | 34 / 76.887 | 34 / 76.895 |
 | Hof in laptop/ (Vergleich) | 92 | - | - | - | - | - |
 
 Im geteilten Bild spart die Stufe "hoch" ein wenig: zweifache statt vierfache Kantenglättung, eine kleinere nahe Schattenfläche, gröbere Schritte bei Spiegelungen,
 kürzere Sichtweite für kleine Deko. Die Bildrate schwankt auf dem Laptop trotzdem um bis zu ein Drittel, weil der Intel-Chip nach Minuten unter Volllast herunter taktet.
 Deshalb ist die geteilte Spalte der Mittelwert aus zwei Durchgängen mit Pausen, in Klammern steht der schlechteste einzelne Messwert.
 
-Abschlussmessung des geteilten Bildes am 24.12.2026 auf ruhigem Rechner (154 Messungen, 0 Konsolenfehler): Kein einziger Wert liegt unter 69. Gemessen wird mit der Kamera-Einstellung
-"dreht mit", die das Bild am frühesten teilt. Stehen die Figuren an einem Blick nah beisammen, bleibt es trotzdem ein Bild (zum Beispiel in den Arenen).
-Die Spalten "hoch" und "ultra" sind vom 23.12.2026. Im normalen Spiel mit Bildraten-Grenze war im Mühlenhaus und in Fuchsopolis die längste Lücke zwischen zwei Bildern 19 ms, der schwächste Blick (w8, Start, allein) lief dabei mit 63 FPS.
+Die Spalten "hoch", "hoch, geteilt" und "ultra" sind am 24.12.2026 auf ruhigem Rechner gemessen (308 Messungen, 0 Konsolenfehler), "hoch" allein und "ultra" je einmal, geteilt zweimal.
+Ein einziger Wert lag unter 60: w8, Startblick, geteilt, einmal 56 (im zweiten Durchgang 72). Danach rechnet die nasse Straße geteilt sparsamer, vier neue Durchgänge
+liegen dort bei 73 bis 75, sie stehen in der Tabelle. Gemessen wird mit der Kamera-Einstellung "dreht mit", die das Bild am frühesten teilt.
+Stehen die Figuren an einem Blick nah beisammen, bleibt es trotzdem ein Bild (zum Beispiel in den Arenen).
 Am Fernseher schwanken die Draw Calls je nach Augenblick um eins, die Dreiecke um ein paar Partikel. Für w6 ist das in je drei Durchgängen nachgeprüft: vorher und nachher 74.
 
 ## Urteil des Prüfers
 
-Ein Prüfer mit frischem Blick hat jedes Level mit den Vorher-Bildern, den Konzeptbildern und dem Hof in laptop/ verglichen (23.12.2026). Schwere Befunde gibt es keine mehr.
+Zwei Prüfer mit frischem Blick haben am 24.12.2026 alle Level mit den Vorher-Bildern und dem Hof in laptop/ verglichen (Stand ddfdcce), ohne die früheren Urteile zu kennen.
+Skala: deutlich besser, besser, knapp besser, gleich, schlechter. Alle 19 Level sind deutlich besser als vorher, und alle 19 sind besser als der Laptop-Hof: zwei deutlich, zwölf klar, fünf knapp.
 
-| Level | besser als vorher | besser als der Hof in laptop/ | in einem Satz |
+| Level | gegen vorher | gegen den Hof in laptop/ | in einem Satz |
 |---|---|---|---|
-| hof | ja | ja | Gras, Wegränder, Laub, Schnee und Schatten sind viel reicher, die Fernsicht ist in laptop/ aufgeräumter |
-| haus | ja | ja | warmes Licht, Dielen, Teppiche und Tapete ergeben einen geschlossenen Raum |
-| w1 | ja | ja | dichtes Gras, Mohn, Sonnenblumen und gestaffelte Hügel |
-| w2 | ja | ja (nach einer Nachbesserung, davor gleich) | Kohl, Dorf, felsige Hänge und eine geblümte Riesenkanne |
-| w3 | ja | ja | Lichtnetze, Farbtiefe und bewachsene Riffhänge |
-| w4 | ja | ja | Blattwerk, Lichtflecken und der Tempel im Dunst |
-| w5 | ja | ja | Wasser, Palmen, Schiff und Inseln, sofort Urlaub |
-| w6 | ja | ja | Abendlicht und Baumschatten, das stimmungsvollste Level |
-| w7 | ja | ja | Schneetannen, Eisfälle und blaue Schatten |
-| w8 | ja | ja | der größte Sprung: aus leerem Rosa wurde eine leuchtende Stadt |
-| b1 | ja | ja | Steinmauer, Banner, Gras und Lehmboden |
-| b2 | ja | ja, knapp | Ackerfurchen und Kohlköpfe, der Käfer selbst ist schlichter |
-| b3 | ja | ja | Lichtnetze, Korallen und Fischschwärme |
-| b4 | ja | ja, deutlich | Tiefe, Wasserfälle und Ruine |
-| b5 | ja | ja | Decksplanken, Lichterketten und Wasser |
-| b6 | ja | ja, knapp | schönes Gras und Pilze, das Licht könnte mutiger sein |
-| b7 | ja | ja | verschneite Felsen, Höhlentor und Glitzerschnee |
-| b8 | ja | ja, deutlich | Neonringe, nasser Boden und Dunst |
-| nordlicht | ja (alle fünf Blicke) | ja (alle fünf) | Sturm und Kate auf Höhe der besten Welten, Brise, Teestunde und Polarlicht fast; danach noch nachgebessert: grüne Spiegelung, grauere Brise, Leuchtturm im Sturm |
+| hof | deutlich besser | besser | runde Felsen, Blumen und weiches Licht; Wiese, Laub und Tiefe sind reicher, der Laptop-Hof bleibt ruhiger und klarer |
+| haus | deutlich besser | besser | Dielen, Tapete, Teppiche und Sonnenflecken machen aus der leeren Kiste eine Stube |
+| w1 | deutlich besser | besser | Mohnwiese und Dorf am Horizont statt leerer Fläche, Dichte und Fernsicht sind stärker |
+| w2 | deutlich besser | knapp besser | Kohl, Erdgrube und Gießkanne haben Material, Hänge und Hügelrand bleiben etwas kahl |
+| w3 | deutlich besser | knapp besser | Sand, Lichtmuster und Korallen sind stimmig, die Kante zwischen Sand und Fels ist unruhig |
+| w4 | deutlich besser | besser | echtes Laub, Moos und Felsen, dichter und tiefer als der Hof |
+| w5 | deutlich besser | besser | türkises Wasser, Palmen und runde Felsen, Wasser und Fernsicht liegen klar über dem Teich |
+| w6 | deutlich besser | besser | Lichtflecken und Rinde, die gemütlichste Lichtstimmung von allen |
+| w7 | deutlich besser | knapp besser | verschneite Tannen und blaue Schatten, sehr schöner Startblick, die Felswände sind unruhiger |
+| w8 | deutlich besser | besser | aus der blassen Kulisse wurde eine leuchtende Stadt mit Tiefe |
+| b1 | deutlich besser | knapp besser | Steinmauer, Banner und Strohballen, der große Sandplatz ist eher leer |
+| b2 | deutlich besser | besser | Ackerfurchen, Trockenmauer und warmes Licht, Boden und Käferpanzer sind hochwertiger |
+| b3 | deutlich besser | knapp besser | Lichtmuster, Korallen und Felswand, der Sand ist recht hell |
+| b4 | deutlich besser | besser | Laub, Wasserfälle und Fels, mehr Tiefe und Dichte |
+| b5 | deutlich besser | besser | Planken, Segel und Inseln, Wasser und Weite schlagen den Teich am Hof |
+| b6 | deutlich besser | deutlich besser | Abendlicht, Laternen und Leuchtpilze, die dichteste Stimmung der Arenen |
+| b7 | deutlich besser | besser | Schneefelsen und Eishöhle, starke Bühne für den Yeti |
+| b8 | deutlich besser | besser | Neon, Fenster und nasser Boden, Licht und Tiefe sind stärker |
+| nordlicht | deutlich besser | deutlich besser | Brandung, Licht aus der Kate und Polarlicht gewinnen in jedem der fünf Blicke |
 
-Was sich noch lohnen würde (alles mittlere oder kleine Befunde): Fels mit mehr Schichtung und Kanten, Übergänge vom Spielfeld zur Ferne (w1, w4, w5),
-gröbere Bosse (Käfer, Uhu), Laternenlicht in b6, flachere Falten im Vorhang der Kate.
+Zwischen den Prüfrunden schwankt das Urteil um eine Stufe: b2 und w6 lagen in den beiden Runden davor bei "deutlich", hier bei "besser".
+Als auffällig nannten sie sieben Stellen. Danach behoben (in den Bildern hier schon drin): Wasserstrahl der Gießkanne (w2), Oberkante der Eisfälle (w7), Lichtring am Fenster (haus),
+Knick in der Reling (b5), Zickzack im Schnee der nahen Tanne (b7), zerfallende Spiegelungen (b8). Geblieben ist eine: In b8 stecken die Wurfkörper des Bosses kurz ineinander, wenn sie erscheinen. Das ist Spielablauf und war vorher schon so.
+
+Was sich noch lohnen würde (mittlere Befunde): die Kante zwischen Sand und Fels im Riff, kahle Hänge am Rand des Gartens, ein stärker gegliederter Sandplatz in b1,
+Wurzeln und Krone des großen Baums in b4, ruhigere Schatten an den Hängen in b6, eckige Inselränder in w5.

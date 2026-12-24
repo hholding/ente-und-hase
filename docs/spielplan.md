@@ -24,8 +24,8 @@ Belegt am 23. und 24.12.2026:
 
 - Durchlauf vom Prolog bis zum Abspann im Browser (werkzeuge/ganz.mjs), solo und zu zweit: je 120 von 120 Eiern (8 x 12 + 24), 8 Bosse,
   5 Freunde, 0 Konsolenfehler, 61 und 63 Minuten Spielzeit (Bot). Szenen, Türen und Frosttürme laufen dabei echt mit.
-  Nach dem Grafik-Umbau in Stufe "hoch" wiederholt (`--stufe=hoch`), zuletzt am 24.12.2026 mit der ruhigen Kamera und dem leichteren Affenkönig (Commit 08b1ad7):
-  dasselbe Ergebnis, jede Stelle im ersten Versuch.
+  Nach dem Grafik-Umbau in Stufe "hoch" wiederholt (`--stufe=hoch`), zuletzt am 24.12.2026 auf dem endgültigen Stand (Commit 02888f3):
+  dasselbe Ergebnis, je 62 Minuten Spielzeit.
 - Ladetest in Stufe "hoch" (Hof, w1, w4, w6, Nordlicht, allein und geteilt): 0 Konsolenfehler, kein Standbild, längste Lücke zwischen zwei Bildern 44 ms.
 - Vor dem Grafik-Umbau geprüft und seitdem nicht wiederholt: Handy-Controller mit zwei Handy-Seiten (werkzeuge/handy.mjs): verbinden, Figurenwahl, Spielstand, Sticks zugleich, geteiltes Bild,
   alle Knöpfe, Pause, Neuladen der Handy-Seite.
@@ -130,30 +130,30 @@ Prüfen: `node werkzeuge/schnell.mjs LEVEL` (ohne Browser, Sekunden), `node werk
 
 Gemessen am 22. und 23.12.2026 mit werkzeuge/messen.mjs auf dem Entwicklungsrechner (Intel Arc 140T, Bildschirm 120 Hz), schlechtester Wert
 über mehrere Stellen je Level. TV: `?tv=1`, zu zweit weit auseinander (geteiltes Bild), Grenze 150 Draw Calls. Laptop: Stufe "hoch", 1920x1080, ohne Bildraten-Grenze,
-mit werkzeuge/blicke.mjs an festen Blicken (Einzelheiten in docs/grafik/README.md), Grenze 60 FPS. Geteiltes Bild: Abschlussmessung vom 24.12.2026,
-Mittelwert aus zwei Durchgängen, der schlechteste einzelne Wert von 154 ist 69.
+mit werkzeuge/blicke.mjs an festen Blicken (Einzelheiten in docs/grafik/README.md), Grenze 60 FPS. Die FPS-Spalten sind vom 24.12.2026,
+geteilt ist der Mittelwert aus zwei Durchgängen (w8: vier). Alle Werte liegen über 60, den einen Ausreißer in w8 erklärt docs/grafik/README.md.
 
-| Level | Draw Calls TV, geteilt | Dreiecke TV | FPS Laptop | Draw Calls Laptop |
+| Level | Draw Calls TV, geteilt | Dreiecke TV | FPS Laptop, allein | FPS Laptop, geteilt | Draw Calls Laptop |
 |---|---|---|---|---|
-| hof Mühlenhof | 90 | 236.332 | 100 | 100 | 339 |
-| haus Mühlenhaus | 16 | 39.558 | 113 | 71 | 65 |
-| w1 Sonnenblumenfeld | 112 | 399.122 | 112 | 92 | 242 |
-| w2 Riesen-Gemüsegarten | 117 | 365.876 | 96 | 90 | 228 |
-| w3 Korallenriff | 115 | 521.523 | 95 | 85 | 248 |
-| w4 Mango-Dschungel | 103 | 533.098 | 81 | 79 | 282 |
-| w5 Piratenbucht | 119 | 406.032 | 85 | 95 | 251 |
-| w6 Flüsterwald | 118 | 454.385 | 84 | 87 | 299 |
-| w7 Gipfel-Alm | 72 | 271.918 | 99 | 85 | 258 |
-| w8 Fuchsopolis | 102 | 357.794 | 76 | 72 | 295 |
-| b1 Kikeriki-Kaiser | 57 | 151.664 | 110 | 100 | 165 |
-| b2 Kartoffelkäfer-Panzer | 59 | 191.696 | 94 | 101 | 150 |
-| b3 Mecha-Krake | 79 | 253.390 | 115 | 91 | 170 |
-| b4 Affenkönig | 45 | 142.154 | 102 | 81 | 200 |
-| b5 Kapitän Pelikan | 55 | 140.986 | 107 | 91 | 126 |
-| b6 Uhu-Wächter | 74 | 189.399 | 100 | 105 | 190 |
-| b7 Frost-Yeti | 53 | 169.348 | 85 | 80 | 148 |
-| b8 Rotpelz, Finale | 67 | 119.840 | 100 | 89 | 145 |
-| nordlicht Strand (Brise, Sturm, Polarlicht) | 53 | 122.987 | 135 | 95 | 111 |
+| hof Mühlenhof | 90 | 236.332 | 85 | 95 | 258 |
+| haus Mühlenhaus | 16 | 39.558 | 119 | 72 | 51 |
+| w1 Sonnenblumenfeld | 112 | 399.122 | 84 | 85 | 251 |
+| w2 Riesen-Gemüsegarten | 117 | 365.876 | 87 | 81 | 238 |
+| w3 Korallenriff | 115 | 521.523 | 91 | 92 | 245 |
+| w4 Mango-Dschungel | 103 | 533.098 | 74 | 76 | 283 |
+| w5 Piratenbucht | 119 | 406.032 | 84 | 94 | 261 |
+| w6 Flüsterwald | 118 | 454.385 | 71 | 84 | 299 |
+| w7 Gipfel-Alm | 72 | 271.918 | 79 | 78 | 221 |
+| w8 Fuchsopolis | 102 | 357.794 | 67 | 74 | 377 |
+| b1 Kikeriki-Kaiser | 57 | 151.664 | 87 | 99 | 159 |
+| b2 Kartoffelkäfer-Panzer | 59 | 191.696 | 88 | 97 | 147 |
+| b3 Mecha-Krake | 79 | 253.390 | 94 | 91 | 195 |
+| b4 Affenkönig | 45 | 142.154 | 72 | 75 | 200 |
+| b5 Kapitän Pelikan | 55 | 140.986 | 89 | 77 | 103 |
+| b6 Uhu-Wächter | 74 | 189.399 | 87 | 91 | 193 |
+| b7 Frost-Yeti | 53 | 169.348 | 70 | 74 | 146 |
+| b8 Rotpelz, Finale | 67 | 119.840 | 95 | 92 | 204 |
+| nordlicht Strand (Brise, Sturm, Polarlicht) | 53 | 122.987 | 104 | 93 | 141 |
 | laptop/ (eigene Laptop-Version) | - | - | 92 | - | - |
 
 0 Konsolenfehler in allen Läufen. Auf dem Rechner liefen nebenher andere Agenten, ruhiger wird es also eher schneller. Am Fernseher baut maler.js runde

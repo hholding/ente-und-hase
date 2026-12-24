@@ -132,6 +132,9 @@ async function start() {
       alt.wartet = true; neu.wartet = false; a.spieler = neu; if (alt.modus === 'klettern') alt.modus = 'normal'; neu.warSprungtaste = neu.warAktion = neu.warDuck = true; kameraPunkte();
       klang.spiele('wechsel'); L.k.partikel.puff('stern', neu.body.x, neu.body.y + 1.2, neu.body.z, { zahl: 5 }); L.k.eier.merke && L.k.eier.merke(); host.standGeaendert();
     },
+    // So heißt die Wechseltaste gerade: allein wechselt sie, zu zweit winkt sie, am Freundeskorb tauscht sie
+    wechselName: (i) => { if (!app.duo) return 'Wechseln'; const a = aktive.find((o) => o.platz === i); return a && a.amKorb ? 'Tauschen' : 'Winken'; },
+    standNeu() { host.standGeaendert(); },
     // Freundeskorb: Hund oder Katze übernehmen
     korbText(g, wer) { if (!speicher.hat('freunde', wer === 'hund' ? 'freund1' : 'freund2')) return null; if (g.art === wer) return 'Tschüss, ' + g.name + '!'; if (L.k.figuren.some((f) => f.art === wer)) return null; return 'Mit ' + holeFigur(wer).name + ' tauschen'; },
     tausche(g, wer) {
@@ -267,7 +270,7 @@ async function start() {
   function beginne() {
     menue.zu(); L.gespielt = true; raumecke.textContent = 'Handy dazu? Raum ' + host.code; raumecke.hidden = false;
     if (!TV && aktive.some((a) => !host.verbunden(a.platz))) {
-      hilfe.textContent = aktive.length === 1 ? 'WASD laufen · Leertaste springen · E Aktion · C ducken und stampfen · X wechseln · Q/R Kamera' : aktive.map((a) => a.spieler.name + ': ' + ['WASD, Leertaste, E, C', 'Pfeile, Enter, Umschalt, Minus'][a.platz]).join(' · ');
+      hilfe.textContent = aktive.length === 1 ? 'WASD laufen · Leertaste springen · E Aktion · C ducken und stampfen · X wechseln · Q/R Kamera' : aktive.map((a) => a.spieler.name + ': ' + ['WASD, Leertaste, E, C, winken mit X', 'Pfeile, Enter, Umschalt, Minus, winken mit N'][a.platz]).join(' · ');
       hilfe.classList.remove('weg'); hilfe.hidden = false; setTimeout(() => hilfe.classList.add('weg'), 12000);
     }
     return betrete('hof').catch(fehler);
@@ -301,7 +304,7 @@ async function start() {
   // ---------- Handys ----------
   function rolleFuer(i) { if (!aktive.length) return null; const a = aktive.find((x) => x.platz === i) || aktive[0]; return { figur: a.spieler.art, name: a.spieler.name, farbe: a.spieler.farbe }; }
   const PHASE = { start: 'start', lobby: 'lobby' };
-  host.standFuer = (i) => Object.assign(lobby.standFuer(i), { phase: PHASE[zustand] || 'spiel', rolle: PHASE[zustand] ? null : rolleFuer(i) });
+  host.standFuer = (i) => Object.assign(lobby.standFuer(i), { phase: PHASE[zustand] || 'spiel', wechsel: app.wechselName(i), rolle: PHASE[zustand] ? null : rolleFuer(i) });
   host.onHallo = (i, wahl, neuesGeraet) => lobby.hallo(i, wahl, neuesGeraet);
   host.onWahl = (i, d) => { if (zustand === 'start') zeigeLobby(startschirm.anzahl()).then(() => lobby.wunsch(i, d)).catch(fehler); else if (zustand === 'lobby') lobby.wunsch(i, d); else lobby.bestaetige(i, d.n); };
   let handysBisher = 0;

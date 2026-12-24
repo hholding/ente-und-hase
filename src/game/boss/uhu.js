@@ -81,6 +81,9 @@ export function uhu(d, k) {
   // Er hört oder sieht etwas und dreht den Kopf dorthin
   const horche = (x, z, gewinkt) => { if (B.zustand !== 'suchen' || B.traut > 0) return false; B.ziel = Math.atan2(x - B.x0, z - B.z0); B.wechsle('horcht'); k.klang(gewinkt ? 'uhu' : 'surren', B.x0, B.z0); B.sage(gewinkt ? '@uhu.wer' : '@uhu.laub', 1.6); return true; };
 
+  // Zu zweit winkt auch die Wechseltaste
+  B.gewinkt = (f) => { if (B.zustand === 'suchen' && f.body.grounded && beiVersteck(f)) horche(f.body.x, f.body.z, true); };
+
   // ---------- Suchlicht ----------
   const licht = [0, 1].map(() => { const n = STRAHLEN + 1, g = new THREE.BufferGeometry(), p = new Float32Array((n * 2 + 2) * 3), c = new Float32Array((n * 2 + 2) * 4).fill(1), idx = []; for (let i = 0; i < STRAHLEN; i++) { idx.push(0, 2 + i, 3 + i); idx.push(1, 2 + n + i, 3 + n + i); } c[3] = 1; c[7] = 0.75; for (let i = 0; i < n; i++) c[(2 + n + i) * 4 + 3] = 0.2; g.setAttribute('color', new THREE.BufferAttribute(c, 4)); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(idx); const mat = new THREE.MeshBasicMaterial({ color: '#ffe27a', vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, fog: false }), m = new THREE.Mesh(g, mat); m.name = 'suchlicht'; m.frustumCulled = false; m.renderOrder = 4; m.visible = false; k.scene.add(m); return { m, p, w: 0, wa: 0, an: false, rot: 0 }; });
   const weit = (w) => { let l = d.weit || 11.5; const sx = Math.sin(w), sz = Math.cos(w); for (const v of verstecke) { const x = v.x - B.x0, z = v.z - B.z0, t = x * sx + z * sz, q = Math.abs(x * sz - z * sx); if (t > 0 && q < v.r) l = Math.min(l, t - Math.sqrt(v.r * v.r - q * q)); } return l; };

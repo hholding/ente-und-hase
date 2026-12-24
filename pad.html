@@ -403,6 +403,8 @@
 
   function zeigeRolle() {
     rolle = stand && stand.rolle ? stand.rolle : null;
+    var w = (stand && stand.wechsel) || 'Wechseln', wEl = document.getElementById('wechsel'); // zu zweit: Winken, am Freundeskorb: Tauschen
+    if (wEl.textContent !== w) wEl.textContent = w;
     if (rolle) {
       pad.style.setProperty('--figur', rolle.farbe || '#f2c14e');
       zeige('verbunden', 'Verbunden · Du spielst: ' + (rolle.name || rolle.figur));

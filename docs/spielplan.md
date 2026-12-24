@@ -104,7 +104,7 @@ Prüfen: `node werkzeuge/schnell.mjs LEVEL` (ohne Browser, Sekunden), `node werk
   (SkinnedMesh, je 1 Draw Call) und Bosse sind eigene Meshes.
 - **Signale:** Dinge setzen Namen ("setzt") und hören auf Namen ("wenn"). Damit verbinden sich Schalter, Tore, Eier ohne Code.
 - **Allein stehen beide Figuren in der Welt.** Wechseln (kurz) steuert die andere, Wechseln (halten) holt sie her. Die
-  wartende Figur ist unverwundbar und kann Schalter halten. Zu zweit ist Wechseln ein Ruf.
+  wartende Figur ist unverwundbar und kann Schalter halten. Zu zweit heißt die Taste "Winken" und ruft den anderen, am Freundeskorb heißt sie "Tauschen".
 - **Huckepack:** Aktion neben der anderen Figur hebt sie auf den Kopf, sie springt mit Springen ab.
   Sprunghöhen: Ente 1,6 m (doppelt 2,85), Hase 2,56 m (doppelt 3,8). Zusammenspiel-Stufen sind 5,2 bis 6,5 m hoch und "glatt".
 - **Hund und Katze:** an einem Freundeskorb tauscht man die gesteuerte Figur gegen Hund oder Katze.

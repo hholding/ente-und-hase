@@ -216,9 +216,11 @@ export function createLevel(app, name, level) {
         const a = k.aktive[0], e = a.eingabe, andere = k.figuren.find((f) => f !== a.spieler);
         if (e.wechsel) { wechselZeit += dt; if (wechselZeit > HOLEN && wechselZeit - dt <= HOLEN) hole(andere, a.spieler); }
         else { if (wechselZeit > 0 && wechselZeit <= HOLEN || (wechselZeit === 0 && e.wechselDruck)) app.wechsle(); wechselZeit = 0; }
-      } else if (app.duo) for (const a of k.aktive) {
+      } else if (app.duo) for (const a of k.aktive) { // Zu zweit winkt die Taste, am Hunde- und Katzenkorb tauscht sie. Gehalten: zum anderen hin
+        const korb = k.dinge.find((o) => o.d && o.d.typ === 'korb' && o.nutzbar(a.spieler)); if (!!korb !== !!a.amKorb) { a.amKorb = !!korb; app.standNeu(); }
         a.halt = a.eingabe.wechsel ? (a.halt || 0) + dt : 0; const andere = k.aktive.find((o) => o !== a);
-        if (a.eingabe.wechselDruck) { a.spieler.zeige('winken', 0.8); k.klang(a.spieler.art === 'ente' ? 'quak' : 'pfiff'); }
+        if (a.eingabe.wechselDruck && korb) { korb.nutze(a.spieler); a.halt = -1e9; continue; } // erst nach dem Loslassen geht es weiter
+        if (a.eingabe.wechselDruck) { a.spieler.zeige('winken', 0.8); k.klang(a.spieler.art === 'ente' ? 'quak' : 'pfiff'); if (k.boss && k.boss.gewinkt) k.boss.gewinkt(a.spieler); }
         if (a.halt > 0.9 && a.halt - dt <= 0.9 && andere) hole(a.spieler, andere.spieler);
       }
       // Figuren

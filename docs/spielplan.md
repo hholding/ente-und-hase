@@ -20,6 +20,10 @@ Das Spiel ist seit dem 23.12.2026 live (main auf 5dbe464). Danach hat Lucas gesp
 Die schönere Grafik für den Laptop (Branch t3/upgrade-world-visuals) ist gemergt: Vorher-Nachher-Bilder, Messtabelle und Urteil des Prüfers stehen in
 [docs/grafik/README.md](grafik/README.md). Der Code liegt in src/hoch/ und wird am Fernseher nie geladen, die TV-Bilder und Draw Calls sind gleich geblieben.
 
+Feedback der Familie (Zweig familie-feedback, 24.12.2026): alle 13 Punkte sind gebaut, aber noch nicht im Browser geprüft. Ohne Browser belegt:
+ganz.mjs solo und duo je 120 Eier, 8 Bosse, 5 Freunde, 0 Fehler, regeln.mjs 217 von 217, flaechen.mjs 0 Stellen. Es fehlen flackern, ruckler, messen, schrift,
+ablauf, handy und ganz im Browser. Alles unter "Belegt" gilt für den Stand davor (3f216b7).
+
 Belegt am 23. und 24.12.2026:
 
 - Durchlauf vom Prolog bis zum Abspann im Browser (werkzeuge/ganz.mjs), solo und zu zweit: je 120 von 120 Eiern (8 x 12 + 24), 8 Bosse,

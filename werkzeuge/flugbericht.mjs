@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'; import { pathToFileURL } from 'node
 
 const URSACHEN = [
   ['neue Shader', (b) => b.shader > 0], ['neue Formen auf der Grafikkarte', (b) => b.geo > 0], ['neue Texturen', (b) => b.tex > 0],
-  ['ferne Schattenkarte ganz neu', (b) => b.fern > 0], ['Scheibe der fernen Schattenkarte', (b) => b.scheibe > 0], ['Formenliste gesammelt', (b) => b.sammeln > 0],
+  ['ferne Schattenkarte ganz neu', (b) => b.fern > 0], ['Formenliste gesammelt', (b) => b.sammeln > 0],
   ['Formen aus dem Hintergrund', (b) => b.formen > 0], ['Speicherbereinigung', (b, v) => v && b.speicher !== undefined && v.speicher - b.speicher > 2], ['Logik über 8 ms', (b) => b.logik > 8],
   ['Zeichnen (Skript) über 12 ms', (b) => b.zeichnen > 12], ['Grafikkarte über 16 ms', (b) => b.gpu > 16], ['Levelwechsel', (b, v) => v && v.level !== b.level],
 ];

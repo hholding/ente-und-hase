@@ -9,14 +9,22 @@ export const WURZEL = process.env.EH_WURZEL ? path.resolve(process.env.EH_WURZEL
 const url = pathToFileURL(WURZEL + '/').href;
 const ERSATZ = {
   'engine/renderer.js': `export const BREITE=1280,HOEHE=720,TV_BREITE=960,TV_HOEHE=540; const alles=()=>new Proxy(function(){},{get:(t,p)=>p===Symbol.toPrimitive?()=>0:p in t?t[p]:alles(),set:(t,p,v)=>{t[p]=v;return true;},apply:()=>alles()});
-    export function createRenderer(){const size={width:1280,height:720,aspect:1280/720};return{renderer:{shadowMap:{},renderLists:{dispose(){}},info:{render:{},memory:{}},capabilities:{getMaxAnisotropy:()=>1},domElement:{},compile(){},setRenderTarget(){},getContext:alles},size,onResize(){},zeichne(){},setzeAufloesung(){}};}`,
+    export function createRenderer(){const size={width:1280,height:720,aspect:1280/720};let maler=null;return{setzeMaler(f){maler=f;},renderer:{shadowMap:{render(l,s,k){if(globalThis.__schatten)globalThis.__schatten(l,s,k);}},extensions:{has:()=>true},setOpaqueSort(){},getRenderTarget:()=>null,render(){},clear(){},setViewport(){},getPixelRatio:()=>1,renderLists:{dispose(){}},info:{render:{},memory:{}},capabilities:{getMaxAnisotropy:()=>1},domElement:{},compile(){},setRenderTarget(){},getContext:alles},size,onResize(){},zeichne(s,c,h,v){if(maler)maler(s,c,h,v);else(h||[c]).forEach((k)=>v&&v(k));},setzeAufloesung(){}};}`,
+  // Laptop-Stufe ohne Grafikkarte: Himmel, Nachbild und Spuren malen nur Bilder, für Formen und Regeln braucht sie niemand
+  'hoch/himmel.js': `import * as T from 'three'; export function baueHimmel(r,S,thema){const t={texture:new T.Texture()},mesh=new T.Mesh(new T.BoxGeometry(2,2,2),new T.MeshBasicMaterial());mesh.name='himmel';return{mesh,wuerfel:t,umgebung:t,richtung:new T.Vector3(...thema.licht.richtung).normalize(),bild(){},entsorge(){}};}`,
+  'hoch/nachbild.js': `import * as T from 'three'; export function createNachbild(r){return{einstellung:{tief:new T.Color(),hell:new T.Color(),strahlenfarbe:new T.Color()},vorab(){},zeichne(s,k,h,vor,l){(h||[{camera:k}]).forEach((x,i)=>{vor(x.camera||x,i,!!h);if(l)r.shadowMap.render(l,s,x.camera||x);});},raeume(){}};}`,
+  'hoch/spuren.js': `export function createSpuren(){return{neu(){},bild(){}};}`,
   'engine/klang.js': `export const gespielt=new Set(),musik=new Set(); globalThis.__klang={gespielt,musik}; export function createKlang(){return new Proxy({spiele(n){gespielt.add(n);},musik(n){if(n)musik.add(n);}},{get:(t,p)=>p in t?t[p]:p==='then'?undefined:()=>{},set:()=>true});}`,
   'engine/net.js': `export const PEER_PRAEFIX='x'; export function createHost(){return{code:'TEST',plaetze:[{},{}],verbunden:()=>false,standGeaendert(){},update(){},reservierung:0};}`,
 };
 register('data:text/javascript,' + encodeURIComponent(`
   const url=${JSON.stringify(url)}, E=${JSON.stringify(ERSATZ)};
   export async function resolve(s,c,n){return s==='three'?{url:url+'vendor/three.module.min.js',shortCircuit:true,format:'module'}:n(s,c);}
-  export async function load(u,c,n){const f=u.split('?')[0]; for(const k in E)if(f===url+'src/'+k)return{format:'module',source:E[k],shortCircuit:true}; return f.startsWith(url)&&f.endsWith('.js')?n(u,{...c,format:'module'}):n(u,c);}`));
+  export async function load(u,c,n){const f=u.split('?')[0];
+    if(${!!process.env.EH_QUELLEN}&&f===url+'src/game/maler.js'){const r=await n(u,{...c,format:'module'}); // werkzeuge/flaechen.mjs: Jedes Teil merkt sich, welche Zeile es gemalt hat
+      let q=typeof r.source==='string'?r.source:new TextDecoder().decode(r.source); const setz=(a,b)=>{if(!q.includes(a))throw new Error('maler.js hat sich geändert: '+a);q=q.replace(a,b);};
+      setz('this.t.push(g);','g.userData.quelle=globalThis.__quelle(this); this.t.push(g);'); setz('const g = new THREE.BufferGeometry();','const g = new THREE.BufferGeometry(); g.userData.teile=teile.map((t)=>[t.attributes.position.count/3,t.userData.quelle]);'); return{format:'module',source:q,shortCircuit:true};}
+    for(const k in E)if(f===url+'src/'+k)return{format:'module',source:E[k],shortCircuit:true}; return f.startsWith(url)&&f.endsWith('.js')?n(u,{...c,format:'module'}):n(u,c);}`));
 class El {
   constructor() { this.children = new Proxy([], { get: (t, p) => typeof p === 'string' && /^\d+$/.test(p) && !(p in t) ? (t[p] = new El()) : t[p] }); this.style = { setProperty() {}, removeProperty() {} }; this.dataset = {}; this.classList = { add() {}, remove() {}, toggle() {}, contains: () => false }; this.width = this.height = 64; this.clientWidth = this.offsetWidth = 1280; this.clientHeight = this.offsetHeight = 720; this.textContent = ''; }
   get firstElementChild() { return this.erstes || (this.erstes = new El()); } get lastElementChild() { return this.letztes || (this.letztes = new El()); } get nextElementSibling() { return this.naechstes || (this.naechstes = new El()); }

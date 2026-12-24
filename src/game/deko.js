@@ -33,7 +33,7 @@ const koralle = (farbe) => (m) => {
   for (let i = 0; i < 3; i++) ast(Math.sin(i * 2.1) * 0.1, 0, Math.cos(i * 2.1) * 0.1, 0.6, 0.35, 2, i * 2.1);
 };
 
-const rohre = (farbe) => (m) => { [[0, 0, 0.9, 0.2], [0.34, 0.1, 0.6, 0.16], [-0.3, 0.16, 0.7, 0.17], [0.05, -0.32, 0.5, 0.14], [0.1, 0.36, 0.38, 0.13]].forEach(([x, z, h, r]) => { m.teil(new THREE.CylinderGeometry(r, r * 0.7, h, 10), farbe, { pos: [x, h / 2, z], unten: 0.64 }); m.ring(r * 0.92, r * 0.22, ton(farbe, 1.2), [x, h, z], [PI / 2, 0, 0]); m.rund(r * 0.8, r * 0.8, 0.02, ton(farbe, 0.4), [x, h - 0.01, z]); }); };
+const rohre = (farbe) => (m) => { [[0, 0, 0.9, 0.2], [0.34, 0.1, 0.6, 0.16], [-0.3, 0.16, 0.7, 0.17], [0.05, -0.32, 0.5, 0.14], [0.1, 0.36, 0.38, 0.13]].forEach(([x, z, h, r]) => { m.teil(new THREE.CylinderGeometry(r, r * 0.7, h, 10), farbe, { pos: [x, h / 2, z], unten: 0.64 }); m.ring(r * 0.92, r * 0.22, ton(farbe, 1.2), [x, h, z], [PI / 2, 0, 0]); m.rund(r * 0.8, r * 0.8, 0.02, ton(farbe, 0.4), [x, h - 0.005, z]); }); };
 
 // Palmwedel: gebogene Mittelrippe, links und rechts gezackte Fiedern. hebt: wie steil er am Anfang nach oben geht
 function wedel(m, x, y, w, l, f, hebt = 0.5) {

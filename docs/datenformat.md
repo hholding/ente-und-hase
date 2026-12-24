@@ -141,6 +141,9 @@ Nach jeder Änderung an Ort oder Kamera `node werkzeuge/szenen.mjs NAME` laufen 
     node werkzeuge/blicke.mjs ORDNER [w1,w2] [--stufe=hoch|ultra] [--messen] [--geteilt] [--tv]   (feste Kamerablicke aus blicke.json, mit Bildrate)
     node werkzeuge/vergleich.mjs VORHER NACHHER ZIEL                    (Tafeln vorher und nachher, siehe docs/grafik/README.md)
 
+    node werkzeuge/flaechen.mjs [hof,w1] [--stufe=tv|hoch]               (ohne Browser: deckungsgleiche Flächen, die flackern würden)
+    node werkzeuge/flackern.mjs ORDNER [dach,muehle,kate,figur,boss] [--tv]   (Bildfolgen und Flackern je Bildpunkt, über 3 Mal pro Sekunde ist ein Fehler)
+
 Bildraten messen: EH_MESSUNG=1 davor setzen, dann warten alle anderen Tests so lange.
 
 Eier: `{nr, name, mission, x, z, y | auf | boden, wenn}`. auf zählt ab der obersten Fläche an der Stelle, boden ab dem Gelände (unter Dächern nehmen).

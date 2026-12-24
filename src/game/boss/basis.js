@@ -3,7 +3,7 @@
 // Regeln (docs/konzeptmappe/bosse.md): 3 Treffer, nach jedem wird er schneller, vor jedem Angriff eine Warnung.
 import * as THREE from 'three';
 import { male } from '../maler.js';
-import { kunst } from '../bau.js';
+import { kunst, trefferlicht } from '../bau.js';
 
 const kurz = (w) => Math.atan2(Math.sin(w), Math.cos(w));
 export { kurz };
@@ -60,7 +60,7 @@ export function bossBasis(d, k, { name, leben = 3, hoehe = 3, start = 'los' } = 
       }
       if (B.immer) B.immer(dt);
     },
-    bild(zeit, dt) { for (const w of wellen) { w.n.position.set(w.x, w.y + 0.03, w.z); w.n.scale.set(w.r, 1, w.r); } for (const s of schuesse) if (s.m) s.m.scale.setScalar(s.r * (1.1 - 0.3 * Math.min(1, s.t / s.dauer)) + Math.sin(zeit * 14) * 0.04); if (B.zeichne) B.zeichne(zeit, dt); if (B.wurzel) B.wurzel.visible = !(B.blinkt > 0.4 && Math.floor(B.blinkt * 14) % 2) && !B.weg; },
+    bild(zeit, dt) { for (const w of wellen) { w.n.position.set(w.x, w.y + 0.03, w.z); w.n.scale.set(w.r, 1, w.r); } for (const s of schuesse) if (s.m) s.m.scale.setScalar(s.r * (1.1 - 0.3 * Math.min(1, s.t / s.dauer)) + Math.sin(zeit * 14) * 0.04); if (B.zeichne) B.zeichne(zeit, dt); if (B.wurzel) B.wurzel.visible = !B.weg; { const w = B.wurzel || B.modell, q = B.blinkt > 0 ? trefferlicht(1.2 - B.blinkt) : 0; if (w && q !== B.hell) { B.hell = q; st.hell(w, q); } } },
     ohnmacht(f, allein) { if (allein && B.hp > 0) { B.raeumeAuf(); if (B.zurueck) B.zurueck(); } },
     knall() {}, ziele: null,
   };

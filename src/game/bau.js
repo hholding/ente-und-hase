@@ -69,6 +69,18 @@ export function gelenk(eltern, x = 0, y = 0, z = 0) {
 export let figurenMaterial = new THREE.MeshToonMaterial({ vertexColors: true });
 export function setzeFigurenMaterial(m) { figurenMaterial = m; }
 
+// Weich statt an/aus: nichts im Spiel blitzt, blinkt oder springt öfter als 3 Mal pro Sekunde (AGENTS.md)
+export const puls = (t, hz = 1.5) => 0.5 - 0.5 * Math.cos(t * Math.PI * 2 * Math.min(2, hz)); // 0 bis 1 und zurück
+const _von = new THREE.Color(), _bis = new THREE.Color();
+export const mische = (von, bis, q) => _von.set(von).lerp(_bis.set(bis), q); // nur zum sofortigen Weitergeben
+// Nach einem Treffer: einmal kurz aufhellen, danach sanft ausklingen. t: Sekunden seit dem Treffer
+export const trefferlicht = (t) => (t < 0 ? 0 : t < 0.1 ? t / 0.1 : Math.max(0, 1 - (t - 0.1) / 0.7) ** 2);
+// Eine Figur (ein Netz mit Knochen, dazu ihr Fell) heller machen. Dafür bekommt sie beim ersten Mal eigene Stoffe, die gleichen Shader bleiben
+export function helleFigurAuf(wurzel, q) {
+  let l = wurzel.userData.hellstoffe; if (!l) { if (q <= 0) return; l = wurzel.userData.hellstoffe = []; const m = wurzel.userData.mesh; if (m) for (const n of [m, ...m.parent.children.filter((x) => x.userData.fell)]) { const a = n.material; if (!a.emissive) continue; const b = a.clone(); b.onBeforeCompile = a.onBeforeCompile; b.customProgramCacheKey = a.customProgramCacheKey; b.defines = a.defines && { ...a.defines }; b.userData = a.userData; b.emissive.set('#fff0d0'); n.material = b; l.push(b); } }
+  for (const m of l) m.emissiveIntensity = q;
+}
+
 // Sammelt alle Formen unter wurzel ein. Gibt { knochen, geo, rollen } zurück oder null.
 function sammle(wurzel) {
   wurzel.updateMatrixWorld(true);

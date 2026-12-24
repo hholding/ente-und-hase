@@ -11,7 +11,7 @@ function fenster(m, x, y, z, b, h, w = 0, rahmen = WEISS, glas = '#ffe9a8') {
   m.kasten(b + 0.24, h + 0.24, 0.1, rahmen, p(0, 0, 0), [0, w, 0]);
   m.kasten(b, h, 0.12, glas, p(0, 0, 0.015), [0, w, 0]);
   m.kasten(0.07, h, 0.14, rahmen, p(0, 0, 0.02), [0, w, 0]); m.kasten(b, 0.07, 0.14, rahmen, p(0, 0, 0.02), [0, w, 0]);
-  m.kasten(b + 0.4, 0.1, 0.26, ton(rahmen, 0.92), p(0, -h / 2 - 0.14, 0.08), [0, w, 0]);
+  m.kasten(b + 0.4, 0.1, 0.26, ton(rahmen, 0.92), p(0, -h / 2 - 0.14, 0.086), [0, w, 0]);
 }
 // Satteldach, First entlang x
 export function satteldach(m, b, t, y, h, farbe, ueber = 0.45) {
@@ -19,7 +19,7 @@ export function satteldach(m, b, t, y, h, farbe, ueber = 0.45) {
   for (const s of [1, -1]) {
     m.kasten(b + ueber * 2, 0.18, l, farbe, [0, y + h - Math.sin(w) * l / 2 + 0.05, s * Math.cos(w) * l / 2], [s * w, 0, 0], 0.8);
     const n = Math.round(l / 0.55);
-    for (let i = 1; i < n; i++) { const q = i / n * l; m.kasten(b + ueber * 2 + 0.03, 0.06, 0.1, ton(farbe, 0.8), [0, y + h - Math.sin(w) * q + 0.15, s * Math.cos(w) * q], [s * w, 0, 0]); }
+    for (let i = 1; i < n; i++) { const q = i / n * l; m.kasten(b + ueber * 2 + 0.03, 0.1, 0.1, ton(farbe, 0.8), [0, y + h - Math.sin(w) * q + 0.05 + Math.cos(w) * 0.095, s * (Math.cos(w) * q + Math.sin(w) * 0.095)], [s * w, 0, 0]); } // ragen rechtwinklig 5,5 cm heraus: Flachere Leisten versanken in den gröberen Formen von weitem im Dach
   }
   m.kasten(b + ueber * 2 + 0.1, 0.2, 0.3, ton(farbe, 0.85), [0, y + h + 0.12, 0]);
   for (const sx of [1, -1]) { // Giebel
@@ -49,8 +49,8 @@ export const HOF = {
     for (const s of [-1, 1]) {
       const x = s * 0.82, z = t / 2 + 0.06;
       m.kasten(1.5, th, 0.1, '#96362b', [x, th / 2 + 0.2, z]);
-      for (const q of [-1, 1]) m.kasten(0.14, th, 0.14, WEISS, [x + q * 0.7, th / 2 + 0.2, z + 0.02]);
-      for (const y of [0.27, th + 0.13]) m.kasten(1.5, 0.14, 0.14, WEISS, [x, y, z + 0.02]);
+      for (const q of [-1, 1]) m.kasten(0.14, th + 0.008, 0.14, WEISS, [x + q * 0.7, th / 2 + 0.2, z + 0.02]);
+      for (const y of [0.266, th + 0.134]) m.kasten(1.5, 0.14, 0.14, WEISS, [x, y, z + 0.02]);
       const w = Math.atan2(th - 0.3, 1.25), l = Math.hypot(th - 0.3, 1.25);
       m.kasten(l, 0.12, 0.13, WEISS, [x, th / 2 + 0.2, z + 0.02], [0, 0, w]); m.kasten(l, 0.12, 0.13, WEISS, [x, th / 2 + 0.2, z + 0.02], [0, 0, -w]);
     }
@@ -85,7 +85,7 @@ export const HOF = {
   // Windmühle: runder Turm mit Plattform in h (Umlauf), darüber die Kappe mit Flügeln
   muehle(m, d, k) {
     const r = d.r || 2.4, h = d.h || 3, hh = d.turm || 5.2;
-    m.rund(r * 0.96, r * 1.1, h, '#f1e6cc', [0, h / 2 - 0.2, 0], undefined, 0.7); m.rund(r * 1.16, r * 1.2, 0.7, STEIN, [0, 0.15, 0], undefined, 0.8);
+    m.rund(r * 0.96, r * 1.1, h - 0.01, '#f1e6cc', [0, h / 2 - 0.195, 0], undefined, 0.7); m.rund(r * 1.16, r * 1.2, 0.7, STEIN, [0, 0.15, 0], undefined, 0.8);
     k.saeule(0, 0, r * 1.08, h, -1);
     m.rund(r + 0.9, r + 0.5, 0.2, HOLZ, [0, h - 0.1, 0], undefined, 0.8); for (let i = 0; i < 3; i++) m.ring(r + 0.2 + i * 0.28, 0.05, HOLZ_HELL, [0, h + 0.0, 0], [PI / 2, 0, 0]);
     k.saeule(0, 0, r + 0.9, h, h - 0.25);
@@ -115,8 +115,8 @@ export const HOF = {
   haus(m, d, k) {
     const b = d.b || 9, t = d.t || 7, h = 3.4, putz = d.farbe || '#f3e8d0';
     m.kasten(b, h + 0.4, t, putz, [0, h / 2 - 0.2, 0], undefined, 0.74); m.kasten(b + 0.2, 0.7, t + 0.2, STEIN, [0, 0.1, 0], undefined, 0.8); k.box(0, 0, b, t, h, -1);
-    for (const x of [-1, 1]) for (const z of [-1, 1]) m.kasten(0.26, h, 0.26, HOLZ, [x * b / 2, h / 2, z * t / 2]);
-    for (const z of [-1, 1]) { m.kasten(b, 0.2, 0.2, HOLZ, [0, h - 0.1, z * t / 2]); m.kasten(b, 0.14, 0.14, HOLZ, [0, 1.75, z * (t / 2 + 0.01)]); }
+    for (const x of [-1, 1]) for (const z of [-1, 1]) m.kasten(0.26, h + 0.012, 0.26, HOLZ, [x * b / 2, h / 2, z * t / 2]);
+    for (const z of [-1, 1]) { m.kasten(b, 0.2, 0.2, HOLZ, [0, h - 0.095, z * t / 2]); m.kasten(b, 0.14, 0.14, HOLZ, [0, 1.75, z * (t / 2 + 0.01)]); }
     satteldach.wand = putz; satteldach(m, b, t, h, 2.7, '#b8553f', 0.6); satteldach.wand = null;
     for (let i = 0; i < 6; i++) k.box(0, 0, b + 1, (t + 1.1) * (1 - i / 6), h + 0.05 + (i + 0.6) * 2.9 / 6, h - 0.1 + i * 2.9 / 6, { glatt: true });
     m.kasten(0.9, 2.4, 0.9, '#b5644a', [b * 0.28, h + 2.4, -t * 0.2], undefined, 0.8); m.kasten(1.1, 0.24, 1.1, STEIN, [b * 0.28, h + 3.6, -t * 0.2]); k.box(b * 0.28, -t * 0.2, 0.9, 0.9, h + 3.7, h);
@@ -125,7 +125,7 @@ export const HOF = {
     m.kugel(0.07, '#e8b84a', [0.5, 1.3, t / 2 + 0.2]); fenster(m, 0, 1.95, t / 2 + 0.14, 0.6, 0.5);
     for (const x of [-1.7, 1.7]) m.rund(0.1, 0.12, 2.8, WEISS, [x, 1.4, t / 2 + 1.7]); m.kasten(4.2, 0.16, 2.2, '#b8553f', [0, 3.0, t / 2 + 0.95], [0.16, 0, 0]);
     for (let i = 0; i < 4; i++) m.kasten(4, 0.14, 0.46, ton(HOLZ_HELL, i % 2 ? 1 : 0.9), [0, 0.13, t / 2 + 0.25 + i * 0.5]); k.box(0, t / 2 + 1, 4, 2, 0.2, -0.5);
-    for (const x of [-3.1, 3.1]) { fenster(m, x, 1.8, t / 2 + 0.05, 1.1, 1.1); m.kasten(1.5, 0.3, 0.36, HOLZ, [x, 0.98, t / 2 + 0.22]); for (let i = 0; i < 5; i++) m.kugel(0.13, ['#ef5a4c', '#f27aa0', '#ffd24a'][i % 3], [x - 0.55 + i * 0.28, 1.22, t / 2 + 0.26]); }
+    for (const x of [-3.1, 3.1]) { fenster(m, x, 1.8, t / 2 + 0.05, 1.1, 1.1); m.kasten(1.52, 0.3, 0.36, HOLZ, [x, 0.98, t / 2 + 0.236]); for (let i = 0; i < 5; i++) m.kugel(0.13, ['#ef5a4c', '#f27aa0', '#ffd24a'][i % 3], [x - 0.55 + i * 0.28, 1.22, t / 2 + 0.26]); }
     for (const x of [-1, 1]) fenster(m, x * (b / 2 + 0.04), 1.9, 0, 1.1, 1.0, x * PI / 2);
     m.kugel(0.17, '#ffe08a', [1.7, 2.2, t / 2 + 1.95]);
   },
@@ -144,18 +144,18 @@ export const HOF = {
   rosenbogen(m, d, k) {
     for (const x of [-1.3, 1.3]) { for (const z of [-0.3, 0.3]) m.kasten(0.12, 2.6, 0.12, WEISS, [x, 1.3, z]); for (let i = 0; i < 5; i++) m.kasten(0.06, 0.06, 0.6, WEISS, [x, 0.4 + i * 0.5, 0]); k.box(x, 0, 0.3, 0.8, 2.6, -0.5, { luftig: true, glatt: true }); }
     for (let i = 0; i <= 10; i++) { const w = i / 10 * PI; m.kasten(0.44, 0.1, 0.7, WEISS, [-Math.cos(w) * 1.3, 2.6 + Math.sin(w) * 0.9, 0], [0, 0, PI / 2 - w + PI]); }
-    for (let i = 0; i < 46; i++) { const w = i / 46 * PI * 1.0, seite = i % 4 === 0, a = k.zuf(), x = seite ? (i % 8 ? 1.3 : -1.3) : -Math.cos(w) * 1.36, y = seite ? a * 2.6 : 2.6 + Math.sin(w) * 0.98; const r = 0.16 + k.zuf() * 0.1, farbe = i % 3 ? '#5f9e4c' : i % 2 ? '#f27a90' : '#ffd0da', ort = [x + (k.zuf() - 0.5) * 0.2, y, (k.zuf() - 0.5) * 0.7]; if (kunst) rosen(m, r, farbe, ort, i); else m.kugel(r, farbe, ort); }
+    for (let i = 0; i < 46; i++) { const w = i / 46 * PI * 1.0, seite = i % 4 === 0, a = k.zuf(), x = seite ? (i % 8 ? 1.3 : -1.3) : -Math.cos(w) * 1.36, y = seite ? a * 2.6 : 2.6 + Math.sin(w) * 0.98; const r = 0.16 + k.zuf() * 0.1, farbe = i % 3 ? '#5f9e4c' : i % 2 ? '#f27a90' : '#ffd0da', ort = [x + (k.zuf() - 0.5) * 0.2, y + (i % 7) * 0.006, (k.zuf() - 0.5) * 0.7]; if (kunst) rosen(m, r, farbe, ort, i); else m.kugel(r, farbe, ort); }
   },
   heuwagen(m, d, k) {
     m.kasten(2.0, 0.16, 3.4, HOLZ_HELL, [0, 0.95, 0], undefined, 0.85); k.box(0, 0, 2.2, 3.6, 1.9, -0.5);
     for (const x of [-1, 1]) { for (let i = 0; i < 3; i++) m.kasten(0.08, 0.16, 3.4, HOLZ, [x * 1.02, 1.15 + i * 0.24, 0]); for (const z of [-1.1, 1.1]) { m.ring(0.55, 0.09, HOLZ_DUNKEL, [x * 1.2, 0.55, z], [0, PI / 2, 0]); for (let i = 0; i < 4; i++) m.kasten(0.06, 1.0, 0.08, HOLZ, [x * 1.2, 0.55, z], [i * PI / 4, 0, 0]); m.kugel(0.13, HOLZ_DUNKEL, [x * 1.2, 0.55, z]); } }
     m.balken([0, 0.8, 1.7], [0, 0.4, 3.2], 0.14, HOLZ_DUNKEL);
-    if (kunst) m.art = 'stroh'; for (let i = 0; i < 12; i++) m.kugel(0.55 + k.zuf() * 0.25, ton('#e8c65f', 0.92 + k.zuf() * 0.16), [(k.zuf() - 0.5) * 1.3, 1.4 + k.zuf() * 0.25, (k.zuf() - 0.5) * 2.5], [1, 0.6, 1]);
+    if (kunst) m.art = 'stroh'; for (let i = 0; i < 12; i++) m.kugel(0.55 + k.zuf() * 0.25, ton('#e8c65f', 0.92 + k.zuf() * 0.16), [(k.zuf() - 0.5) * 1.3 + i * 0.006, 1.4 + k.zuf() * 0.25, (k.zuf() - 0.5) * 2.5], [1, 0.6, 1]);
     if (kunst) { for (let i = 0; i < 150; i++) { const w = i * 2.4, q = Math.sqrt((i + 0.5) / 150), x = Math.sin(w) * q * 0.98, z = Math.cos(w) * q * 1.62, y = 1.5 + Math.sqrt(1 - q * q * 0.96) * 0.5; m.teil(new THREE.ConeGeometry(0.022, 0.34 + (i % 4) * 0.07, 4), ton('#f0d070', 0.82 + (i % 5) * 0.09), { pos: [x, y, z], rot: [Math.cos(w * 1.7) * 1.25, w, Math.sin(w * 1.3) * 1.25] }); } m.art = undefined; }
   },
   brunnen(m, d, k) {
     m.rund(1.05, 1.15, 0.95, STEIN, [0, 0.4, 0], undefined, 0.75); m.ring(1.0, 0.17, ton(STEIN, 1.1), [0, 0.9, 0], [PI / 2, 0, 0]); m.rund(0.85, 0.85, 0.05, '#3f8fc0', [0, 0.82, 0]); k.saeule(0, 0, 1.15, 0.98, -1);
-    for (const x of [-0.95, 0.95]) m.kasten(0.16, 2.2, 0.16, HOLZ, [x, 1.8, 0]); m.rund(0.1, 0.1, 2.0, HOLZ_DUNKEL, [0, 2.2, 0], [0, 0, PI / 2]);
+    for (const x of [-0.95, 0.95]) m.kasten(0.16, 2.2, 0.16, HOLZ, [x, 1.8, 0]); m.rund(0.108, 0.108, 2.0, HOLZ_DUNKEL, [0, 2.2, 0], [0, 0, PI / 2]);
     satteldach.wand = HOLZ_HELL; satteldach(m, 2.3, 1.7, 2.8, 0.75, DACH, 0.25); satteldach.wand = null; k.box(0, 0, 2.4, 1.9, 3.3, 2.8, { luftig: true });
     m.rund(0.02, 0.02, 0.9, '#d9b984', [0, 1.75, 0]); m.rund(0.2, 0.16, 0.3, HOLZ, [0, 1.3, 0]);
   },
@@ -178,7 +178,7 @@ export const HOF = {
     for (const [s, y] of [[1, 1.3], [-1, 2.1]]) m.teil(new THREE.SphereGeometry(1, 12, 7), '#6fb04a', { pos: [s * 1.0, y, 0.1], rot: [0.2, 0, s * 0.35], scale: [1.15, 0.12, 0.6], unten: 0.8 });
     const z = 0.8, y = 4.7;
     for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 18; i++) { const w = (i + ring * 0.5) / 18 * PI * 2, r = 1.75 - ring * 0.12; m.teil(new THREE.SphereGeometry(0.5, 9, 6), ring ? '#ffcf3a' : '#ffb52a', { pos: [Math.sin(w) * r, y + Math.cos(w) * r, z - 0.1 + ring * 0.12], rot: [0, 0, -w], scale: [0.62, 1.55, 0.2] }); }
-    m.rund(1.25, 1.25, 0.3, '#7a4a26', [0, y, z], [PI / 2, 0, 0]); m.ring(1.2, 0.14, '#96602f', [0, y, z + 0.12]);
+    m.rund(1.25, 1.25, 0.28, '#7a4a26', [0, y, z], [PI / 2, 0, 0]); m.ring(1.2, 0.14, '#96602f', [0, y, z + 0.12]);
   },
   // Riesen-Gießkanne (Eingang zu Welt 2)
   giesskanne(m, d, k) {
@@ -213,7 +213,7 @@ export const HOF = {
     for (const s of [-1, 1]) { m.balken([s * 0.9, 0.7, 0.2], [s * 1.9, 0.25, 0.9], 0.08, HOLZ_DUNKEL, 0.08, true); m.kasten(0.26, 0.05, 0.6, HOLZ_DUNKEL, [s * 2.05, 0.2, 1.05], [0, s * 0.9, 0]); }
   },
   wegweiser(m, d) {
-    m.rund(0.08, 0.1, 2.0, HOLZ_DUNKEL, [0, 1, 0]);
-    (d.arme || [20, 160]).forEach((g, i) => { const w = g * PI / 180; const F = new THREE.Shape(); F.moveTo(0, -0.17); F.lineTo(0.8, -0.17); F.lineTo(1.05, 0); F.lineTo(0.8, 0.17); F.lineTo(0, 0.17); F.closePath(); m.teil(new THREE.ExtrudeGeometry(F, { depth: 0.08, bevelEnabled: false }), HOLZ_HELL, { pos: [0, 1.8 - i * 0.42, 0], rot: [0, w, 0] }); });
+    m.rund(0.08, 0.1, 2.0, HOLZ_DUNKEL, [0, 1.005, 0]);
+    (d.arme || [20, 160]).forEach((g, i) => { const w = g * PI / 180; const F = new THREE.Shape(); F.moveTo(0, -0.17); F.lineTo(0.8, -0.17); F.lineTo(1.05, 0); F.lineTo(0.8, 0.17); F.lineTo(0, 0.17); F.closePath(); m.teil(new THREE.ExtrudeGeometry(F, { depth: 0.08, bevelEnabled: false }), HOLZ_HELL, { pos: [Math.sin(w) * 0.035, 1.8 - i * 0.42, Math.cos(w) * 0.035], rot: [0, w, 0] }); });
   },
 };

@@ -72,7 +72,7 @@ export const STILE = {
     m.teil(g, f, { pos: [0, -0.07, 0], unten: 0.7 });
     m.teil(new THREE.TorusGeometry(r * 0.97, 0.06, 5, 26, PI * 2 - 0.44), ton(f, 1.15), { rot: [PI / 2, 0, -PI / 2 + 0.22 + PI], pos: [0, -0.02, 0] });
     for (let i = 0; i < 7; i++) { const w = 0.5 + i * 0.88; m.balken([0, 0.012, 0], [Math.sin(w) * r * 0.86, 0.012, Math.cos(w) * r * 0.86], 0.03, ton(f, 1.25), 0.07); }
-    if (s.d > 1) m.rund(0.14, 0.2, s.d, ton(f, 0.75), [0, -s.d / 2, 0]);
+    if (s.d > 1) m.rund(0.14, 0.2, s.d - 0.06, ton(f, 0.75), [0, -s.d / 2 - 0.03, 0]);
   },
   pilz(m, s) { // Hut ist die Plattform
     const f = s.farbe || '#e2574a', r = s.rund ? s.r : s.b / 2, h = Math.min(0.9, r * 0.5);
@@ -114,7 +114,7 @@ export const STILE = {
     if (s.d > 0.35) {
       if (s.rund) m.rund(s.r * 0.94, s.r * 0.9, s.d - 0.12, HOLZ, [0, -0.12 - (s.d - 0.12) / 2, 0], undefined, 0.66);
       else {
-        m.kasten(s.b - 0.12, s.d - 0.12, s.t - 0.12, ton(f, 0.78), [0, -0.12 - (s.d - 0.12) / 2, 0], undefined, 0.62);
+        m.kasten(s.b - 0.12, s.d - 0.13, s.t - 0.12, ton(f, 0.78), [0, -0.12 - (s.d - 0.13) / 2, 0], undefined, 0.62);
         for (const x of [-1, 1]) for (const z of [-1, 1]) m.kasten(0.16, s.d - 0.1, 0.16, HOLZ_DUNKEL, [x * (s.b / 2 - 0.08), -0.1 - (s.d - 0.1) / 2, z * (s.t / 2 - 0.08)], undefined, 0.8);
       }
     } else if (!s.rund) for (const x of [-1, 1]) m.kasten(0.16, 0.16, s.t, HOLZ_DUNKEL, [x * (s.b / 2 - 0.2), -0.2, 0]);
@@ -164,7 +164,7 @@ export const STILE = {
   // ---------- Gebautes ----------
   stein(m, s) { // Mauer aus Quadern
     const f = s.farbe || STEIN;
-    koerper(m, s, ton(f, 0.86), { unten: 0.66, mehr: -0.05 });
+    koerper(m, s, ton(f, 0.86), { unten: 0.66, mehr: -0.05, y: -0.012, d: s.d - 0.012 }); // Oberseite knapp unter der Deckplatte, sonst flackern beide
     if (s.rund) { m.rund(s.r + 0.08, s.r + 0.05, 0.3, f, [0, -0.15, 0]); m.rund(s.r + 0.03, s.r + 0.1, 0.35, ton(f, 0.9), [0, -s.d + 0.17, 0]); }
     else m.rundkasten(s.b + 0.12, 0.3, s.t + 0.12, 0.07, f, [0, -0.15, 0]);
     const reihen = Math.min(9, Math.floor((s.d - 0.35) / 0.5)), l = seiten(s);
@@ -173,13 +173,13 @@ export const STILE = {
       for (let i = 0; i < n; i++) {
         if (s.z() < 0.45) continue;
         const [x, z, w] = rand(s, ((i + (j % 2) * 0.5) / n) % 1);
-        m.rundkasten(l / n - 0.1, 0.42, 0.14, 0.05, ton(f, 0.86 + s.z() * 0.26), [x * (1 - 0.02), -0.6 - j * 0.5, z * (1 - 0.02)], [0, w, 0]);
+        m.rundkasten(l / n - 0.1, 0.42, 0.14 + (i % 3) * 0.008, 0.05, ton(f, 0.86 + s.z() * 0.26), [x * (1 - 0.02), -0.585 - j * 0.5, z * (1 - 0.02)], [0, w, 0]);
       }
     }
   },
   tempel(m, s) { // bemooster Tempelstein mit Zierleiste
     const f = s.farbe || '#a9ab8a';
-    m.rundkasten(s.rund ? s.r * 2 : s.b, s.d, s.rund ? s.r * 2 : s.t, 0.1, f, [0, -s.d / 2, 0], undefined, 0.62);
+    m.rundkasten(s.rund ? s.r * 2 : s.b, s.d - 0.012, s.rund ? s.r * 2 : s.t, 0.1, f, [0, -s.d / 2 - 0.006, 0], undefined, 0.62);
     const b = s.rund ? s.r * 2 : s.b, t = s.rund ? s.r * 2 : s.t;
     m.rundkasten(b + 0.2, 0.26, t + 0.2, 0.08, ton(f, 1.1), [0, -0.13, 0]);
     if (kunst) { // Platten obenauf: jede etwas anders getönt, dazwischen dunkle Fugen, in der Mitte großer Blöcke eine Sonne
@@ -192,13 +192,15 @@ export const STILE = {
     if (s.d > 2 && Math.max(b, t) > 1.6) for (const [w, l, q] of [[0, b, t], [PI, b, t], [PI / 2, t, b], [-PI / 2, t, b]]) {
       const S = Math.sin(w), C = Math.cos(w), an = (u, y, aus) => [S * (q / 2 + aus) + C * u, y, C * (q / 2 + aus) - S * u], tief = Math.min(s.d, 12), g = Math.min(1.5, l * 0.42), n = Math.max(1, Math.floor(l / 2.6)); if (l < 1.5) continue;
       for (let y = -2.6; y > -tief + 0.6; y -= 2.6) { m.rundkasten(w % PI ? 0.1 : l + 0.06, 0.12, w % PI ? l + 0.06 : 0.1, 0.03, ton(f, 0.74), an(0, y + 0.6, 0)); for (let i = 0; i < n; i++) if ((i + Math.round(y)) % 2 === 0 || n === 1) { const u = -l / 2 + (i + 0.5) * l / n, T = g * 0.13, k = ton(f, 0.76), B = (x, yy, bb, h) => m.kasten(bb, h, 0.1, k, an(u + x * g, y - 0.65 + yy * g, 0.02), [0, w, 0]); if (y - 0.65 - g * 0.6 < -tief) continue; B(0, 0.5, g, T); B(0.5, 0, T, g); B(0, -0.5, g, T); B(-0.5, -0.12, T, g * 0.76); B(-0.12, 0.24, g * 0.66, T); B(0.22, 0, T, g * 0.5); B(0.02, -0.22, g * 0.42, T); } }
-      for (let i = 0; i < Math.min(5, Math.ceil(l / 1.6)); i++) { const u = (s.z() - 0.5) * (l - 0.4), L = 0.8 + s.z() * Math.min(4, s.d * 0.5), kn = Math.ceil(L / 0.6); m.rundkasten(0.09, L, 0.09, 0.03, '#5a8a3c', an(u, -L / 2, 0.16)); for (let j = 0; j < kn; j++) m.teil(new THREE.SphereGeometry(0.21, 6, 4), j % 2 ? '#8cc850' : '#6cab44', { pos: an(u + (j % 2 ? 0.12 : -0.12), -0.3 - j * 0.6, 0.22), rot: [0.5, w, j], scale: [1.1, 0.35, 0.8] }); }
+      for (let i = 0; i < Math.min(5, Math.ceil(l / 1.6)); i++) { const u = (s.z() - 0.5) * (l - 0.4), L = 0.8 + s.z() * Math.min(4, s.d * 0.5), kn = Math.ceil(L / 0.6); m.rundkasten(0.09, L, 0.09, 0.03, '#5a8a3c', an(u, -L / 2 - 0.007, 0.16)); for (let j = 0; j < kn; j++) m.teil(new THREE.SphereGeometry(0.21, 6, 4), j % 2 ? '#8cc850' : '#6cab44', { pos: an(u + (j % 2 ? 0.12 : -0.12), -0.3 - j * 0.6, 0.22), rot: [0.5, w, j], scale: [1.1, 0.35, 0.8] }); }
     }
-    for (let i = 0; i < 7; i++) { const [x, z] = rand({ b, t }, s.z()), l = 0.2 + s.z() * 0.5; if (kunst) { kunst.gemuese.polster(m, x * 0.96, z * 0.96, 0.4 + s.z() * 0.7, l, i % 2 ? '#8cc850' : '#6cab44', b, t); continue; } m.rundkasten(0.4 + s.z() * 0.7, l, 0.5, 0.06, i % 2 ? '#8cc850' : '#6cab44', [x * 0.96, -l / 2 + 0.03, z * 0.96]); }
+    for (let i = 0; i < 7; i++) { const [x, z] = rand({ b, t }, s.z()), l0 = 0.2 + s.z() * 0.5, l = [0.26, s.d].some((q) => Math.abs(l0 - q - 0.027 - (i % 2) * 0.017) < 0.016) ? l0 + 0.034 : l0; if (kunst) { kunst.gemuese.polster(m, x * 0.96, z * 0.96, 0.4 + s.z() * 0.7, l, i % 2 ? '#8cc850' : '#6cab44', b, t, (i % 2) * 0.018); continue; }
+      const halb = Math.abs(Math.abs(x) - b / 2) < 1e-6 ? b / 2 : t / 2, vor = 0.25 + (i % 2) * 0.012 - 0.04 * halb, zu = [0.1, 0.205].some((q) => Math.abs(vor - q) < 0.012) ? 0.05 : 0; // nie auf einer Ebene mit Zierleiste oder Ranke
+      m.rundkasten(0.4 + s.z() * 0.7, l, 0.5 + (i % 2) * 0.024 + zu, 0.06, i % 2 ? '#8cc850' : '#6cab44', [x * 0.96, -l / 2 + 0.027 + (i % 2) * 0.017, z * 0.96]); }
   },
   ziegel(m, s) {
     const f = s.farbe || '#c46a4e';
-    m.kasten(s.b, s.d, s.t, f, [0, -s.d / 2, 0], undefined, 0.7);
+    m.kasten(s.b, s.d - 0.01, s.t, f, [0, -s.d / 2 - 0.005, 0], undefined, 0.7);
     m.rundkasten(s.b + 0.14, 0.24, s.t + 0.14, 0.06, '#e8dcc6', [0, -0.12, 0]);
     for (let j = 0; j < Math.min(12, Math.floor(s.d / 0.34) - 1); j++) for (let i = 0; i < 4; i++) { const [x, z, w] = rand(s, s.z()); m.kasten(0.5, 0.2, 0.05, ton(f, 0.84 + s.z() * 0.3), [x, -0.45 - j * 0.34, z], [0, w, 0]); }
   },
@@ -230,7 +232,7 @@ export const STILE = {
     const n = 5;
     for (let i = 0; i < n; i++) { const b = (s.rund ? s.r * 1.3 : s.b) * 0.7, t = (s.rund ? s.r * 1.3 : s.t) * 0.7; m.kasten(0.5 + s.z() * 0.7, 0.015, 0.07, '#ffffff', [(s.z() - 0.5) * b, 0.005, (s.z() - 0.5) * t], [0, 0.7, 0]); }
   },
-  teppich(m, s) { m.kasten(s.b, s.d, s.t, s.farbe || '#b8323f', [0, -s.d / 2, 0]); for (const x of [-1, 1]) m.kasten(0.12, s.d + 0.01, s.t, '#e8c25a', [x * (s.b / 2 - 0.2), -s.d / 2 + 0.005, 0]); },
+  teppich(m, s) { m.kasten(s.b, s.d, s.t, s.farbe || '#b8323f', [0, -s.d / 2, 0]); for (const x of [-1, 1]) m.kasten(0.12, s.d, s.t + 0.01, '#e8c25a', [x * (s.b / 2 - 0.2), -s.d / 2 + 0.008, 0]); },
   parkett(m, s) { m.kasten(s.b, s.d, s.t, '#7a5230', [0, -s.d / 2 - 0.02, 0]); const n = Math.round(s.t / 0.8); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) m.kasten(s.b / 3 - 0.03, 0.05, s.t / n - 0.03, ton('#b07c49', 0.88 + s.z() * 0.22), [-s.b / 3 + j * s.b / 3 + (i % 2 ? 0.001 : 0), -0.025, -s.t / 2 + (i + 0.5) * s.t / n]); },
   kissen(m, s) { m.rundkasten(s.b, s.d, s.t, Math.min(0.3, s.d * 0.4), s.farbe || '#c8505a', [0, -s.d / 2, 0], undefined, 0.8); },
   // Topf, Kürbis, Kohl: Gemüse als Plattform (Welt 2)

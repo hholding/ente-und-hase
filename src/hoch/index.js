@@ -31,6 +31,7 @@ import { baueSchwarm } from './schwarm.js';
 import { baueHaufen } from './haufen.js';
 import { baueInnen } from './innen.js';
 import { baueNordmeer } from './nordmeer.js';
+import { baueFernschatten } from './fernschatten.js';
 import { scheibenStoff, zimmerStoff, flammenStoff, baueLichter } from './nordlicht.js';
 import { LAMPE, OFEN } from '../game/nordkate.js';
 import { KULISSE, FERNBAU } from './kulisse.js';
@@ -39,6 +40,8 @@ import { setzeKunst, setzeFigurenMaterial } from '../game/bau.js';
 import { Maler } from '../game/maler.js';
 
 const ZIER = { ...FELD, ...FERNBAU, ...KULISSE }; // Bauten, die eine Stimmung als reine Kulisse dazustellt (zier: [{ art, x, z, gr, dreh }])
+// Zum Vergleichen und Messen: ?alt=schatten,formen schaltet einzelne Neuerungen wieder ab
+const ALT = new Set((new URLSearchParams(globalThis.location ? location.search : '').get('alt') || '').split(','));
 const NAH = 12, NAH2 = 8.5, FERN = 62; // halbe Kantenlänge der zwei Schattenflächen (Meter), NAH2: die nahe im geteilten Bild (wird dort zweimal je Bild gezeichnet)
 const WURZELN = new Set(['waldriese', 'urwaldriese']), DUENN = new Set(['eisfall', 'lianen', 'sandburg', 'baumscheibe', 'strandtuch', 'bohlenweg', 'fischernetz', 'duenenzaun', 'wimpelkette', 'banner', 'skier', 'schlitten']); const KRONEN = new Set(['baum', 'apfelbaum', 'herbstbaum', 'waldbaum', 'waldriese', 'mangobaum', 'urwaldriese', 'hibiskus', 'busch', 'beerenbusch']), TANNEN = new Set(['tanne', 'schneetanne']);
 // Bäume am Steilhang, wo niemand hinkommt: nur Bild, ohne Kollision. { ab, bis (Neigung), hoehe: [von, bis], abstand, gr: [von, bis], ART: Zahl }
@@ -117,7 +120,7 @@ export function createSchoen({ renderer, ultra = false }) {
 
   let jetzt = null, bauMaler = null; const vorab = new WeakSet(); // die Welt, die gerade gezeichnet wird
   // Schattenkarten einzeln zeichnen: Dazwischen tauscht die Welt aus, was Schatten wirft (schattenBild)
-  { const karte = renderer.shadowMap, male = karte.render; karte.render = function (lichter, scene, camera) { if (!jetzt || !lichter.length || jetzt.scene !== scene) { male.call(karte, lichter, scene, camera); return; } for (const l of lichter) { if (!l.shadow.needsUpdate && !l.shadow.autoUpdate) continue; const i = jetzt.licht.indexOf(l), nur = () => male.call(karte, [l], scene, camera); if (i < 0) nur(); else jetzt.schattenBild(i, nur); } }; }
+  { const karte = renderer.shadowMap, male = karte.render; karte.render = function (lichter, scene, camera) { if (!jetzt || !lichter.length || jetzt.scene !== scene) { male.call(karte, lichter, scene, camera); return; } for (const l of lichter) { if (!l.shadow.needsUpdate && !l.shadow.autoUpdate) continue; const i = jetzt.licht.indexOf(l), nur = () => male.call(karte, [l], scene, camera); if (i < 0) nur(); else jetzt.schattenBild(i, nur, (was) => male.call(karte, [l], was, camera)); } }; }
   const schoen = {
     nachbild, figuren, ultra, ART, offen: wartend,
     zeichne(scene, camera, haelften, vorKamera) {
@@ -145,6 +148,7 @@ export function createSchoen({ renderer, ultra = false }) {
         const s = licht[i], w = i ? FERN : nahW, r = w * 2 / s.shadow.mapSize.x; _p.set(x, y, z); const st = i ? r * 48 : r, a = Math.round(_p.dot(rechts) / st) * st, b = Math.round(_p.dot(auf) / st) * st, c = _p.dot(richtung); _p.set(0, 0, 0).addScaledVector(rechts, a).addScaledVector(auf, b).addScaledVector(richtung, c);
         s.target.position.copy(_p); s.position.copy(_p).addScaledVector(richtung, i ? 130 : 65); s.target.updateMatrixWorld(); s.updateMatrixWorld(); if (i) { const k = a + '|' + b, l = ablage[halb2]; if (k === l.ort && bildNr - l.nr < 20) return; l.ort = k; l.nr = bildNr; } s.shadow.needsUpdate = true;
       }
+      const fern = ALT.has('schatten') ? null : baueFernschatten({ renderer, scene, licht: licht[1], weite: FERN, rechts, auf, richtung, haufen, dazwischen: (_, los) => { const zurueck = groeber(1); los(); for (const [m, g] of zurueck) m.geometry = g; } });
       const spurArt = S.boden === 'schnee' || S.boden === 'sand' ? S.boden : 'gras'; let klein = null, wiese = null, schwarm = null, felle = []; bauMaler = null;
       function streue(offen) { // lose Blätter und Kleinkram: in Häufchen, nie auf Eiern, Türen oder Figuren
         const g = gel, wichtig = []; for (const v of Object.values(level)) if (Array.isArray(v)) for (const o of v) if (o && typeof o.x === 'number' && typeof o.z === 'number') wichtig.push(o); const haufen = [];
@@ -159,6 +163,8 @@ export function createSchoen({ renderer, ultra = false }) {
       const alleFormen = new Set();
       function stelleFormen(c, grob) { for (const o of formen) { const g = feine(o.geometry); let d; if (o.name === 'welt') { const b = g.boundingBox; d = b.distanceToPoint(c); } else if (o.isInstancedMesh) { const s = g.boundingSphere, a = o.instanceMatrix.array; d = 1e6; for (let i = 0; i < o.count; i++) { const k = i * 16, q = Math.hypot(a[k + 12] - c.x, a[k + 13] - c.y, a[k + 14] - c.z) - (s.radius + s.center.length()) * Math.hypot(a[k], a[k + 1], a[k + 2]); if (q < d) d = q; } d = Math.max(0, d); } else { const s = o.boundingSphere || g.boundingSphere, e = o.matrixWorld.elements; _k.copy(s.center).applyMatrix4(o.matrixWorld); d = Math.max(0, _k.distanceTo(c) - s.radius * Math.hypot(e[0], e[1], e[2])); } o.geometry = fassung(g, stufeFuer(d, o.name === 'welt' ? grob : grob * 0.4)); } // auf Figuren schaut man genauer als auf Bauten
  }
+      // Für die Schattenkarte i kurz gröbere Formen einsetzen. Liefert, was danach zurückzutauschen ist
+      function groeber(i) { const zurueck = []; for (const o of formen) { zurueck.push([o, o.geometry]); o.geometry = fassung(feine(o.geometry), ultra ? 1 + i : i ? 4 : nahW === NAH ? 2 : 3); } if (!ultra) for (const m of kronennetze) { zurueck.push([m, m.geometry]); m.geometry = m.userData.stufen[1]; } return zurueck; }
       // Steht dieses Stück Deko zwischen Kamera und Figur oder direkt vor der Kamera?
       function stoert(o, b, c) {
         const g = o.g, X = o.e[12], Y = o.e[13], Z = o.e[14], r = Math.max(b.max.x, -b.min.x, b.max.z, -b.min.z) * g + 1.8, u = Y + b.min.y * g, h1 = Y + b.max.y * g, dx = X - c.x, dz = Z - c.z; if (dx * dx + dz * dz < (r + 1.3) * (r + 1.3) && c.y > u - 3 && c.y < h1 + 3) return true;
@@ -229,16 +235,17 @@ export function createSchoen({ renderer, ultra = false }) {
           naheFlaeche(geteilt && !ultra ? NAH2 : NAH);
           const c = k.position; k.getWorldDirection(_p); const bx = _p.x, by = _p.y, bz = _p.z; let best = null, d0 = 1e9; for (const p of punkte) { const dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z, l = Math.hypot(dx, dy, dz), vorn = (dx * bx + dy * by + dz * bz) / Math.max(l, 0.01); const w = l * (vorn > 0.5 ? 1 : 3); if (w < d0) { d0 = w; best = p; } }
           if (best && d0 < 26) { let x = best.x, y = best.y, z = best.z; if (punkte.length > 1) { const o = punkte[0] === best ? punkte[1] : punkte[0]; if (Math.hypot(o.x - x, o.z - z) < 10) { x = (x + o.x) / 2; y = (y + o.y) / 2; z = (z + o.z) / 2; } } richte(0, x + bx * 2.5, y, z + bz * 2.5); } else richte(0, c.x + bx * 9, c.y + by * 9, c.z + bz * 9);
-          haelfte(i); if ((bildNr + i) % 2 === 0 || bildNr < 4 || !licht[1].shadow.map) { const y = best ? best.y : c.y - 4, q = Math.hypot(bx, bz) || 1; richte(1, c.x + bx / q * 38, y, c.z + bz / q * 38); }
+          haelfte(i); if (fern) { const q = Math.hypot(bx, bz) || 1; fern.wunsch(i, c.x + bx / q * 38, best ? best.y : c.y - 4, c.z + bz / q * 38); } else if ((bildNr + i) % 2 === 0 || bildNr < 4 || !licht[1].shadow.map) { const y = best ? best.y : c.y - 4, q = Math.hypot(bx, bz) || 1; richte(1, c.x + bx / q * 38, y, c.z + bz / q * 38); }
           reihe(scene, k); for (const h of haufen) h.fuerKamera(k, geteilt, i);
           stelleFormen(c, ultra ? 0.5 : geteilt ? 3.4 : 1.8); stelleFell(felle, k, ultra, geteilt); if (wiese) wiese.fuerKamera(k, geteilt ? 26 : 46); if (gras) gras.fuerKamera(k, geteilt ? 1.75 : 1); for (const m of kronennetze) { const b = m.boundingSphere, d = Math.hypot(b.center.x - c.x, b.center.y - c.y, b.center.z - c.z) - b.radius; m.geometry = m.userData.stufen[d < (ultra ? 34 : geteilt ? 8 : 16) ? 0 : 1]; }
         },
         // Rund um jede Schattenkarte: nur werfen lassen, was in sie fällt. In der fernen Karte reichen gröbere Formen
-        schattenBild(i, male) {
-          for (const h of haufen) h.fuerSchatten(i, licht[i].target.position, i ? FERN : nahW, rechts, auf, halb2); const zurueck = []; for (const o of formen) { zurueck.push([o, o.geometry]); o.geometry = fassung(feine(o.geometry), ultra ? 1 + i : i ? 4 : nahW === NAH ? 2 : 3); } if (!ultra) for (const m of kronennetze) { zurueck.push([m, m.geometry]); m.geometry = m.userData.stufen[1]; }
+        schattenBild(i, male, einzeln) {
+          if (i && fern) { fern.bild(halb2, bildNr, einzeln); return; }
+          for (const h of haufen) h.fuerSchatten(i, licht[i].target.position, i ? FERN : nahW, rechts, auf, halb2); const zurueck = groeber(i);
           male(); for (const [m, g] of zurueck) m.geometry = g; for (const h of haufen) h.nachSchatten(i);
         },
-        entsorge() { if (jetzt === W) jetzt = null; if (see) see.entsorge(); if (lichter) lichter.entsorge(); for (const h of haufen) h.entsorge(); for (const o of formen) o.geometry = feine(o.geometry); for (const g of alleFormen) vergiss(g); himmel.entsorge(); if (bodenbild) bodenbild.dispose(); if (gelBild) gelBild.dispose(); if (maske) maske.dispose(); if (gras) gras.entsorge(); { const m = ablage[1 - halb2].map; if (m) m.dispose(); } if (wiese) wiese.entsorge(); for (const g of eigene) g.dispose(); for (const s of licht) if (s.shadow.map) { s.shadow.map.dispose(); s.shadow.map = null; } if (G.hBodenbild.value === (bodenbild && bodenbild.texture)) { G.hRueck.value = 0; } },
+        entsorge() { if (jetzt === W) jetzt = null; if (fern) fern.entsorge(); if (see) see.entsorge(); if (lichter) lichter.entsorge(); for (const h of haufen) h.entsorge(); for (const o of formen) o.geometry = feine(o.geometry); for (const g of alleFormen) vergiss(g); himmel.entsorge(); if (bodenbild) bodenbild.dispose(); if (gelBild) gelBild.dispose(); if (maske) maske.dispose(); if (gras) gras.entsorge(); { const m = ablage[1 - halb2].map; if (m) m.dispose(); } if (wiese) wiese.entsorge(); for (const g of eigene) g.dispose(); for (const s of licht) if (s.shadow.map) { s.shadow.map.dispose(); s.shadow.map = null; } if (G.hBodenbild.value === (bodenbild && bodenbild.texture)) { G.hRueck.value = 0; } },
       };
       void C; void zeit; void sonnenfarbe; void faelle; return W;
     },

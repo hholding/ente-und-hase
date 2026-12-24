@@ -6,7 +6,7 @@
 // Zahlen: content/boss6.json ("phasen", "verstecke", "schrauben", "laub").
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
-import { kunst, kugel } from '../bau.js';
+import { kunst, kugel, puls, mische } from '../bau.js';
 import { addCylinder, beweglich, versetze } from '../../engine/collision.js';
 import { bossBasis, kurz } from './basis.js';
 import { niete, reif, linie, schuppe, spielende, herzenBei } from './bauhilfe.js';
@@ -24,7 +24,7 @@ export function uhu(d, k) {
     for (let i = 0; i < 9; i++) { const w = PI / 2 + 0.6 + i * 0.52; niete(m, 0.085, '#ffe2ae', [Math.cos(w) * 1.7, 2.3, -Math.sin(-w) * 1.58]); }
     // Krallen und Schwanz
     for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const w = (i - 1) * 0.42 + s * 0.12; m.balken([s * 0.62, 0.22, 0.95], [s * 0.62 + Math.sin(w) * 0.8, 0.14, 0.95 + Math.cos(w) * 0.75], 0.3, GOLD, 0.3, true); m.kegel(0.14, 0.42, '#5a4a3a', [s * 0.62 + Math.sin(w) * 0.9, 0.04, 0.95 + Math.cos(w) * 0.86], [2.2, w, 0]); }
-    for (let i = 0; i < 3; i++) m.rundkasten(0.52, 1.5, 0.1, 0.04, i === 1 ? BLECH : DUNKEL, [(i - 1) * 0.46, 0.55, -1.62], [0.5, 0, (i - 1) * -0.16]);
+    for (let i = 0; i < 3; i++) m.rundkasten(0.52, 1.5, 0.1, 0.04, i === 1 ? BLECH : DUNKEL, [(i - 1) * 0.46, 0.55, -1.62 - (i % 2) * 0.012], [0.5, 0, (i - 1) * -0.16]);
   }));
   st.form('uh-kopf', () => male((m) => {
     if (kunst) { m.art = 'metall'; m.kugel(1.5, '#8092c8', [0, 0.95, 0], [1.14, 0.88, 0.98], 0.78); m.teil(new THREE.TorusGeometry(1.5, 0.035, 6, 44, PI), '#39406a', { pos: [0, 0.95, 0], rot: [0, PI / 2, 0], scale: [0.98, 0.885, 1] }); for (let i = 0; i < 18; i++) { const w = i / 18 * PI * 2; m.kugel(0.05, '#ffd9a0', [Math.sin(w) * 1.62, 0.55, Math.cos(w) * 1.4]); } m.art = undefined; } else m.kugel(1.5, BLECH, [0, 0.95, 0], [1.14, 0.88, 0.98], 0.78); reif(m, 1.24, 0.1, KUPFER, [0, 0.12, 0], [PI / 2, 0, 0], undefined, 20);
@@ -139,7 +139,7 @@ export function uhu(d, k) {
     if (z === 'besiegt' && t > 1) { const g = -rx, sx = Math.sin(sturz), sz = Math.cos(sturz); pose.quaternion.setFromAxisAngle(ACHSE.set(sz, 0, -sx), g); pose.position.set(sx * Math.min(1, g) * 1.9, g > 0.3 ? Math.sin(g) * 0.55 : 0, sz * Math.min(1, g) * 1.9); } // kippt über die Kante
     else { pose.rotation.x += (rx - pose.rotation.x) * n; pose.rotation.z += (rz - pose.rotation.z) * n; pose.position.set(0, 0, 0); }
     kp.rotation.z += (kz - kp.rotation.z) * n; kp.position.y = 3.8 + ky; for (const i of [0, 1]) fl[i].rotation.z += ((i ? 1 : 1) * fw - fl[i].rotation.z) * n; key.rotation.z = z === 'besiegt' ? key.rotation.z : zt * 1.2;
-    const aus = z === 'besiegt' || (z === 'getroffen' && Math.floor(t * 9) % 2 === 0), rote = Math.max(licht[0].rot, licht[1].rot); for (const a of augen) { st.farbe(a, aus ? '#6a6070' : rote > 0.25 ? '#ff9a7a' : null); a.scale.y = halt > 0 && halt < 0.2 ? 0.15 : 1; } lampe.visible = B.phase >= 2; st.farbe(lampe, aus ? '#6a6070' : licht[1].rot > 0.25 ? '#ff9a7a' : null);
+    const aus = z === 'besiegt' ? 1 : z === 'getroffen' ? puls(t) : 0, rote = Math.max(licht[0].rot, licht[1].rot); for (const a of augen) { st.farbe(a, mische(rote > 0.25 ? '#ff9a7a' : '#ffffff', '#6a6070', aus)); a.scale.y = halt > 0 && halt < 0.2 ? 0.15 : 1; } lampe.visible = B.phase >= 2; st.farbe(lampe, mische(licht[1].rot > 0.25 ? '#ff9a7a' : '#ffffff', '#6a6070', aus));
     licht.forEach((l, i) => { l.m.visible = l.an; if (!l.an) { l.wz = l.w; return; } l.wz = l.wz === undefined ? l.w : l.wz + kurz(l.w - l.wz) * Math.min(1, dt * 22); male1(l, SOCKEL + 4.8 - (i ? 0.1 : 0)); l.m.material.color.copy(gelb).lerp(rot, Math.min(1, l.rot)); l.m.material.opacity = (kunst ? 0.5 : 0.42) + Math.min(1, l.rot) * 0.16 + Math.sin(zt * 7 + i) * 0.015; });
     for (const s of schrauben) { s.dreh += (s.soll - s.dreh) * Math.min(1, dt * 12); const raus = s.dreh * 0.13, q = s.t; if (s.los) { s.n.visible = q < 1.6; const r = SR + 0.1 + raus + q * 4.4; s.n.position.set(B.x0 + Math.sin(s.w) * r, Math.max(0.3, SOCKEL * 0.52 + q * 5.5 - q * q * 11), B.z0 + Math.cos(s.w) * r); s.n.rotation.x = q * 7; } else { const r = SR - 0.05 + raus; s.n.position.set(B.x0 + Math.sin(s.w) * r, SOCKEL * 0.52, B.z0 + Math.cos(s.w) * r); } s.n.rotation.z = s.dreh * 1.6; const nah = !s.los && wach() && spielt().some((f) => Math.hypot(f.body.x - s.x, f.body.z - s.z) < 5); s.n.scale.setScalar(1 + (nah ? Math.max(0, Math.sin(zt * 6)) * 0.14 : Math.max(0, Math.sin(zt * 2.6 + s.w)) * 0.06)); }
     for (const o of laub) { o.n.visible = B.phase >= 2; o.n.position.set(o.x, 0.04, o.z); o.n.scale.set(o.r, 1, o.r); }

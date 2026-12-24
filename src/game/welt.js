@@ -186,7 +186,7 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
       const schoen = kunst ? kunst.block(p.stil || 'wiese') : null, st = schoen || STILE[p.stil || 'wiese'];
       if (!st) { console.warn('Unbekannter Stil:', p.stil); return null; }
       if (S) S.umfeldFuer(p.stil || 'wiese');
-      (wo || maler).ab(x, h, z); st(wo || maler, s); (wo || maler).ab();
+      const v = blockNr; (wo || maler).ab(x + (v % 5 - 2) * 0.0037, h - 0.003 - (v % 4) * 0.003, z + (v * 3 % 7 - 3) * 0.0051); st(wo || maler, s); (wo || maler).ab(); // ein paar Millimeter versetzt: Stoßen Blöcke in derselben Ebene aneinander oder an den Boden, flackert sonst beides
       if (S) { S.umfeldBau(); if (!wo && ((p.stil || 'wiese') === 'wiese' || (schoen && schoen.gras))) S.blockGras({ x, y: h, z, b: s.b, t: s.t, r: rund ? p.r : 0, farbe: s.farbe || pal.kante || pal.wiese[1] }); }
     }
     if (p.fest === false) return null;
@@ -218,7 +218,7 @@ export function baueWelt(level, { hoch = false, schoen = null } = {}) {
     const an = (k) => [ax + (bx - ax) * k, ah + (bh - ah) * k - hang * 4 * k * (1 - k), az + (bz - az) * k];
     for (let i = 0; i < n; i++) {
       const [x, h, z] = an((i + 0.5) / n), g = l / n;
-      if (b.stein) maler.kasten(laengs ? g + 0.02 : breite, 0.5, laengs ? breite : g + 0.02, ton('#c3bcae', 0.94 + (i % 3) * 0.05), [x, h - 0.25, z], undefined, 0.8);
+      if (b.stein) maler.kasten(laengs ? g : breite, 0.5, laengs ? breite : g, ton('#c3bcae', 0.94 + (i % 3) * 0.05), [x, h - 0.25, z], undefined, 0.8);
       else maler.kasten(laengs ? g - 0.06 : breite, 0.1, laengs ? breite : g - 0.06, ton(farbe, i % 2 ? 1 : 0.88), [x, h - 0.05, z]);
       const o = addBox(solids, x, z, laengs ? g + 0.02 : breite, laengs ? breite : g + 0.02, h, h - (b.stein ? 0.5 : 0.18)); o.luftig = true;
       if (b.unsicher) o.unsicher = true;

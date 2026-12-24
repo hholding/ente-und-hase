@@ -5,7 +5,7 @@ import { moveBody, groundHeightAt, STUFE } from '../engine/collision.js';
 import { baueEmmi, baueHugo, baueFreund } from './figuren.js';
 import { baueSchatten } from './bau.js';
 import { animiere } from './animation.js';
-import { kunst } from './bau.js';
+import { kunst, puls, trefferlicht, helleFigurAuf } from './bau.js';
 
 const zahl = (v, s) => (typeof v === 'number' && isFinite(v) ? v : s);
 const SCHRITT = 1 / 60;      // ein Logikschritt (Sekunden), siehe engine/loop.js
@@ -168,7 +168,7 @@ export class Spieler {
     this.wende = 0; this.wendeBremse = 0; this.blickVersatz = 0; this.stufenVersatz = 0;
     this.blickSchritt = 0; // um so viel hat sich die gezeigte Blickrichtung im letzten Logikschritt gedreht
     this.flatterAn = false; this.flattert = false; this.flatterRest = this.flatterMax;
-    this.bodenZeit = 0; this.zaehler = 0; this.stauchung = 0; this.blinken = 0; this.schutz = 0;
+    this.bodenZeit = 0; this.zaehler = 0; this.stauchung = 0; this.blinken = 0; this.warBlinken = 1; this.hellZeit = 0; this.schutz = 0;
     this.aktionGedrueckt = false; this.geste = null; this.gesteZeit = 0;
     this.schwimmt = false; this.taucht = false; this.wasserY = 0; this.luft = this.luftMax || 30; this.aufwind = 0;
     this.belag = null; this.drall = 0;
@@ -689,9 +689,10 @@ export class Spieler {
     animiere(m, u, zeit, dt);
     if (kunst) kunst.schwung.bild(m, dt, zeit, u);
 
-    // Nach einem Treffer oder dem Zurücksetzen kurz blinken
-    if (this.blinken > 0) this.blinken -= dt;
-    m.wurzel.visible = this.dabei && !this.unsichtbar && (this.blinken <= 0 || Math.floor(this.blinken * 10) % 2 === 0);
+    // Nach einem Treffer oder dem Zurücksetzen: weich aufleuchten, danach schimmert die Figur leicht, solange ihr nichts passieren kann
+    if (this.blinken > 0) { if (this.blinken > this.warBlinken + 0.05) this.hellZeit = 0; this.hellZeit += dt; this.blinken -= dt; helleFigurAuf(m.wurzel, 0.42 * trefferlicht(this.hellZeit) + 0.13 * puls(this.hellZeit, 1.2) * Math.min(1, Math.max(0, this.blinken) * 3)); } else if (this.warBlinken > 0) helleFigurAuf(m.wurzel, 0);
+    this.warBlinken = Math.max(0, this.blinken);
+    m.wurzel.visible = this.dabei && !this.unsichtbar;
 
     // Schatten auf dem Boden unter der Figur, wird mit der Höhe kleiner
     const boden = groundHeightAt(this.solids, x, z, y + 0.3);

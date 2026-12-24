@@ -69,7 +69,7 @@ Object.assign(DINGE, {
   },
   // Laterne: wer sie berührt, startet nach einer Ohnmacht hier
   laterne(d, k) {
-    const y = k.y(d), st = k.stapel; k.welt.maler.rund(0.09, 0.14, 1.9, HOLZ_DUNKEL, [d.x, y + 0.95, d.z]); k.welt.maler.rund(0.34, 0.4, 0.2, '#8d8779', [d.x, y + 0.1, d.z]);
+    const y = k.y(d), st = k.stapel; k.welt.maler.rund(0.09, 0.14, 1.9, HOLZ_DUNKEL, [d.x, y + 0.95, d.z]); k.welt.maler.rund(0.34, 0.4, 0.21, '#8d8779', [d.x, y + 0.095, d.z]);
     st.form('laternenkopf', () => male((m) => { m.kasten(0.42, 0.08, 0.42, '#5d5a64', [0, 0, 0]); for (const a of [-1, 1]) for (const b of [-1, 1]) m.kasten(0.05, 0.46, 0.05, '#5d5a64', [a * 0.17, 0.25, b * 0.17]); m.kegel(0.36, 0.26, '#5d5a64', [0, 0.6, 0]); m.kugel(0.15, '#ffffff', [0, 0.25, 0]); }));
     const n = st.neu('laternenkopf'); n.position.set(d.x, y + 1.9, d.z); st.farbe(n, '#8fa0c0'); addCylinder(k.solids, d.x, d.z, 0.18, y + 2.4, y - 0.2).luftig = true; let an = false;
     const O2 = { x: d.x, y, z: d.z, d, laterne: true, step() { for (const a of k.aktive) { const b = a.spieler.body; if (Math.hypot(b.x - d.x, b.z - d.z) < 1.9 && Math.abs(b.y - y) < 1.6 && b.grounded && k.rast !== O2) { k.rast = O2; if (!an) k.klang('zauber', d.x, d.z); k.partikel.puff('funken', d.x, y + 2.2, d.z); } } an = k.rast === O2; }, bild(zeit) { st.farbe(n, an ? '#ffd978' : '#8fa0c0'); n.rotation.y = an ? Math.sin(zeit * 1.5) * 0.15 : 0; }, ort: [d.x + (d.vor ? d.vor[0] : 0.9), y + 0.05, d.z + (d.vor ? d.vor[1] : 0.9)] };

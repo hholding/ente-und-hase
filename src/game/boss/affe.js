@@ -5,7 +5,7 @@
 // ihn, dann trommelt er länger. Zahlen: content/boss4.json ("phasen", "plattformen").
 import * as THREE from 'three';
 import { male, ton } from '../maler.js';
-import { kugel, kunst } from '../bau.js';
+import { kugel, kunst, puls, mische } from '../bau.js';
 import { addBox, addCylinder, beweglich, versetze } from '../../engine/collision.js';
 import { bossBasis } from './basis.js';
 import { niete, reif, linie, auge, tupfer, spielende, herzenBei } from './bauhilfe.js';
@@ -58,7 +58,7 @@ export function affe(d, k) {
     for (const s of [-1, 1]) {
       m.ab(s * 17.5, 0, -4); if (kunst) { m.art = 'holz'; m.teil(new THREE.CylinderGeometry(1.5, 2.7, 30, 28, 12), '#a87a52', { pos: [0, -1, 0], unten: 0.75 }); for (let i = 0; i < 9; i++) { const w = i * 2.4 + s, y = -3 + i * 1.9, r = 2.05 - y * 0.04; m.teil(new THREE.SphereGeometry(1, 12, 7), ['#6fae48', '#83bd52', '#5f9f44'][i % 3], { pos: [Math.sin(w) * r, y, Math.cos(w) * r], scale: [0.62, 0.13, 0.5], rot: [0, w, 0], art: 'laub' }); } m.art = undefined; } else m.rund(1.5, 2.7, 30, '#6b4d36', [0, -1, 0], undefined, 0.6); Object.assign(addCylinder(k.solids, s * 17.5, -4, 2, 14, -16), { glatt: true, luftig: true });
       for (let i = 0; i < 6; i++) { const w = i * 1.05; m.balken([Math.sin(w) * 1.5, -2, Math.cos(w) * 1.5], [Math.sin(w) * 4.6, -12.5, Math.cos(w) * 4.6], 1.0, '#5d4230', 0.8, true); }
-      if (kunst) m.art = 'krone'; for (let i = 0; i < 9; i++) { const w = i * 2.4, r = i ? 3.2 : 0; m.kugel(2.6 + (i % 3) * 0.5, i % 2 ? '#4a9446' : LAUB, [Math.sin(w) * r, ASTHOEHE + 2.6 + (i % 3), Math.cos(w) * r], [1.2, 0.8, 1.2], 0.72); } m.art = undefined; for (let i = 0; i < 9; i++) { const w = i * 2.1; m.kugel(0.36, i % 2 ? '#ffb52e' : '#ee6a34', [Math.sin(w) * 4.6, ASTHOEHE + 0.9 - (i % 3) * 0.3, Math.cos(w) * 4.6], [0.85, 1.2, 0.85], '#e8522e'); }
+      if (kunst) m.art = 'krone'; for (let i = 0; i < 9; i++) { const w = i * 2.4, r = i ? 3.2 : 0; m.kugel(2.6 + (i % 3) * 0.5, i % 2 ? '#4a9446' : LAUB, [Math.sin(w) * r, ASTHOEHE + 2.6 + (i % 3), Math.cos(w) * r], [1.2, 0.8, 1.2], 0.72); } m.art = undefined; for (let i = 0; i < 9; i++) { const w = i * 2.1; m.kugel(0.36, i % 2 ? '#ffb52e' : '#ee6a34', [Math.sin(w) * 4.6, ASTHOEHE + 0.9 - (i % 3) * 0.3 + (i % 2) * 0.05, Math.cos(w) * 4.6], [0.85, 1.2, 0.85], '#e8522e'); }
       m.ab();
     }
     for (const z of [2.6, -3.6]) { m.balken([-17.5, ASTHOEHE - 1.6, -4], [-8, ASTHOEHE + 0.2, z], 1.0, '#6b4d36', 1, true); m.balken([17.5, ASTHOEHE - 1.6, -4], [8, ASTHOEHE + 0.2, z], 1.0, '#6b4d36', 1, true); m.balken([-8, ASTHOEHE + 0.2, z], [8, ASTHOEHE + 0.2, z], 0.75, '#76553b', 0.75, true); for (let i = 0; i < 11; i++) { const x = -12.5 + i * 2.5; m.kugel(1.15 + (i % 3) * 0.3, i % 2 ? '#4a9446' : '#5fae50', [x, ASTHOEHE + 0.9, z + (i % 2 ? 0.6 : -0.6)], [1.4, 0.62, 1.2], 0.72); } }
@@ -69,7 +69,7 @@ export function affe(d, k) {
     m.rundkasten(4.6, 5.2, 0.9, 0.2, S, [0, h + 2.5, -2.2], undefined, 0.78); for (const s of [-1, 1]) { m.rundkasten(0.9, 6.2, 1.2, 0.14, ton(S, 1.06), [s * 2.5, h + 3, -2.1], undefined, 0.78); m.kugel(0.55, GOLD, [s * 2.5, h + 6.4, -2.1]); m.rundkasten(0.9, 1.1, 2.6, 0.12, S2, [s * 2.55, h + 0.5, -0.6], undefined, 0.8); }
     m.rund(1.7, 1.7, 0.3, GOLD, [0, h + 5.2, -1.75], [PI / 2, 0, 0]); m.rund(1.25, 1.25, 0.34, '#e8862e', [0, h + 5.2, -1.72], [PI / 2, 0, 0]); for (let i = 0; i < 12; i++) { const w = i / 12 * PI * 2; m.kegel(0.24, 0.8, GOLD, [Math.sin(w) * 2.0, h + 5.2 + Math.cos(w) * 2.0, -1.8], [0, 0, -w]); }
     for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1, w = i * 1.3; m.kugel(0.4, i % 3 ? '#ffb52e' : '#f0803a', [s * (2.5 + Math.sin(w) * 0.5), h + 0.35 + (i > 7 ? 0.5 : 0), 1.7 + Math.cos(w) * 0.5], [0.9, 1.1, 0.9], '#e8522e'); }
-    for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1; m.kugel(0.45 + (i % 4) * 0.12, i % 3 ? LAUB : '#76bd58', [s * (T.b / 2 + 0.1) * (0.6 + (i % 5) * 0.1), h - 0.1 - (i % 4) * 1.4, T.b / 2 - 0.5], [1.3, 0.6, 0.7]); } m.ab();
+    for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1; m.kugel(0.45 + (i % 4) * 0.12, i % 3 ? LAUB : '#76bd58', [s * (T.b / 2 + 0.1) * (0.6 + (i % 5) * 0.1), h - 0.1 - (i % 4) * 1.4 + i * 0.006, T.b / 2 - 0.5], [1.3, 0.6, 0.7]); } m.ab();
     addBox(k.solids, B.x0, B.z0 - 0.6, T.b + 0.5, T.b - 0.3, h, -16).glatt = true; B.y0 = B.y = h;
   };
   baueArena();
@@ -197,7 +197,7 @@ export function affe(d, k) {
     aste.visible = (z === 'hoch' && t > 0.5) || z === 'zielen' || z === 'schwung'; if (aste.visible && ziel) { const hy = w.position.y + HAND, dx = w.position.x - ziel.x, dy = 19 - hy, l = Math.hypot(dx, dy); aste.position.set(ziel.x, 19, ziel.z); aste.rotation.set(0, 0, Math.atan2(dx, dy)); aste.scale.set(1.5, l, 1.5); }
     for (const p of platten) {
       const g = d.gekippt || 4.6, q = p.kippt > 0 ? g - p.kippt : 9, kipp = p.kippt > 0 ? (q < 0.3 ? q / 0.3 : p.kippt < 0.7 ? p.kippt / 0.7 : 1) * (1.35 + Math.sin(q * 5) * 0.16 * Math.exp(-q * 0.6)) : 0; p.n.rotation.z = p.seite * -kipp + Math.sin(zt * 1.3 + p.i) * 0.015 + (p.warnt ? Math.sin(zt * 34) * 0.03 : 0); p.n.rotation.x = Math.cos(zt * 1.1 + p.i) * 0.012;
-      st.farbe(p.n, p.warnt && Math.floor(zt * 7) % 2 ? '#ff5a4a' : p.kippt > 0 && p.kippt < 1.1 ? '#ffd9b0' : null); p.drin.forEach((o, i) => { o.visible = i < p.korb && p.kippt <= 0; }); const y = p.n.position.y + 5.2; p.L.position.set(p.x0, ASTHOEHE + 0.2, p.z0); const dx = p.n.position.x - p.x0, dz = p.n.position.z - p.z0, dy = ASTHOEHE + 0.2 - y; p.L.rotation.set(-Math.atan2(dz, dy), 0, Math.atan2(dx, dy)); p.L.scale.set(1, Math.max(0.1, Math.hypot(dx, dy, dz)), 1);
+      st.farbe(p.n, p.warnt ? mische('#ffffff', '#ff5a4a', 0.35 + 0.65 * puls(zt)) : p.kippt > 0 && p.kippt < 1.1 ? '#ffd9b0' : null); p.drin.forEach((o, i) => { o.visible = i < p.korb && p.kippt <= 0; }); const y = p.n.position.y + 5.2; p.L.position.set(p.x0, ASTHOEHE + 0.2, p.z0); const dx = p.n.position.x - p.x0, dz = p.n.position.z - p.z0, dy = ASTHOEHE + 0.2 - y; p.L.rotation.set(-Math.atan2(dz, dy), 0, Math.atan2(dx, dy)); p.L.scale.set(1, Math.max(0.1, Math.hypot(dx, dy, dz)), 1);
     }
     for (const o of mangos) if (o.m) { const [x, y, zz] = ort(o.wo), q = Math.min(1, o.t / o.dauer); o.m.position.set(x, y + 0.07, zz); o.m.scale.setScalar(1.35 - 0.35 * q + Math.sin(zt * 14) * 0.05); }
     for (const o of mangos) if (o.z === 'liegt') o.n.scale.setScalar(1 + Math.max(0, Math.sin(zt * 5 + o.w)) * 0.09);

@@ -84,6 +84,13 @@ Fernseher Standard. Für 30 stabile Bilder zählt die Zahl der Bilder über 40 m
   zusammen mit ?level=w4 für jede Welt.
   Zum Vergleichen auf jedem Gerät: ?q=720 oder ?q=540, ?anzeigen=voll oder ?anzeigen=sparsam.
 
+## Nichts flackert
+
+- Nichts blitzt, blinkt oder springt öfter als 3 Mal pro Sekunde. In der Familie ist jemand lichtempfindlich. Das gilt für Figuren,
+  Bosse, Lichter, Warnungen, Schatten, Anzeigen und das ganze Bild. Statt an/aus: weich mit puls, mische und trefferlicht (src/game/bau.js).
+- Zwei Flächen liegen nie in derselben Ebene, sonst streiten sie um jeden Bildpunkt. node werkzeuge/flaechen.mjs muss 0 Stellen melden.
+- Kleine schnelle Bewegungen (Flügelschlag, Zittern um ein paar Zentimeter) sind erlaubt, solange nichts dabei hell und dunkel wird.
+
 ## Bedienung am Fernseher (gemessen)
 
 - Im Silk-Browser kommen die Tasten der Fernbedienung NICHT bei der Seite an. Das Steuerkreuz

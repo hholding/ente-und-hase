@@ -85,7 +85,7 @@ async function start() {
   let zustand = 'start';     // 'start' | 'lobby' | 'menue' (Spielstand) | 'laden' | 'spiel' | 'pause' | 'abspann'
   let L = null;              // das laufende Level (game/level.js)
   let zuordnung = [], aktive = [], imLevel = [];
-  let kamera = null, teilung = null, wackel = 0, blick = null, zeit = 0;
+  let kamera = null, teilung = null, wackel = 0, wackelZeit = 0, blick = null, zeit = 0;
   let schnellstart = !!START && !TESTLAUF, ausLink = false; // über ?start= direkt in ein Level: noch ohne Spielstand (beendeSchnellstart)
   let herkunft = null;       // { welt, ort, id }: durch dieses Bild im Haus ging es in die Welt, dort kommt man auch wieder heraus
   const spaeter = [];        // { in: Sekunden Spielzeit, tu }
@@ -103,7 +103,7 @@ async function start() {
     // Was ein Freund im Hof sagt: der letzte Satz, dessen Bedingung schon gilt
     spruch(f) { const l = (dialoge.sprueche || {})[f] || []; let t = ''; for (const s of l) if (L.k.wenn(s.wenn)) t = s.text; return app.text(t); },
     tipp(art, k) { for (const t of dialoge.tipps[art || 'hof'] || []) if (k.wenn(t.wenn)) return app.text(t.text); return ''; },
-    wackle(s) { wackel = Math.max(wackel, s); },
+    wackle(s) { if (wackel < 0.05) wackelZeit = 0; wackel = Math.max(wackel, s); },
     kameraYaw: () => (kamera ? kamera.yaw : 0),
     kameraSprung() { if (kamera) { kamera.springe(); teilung.reset(); } },
     kino(an) { document.body.classList.toggle('kino', an); },
@@ -320,7 +320,7 @@ async function start() {
     if (app.freieKamera) { const f = app.freieKamera; camera.position.set(f[0], f[1], f[2]); camera.lookAt(f[3], f[4], f[5]); } // nur für Prüfbilder (werkzeuge/schau.mjs)
     if (app.freieKamera || L.k.szene || blick || kulisse || !aktive.length || zustand === 'lobby' || zustand === 'menue') setzeNah(camera, 0.2);
     const zwei = geteilt(), kameras = zwei ? teilung.kameras : [camera];
-    if (wackel > 0.01) { wackel *= Math.exp(-dt * 6); for (const c of kameras) { c.position.x += Math.sin(zeit * 71) * wackel * 0.3; c.position.y += Math.sin(zeit * 83) * wackel * 0.3; } }
+    if (wackel > 0.01) { wackel *= Math.exp(-dt * 4.5); wackelZeit += dt; for (const c of kameras) { c.position.x += Math.sin(wackelZeit * 11) * wackel * 0.12; c.position.y -= Math.sin(wackelZeit * 16) * wackel * 0.4; } } // ein weiches Nachfedern, kein Rütteln (höchstens 3 Mal pro Sekunde)
     L.bild(zustand === 'pause' ? 1 : alpha, zustand === 'pause' ? 0 : dt, zeit, kameras, size.height);
     for (const c of kameras) c.updateMatrixWorld();
     male(L.welt.scene, camera, zwei ? teilung.kameras : null, (c) => L.welt.fuerKamera(c));

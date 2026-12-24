@@ -41,6 +41,8 @@ export function createStapel(scene, { schatten = false } = {}) {
       const j = bewegte.indexOf(k); if (j >= 0) bewegte.splice(j, 1);
     },
     farbe(k, farbe) { k.userData.tint = farbe ? new THREE.Color(farbe) : null; k.userData.form.bunt = true; },
+    // Alles unter k heller zeichnen (0: normal, 1: fast doppelt so hell). Für das weiche Aufleuchten nach einem Treffer
+    hell(k, q) { if (k.userData.form) { k.userData.hell = q; k.userData.form.bunt = true; } for (const c of k.children) st.hell(c, q); },
     bewege(k) { k.userData.von = k.position.clone(); k.userData.nach = k.position.clone(); k.userData.wv = 0; k.userData.wn = 0; bewegte.push(k); return k; },
     // Lage eines angemeldeten Knotens im Logikschritt setzen. sofort: ohne Übergang (Neustart)
     setze(k, x, y, z, winkel, sofort) {
@@ -87,7 +89,7 @@ export function createStapel(scene, { schatten = false } = {}) {
             if (!nah) continue;
           }
           m.set(e, i * 16);
-          if (f.bunt) { const c = k.userData.tint || weiss; f.mesh.instanceColor.setXYZ(i, c.r, c.g, c.b); }
+          if (f.bunt) { const c = k.userData.tint || weiss, h = 1 + (k.userData.hell || 0) * 0.9; f.mesh.instanceColor.setXYZ(i, c.r * h, c.g * h, c.b * h); }
           i++;
         }
         f.mesh.count = i; f.mesh.visible = i > 0;

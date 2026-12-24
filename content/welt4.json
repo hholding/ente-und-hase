@@ -2,6 +2,7 @@
   "name": "Mango-Dschungel", "kurz": "Welt 4", "motto": "Bitte nicht an den Lianen ziehen. Schwingen!", "thema": "dschungel", "musik": "w4", "zurueck": "hof",
   "gras": 2200, "sicht": 64, "fallHoehe": -14, "szenen": [ { "name": "w4" } ],
   "merke": ["k1", "k2", "k3", "mila", "mangos", "plakat"],
+  "kamera": { "zonen": [ { "x": -33, "z": 12, "b": 20, "t": 12, "neigung": 40, "abstand": 11 } ] },
   "start": { "x": 0, "z": 42, "blick": 180 },
   "gelaende": {
     "breite": 126, "tiefe": 126, "raster": 1, "wasserY": -4,
@@ -96,7 +97,7 @@
     { "typ": "zone", "x": -5, "z": -11, "r": 16, "wenn": ["k1", "k2", "k3"], "setzt": "mila", "szene": "mila", "freund": "freund2" },
     { "typ": "figur", "wer": "mila", "x": 4, "z": -15.6, "dreh": -30, "wenn": "mila", "text": "Krallen raus. Der Turm im Osten hat Kratzwände. Nimm den Korb, ich zeig dir das." }, { "typ": "korb", "wer": "katze", "x": 6.4, "z": -14.4, "wenn": "mila" },
     { "typ": "ranke", "art": "kratz", "x": 32, "z": -26.4, "h": 8.4, "b": 2.4, "nur": "katze" }, { "typ": "ranke", "art": "kratz", "x": 32, "z": -31.8, "unten": 8.4, "h": 14.4, "b": 2.4, "nur": "katze" }, { "typ": "ranke", "art": "kratz", "x": 36.5, "z": -34.4, "unten": 12.6, "h": 19, "b": 2.4, "dreh": -90, "nur": "katze" },
-    { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 1.9, "d": 0.6, "x": -26, "z": 14.6, "h": 0.7 }, { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 1.9, "d": 0.6, "x": -29.4, "z": 13, "h": 1 }, { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 1.9, "d": 0.6, "x": -32.8, "z": 11, "h": 1.3 }, { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 1.9, "d": 0.6, "x": -36.2, "z": 9.4, "h": 1.6 }, { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 1.9, "d": 0.6, "x": -39.8, "z": 9.6, "h": 1.8 },
+    { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 2.3, "d": 0.6, "x": -26, "z": 14.6, "h": 0.7 }, { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 2.3, "d": 0.6, "x": -29.4, "z": 13, "h": 1 }, { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 2.3, "d": 0.6, "x": -32.8, "z": 11, "h": 1.3 }, { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 2.3, "d": 0.6, "x": -36.2, "z": 9.4, "h": 1.6 }, { "typ": "faellt", "stil": "tempel", "farbe": "#cfc198", "b": 2.3, "d": 0.6, "x": -39.8, "z": 9.6, "h": 1.8 },
     { "typ": "feder", "art": "pilz", "farbe": "#ff7a5a", "x": -19.4, "z": 34, "hoehe": 6.2 }, { "typ": "feder", "art": "pilz", "farbe": "#ff7a5a", "x": -26, "z": 38.7, "y": 6.6, "hoehe": 6.4 },
     { "typ": "sammel", "form": "mango", "name": "Mangos", "setzt": "mangos", "orte": [[-9, 27], [8.6, 35.4], [20, 24], [-20.6, 22.4], [38, 27], [-14.6, 2.4], [19.6, -1.4], [-36, -8]] },
     { "typ": "kiste", "x": 6.8, "z": 25.6, "herz": 1 }, { "typ": "kiste", "x": -34, "z": -18, "herz": 1 }, { "typ": "kiste", "x": 47, "z": 40, "herz": 1 }, { "typ": "buddel", "x": 12, "z": 30.6, "herz": 1 }

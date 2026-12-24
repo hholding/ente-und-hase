@@ -145,6 +145,10 @@ Der Code dazu steht in src/engine/camera.js.
   die Figur, das Bild teilt sich erst ab 20 m und wächst unter 13 m zusammen, im Bosskampf teilt es sich nie. b4 und b5 haben eine
   feste Blickrichtung ("zonen" in der Level-Datei). Die Werte unten gelten für "dreht mit" und für ?mess=1.
 
+- In der Luft dreht sich die Kamera nie von selbst, auch nicht zwischen zwei Sprüngen und nicht auf kleinen oder bewegten Trittflächen (punkt.steht
+  und punkt.frei in spieler.js). In schweren Sprungpassagen schaut sie steiler von oben (zonen mit neigung und abstand). Welche das sind, misst
+  werkzeuge/spruenge.mjs. Ein Fleck mit hellem Rand zeigt die Landestelle, über einem Abgrund ein gestrichelter Ring.
+
 - Solo: eine Kamera von schräg hinten, mit camX drehbar. Das Bild teilt sich nie.
 - Folgt die Kamera einer einzelnen Figur (solo und in jeder Hälfte des geteilten Bildes), dreht sie sich
   nach 1 s ohne Kameraeingabe langsam hinter die Figur (nicht, wenn die Figur auf sie zuläuft).

@@ -1,7 +1,7 @@
 // Prüft Spielregeln, die der Bot nicht sieht, ohne Browser (ohne.mjs): Dialoge warten, ein Druck ist ein Tausch, Kamerablicke zeigen Bewegtes ...
 //   node werkzeuge/regeln.mjs [dialoge,tausch,...]
 import { ladeSpiel, fehler } from './ohne.mjs';
-import { strahl } from '../src/engine/collision.js';
+import { strahl, groundHeightAt } from '../src/engine/collision.js';
 const wahl = process.argv[2] ? process.argv[2].split(',') : null, S = await ladeSpiel('?test=1&debug=1&start=ente&stufe=tv&level=hof&frei=1&szenen=1'), I = S.input, D = 1 / 60; let gut = 0, schlecht = 0;
 S.halte(true); S.app.yawFest = 0;
 const pruefe = (b, t) => { if (b) gut++; else schlecht++; console.log((b ? '  ok    ' : '  FEHLT ') + t); };
@@ -82,6 +82,19 @@ const T = {
     }
     // Der Uhu hört das Winken: mit der Aktionstaste und zu zweit mit der Wechseltaste
     for (const [wer, taste] of [['ente', 'action'], ['duo', 'action'], ['duo', 'wechsel']]) { await level('b6', wer); const B = S.k.boss; let n = 0; while (B.zustand !== 'suchen' && n++ < 1800) { S.ohneBlick(); lauf(1); } B.traut = 0; const v = B.verstecke ? B.verstecke[0] : S.k.dinge.find((o) => o.d && o.d.typ === 'versteck'); const f = S.aktive[0].spieler, r = (v.r || 1) + 0.8, w = Math.atan2(v.x - B.x0, v.z - B.z0); f.setze(v.x + Math.sin(w) * r, S.L.welt.hoeheBei(v.x + Math.sin(w) * r, v.z + Math.cos(w) * r) + 0.05, v.z + Math.cos(w) * r); lauf(8); const vor = B.zustand; halte({ [taste]: true }); lauf(3); lasse(); pruefe(vor === 'suchen' && B.zustand === 'horcht', 'Uhu, ' + wer + ', ' + taste + ': Er horcht aufs Winken (' + vor + ' > ' + B.zustand + ')'); }
+  },
+  // Beim Springen zeigt ein Fleck die Landestelle, und die Kamera dreht sich nicht von selbst
+  async springen() {
+    const stell = (f, x, z, y) => { f.setze(x, y === undefined ? S.L.welt.hoeheBei(x, z) + 0.05 : y, z); }, U = (f) => f.schatten.material.uniforms;
+    await level('hof'); let f = S.aktive[0].spieler; stell(f, 0, 14); lauf(30, true); pruefe(f.schatten.visible && U(f).luft.value === 0, 'Am Boden: weicher Schatten'); halte({ jump: true }); lauf(16, true); const hoch = f.body.y - S.L.welt.hoeheBei(0, 14); pruefe(f.schatten.visible && U(f).luft.value === 1 && U(f).leer.value === 0 && f.schatten.scale.x > 0.8 && Math.abs(f.schatten.position.y - S.L.welt.hoeheBei(0, 14)) < 0.1, 'In der Luft (' + hoch.toFixed(1) + ' m): Fleck mit Rand am Boden, fast volle Größe'); lasse(); lauf(60, true); pruefe(U(f).luft.value === 0, 'Gelandet: wieder weich');
+    await level('w5', 'hase'); f = S.aktive[0].spieler; stell(f, -14, 41.5, 3); lauf(2, true); pruefe(f.schatten.visible && f.schatten.position.y > -0.1 && f.schatten.renderOrder === 4, 'Über Wasser liegt er auf dem Wasser (Höhe ' + f.schatten.position.y.toFixed(2) + ')');
+    let leer = null; for (const n of ['w8', 'w4', 'b8', 'b7']) { await level(n); f = S.aktive[0].spieler; for (let x = -50; x <= 50 && !leer; x += 2) for (let z = -50; z <= 50 && !leer; z += 2) if (groundHeightAt(S.k.solids, x, z, 60) === -Infinity && !S.L.welt.wasserAn(x, z)) leer = [n, x, z]; if (leer) break; }
+    if (leer) { stell(f, leer[1], leer[2], 6); lauf(2, true); pruefe(f.schatten.visible && U(f).leer.value === 1 && Math.abs(f.schatten.position.y - 6) < 0.2, 'Über dem Abgrund (' + leer.join(' ') + '): gestrichelter Ring auf Absprunghöhe'); lauf(40, true); pruefe(!f.schatten.visible, 'Wer darunter fällt, sieht ihn nicht mehr'); } else pruefe(false, 'Kein Abgrund gefunden');
+    // Kamera: mit der Einstellung "dreht mit" und in den Zonen
+    S.speicher.einstellungen.kamera = 'dreht'; const dreh = (n, w) => { let s = 0, luft = 0; for (let i = 0; i < n; i++) { const y0 = S.kamera.yaw, l = !S.aktive[0].spieler.body.grounded; halte(typeof w === 'function' ? w(i) : w); lauf(1, true); const d = Math.abs(S.kamera.yaw - y0); s += d; if (l && !S.aktive[0].spieler.body.grounded) luft += d; } lasse(); return [s, luft]; };
+    await level('hof'); f = S.aktive[0].spieler; stell(f, -6, 16); lauf(90, true); const [a] = dreh(110, { moveX: 1 }); stell(f, -6, 16); lauf(90, true); const [, b] = dreh(110, (i) => ({ moveX: 1, jump: i % 26 < 14 })); pruefe(a > 0.2, 'Dreht mit: Beim Laufen dreht sich die Kamera (' + a.toFixed(2) + ')'); pruefe(b < 0.06, 'In der Luft bleibt sie stehen (' + b.toFixed(3) + ')');
+    await level('w5', 'hase'); f = S.aktive[0].spieler; const fass = S.k.dinge.find((o) => o.d && o.d.typ === 'schwimmfass'); stell(f, fass.d.x, fass.d.z, 1.4); lauf(80, true); const [c] = dreh(40, { moveX: 0.25 }); pruefe(c < 0.02, 'Auf dem Fass auch (' + c.toFixed(3) + ')'); S.speicher.einstellungen.kamera = 'ruhig';
+    for (const [n, x, z, y] of [['w4', -29.4, 13, 1.3], ['w5', -16, 41.4, 1], ['w6', -34.5, -15.5, 7.3], ['w8', -29, 41, 2.7]]) { await level(n); f = S.aktive[0].spieler; const y0 = S.kamera.yaw; for (let i = 0; i < 150; i++) { stell(f, x, z, y); lauf(1, true); } pruefe(S.kamera.tief > 0.12 && S.kamera.yaw === y0, n + ': In der Sprungpassage schaut die Kamera steiler (+' + Math.round(S.kamera.tief * 180 / Math.PI) + ' Grad) und dreht sich nicht'); }
   },
 };
 for (const [n, f] of Object.entries(T)) { if (wahl && !wahl.includes(n)) continue; console.log(n); try { await f(); } catch (e) { schlecht++; console.log('  FEHLT ' + e.stack.slice(0, 700)); } }

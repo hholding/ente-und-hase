@@ -1,11 +1,10 @@
 // Eine spielbare Figur: Laufen, Ducken, Springen (doppelt, weit, von der Wand), Stampfen, Besonderheiten,
 // Schwimmen, Klettern, Huckepack. Die Werte kommen aus content/figuren.json, das Aussehen aus figuren.js,
 // die Bewegungen der Gelenke aus animation.js.
-import { moveBody, groundHeightAt, STUFE } from '../engine/collision.js';
+import { moveBody, groundHeightAt, bodenKoerper, STUFE } from '../engine/collision.js';
 import { baueEmmi, baueHugo, baueFreund } from './figuren.js';
-import { baueSchatten } from './bau.js';
 import { animiere } from './animation.js';
-import { kunst, puls, trefferlicht, helleFigurAuf } from './bau.js';
+import { kunst, puls, trefferlicht, helleFigurAuf, baueLandezeichen } from './bau.js';
 
 const zahl = (v, s) => (typeof v === 'number' && isFinite(v) ? v : s);
 const SCHRITT = 1 / 60;      // ein Logikschritt (Sekunden), siehe engine/loop.js
@@ -119,7 +118,7 @@ export class Spieler {
     this.body = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 0.38, h: 1.0, grounded: false, auf: null };
     this.modell = BAUER[art](this.cfg);
     this.modell.kopfHoehe = this.modell.hoehe + 0.15;
-    this.schatten = baueSchatten();
+    this.schatten = baueLandezeichen();
     this.ereignisse = []; // Namen von Klängen und Effekten, das Spiel liest sie nach jedem Schritt aus
     // Dem folgt die Kamera (engine/camera.js): gezeichnete Position, letzte Bodenhöhe, Geschwindigkeit
     this.punkt = { x: 0, y: 0, z: 0, bodenY: 0, vx: 0, vz: 0, tempo: this.tempo };
@@ -158,7 +157,7 @@ export class Spieler {
     b.x = x; b.y = y; b.z = z; b.vx = 0; b.vy = 0; b.vz = 0; b.grounded = false; b.auf = null; b.wand = null; b.h = 1.0;
     this.px = x; this.py = y; this.pz = z;
     const p = this.punkt;
-    p.x = x; p.y = y; p.z = z; p.bodenY = y; p.vx = 0; p.vz = 0;
+    p.x = x; p.y = y; p.z = z; p.bodenY = y; p.vx = 0; p.vz = 0; p.steht = 1; p.frei = 1; this.ruheSeit = 1;
     this.modus = 'normal'; this.griff = null; this.unsichtbar = false; this.traegtDing = null; this.langsam = 0; this.geradeGelandet = false; this.fallHart = 0;
     this.coyote = 0; this.puffer = 0; this.warSprungtaste = false; this.warAktion = false; this.warDuck = false;
     this.imSprung = false; this.haelt = false; this.doppelFrei = false; this.weit = false; this.luftLahm = 0;
@@ -671,6 +670,10 @@ export class Spieler {
     p.x = x; p.y = y; p.z = z; p.vx = b.vx; p.vz = b.vz;
     if (b.grounded || this.schwimmt || this.modus !== 'normal') p.bodenY = y;
     if (t) p.bodenY = t.punkt.bodenY;
+    // Darf sich die Kamera von selbst drehen? steht: nicht in der Luft. frei: auch nicht zwischen zwei Sprüngen und nicht auf kleinen oder bewegten Trittflächen
+    const steht = b.grounded || this.schwimmt || !!t || this.modus !== 'normal'; this.ruheSeit = steht ? this.ruheSeit + dt : 0;
+    const eng = !this.schwimmt && b.auf && (b.auf.bewegt || b.auf.unsicher || (b.auf.r !== undefined ? b.auf.r : Math.min(b.auf.maxX - b.auf.minX, b.auf.maxZ - b.auf.minZ) / 2) < 2.2);
+    const auf = (wert, an) => (an ? Math.min(1, wert + dt / 0.5) : Math.max(0, wert - dt / 0.1)); p.steht = auf(p.steht, steht); p.frei = auf(p.frei, steht && this.ruheSeit > 1 && !eng);
 
     // Stauchen beim Absprung und bei der Landung, federt zurück
     this.stauchung *= Math.exp(-dt * 9);
@@ -694,14 +697,16 @@ export class Spieler {
     this.warBlinken = Math.max(0, this.blinken);
     m.wurzel.visible = this.dabei && !this.unsichtbar;
 
-    // Schatten auf dem Boden unter der Figur, wird mit der Höhe kleiner
-    const boden = groundHeightAt(this.solids, x, z, y + 0.3);
-    this.schatten.visible = this.dabei && !this.unsichtbar && !this.keinSchatten && boden !== -Infinity && !t && !this.schwimmt;
+    // Landezeichen genau unter der Figur: auf dem Boden, auf dem Wasser, und über einem Abgrund auf der Höhe, von der sie abgesprungen ist
+    let boden = groundHeightAt(this.solids, x, z, y + 0.3); const koerper = bodenKoerper(), w = this.welt && !this.welt.unterwasser && this.welt.wasserAn ? this.welt.wasserAn(x, z) : null, nass = !!w && w.y > boden && y > w.y - 0.1;
+    if (nass) boden = w.y; const leer = boden === -Infinity || boden < this.fallHoehe; if (leer) boden = p.bodenY;
+    this.schatten.visible = this.dabei && !this.unsichtbar && !t && !this.schwimmt && !(leer && y < boden - 0.4);
     if (this.schatten.visible) {
-      const g = Math.max(0.35, 1 - (y - boden) * 0.1);
-      this.schatten.position.set(x, boden + 0.03, z);
+      const h = y - boden, U = this.schatten.material.uniforms, luft = u.amBoden ? 0 : Math.max(0, Math.min(1, (h - 0.12) / 0.5)), g = Math.max(0.82, 1 - Math.max(0, h) * 0.04);
+      U.luft.value = leer ? 1 : luft; U.leer.value = leer ? 1 : 0; this.schatten.renderOrder = nass ? 4 : 1;
+      this.schatten.position.set(x, boden + (nass ? 0.08 : 0.03), z);
       this.schatten.scale.set(g, 1, g);
-      const n = this.solids.gelaende && b.grounded && !b.auf ? this.solids.gelaende.neigung(x, z) : null;
+      const n = this.solids.gelaende && !koerper && !nass && !leer ? this.solids.gelaende.neigung(x, z) : null;
       this.schatten.rotation.set(n && n.steil < 1.2 ? Math.atan(n.z) * -1 : 0, 0, n && n.steil < 1.2 ? Math.atan(n.x) : 0);
     }
   }

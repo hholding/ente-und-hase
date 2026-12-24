@@ -99,10 +99,17 @@ async function start() {
   const geteilt = () => zuZweit() && teilung.anteil > 0 && !(L && L.k.szene) && !app.freieKamera;
   const wert = (pfad) => pfad.split('.').reduce((o, t) => (o ? o[t] : undefined), dialoge.texte);
 
+  // Wer mit einem Controller spielt, liest den Namen der Taste dazu: "Aktionstaste (B)". Zu zweit nur, wenn sie bei beiden gleich heißt
+  const TASTE = { Sprungtaste: 'jump', Aktionstaste: 'action', Wechseltaste: 'wechsel' };
+  function mitTasten(t) {
+    if (!/taste/.test(t)) return t; const n = aktive.length === 2 ? aktive.map((a) => input.namen(a.platz)) : [input.namen()]; if (n.includes(null)) return t;
+    return t.replace(/(Sprung|Aktions|Wechsel)taste/g, (w) => { const s = n.map((o) => o[TASTE[w]]); return s.every((x) => x === s[0]) ? w + ' (' + s[0] + ')' : w; });
+  }
+
   const app = {
     klang, anzeige, speicher, input, camera, hoch: HOCH, schoen, tv: TV, schnell: false, figurenDaten, dialoge, szenen,
     get duo() { return aktive.length === 2; },
-    text(t) { if (Array.isArray(t)) t = t[Math.floor(Math.random() * t.length)]; if (typeof t !== 'string') return ''; if (t[0] !== '@') return t; const w = wert(t.slice(1)); return w === undefined ? t : app.text(w); },
+    text(t) { if (Array.isArray(t)) t = t[Math.floor(Math.random() * t.length)]; if (typeof t !== 'string') return ''; if (t[0] !== '@') return mitTasten(t); const w = wert(t.slice(1)); return w === undefined ? t : app.text(w); },
     name: (w) => (figur[w] && figur[w].name) || (dialoge.namen || {})[w] || ((figurenDaten.freunde || {})[w] || {}).name || w,
     farbe: (w) => (figur[w] ? figur[w].farbe === '#f3ead8' ? '#b98a58' : '#c98a10' : (dialoge.farben || {})[w] || '#b8642c'),
     // Was ein Freund im Hof sagt: der letzte Satz, dessen Bedingung schon gilt
@@ -270,18 +277,25 @@ async function start() {
   }
   function beginne() {
     menue.zu(); L.gespielt = true; raumecke.textContent = 'Handy dazu? Raum ' + host.code; raumecke.hidden = false;
-    if (!TV && aktive.some((a) => !host.verbunden(a.platz))) {
-      hilfe.textContent = aktive.length === 1 ? 'WASD laufen · Leertaste springen · E Aktion · C ducken und stampfen · X wechseln · Q/R Kamera' : aktive.map((a) => a.spieler.name + ': ' + ['WASD, Leertaste, E, C, winken mit X', 'Pfeile, Enter, Umschalt, Minus, winken mit N'][a.platz]).join(' · ');
+    const allein = aktive.length === 1, pads = aktive.map((a) => (host.verbunden(a.platz) ? null : input.namen(allein ? undefined : a.platz))), padHilfe = (n) => n.jump + ' springen · ' + n.action + ' Aktion · ' + n.duck + ' ducken und stampfen · ' + n.wechsel + (allein ? ' wechseln' : ' winken');
+    if (pads.some(Boolean) || (!TV && aktive.some((a) => !host.verbunden(a.platz)))) {
+      hilfe.textContent = allein ? pads[0] ? padHilfe(pads[0]) : 'WASD laufen · Leertaste springen · E Aktion · C ducken und stampfen · X wechseln · Q/R Kamera' : aktive.map((a, i) => (host.verbunden(a.platz) ? '' : a.spieler.name + ': ' + (pads[i] ? padHilfe(pads[i]) : ['WASD, Leertaste, E, C, winken mit X', 'Pfeile, Enter, Umschalt, Minus, winken mit N'][a.platz]))).filter(Boolean).join(' — ');
       hilfe.classList.remove('weg'); hilfe.hidden = false; setTimeout(() => hilfe.classList.add('weg'), 12000);
     }
     return betrete('hof').catch(fehler);
   }
 
   // ---------- Pause ----------
-  function pause() {
-    if (zustand !== 'spiel') return; if (blick) { kuerzeBlick(); return; } if (L.k.szene) { L.k.szene.ueberspringe(); return; }
+  // Controller an- und abgesteckt: Mitten im Spiel hält es an, bis er wieder da ist oder jemand anders weiterspielt
+  input.onPad = (i, da, art) => {
+    if (zustand === 'start') { startschirm.auffrischen(); return; } if (zustand !== 'spiel' || !L || !L.k) return; const wer = aktive.length === 2 ? aktive.find((a) => a.platz === i) : aktive[0]; if (!wer) return;
+    if (da) anzeige.neues(art.name + (aktive.length === 2 ? ' für ' + wer.spieler.name : '') + ' ist da. ' + art.tasten.jump + ': springen, ' + art.tasten.action + ': Aktion', 4);
+    else if (!L.k.szene && !host.verbunden(i)) { if (blick) kuerzeBlick(); pause(art.name + (aktive.length === 2 ? ' von ' + wer.spieler.name : '') + ' ist weg. Wieder anstecken, dann geht es weiter.'); }
+  };
+  function pause(hinweis) {
+    if (zustand !== 'spiel') return; if (blick && typeof hinweis !== 'string') { kuerzeBlick(); return; } if (L.k.szene) { L.k.szene.ueberspringe(); return; }
     zustand = 'pause'; klang.daempfe(true); klang.spiele('menue'); host.standGeaendert(); speicher.sichere();
-    menues.pause({ hub: L.name === 'hof', ziel: ziel.text(), lesen: () => menues.lesen(pause2), weiter, eier: () => menues.eier(pause2), zumHof: () => { weiter(); reise(L.level.zurueck || 'hof'); }, ende: () => { weiter(); speicher.sichere(); L.gespielt = true; zeigeStart().catch(fehler); }, figuren: () => { const s = speicher.platz; weiter(); speicher.sichere(); L.gespielt = true; zeigeLobby(zuordnung.length).then(() => { if (s >= 0) speicher.lade(s); }).catch(fehler); } });
+    menues.pause({ hinweis: typeof hinweis === 'string' ? hinweis : '', hub: L.name === 'hof', ziel: ziel.text(), lesen: () => menues.lesen(pause2), weiter, eier: () => menues.eier(pause2), zumHof: () => { weiter(); reise(L.level.zurueck || 'hof'); }, ende: () => { weiter(); speicher.sichere(); L.gespielt = true; zeigeStart().catch(fehler); }, figuren: () => { const s = speicher.platz; weiter(); speicher.sichere(); L.gespielt = true; zeigeLobby(zuordnung.length).then(() => { if (s >= 0) speicher.lade(s); }).catch(fehler); } });
   }
   function pause2() { zustand = 'spiel'; pause(); }
   function weiter() { menue.zu(); zustand = 'spiel'; klang.daempfe(false); host.standGeaendert(); for (const a of aktive) a.spieler.warSprungtaste = a.spieler.warAktion = true; }

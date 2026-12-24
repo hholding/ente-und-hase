@@ -133,7 +133,9 @@ Quellen dafür, alle gleichzeitig möglich:
 
 1. Handy als Controller (pad.html, Verbindung über PeerJS/WebRTC, Raumcode und QR-Code auf dem TV)
 2. Tastatur (Belegung in src/engine/input.js und in der Hilfe im Spiel)
-3. Gamepad API (falls ein Controller erkannt wird)
+3. Gamepad API, bis zu zwei Controller. Jeder behält seinen Platz, auch wenn der andere abgesteckt wird (src/engine/input.js, plaetze).
+   Auf Xbox und Switch gilt der Buchstabe: A springt und heißt ja, B ist Aktion und zurück, obwohl A und B dort vertauscht liegen.
+   Texte mit Sprungtaste, Aktionstaste oder Wechseltaste zeigen den Namen der Taste dazu (mitTasten in main.js).
 
 Dazu merkt sich die Eingabe jeden neuen Druck auf Springen und Aktion schon beim Ereignis (jumpDruck,
 actionDruck) und gibt ihn an genau einen Logikschritt weiter. So geht kein kurzer Druck zwischen zwei

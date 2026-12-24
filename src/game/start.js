@@ -38,7 +38,7 @@ export function createStart({ anfangstext, host, input, istTv, onStart }) {
       const zeile = document.getElementById('geraet' + i);
       const da = host.verbunden(i);
       const pad = input.hatGamepad(i);
-      zeile.textContent = 'Handy ' + (i + 1) + ': ' + (da ? 'verbunden' : pad ? 'Controller erkannt' : 'noch nicht da');
+      zeile.textContent = !da && pad ? 'Spieler ' + (i + 1) + ': ' + input.padName(i) : 'Handy ' + (i + 1) + ': ' + (da ? 'verbunden' : 'noch nicht da');
       zeile.classList.toggle('da', da || pad);
     }
     const adresse = host.padAdresse();
